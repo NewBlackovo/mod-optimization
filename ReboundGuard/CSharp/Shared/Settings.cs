@@ -18,7 +18,9 @@ namespace ReboundGuard
         public static bool ParallelBodyMaintenance = true;
         public static bool ParallelConstraintPreparation = true;
         public static int MinimumContactsForParallelPreparation = 1024;
-        public static bool DetailedProfiling = true;
+        // Per-subsystem timers cost ~6% of server simulation time in a measured TSM run, so
+        // they are opt-in; the metrics CSV (step percentiles, GC, counters) is always written.
+        public static bool DetailedProfiling = false;
         public static bool NativeKnownModHotPaths = true;
         public static bool FixExitDisposalOrder = true;
         public static bool OptimizeLuaBridge = true;
@@ -27,6 +29,15 @@ namespace ReboundGuard
         // 1.15+: GameScreen.Update updates enabled character colliders twice per tick
         // (ActiveBodyList loop + character loop), squaring the network smoothing factor.
         public static bool FixDoubleColliderUpdate = true;
+        // LuaCs 1.15 event plumbing: zero-allocation uncontended reader lock and skipping
+        // signal/status-effect/update/gap/affliction event lookups that have no subscriber.
+        public static bool OptimizeLuaEvents = true;
+        // O(1) PhysicsBody.ActiveBodyList membership instead of List.Contains/Remove scans.
+        public static bool IndexActiveBodyList = true;
+        // Powered.Voltage without LINQ iterator allocations (bit-identical result).
+        public static bool AllocationFreeVoltage = true;
+        // Nearby queries targeting characters AND items: native character loop + indexed items.
+        public static bool IndexMixedNearbyQueries = true;
         // Research path: preserves per-body constraint order, but is NOT enabled
         // until realistic scene profiling establishes an end-to-end benefit.
         public static bool ParallelConstraintSolver = false;

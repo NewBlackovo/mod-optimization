@@ -72,6 +72,7 @@ namespace ReboundGuard
         internal static void Reset() { indexes?.Clear(); indexes = null; lookups = 0; maxPending = 0; }
         internal static string Report()
         {
+            MetricsCsv.Record("position_queue_checks", lookups); MetricsCsv.Record("position_queue_max_pending", maxPending);
             string result = "server position queue: membership_checks="+lookups+"; max_pending="+maxPending;
             lookups=0; maxPending=0;
             return result;

@@ -35,6 +35,9 @@ namespace ReboundGuard
         private static long observedCalls, belowThreshold, cpuFallbacks, conflictFallbacks;
         private static int maximumContacts;
         private static bool installed;
+        [ThreadStatic] private static bool stepChecked, stepSafe;
+        private static long safetyChecks;
+        private static void BeginStep() { stepChecked = false; }
         private static string lastConflict = "none";
         public static long ParallelCalls => parallelCalls;
 
@@ -64,6 +67,8 @@ namespace ReboundGuard
             if (!Settings.ParallelConstraintPreparation || !SupportedCodeMatches()) return;
             Bind();
             harmony.Patch(Original, prefix: new HarmonyMethod(typeof(ParallelConstraintPreparation), nameof(Before)));
+            harmony.Patch(AccessTools.Method(typeof(Barotrauma.GameScreen), "Update", new[] { typeof(double) }),
+                prefix: new HarmonyMethod(typeof(ParallelConstraintPreparation), nameof(BeginStep)));
             installed = true;
             Plugin.Log("native constraint preparation parallel path installed");
         }
@@ -75,11 +80,16 @@ namespace ReboundGuard
             if (solver._count < Settings.MinimumContactsForParallelPreparation) { belowThreshold++; return false; }
             if (Environment.ProcessorCount < 4 || Settings.MaximumWorkers < 2) { cpuFallbacks++; return false; }
             Bind();
-            foreach (MethodBase method in protectedMethods)
+            // Checked once per simulation step, not once per island: GetPatchInfo allocates.
+            if (!stepChecked)
             {
-                if (PatchSafety.HasForeignPatch(method))
-                { conflictFallbacks++; lastConflict = method.DeclaringType.Name + "." + method.Name; return false; }
+                stepChecked = true; stepSafe = true; safetyChecks++;
+                foreach (MethodBase method in protectedMethods)
+                {
+                    if (PatchSafety.HasForeignPatch(method)) { stepSafe = false; lastConflict = method.DeclaringType.Name + "." + method.Name; break; }
+                }
             }
+            if (!stepSafe) { conflictFallbacks++; return false; }
             Work work = Workspaces.GetValue(solver, key => new Work(key));
             work.Count = solver._count;
             work.Workers = Math.Min(Settings.MaximumWorkers, Math.Max(1, Environment.ProcessorCount / 2));
@@ -92,13 +102,14 @@ namespace ReboundGuard
         }
         internal static string Report()
         {
+            MetricsCsv.Record("constraint_parallel_calls", parallelCalls); MetricsCsv.Record("constraint_max_contacts_per_island", maximumContacts);
             string text = "constraint preparation: parallel_calls=" + parallelCalls + "; contacts=" + constraintsProcessed +
                 "; parallel_wall_ms=" + (elapsedTicks * 1000.0 / Stopwatch.Frequency).ToString("F3", System.Globalization.CultureInfo.InvariantCulture) +
                 "; installed=" + installed + "; enabled=" + Settings.ParallelConstraintPreparation + "; observed_islands=" + observedCalls + "; max_contacts_per_island=" + maximumContacts +
-                "; threshold=" + Settings.MinimumContactsForParallelPreparation + "; below_threshold=" + belowThreshold + "; cpu_fallbacks=" + cpuFallbacks + "; conflict_fallbacks=" + conflictFallbacks + "; last_conflict=" + lastConflict;
+                "; threshold=" + Settings.MinimumContactsForParallelPreparation + "; below_threshold=" + belowThreshold + "; cpu_fallbacks=" + cpuFallbacks + "; conflict_fallbacks=" + conflictFallbacks + "; safety_checks=" + safetyChecks + "; last_conflict=" + lastConflict;
             ResetCounters(); return text;
         }
-        private static void ResetCounters() { parallelCalls = constraintsProcessed = elapsedTicks = observedCalls = belowThreshold = cpuFallbacks = conflictFallbacks = 0; maximumContacts = 0; lastConflict = "none"; }
+        private static void ResetCounters() { parallelCalls = constraintsProcessed = elapsedTicks = observedCalls = belowThreshold = cpuFallbacks = conflictFallbacks = safetyChecks = 0; maximumContacts = 0; lastConflict = "none"; }
         internal static void Reset() { installed = false; ResetCounters(); }
     }
 }

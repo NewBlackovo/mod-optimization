@@ -27,9 +27,9 @@ namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v041";
-        internal const string ModVersion = "0.4.1";
-        internal const string BuildLabel = "v115-adaptation-20261129";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v042";
+        internal const string ModVersion = "0.4.2";
+        internal const string BuildLabel = "v115-measured-20261129";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -46,6 +46,8 @@ namespace ReboundGuard
             try
             {
                 DiagnosticLog.Start();
+                SettingsOverrides.Load();
+                MetricsCsv.Start();
                 CrashEvidence.Start();
                 NativeModHotPaths.Start();
                 ResetServerCaches();
@@ -68,9 +70,13 @@ namespace ReboundGuard
                 ParallelConstraintPreparation.Install(harmony);
                 NearbyItemIndex.Install(harmony);
                 ColliderUpdateFix.Install(harmony);
+                LuaEventFastPath.Install(harmony);
+                ActiveBodyIndex.Install(harmony);
+                VoltageFastPath.Install(harmony);
                 ConstraintSolverResearch.Install(harmony);
                 if (Settings.DetailedProfiling) { SubsystemProfiler.Install(harmony); }
                 Log("loaded; version=" + ModVersion + "; build=" + BuildLabel + "; game=" + GameVersions.Current + "; role=" + GameVersions.Role +
+                    "; profile=" + SettingsOverrides.Profile + " (" + SettingsOverrides.Source + "); metrics_csv=" + MetricsCsv.CurrentPath +
                     "; simulation monitor=" + Settings.Diagnostics +
                     "; client correction patch=" + ClientPatchInstalled +
                     "; experimental correction=" + Settings.ApplyExperimentalCorrection +
@@ -101,6 +107,7 @@ namespace ReboundGuard
             Safely("native hot paths", () => NativeModHotPaths.Stop(true));
             Safely("Lua bridge", LuaBridgeOptimizer.Stop);
             Safely("harmony", () => harmony?.UnpatchSelf());
+            Safely("background work", () => ModWorkScope.Shutdown());
             ResetServerCaches();
             ClientPatchInstalled = false;
             BodyMaintenance.Reset();
@@ -108,6 +115,9 @@ namespace ReboundGuard
             NearbyItemIndex.Reset();
             ParallelConstraintPreparation.Reset();
             ColliderUpdateFix.Reset();
+            LuaEventFastPath.Reset();
+            ActiveBodyIndex.Reset();
+            VoltageFastPath.Reset();
             SubsystemProfiler.Reset();
             Log("unloaded; version=" + ModVersion);
             DiagnosticLog.Stop();
@@ -140,6 +150,7 @@ namespace ReboundGuard
             if (!activeWindow) { windowStart = __state; activeWindow = true; }
             double elapsedMs = (now - __state) * 1000.0 / Stopwatch.Frequency;
             StepHealth.Observe(elapsedMs, __state, now, stepGcStart);
+            MetricsCsv.ObserveStep(elapsedMs);
             steps++;
             simulated += deltaTime;
             workMs += elapsedMs;
@@ -157,6 +168,9 @@ namespace ReboundGuard
             Log(ParallelConstraintPreparation.Report());
             Log(NearbyItemIndex.Report());
             Log(ColliderUpdateFix.Report());
+            Log(LuaEventFastPath.Report());
+            Log(ActiveBodyIndex.Report());
+            Log(VoltageFastPath.Report());
             Log(StepHealth.Report(now));
             ReportClientFrames();
             Log(CrashEvidence.MemoryReport());
@@ -167,6 +181,7 @@ namespace ReboundGuard
             if (Settings.DetailedProfiling) { Log(SubsystemProfiler.WorstStepReport()); Log(SubsystemProfiler.Report()); }
             ReportServer();
             if (DiagnosticLog.Failure != null) DebugConsole.NewMessage("[ReboundGuard] report file error: " + DiagnosticLog.Failure);
+            MetricsCsv.EndWindow(wall, simulated);
             ResetWindow(false);
         }
 
@@ -180,6 +195,7 @@ namespace ReboundGuard
             windowStart = Stopwatch.GetTimestamp();
             activeWindow = !inactive;
             StepHealth.Reset(inactive);
+            if (inactive) MetricsCsv.BeginWindow();
             CorrectionTelemetry.Reset();
             steps = LargeCorrections = AdjustedCorrections = 0;
             simulated = workMs = worstMs = WorstOriginalJump = WorstAdjustedJump = 0;

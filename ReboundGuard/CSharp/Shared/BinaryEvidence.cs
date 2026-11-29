@@ -36,7 +36,8 @@ namespace ReboundGuard
                 AccessTools.Method(typeof(Barotrauma.Items.Components.ItemContainer), "ShouldApplyEffects"),
                 typeof(StatusEffect).GetMethods().FirstOrDefault(m => m.Name == "Apply" && m.GetParameters().Length == 5 &&
                     m.GetParameters()[3].ParameterType == typeof(System.Collections.Generic.IReadOnlyList<ISerializableEntity>)),
-                AccessTools.Method(typeof(Item), "GetTags") }
+                AccessTools.Method(typeof(Item), "GetTags"),
+                AccessTools.Method(typeof(PhysicsBody), "AddOrRemoveToActiveBodyList"), AccessTools.Method(typeof(PhysicsBody), "Remove") }
                 .Concat(typeof(Item).GetMethods().Where(m => m.Name == "HasTag"))
                 .Concat(typeof(StatusEffect).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Where(m => m.Name == "IsValidTarget")))
             {

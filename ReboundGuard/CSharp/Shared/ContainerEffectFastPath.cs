@@ -138,6 +138,7 @@ namespace ReboundGuard
         }
         internal static string Report()
         {
+            MetricsCsv.Record("container_searches_skipped", skipped);
             string report = "container search: " + reason + "; irrelevant_searches_skipped=" + skipped + "; safety_checks=" + safetyChecks;
             skipped = safetyChecks = 0;
             return report;

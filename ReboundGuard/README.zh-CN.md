@@ -1,4 +1,16 @@
-# 深潜稳帧 | Rebound Guard 0.4.1（1.15 适配）
+# 深潜稳帧 | Rebound Guard 0.4.2（1.15 真服实测版）
+
+0.4.2 新增（在原版 1.15.33.2 专用服务端 + LuaCs 1.0.121 + T.S.M MISSIONS 上实测，同种子 A/B）：
+- 实测结果：托管内存分配 -70%，GC 暂停 -61%，最大卡顿尖峰 -41%，原版每局两次的 300~800 ms GC 大停顿减为一次。
+- LuaCs 事件管线快速路径：零分配读锁；没有订阅者时跳过信号、状态效果、Update、缝隙、病症事件的查询；判空改为无锁扫描。有订阅者的 Lua 回调照常触发，已用测试模组逐窗口验证触发次数一致。
+- 活动刚体表 O(1)；`Powered.Voltage` 零分配（结果逐位一致）；混合角色加物品的附近查询走索引；后台任务统一作用域；外部补丁检查按仿真步缓存。
+- 新增 CSV 指标（`ReboundGuardReports/*_metrics.csv`），以及 `ReboundGuardSettings.txt` 开关（`profile=baseline` 可一键对照）。
+- `DetailedProfiling` 改为默认关闭（它本身要吃掉约 6% 的模拟时间）。
+- 所有优化都不改变游戏行为、不降低任何频率。报告见仓库 `docs/ReboundGuard-0.4.2实测报告.md`。
+
+---
+
+# 0.4.1（1.15 适配）
 
 0.4.1 适配 Barotrauma 1.15.30+（官方插件系统）与 LuaCsForBarotrauma 插件版 1.0.121：
 - 修复 0.4.0 在 1.15 上的两处编译错误（`StatusEffect.type` 已改为 `Type`；LuaCs 私有类型 `MethodKey` 不再公开），以及对 LuaCs 插件程序集私有成员的运行时访问授权。未修复时整个模组在 1.15 上不会加载。

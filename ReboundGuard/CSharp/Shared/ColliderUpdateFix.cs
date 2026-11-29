@@ -82,6 +82,7 @@ namespace ReboundGuard
 
         internal static string Report()
         {
+            MetricsCsv.Record("collider_duplicate_updates_skipped", skipped);
             string text = "collider update fix: installed=" + installed + "; duplicate_updates_skipped=" + skipped + "; second_loop_updates=" + updated;
             skipped = updated = 0;
             return text;

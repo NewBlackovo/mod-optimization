@@ -215,7 +215,7 @@ namespace ReboundGuard
                     snapshot[i] = new Snapshot { Item = item, Prefab = item.Prefab, Identifier = item.Prefab.Identifier, PrefabTags = item.Prefab.Tags,
                         Tags = tags, Version = TagsVersion(tags), Count = tags.Count };
                 }
-                initialBuild = Task.Run(() => BuildSnapshot(snapshot, version));
+                initialBuild = ModWorkScope.Run(token => BuildSnapshot(snapshot, version, token));
                 backgroundBuilds++; reason = "building in background; native queries active";
                 return false;
             }
@@ -239,12 +239,13 @@ namespace ReboundGuard
             }
             return valid;
         }
-        private static InitialState BuildSnapshot(Snapshot[] snapshot, int version)
+        private static InitialState BuildSnapshot(Snapshot[] snapshot, int version, System.Threading.CancellationToken token)
         {
             var state = new InitialState { Version = version };
             var keys = new HashSet<Identifier>();
             for (int i = 0; i < snapshot.Length; i++)
             {
+                if ((i & 255) == 0) token.ThrowIfCancellationRequested();
                 Snapshot source = snapshot[i];
                 var node = new Node { Item = source.Item, Prefab = source.Prefab, PrefabTags = source.PrefabTags, Tags = source.Tags,
                     TagsVersion = source.Version, TagsCount = source.Count, Order = i };
@@ -555,16 +556,19 @@ namespace ReboundGuard
         private static readonly AccessTools.FieldRef<StatusEffect, bool> OnlySameHull =
             AccessTools.Field(typeof(StatusEffect), "OnlySameHull")?.FieldType == typeof(bool)
                 ? AccessTools.FieldRefAccess<StatusEffect, bool>("OnlySameHull") : null;
-        private static long sameHullQueries;
+        private static long sameHullQueries, mixedQueries;
         private static readonly Identifier PoweredTag = "powered".ToIdentifier(), JunctionTag = "junctionbox".ToIdentifier(), RelayTag = "relaycomponent".ToIdentifier();
         public static bool BeforeQuery(StatusEffect __instance, Vector2 worldPosition, List<ISerializableEntity> targets)
         {
             // Keep the original method body intact for all fallback paths.
-            // Mixed character/item and powered-list queries also stay native.
+            // Powered-list queries stay native. Mixed character/item queries replicate the
+            // native character loop (it runs first, so target order is unchanged) and index
+            // only the item part.
             if (!safeInSimulation || !Settings.UseNearbyItemIndex) return true;
             calls++;
             if (!__instance.HasTargetType(StatusEffect.TargetType.NearbyItems) || __instance.Range <= 0f) return true;
-            if (__instance.HasTargetType(StatusEffect.TargetType.NearbyCharacters)) { mixedFallbacks++; return true; }
+            bool mixed = __instance.HasTargetType(StatusEffect.TargetType.NearbyCharacters);
+            if (mixed && !Settings.IndexMixedNearbyQueries) { mixedFallbacks++; return true; }
             // Native: thisHull = Hull.FindHull(worldPosition) once, then item.CurrentHull == thisHull.
             bool sameHull = OnlySameHull != null && OnlySameHull(__instance);
             var ids = __instance.TargetIdentifiers;
@@ -573,6 +577,17 @@ namespace ReboundGuard
             if (ReferenceEquals(candidates, Item.ItemList)) return true;
             Hull thisHull = sameHull ? Hull.FindHull(worldPosition) : null;
             if (sameHull) sameHullQueries++;
+            if (mixed)
+            {
+                mixedQueries++;
+                // Native: c.Enabled && !c.Removed && CheckDistance(c) && IsValidTarget(c) && same hull.
+                foreach (Character character in Character.CharacterList)
+                {
+                    if (character.Enabled && !character.Removed && WithinRange(__instance, character.WorldPosition, worldPosition) &&
+                        __instance.IsValidTarget(character) && (!sameHull || character.CurrentHull == thisHull))
+                        targets.Add(character);
+                }
+            }
             foreach (Item item in candidates)
             {
                 if (!item.Removed && WithinRange(__instance, item, worldPosition) && __instance.IsValidTarget(item) &&
@@ -580,6 +595,14 @@ namespace ReboundGuard
                     targets.AddRange(item.AllPropertyObjects);
             }
             return false;
+        }
+        private static bool WithinRange(StatusEffect effect, Vector2 entity, Vector2 position)
+        {
+            float x = Math.Abs(entity.X - position.X);
+            if (x > effect.Range) return false;
+            float y = Math.Abs(entity.Y - position.Y);
+            if (y > effect.Range) return false;
+            return x * x + y * y < effect.Range * effect.Range;
         }
         private static bool WithinRange(StatusEffect effect, Item item, Vector2 position)
         {
@@ -591,12 +614,13 @@ namespace ReboundGuard
         }
         internal static string Report()
         {
+            MetricsCsv.Record("nearby_queries", queries); MetricsCsv.Record("nearby_avoided_item_visits", avoidedCandidates); MetricsCsv.Record("nearby_candidates", scannedCandidates);
             string text = "nearby item index: " + reason + "; installed=" + installed + "; enabled=" + Settings.UseNearbyItemIndex + "; queries=" + queries + "; candidates=" + scannedCandidates +
                 "; avoided_item_visits=" + avoidedCandidates + "; rebuilds=" + rebuilds + "; tag_updates=" + tagUpdates;
             text += "; parallel_tag_audits=" + parallelAudits + "; background_builds=" + backgroundBuilds + "; dense_fallbacks=" + denseFallbacks + "; spatial_fallbacks=" + spatialFallbacks;
             text += "; candidate_rebuilds=" + candidateRebuilds + "; candidate_reuses=" + candidateReuses;
             text += "; tail_appends=" + tailAppends + "; merge_removals=" + middleRemovals + "; stale_builds_adopted=" + staleBuildsAdopted + "; unchanged_sequences=" + unchangedSequences + "; prefix_items_checked=" + prefixItemsChecked;
-            text += "; same_hull_queries=" + sameHullQueries; sameHullQueries = 0;
+            text += "; same_hull_queries=" + sameHullQueries + "; mixed_queries=" + mixedQueries; sameHullQueries = mixedQueries = 0;
             text += "; observed_calls=" + calls + "; mixed_fallbacks=" + mixedFallbacks + "; powered_fallbacks=" + poweredFallbacks + "; identifier_fallbacks=" + identifierFallbacks + "; small_fallbacks=" + smallFallbacks + "; max_items=" + maximumItems + "; safety_checks=" + safetyChecks;
             calls = mixedFallbacks = poweredFallbacks = identifierFallbacks = smallFallbacks = safetyChecks = 0; maximumItems = 0;
             tailAppends = middleRemovals = unchangedSequences = prefixItemsChecked = staleBuildsAdopted = 0;
