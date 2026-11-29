@@ -49,7 +49,15 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (typeof(PhysicsBody).Assembly.GetName().Version != new Version(1, 13, 4, 0)) { return; }
+            if (typeof(PhysicsBody).Assembly.GetName().Version != GameVersions.Legacy)
+            {
+                // 1.15 iterates PhysicsBody.ActiveBodyList (enabled, non-static bodies only)
+                // instead of filtering PhysicsBody.List, which removes most of the work
+                // this path parallelized. Not ported.
+                safetyReason = "retired: vanilla " + GameVersions.Current + " iterates ActiveBodyList";
+                Plugin.Log("body maintenance: " + safetyReason);
+                return;
+            }
             target = AccessTools.Method(typeof(GameScreen), "Update", new[] { typeof(double) });
             if (!SupportedCodeMatches())
             {

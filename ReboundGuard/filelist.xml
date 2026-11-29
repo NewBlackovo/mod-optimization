@@ -1,2 +1,4 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="Rebound Guard 0.4.0 (Local Label Fix)" modversion="0.4.0" corepackage="False" gameversion="1.13.4.0" expectedhash="A949D067539CB4BE8950903A587292A0" />
+<contentpackage name="Rebound Guard 0.4.2" modversion="0.4.2" corepackage="False" gameversion="1.15.33.2">
+  <Dependency identifier="luacs" names="LuaCsForBarotrauma" ids="2559634234" SteamAppIds="" isoptional="False" order="Below" />
+</contentpackage>

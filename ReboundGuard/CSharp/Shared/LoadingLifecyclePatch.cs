@@ -17,17 +17,15 @@ namespace ReboundGuard
             Type iterator = getter?.GetCustomAttribute<IteratorStateMachineAttribute>()?.StateMachineType;
             MethodInfo move = iterator == null ? null : AccessTools.Method(iterator, "MoveNext");
             if (getter == null || move == null) return;
-            string getterHash = Hash(getter), moveHash = Hash(move);
-            bool known = (getterHash == "1E32B9D8EAFC563B3CFC28B66492E50EFF2C85B1E38CFBAFBA00365958933095" &&
-                          moveHash == "56513853E098403628ACF56B223D7D60F6AA166713D866D2EDD470AA2098CC5A") ||
-                         (getterHash == "7F911CC19640736421A1C8AB1E2ACC93C73EE536497CC475489C81D07648DB50" &&
-                          moveHash == "3C9BF56EFDC0505877864F43E3D31955DE3AF886E5A40B882847C55B0F472D6F");
             MethodInfo dispose = AccessTools.Method(iterator, "System.IDisposable.Dispose");
+            // The LuaCs 1.15 plugin keeps this getter's source unchanged, including the
+            // missing try/finally around AreOperationRunning, so the fix still applies.
+            bool known = false;
             if (dispose != null)
             {
-                string disposeHash = Hash(dispose);
-                known &= disposeHash == "FB38E821D118062141EBF7B486D125A1499972F4196FBBEF7276987032236EF6" ||
-                    disposeHash == "CEF37D46058E50D6A2B248D1794E3C56CC35F1328A902C90F2BA50A03EFCF8B8";
+                string getterHash = Hash(getter), moveHash = Hash(move), disposeHash = Hash(dispose);
+                foreach (var audited in Fingerprints.ReferenceIterator)
+                    known |= audited.Getter == getterHash && audited.Move == moveHash && audited.Dispose == disposeHash;
             }
             ownerField = AccessTools.Field(iterator, "<>4__this");
             stateField = AccessTools.Field(iterator, "<>1__state");

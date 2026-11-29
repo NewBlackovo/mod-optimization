@@ -1,0 +1,13 @@
+# mod-optimization
+
+潜渊症（Barotrauma）及其 LuaCs 和 C# 插件环境的服务端、客户端运行优化。
+
+| 目录 | 内容 |
+| --- | --- |
+| `ReboundGuard/` | 深潜稳帧 Rebound Guard 模组（工坊 3822960332）。第一次提交是工坊 0.4.0 的原样快照，之后是 1.15 适配版 0.4.1 和真服实测版 0.4.2 |
+| `docs/ReboundGuard-1.15适配分析.md` | 各优化点的原理、预期收益，1.15 适配改动和验证记录 |
+| `docs/ReboundGuard-0.4.2实测报告.md` | 真服 A/B 实测、LuaCs 事件管线热点，以及七项建议的落实情况（原始数据在 `docs/bench-data/`） |
+| `docs/ProjectEP分析.md` | 同类模组 ProjectEP 的做法、可以借鉴的地方和要避开的缺点 |
+| `tools/` | 适配检查（IL 指纹、按 LuaCs 方式编译、冒烟测试、索引对拍）；`tools/bench/` 是真服 A/B 测试、汇总和封面生成 |
+
+目标环境：Barotrauma 1.15.33.2 + LuaCsForBarotrauma 1.0.121（插件版）。

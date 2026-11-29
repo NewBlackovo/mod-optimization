@@ -8,6 +8,10 @@ using HarmonyLib;
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("Barotrauma")]
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("BarotraumaCore")]
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("DedicatedServer")]
+// Since 1.15 LuaCs is a separate plugin assembly. The Lua bridge and the loader
+// lifetime fix read its private members, which needs a runtime access grant too.
+[assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("LuaCsForBarotraumaPluginClient")]
+[assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("LuaCsForBarotraumaPluginServer")]
 
 namespace System.Runtime.CompilerServices
 {
@@ -23,9 +27,9 @@ namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v040";
-        internal const string ModVersion = "0.4.0";
-        internal const string BuildLabel = "performance-maintenance-20261019";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v042";
+        internal const string ModVersion = "0.4.2";
+        internal const string BuildLabel = "v115-measured-20261129";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -42,6 +46,8 @@ namespace ReboundGuard
             try
             {
                 DiagnosticLog.Start();
+                SettingsOverrides.Load();
+                MetricsCsv.Start();
                 CrashEvidence.Start();
                 NativeModHotPaths.Start();
                 ResetServerCaches();
@@ -63,9 +69,15 @@ namespace ReboundGuard
                 ContainerEffectFastPath.Install(harmony);
                 ParallelConstraintPreparation.Install(harmony);
                 NearbyItemIndex.Install(harmony);
+                ColliderUpdateFix.Install(harmony);
+                LuaEventFastPath.Install(harmony);
+                ActiveBodyIndex.Install(harmony);
+                VoltageFastPath.Install(harmony);
                 ConstraintSolverResearch.Install(harmony);
                 if (Settings.DetailedProfiling) { SubsystemProfiler.Install(harmony); }
-                Log("loaded; version=" + ModVersion + "; build=" + BuildLabel + "; simulation monitor=" + Settings.Diagnostics +
+                Log("loaded; version=" + ModVersion + "; build=" + BuildLabel + "; game=" + GameVersions.Current + "; role=" + GameVersions.Role +
+                    "; profile=" + SettingsOverrides.Profile + " (" + SettingsOverrides.Source + "); metrics_csv=" + MetricsCsv.CurrentPath +
+                    "; simulation monitor=" + Settings.Diagnostics +
                     "; client correction patch=" + ClientPatchInstalled +
                     "; experimental correction=" + Settings.ApplyExperimentalCorrection +
                     "; diagnostic_file=" + DiagnosticLog.CurrentPath + "; diagnostic_error=" + DiagnosticLog.Failure);
@@ -75,7 +87,7 @@ namespace ReboundGuard
                 harmony.UnpatchSelf();
                 ClientPatchInstalled = false;
                 Log("initialization failed; patches removed: " + exception.Message);
-                BodyMaintenance.Reset(); ContainerEffectFastPath.Reset(); NearbyItemIndex.Reset(); ParallelConstraintPreparation.Reset();
+                BodyMaintenance.Reset(); ContainerEffectFastPath.Reset(); NearbyItemIndex.Reset(); ParallelConstraintPreparation.Reset(); ColliderUpdateFix.Reset();
                 ResetServerCaches();
                 SubsystemProfiler.Reset();
                 NativeModHotPaths.Stop(true); CrashEvidence.Stop();
@@ -90,15 +102,22 @@ namespace ReboundGuard
         public void OnLoadCompleted() { BodyMaintenance.RefreshSafety(); }
         public void Dispose()
         {
-            NativeModHotPaths.Stop(true);
-            LuaBridgeOptimizer.Stop();
-            harmony?.UnpatchSelf();
+            // Each step is independent: a failure in one must not leave our Harmony
+            // patches installed in a process that is unloading this assembly.
+            Safely("native hot paths", () => NativeModHotPaths.Stop(true));
+            Safely("Lua bridge", LuaBridgeOptimizer.Stop);
+            Safely("harmony", () => harmony?.UnpatchSelf());
+            Safely("background work", () => ModWorkScope.Shutdown());
             ResetServerCaches();
             ClientPatchInstalled = false;
             BodyMaintenance.Reset();
             ContainerEffectFastPath.Reset();
             NearbyItemIndex.Reset();
             ParallelConstraintPreparation.Reset();
+            ColliderUpdateFix.Reset();
+            LuaEventFastPath.Reset();
+            ActiveBodyIndex.Reset();
+            VoltageFastPath.Reset();
             SubsystemProfiler.Reset();
             Log("unloaded; version=" + ModVersion);
             DiagnosticLog.Stop();
@@ -131,6 +150,7 @@ namespace ReboundGuard
             if (!activeWindow) { windowStart = __state; activeWindow = true; }
             double elapsedMs = (now - __state) * 1000.0 / Stopwatch.Frequency;
             StepHealth.Observe(elapsedMs, __state, now, stepGcStart);
+            MetricsCsv.ObserveStep(elapsedMs);
             steps++;
             simulated += deltaTime;
             workMs += elapsedMs;
@@ -147,6 +167,10 @@ namespace ReboundGuard
             Log(ContainerEffectFastPath.Report());
             Log(ParallelConstraintPreparation.Report());
             Log(NearbyItemIndex.Report());
+            Log(ColliderUpdateFix.Report());
+            Log(LuaEventFastPath.Report());
+            Log(ActiveBodyIndex.Report());
+            Log(VoltageFastPath.Report());
             Log(StepHealth.Report(now));
             ReportClientFrames();
             Log(CrashEvidence.MemoryReport());
@@ -157,6 +181,7 @@ namespace ReboundGuard
             if (Settings.DetailedProfiling) { Log(SubsystemProfiler.WorstStepReport()); Log(SubsystemProfiler.Report()); }
             ReportServer();
             if (DiagnosticLog.Failure != null) DebugConsole.NewMessage("[ReboundGuard] report file error: " + DiagnosticLog.Failure);
+            MetricsCsv.EndWindow(wall, simulated);
             ResetWindow(false);
         }
 
@@ -170,9 +195,24 @@ namespace ReboundGuard
             windowStart = Stopwatch.GetTimestamp();
             activeWindow = !inactive;
             StepHealth.Reset(inactive);
+            if (inactive) MetricsCsv.BeginWindow();
             CorrectionTelemetry.Reset();
             steps = LargeCorrections = AdjustedCorrections = 0;
             simulated = workMs = worstMs = WorstOriginalJump = WorstAdjustedJump = 0;
+        }
+
+        internal static void Safely(string step, Action action)
+        {
+            try { action(); }
+            catch (Exception error) { Log("dispose step failed (" + step + "): " + error.GetType().Name + ": " + error.Message); }
+        }
+
+        // For features enabled on a new game build: an unknown IL shape disables only
+        // that feature instead of unwinding every other patch in Initialize.
+        internal static bool TryInstall(string feature, Action install)
+        {
+            try { install(); return true; }
+            catch (Exception error) { Log(feature + " not installed: " + error.GetType().Name + ": " + error.Message); return false; }
         }
 
         internal static void Log(string message)

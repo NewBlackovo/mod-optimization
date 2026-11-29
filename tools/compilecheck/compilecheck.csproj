@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><LuaCsDir Condition="'$(LuaCsDir)'==''">../../.ref/LuaCs/Windows/Server</LuaCsDir><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeAnalysis"><HintPath>$(LuaCsDir)/Microsoft.CodeAnalysis.dll</HintPath></Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp"><HintPath>$(LuaCsDir)/Microsoft.CodeAnalysis.CSharp.dll</HintPath></Reference>
+    <Reference Include="Basic.Reference.Assemblies.Net80"><HintPath>$(LuaCsDir)/Basic.Reference.Assemblies.Net80.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

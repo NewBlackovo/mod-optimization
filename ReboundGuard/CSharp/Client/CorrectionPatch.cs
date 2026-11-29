@@ -16,15 +16,18 @@ namespace ReboundGuard
         {
             ClientFrameProfiler.Install(patcher);
             ExitLifetimePatch.Install(patcher);
-            Version version = typeof(Ragdoll).Assembly.GetName().Version;
-            if (version != new Version(1, 13, 4, 0))
+            Version version = GameVersions.Current;
+            if (!GameVersions.AllowsShapeValidatedPatches(version))
             {
-                Log("correction disabled: supported assembly version is 1.13.4.0; found " + version);
+                Log("correction disabled: supported game versions are 1.13.4.0 and 1.15.30+; found " + version);
                 return;
             }
-            patcher.Patch(AccessTools.Method(typeof(Ragdoll), "UpdateNetPlayerPositionProjSpecific"),
-                transpiler: new HarmonyMethod(typeof(Plugin), nameof(TranspileCorrection)));
-            ClientPatchInstalled = true;
+            // The transpiler rejects any IL other than the single audited >0.5 branch.
+            // 1.15 keeps that branch unchanged (it only adds a server IgnorePlatforms
+            // sync before the error measurement).
+            ClientPatchInstalled = TryInstall("client correction telemetry", () =>
+                patcher.Patch(AccessTools.Method(typeof(Ragdoll), "UpdateNetPlayerPositionProjSpecific"),
+                    transpiler: new HarmonyMethod(typeof(Plugin), nameof(TranspileCorrection))));
         }
 
         // Patch exactly the >0.5 correction branch. Other SetPosition calls are untouched.

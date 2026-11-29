@@ -13,8 +13,8 @@ namespace ReboundGuard
     {
         static partial void InstallServerPatch(Harmony patcher)
         {
-            NetworkQueuePatch.Install(patcher);
-            InputBacklogMonitor.Install(patcher);
+            TryInstall("server position queue index", () => NetworkQueuePatch.Install(patcher));
+            TryInstall("server input backlog monitor", () => InputBacklogMonitor.Install(patcher));
             if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)}));
         }
         static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); }
@@ -30,7 +30,7 @@ namespace ReboundGuard
         internal static void Install(Harmony harmony)
         {
             indexes = null;
-            if (!Settings.OptimizePositionQueue || typeof(GameServer).Assembly.GetName().Version != new Version(1,13,4,0)) { return; }
+            if (!Settings.OptimizePositionQueue || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) { return; }
             harmony.Patch(AccessTools.Method(typeof(GameServer), "ClientWriteIngame"),
                 transpiler: new HarmonyMethod(typeof(NetworkQueuePatch), nameof(Transpiler)),
                 finalizer: new HarmonyMethod(typeof(NetworkQueuePatch), nameof(Finish)));
@@ -72,6 +72,7 @@ namespace ReboundGuard
         internal static void Reset() { indexes?.Clear(); indexes = null; lookups = 0; maxPending = 0; }
         internal static string Report()
         {
+            MetricsCsv.Record("position_queue_checks", lookups); MetricsCsv.Record("position_queue_max_pending", maxPending);
             string result = "server position queue: membership_checks="+lookups+"; max_pending="+maxPending;
             lookups=0; maxPending=0;
             return result;

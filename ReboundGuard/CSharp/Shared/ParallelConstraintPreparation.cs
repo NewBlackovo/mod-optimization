@@ -35,6 +35,9 @@ namespace ReboundGuard
         private static long observedCalls, belowThreshold, cpuFallbacks, conflictFallbacks;
         private static int maximumContacts;
         private static bool installed;
+        [ThreadStatic] private static bool stepChecked, stepSafe;
+        private static long safetyChecks;
+        private static void BeginStep() { stepChecked = false; }
         private static string lastConflict = "none";
         public static long ParallelCalls => parallelCalls;
 
@@ -44,11 +47,9 @@ namespace ReboundGuard
                 "BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D") return false;
             using (var file = File.OpenRead(typeof(ContactSolver).Assembly.Location))
             {
-                string hash = Convert.ToHexString(SHA256.HashData(file));
                 // All 1,973 resolved method bodies match the audited Farseer
-                // binary in the installed LuaCs server package.
-                return hash == "20851BA49BADF3F9037D887654C3F45018885268D76A0FB7D1099CB059610B44" ||
-                    hash == "BD4AADF7604F993700953203571585EDE3E2ACAC01EA9900CD236AA6AF9F9E11";
+                // binary in the installed LuaCs server package; see Fingerprints.
+                return Fingerprints.Contains(Fingerprints.FarseerBinary, Convert.ToHexString(SHA256.HashData(file)));
             }
         }
         internal static void Bind()
@@ -66,6 +67,8 @@ namespace ReboundGuard
             if (!Settings.ParallelConstraintPreparation || !SupportedCodeMatches()) return;
             Bind();
             harmony.Patch(Original, prefix: new HarmonyMethod(typeof(ParallelConstraintPreparation), nameof(Before)));
+            harmony.Patch(AccessTools.Method(typeof(Barotrauma.GameScreen), "Update", new[] { typeof(double) }),
+                prefix: new HarmonyMethod(typeof(ParallelConstraintPreparation), nameof(BeginStep)));
             installed = true;
             Plugin.Log("native constraint preparation parallel path installed");
         }
@@ -77,11 +80,16 @@ namespace ReboundGuard
             if (solver._count < Settings.MinimumContactsForParallelPreparation) { belowThreshold++; return false; }
             if (Environment.ProcessorCount < 4 || Settings.MaximumWorkers < 2) { cpuFallbacks++; return false; }
             Bind();
-            foreach (MethodBase method in protectedMethods)
+            // Checked once per simulation step, not once per island: GetPatchInfo allocates.
+            if (!stepChecked)
             {
-                if (PatchSafety.HasForeignPatch(method))
-                { conflictFallbacks++; lastConflict = method.DeclaringType.Name + "." + method.Name; return false; }
+                stepChecked = true; stepSafe = true; safetyChecks++;
+                foreach (MethodBase method in protectedMethods)
+                {
+                    if (PatchSafety.HasForeignPatch(method)) { stepSafe = false; lastConflict = method.DeclaringType.Name + "." + method.Name; break; }
+                }
             }
+            if (!stepSafe) { conflictFallbacks++; return false; }
             Work work = Workspaces.GetValue(solver, key => new Work(key));
             work.Count = solver._count;
             work.Workers = Math.Min(Settings.MaximumWorkers, Math.Max(1, Environment.ProcessorCount / 2));
@@ -94,13 +102,14 @@ namespace ReboundGuard
         }
         internal static string Report()
         {
+            MetricsCsv.Record("constraint_parallel_calls", parallelCalls); MetricsCsv.Record("constraint_max_contacts_per_island", maximumContacts);
             string text = "constraint preparation: parallel_calls=" + parallelCalls + "; contacts=" + constraintsProcessed +
                 "; parallel_wall_ms=" + (elapsedTicks * 1000.0 / Stopwatch.Frequency).ToString("F3", System.Globalization.CultureInfo.InvariantCulture) +
                 "; installed=" + installed + "; enabled=" + Settings.ParallelConstraintPreparation + "; observed_islands=" + observedCalls + "; max_contacts_per_island=" + maximumContacts +
-                "; threshold=" + Settings.MinimumContactsForParallelPreparation + "; below_threshold=" + belowThreshold + "; cpu_fallbacks=" + cpuFallbacks + "; conflict_fallbacks=" + conflictFallbacks + "; last_conflict=" + lastConflict;
+                "; threshold=" + Settings.MinimumContactsForParallelPreparation + "; below_threshold=" + belowThreshold + "; cpu_fallbacks=" + cpuFallbacks + "; conflict_fallbacks=" + conflictFallbacks + "; safety_checks=" + safetyChecks + "; last_conflict=" + lastConflict;
             ResetCounters(); return text;
         }
-        private static void ResetCounters() { parallelCalls = constraintsProcessed = elapsedTicks = observedCalls = belowThreshold = cpuFallbacks = conflictFallbacks = 0; maximumContacts = 0; lastConflict = "none"; }
+        private static void ResetCounters() { parallelCalls = constraintsProcessed = elapsedTicks = observedCalls = belowThreshold = cpuFallbacks = conflictFallbacks = safetyChecks = 0; maximumContacts = 0; lastConflict = "none"; }
         internal static void Reset() { installed = false; ResetCounters(); }
     }
 }
