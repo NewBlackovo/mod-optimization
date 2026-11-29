@@ -67,6 +67,7 @@ namespace ReboundGuard
                 ContainerEffectFastPath.Install(harmony);
                 ParallelConstraintPreparation.Install(harmony);
                 NearbyItemIndex.Install(harmony);
+                ColliderUpdateFix.Install(harmony);
                 ConstraintSolverResearch.Install(harmony);
                 if (Settings.DetailedProfiling) { SubsystemProfiler.Install(harmony); }
                 Log("loaded; version=" + ModVersion + "; build=" + BuildLabel + "; game=" + GameVersions.Current + "; role=" + GameVersions.Role +
@@ -80,7 +81,7 @@ namespace ReboundGuard
                 harmony.UnpatchSelf();
                 ClientPatchInstalled = false;
                 Log("initialization failed; patches removed: " + exception.Message);
-                BodyMaintenance.Reset(); ContainerEffectFastPath.Reset(); NearbyItemIndex.Reset(); ParallelConstraintPreparation.Reset();
+                BodyMaintenance.Reset(); ContainerEffectFastPath.Reset(); NearbyItemIndex.Reset(); ParallelConstraintPreparation.Reset(); ColliderUpdateFix.Reset();
                 ResetServerCaches();
                 SubsystemProfiler.Reset();
                 NativeModHotPaths.Stop(true); CrashEvidence.Stop();
@@ -106,6 +107,7 @@ namespace ReboundGuard
             ContainerEffectFastPath.Reset();
             NearbyItemIndex.Reset();
             ParallelConstraintPreparation.Reset();
+            ColliderUpdateFix.Reset();
             SubsystemProfiler.Reset();
             Log("unloaded; version=" + ModVersion);
             DiagnosticLog.Stop();
@@ -154,6 +156,7 @@ namespace ReboundGuard
             Log(ContainerEffectFastPath.Report());
             Log(ParallelConstraintPreparation.Report());
             Log(NearbyItemIndex.Report());
+            Log(ColliderUpdateFix.Report());
             Log(StepHealth.Report(now));
             ReportClientFrames();
             Log(CrashEvidence.MemoryReport());

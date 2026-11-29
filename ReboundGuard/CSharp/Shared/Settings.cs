@@ -24,6 +24,9 @@ namespace ReboundGuard
         public static bool OptimizeLuaBridge = true;
         public static bool RecycleLuaPatchModules = true;
         public static bool FixReferenceEnumerationLifetime = true;
+        // 1.15+: GameScreen.Update updates enabled character colliders twice per tick
+        // (ActiveBodyList loop + character loop), squaring the network smoothing factor.
+        public static bool FixDoubleColliderUpdate = true;
         // Research path: preserves per-body constraint order, but is NOT enabled
         // until realistic scene profiling establishes an end-to-end benefit.
         public static bool ParallelConstraintSolver = false;

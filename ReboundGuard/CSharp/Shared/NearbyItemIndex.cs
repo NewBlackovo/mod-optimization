@@ -81,9 +81,12 @@ namespace ReboundGuard
         private static readonly MethodInfo Original = AccessTools.Method(typeof(StatusEffect), "AddNearbyTargets");
         private static MethodBase[] protectedMethods;
         private static int listVersion = -1;
+        // Node.Order must increase along Item.ItemList. Middle removals leave gaps, so new
+        // tail items take the next counter value instead of their list index.
+        private static int nextOrder;
         private static long generation, structureGeneration, queries, scannedCandidates, avoidedCandidates, rebuilds, tagUpdates, denseFallbacks, spatialFallbacks;
         private static long candidateRebuilds, candidateReuses;
-        private static long tailAppends, tailRemovals, unchangedSequences, prefixItemsChecked;
+        private static long tailAppends, middleRemovals, unchangedSequences, prefixItemsChecked, staleBuildsAdopted;
         private static bool installed, valid;
         [ThreadStatic] private static bool safeInSimulation;
         [ThreadStatic] private static bool safetyChecked, safetyAllowed;
@@ -93,6 +96,7 @@ namespace ReboundGuard
 
         internal static bool SupportedCodeMatches()
         {
+            if (GameVersions.IsPluginEra(GameVersions.Current)) return PluginEraCodeMatches();
             string hash = Convert.ToHexString(SHA256.HashData(Original.GetMethodBody().GetILAsByteArray()));
             bool client = typeof(Item).Assembly.GetName().Name == "Barotrauma";
             if (hash != (client ? "C7F651072A0B00DB2D42B638842A09AEEC9808C6E0D5308A38AC19AEE3D1BD49" : "3069C7E8AB4EE2CC5C13E7C2AD88A4FFB06D224D7E0A001900977EF0746DE18E")) return false;
@@ -106,13 +110,31 @@ namespace ReboundGuard
                     assembly == (client ? "CC1CF44F23F82062AFC802E7CB1BFC713EFBC3DB5705F7EF4D4F69DE6B4ED19A" : "E692D2E26A3013B2CE0FAFCF28284A493E9334451E5320194C54370B72E3388E");
             }
         }
+        // 1.15 audit (source compared with 1.13): HasTag still matches item tags OR prefab
+        // tags; IsValidTarget(Item) still accepts identifier/tag/"item"; every item tag
+        // mutation (Tags setter, AddTag, RemoveTag, ReplaceTag, constructor) goes through
+        // the private "tags" HashSet that RefreshTags audits per query; Item.Prefab is
+        // readonly and ItemPrefab.Tags is immutable. AddNearbyTargets only gained the
+        // OnlySameHull filter, replicated in BeforeQuery. Instead of a whole-assembly hash,
+        // the methods that define matching semantics must carry audited fingerprints.
+        private static bool PluginEraCodeMatches()
+        {
+            var methods = new List<MethodBase> { Original, AccessTools.Method(typeof(Item), "GetTags") };
+            methods.AddRange(typeof(Item).GetMethods().Where(m => m.Name == "HasTag"));
+            methods.AddRange(typeof(StatusEffect).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Where(m => m.Name == "IsValidTarget"));
+            if (methods.Count != 8 || OnlySameHull == null) return false;
+            foreach (MethodBase method in methods)
+                if (!Fingerprints.Matches(method, Fingerprints.NearbyIndexSemantics)) return false;
+            return true;
+        }
+
         internal static void Install(Harmony harmony)
         {
             if (!Settings.UseNearbyItemIndex) { reason = "disabled by setting"; return; }
             if (!SupportedCodeMatches())
             {
-                // 1.15: AddNearbyTargets and many tag mutation paths changed (item
-                // extensions, overrides); the whole-assembly audit has not been redone.
+                // Unknown build or semantics methods (e.g. 1.15 client fingerprints not yet
+                // audited): keep the native scan. The startup evidence lists the hashes.
                 reason = "not installed: unsupported binary"; Plugin.Log("nearby item index not installed: unaudited " + GameVersions.Role + " binary " + GameVersions.Current);
                 return;
             }
@@ -202,11 +224,19 @@ namespace ReboundGuard
             try { built = initialBuild.GetAwaiter().GetResult(); }
             catch (Exception exception) { initialBuild = null; listVersion = Version(items); valid = false; reason = "original fallback: background build " + exception.GetType().Name; return false; }
             initialBuild = null;
-            if (built.Version != Version(items)) { reason = "discarded stale build; native queries active"; return false; }
             foreach (var entry in Candidates) { entry.Value.Items.Clear(); entry.Value.Generation = -1; }
-            Nodes = built.Nodes; Buckets = built.Buckets; OrderedNodes = built.Ordered;
+            Nodes = built.Nodes; Buckets = built.Buckets; OrderedNodes = built.Ordered; nextOrder = built.Ordered.Count;
             valid = built.Valid; listVersion = built.Version; generation++; structureGeneration++; rebuilds++;
             reason = valid ? "eligible" : "original fallback: duplicate initial item";
+            if (valid && built.Version != Version(items))
+            {
+                // 0.4.0 discarded a snapshot whenever ItemList changed during the build, so in
+                // busy rounds (projectiles spawning/despawning every few ticks) the index could
+                // never activate. Adopt it and catch up: the merge path handles the usual
+                // removals + tail appends; anything else falls back to one full Rebuild.
+                staleBuildsAdopted++;
+                Rebuild(items);
+            }
             return valid;
         }
         private static InitialState BuildSnapshot(Snapshot[] snapshot, int version)
@@ -242,7 +272,7 @@ namespace ReboundGuard
         }
         private static void Rebuild(List<Item> items)
         {
-            if (Settings.IncrementalNearbyListMaintenance && TryTailUpdate(items)) return;
+            if (Settings.IncrementalNearbyListMaintenance && TryMergeUpdate(items)) return;
             valid = true; NextNodes.Clear();
             long seen = ++rebuildGeneration;
             bool sort = false, sawNew = false;
@@ -284,87 +314,104 @@ namespace ReboundGuard
                 }
                 if (sort) foreach (var bucket in Buckets.Values) bucket.Items.Sort((left, right) => Nodes[left].Order.CompareTo(Nodes[right].Order));
                 OrderedNodes.Clear(); OrderedNodes.AddRange(NextNodes);
+                nextOrder = items.Count;
             }
             else { Nodes.Clear(); OrderedNodes.Clear(); Buckets.Clear(); }
             NextNodes.Clear();
             listVersion = Version(items); generation++; structureGeneration++; rebuilds++;
             reason = valid ? "eligible" : "original fallback: unsupported item/prefab or duplicate entry";
         }
-        private static bool TryTailUpdate(List<Item> items)
+        private static readonly List<Node> RemovedNodes = new List<Node>();
+        private const int MaximumMergeChanges = 512;
+        // Item.ItemList only grows at the tail (Item constructor) and shrinks anywhere
+        // (Item.Remove), e.g. a projectile despawning mid-list. Walk old and new lists in
+        // step with reference comparisons only; accept removals anywhere plus appends at
+        // the tail. Any reordering, middle insertion or duplicate falls back to Rebuild.
+        private static bool TryMergeUpdate(List<Item> items)
         {
-            // Count/version alone cannot prove append/removal: AddRange, Clear,
-            // indexer writes and reordering can produce misleading deltas. Audit
-            // every shared reference before choosing this path.
-            if (!valid || Nodes.Count != OrderedNodes.Count || Math.Abs((long)items.Count - OrderedNodes.Count) > 64) return false;
-            int oldCount = OrderedNodes.Count, shared = Math.Min(oldCount, items.Count);
-            for (int i = 0; i < shared; i++)
-            {
-                if (!ReferenceEquals(items[i], OrderedNodes[i].Item)) { prefixItemsChecked += i + 1; return false; }
-            }
-            prefixItemsChecked += shared;
-            if (items.Count == oldCount)
-            {
-                listVersion = Version(items); unchangedSequences++;
-                return true; // Actual tag state is still audited after this call.
-            }
-            NextNodes.Clear(); ScratchItems.Clear();
+            if (!valid || Nodes.Count != OrderedNodes.Count) return false;
+            int oldCount = OrderedNodes.Count, i = 0, j = 0, appendStart = items.Count;
+            RemovedNodes.Clear(); NextNodes.Clear(); ScratchItems.Clear();
             try
             {
-                if (items.Count > oldCount)
+                while (j < items.Count)
                 {
-                    // Validate/stage the entire new tail before changing live
-                    // index state. Reject duplicates against both old and new items.
-                    for (int i = oldCount; i < items.Count; i++)
-                    {
-                        Item item = items[i];
-                        if (item == null || Nodes.ContainsKey(item) || !ScratchItems.Add(item) || !CollectKeys(item)) return false;
-                        NextNodes.Add(new Node { Item = item, Prefab = item.Prefab, PrefabTags = item.Prefab.Tags,
-                            Keys = ScratchKeys.ToArray(), Tags = Tags(item), TagsVersion = TagsVersion(Tags(item)),
-                            TagsCount = Tags(item).Count, Order = i });
-                    }
-                    valid = false;
-                    long revision = ++generation;
-                    foreach (Node node in NextNodes)
-                    {
-                        Nodes.Add(node.Item, node); OrderedNodes.Add(node);
-                        foreach (Identifier key in node.Keys)
-                        {
-                            if (!Buckets.TryGetValue(key, out var bucket)) Buckets[key] = bucket = new Bucket();
-                            bucket.Items.Add(node.Item); bucket.Revision = revision;
-                        }
-                    }
-                    // Appending preserves relative order and all prior objects.
-                    // Only candidates depending on touched buckets are invalid.
-                    tailAppends++;
+                    Item item = items[j];
+                    if (i < oldCount && ReferenceEquals(item, OrderedNodes[i].Item)) { i++; j++; continue; }
+                    if (item == null) return false;
+                    if (!Nodes.ContainsKey(item)) { appendStart = j; break; }
+                    // A surviving item further ahead: OrderedNodes[i] left the list.
+                    if (i >= oldCount || RemovedNodes.Count >= MaximumMergeChanges) return false;
+                    RemovedNodes.Add(OrderedNodes[i++]);
                 }
-                else
+                prefixItemsChecked += j;
+                while (i < oldCount)
                 {
-                    valid = false;
-                    long revision = ++generation;
-                    for (int i = oldCount - 1; i >= items.Count; i--)
+                    if (RemovedNodes.Count >= MaximumMergeChanges) return false;
+                    RemovedNodes.Add(OrderedNodes[i++]);
+                }
+                if (items.Count - appendStart > MaximumMergeChanges) return false;
+                // Validate and stage the whole tail before touching live index state.
+                for (int k = appendStart; k < items.Count; k++)
+                {
+                    Item item = items[k];
+                    if (item == null || Nodes.ContainsKey(item) || !ScratchItems.Add(item) || !CollectKeys(item)) return false;
+                    NextNodes.Add(new Node { Item = item, Prefab = item.Prefab, PrefabTags = item.Prefab.Tags,
+                        Keys = ScratchKeys.ToArray(), Tags = Tags(item), TagsVersion = TagsVersion(Tags(item)),
+                        TagsCount = Tags(item).Count });
+                }
+                if (RemovedNodes.Count == 0 && NextNodes.Count == 0)
+                {
+                    listVersion = Version(items); unchangedSequences++;
+                    return true; // Actual tag state is still audited after this call.
+                }
+
+                valid = false;
+                long revision = ++generation;
+                if (RemovedNodes.Count > 0)
+                {
+                    long removed = ++rebuildGeneration;
+                    foreach (Node node in RemovedNodes)
                     {
-                        Node node = OrderedNodes[i];
+                        // Keys are the node's cached keys, i.e. exactly the buckets that can
+                        // still hold this item; bumping them invalidates every candidate
+                        // that contains it (RefreshTags bumps buckets on any key change).
                         foreach (Identifier key in node.Keys)
                         {
                             var bucket = Buckets[key];
-                            // Removing backwards means this item is the last in
-                            // each ordered bucket, without a linear Remove search.
-                            bucket.Items.RemoveAt(bucket.Items.Count - 1); bucket.Revision = revision;
+                            if (!bucket.Items.Remove(node.Item))
+                            {
+                                // Inconsistent index: drop it so the caller's Rebuild starts clean.
+                                Nodes.Clear(); OrderedNodes.Clear(); Buckets.Clear();
+                                foreach (var entry in Candidates) { entry.Value.Items.Clear(); entry.Value.Generation = -1; }
+                                return false;
+                            }
+                            bucket.Revision = revision;
                             if (bucket.Items.Count == 0) Buckets.Remove(key);
                         }
-                        Nodes.Remove(node.Item);
+                        Nodes.Remove(node.Item); node.Seen = removed;
                     }
-                    OrderedNodes.RemoveRange(items.Count, oldCount - items.Count);
-                    // A stale candidate can retain an item under a FORMER tag.
-                    // Clear all candidate references on removals, not just the
-                    // buckets in that item's current cached key set.
-                    foreach (var entry in Candidates) { entry.Value.Items.Clear(); entry.Value.Generation = -1; }
-                    structureGeneration++; tailRemovals++;
+                    int write = 0;
+                    for (int read = 0; read < OrderedNodes.Count; read++)
+                        if (OrderedNodes[read].Seen != removed) OrderedNodes[write++] = OrderedNodes[read];
+                    OrderedNodes.RemoveRange(write, OrderedNodes.Count - write);
+                    middleRemovals += RemovedNodes.Count;
                 }
+                foreach (Node node in NextNodes)
+                {
+                    node.Order = nextOrder++;
+                    Nodes.Add(node.Item, node); OrderedNodes.Add(node);
+                    foreach (Identifier key in node.Keys)
+                    {
+                        if (!Buckets.TryGetValue(key, out var bucket)) Buckets[key] = bucket = new Bucket();
+                        bucket.Items.Add(node.Item); bucket.Revision = revision; // largest Order: stays sorted
+                    }
+                }
+                tailAppends += NextNodes.Count;
                 valid = true; listVersion = Version(items); rebuilds++; reason = "eligible";
                 return true;
             }
-            finally { NextNodes.Clear(); ScratchItems.Clear(); }
+            finally { NextNodes.Clear(); ScratchItems.Clear(); RemovedNodes.Clear(); }
         }
         private static bool HasChanged(Node node)
         {
@@ -424,6 +471,7 @@ namespace ReboundGuard
                 }
                 node.Keys = ScratchKeys.ToArray(); tagUpdates++;
         }
+        private static readonly Comparison<Item> ByOrder = (left, right) => Nodes[left].Order.CompareTo(Nodes[right].Order);
         private static bool DenseEnoughToIndex(List<Item> items, Vector2 position, float range)
         {
             // A conservative performance choice only: returning false uses the
@@ -473,10 +521,19 @@ namespace ReboundGuard
             {
                 candidate.Generation = -1;
                 candidate.Items.Clear(); ScratchItems.Clear();
-                foreach (Identifier identifier in identifiers)
-                    if (Buckets.TryGetValue(identifier, out var bucket))
-                        foreach (Item item in bucket.Items) if (ScratchItems.Add(item)) candidate.Items.Add(item);
-                candidate.Items.Sort((left, right) => Nodes[left].Order.CompareTo(Nodes[right].Order));
+                if (identifiers.Count == 1)
+                {
+                    // One bucket is already ordered and duplicate-free: no set, no sort.
+                    foreach (Identifier identifier in identifiers)
+                        if (Buckets.TryGetValue(identifier, out var only)) candidate.Items.AddRange(only.Items);
+                }
+                else
+                {
+                    foreach (Identifier identifier in identifiers)
+                        if (Buckets.TryGetValue(identifier, out var bucket))
+                            foreach (Item item in bucket.Items) if (ScratchItems.Add(item)) candidate.Items.Add(item);
+                    candidate.Items.Sort(ByOrder);
+                }
                 ScratchItems.Clear(); candidate.Generation = structureGeneration; candidate.Dependencies = dependencies; candidateRebuilds++;
             }
             else candidateReuses++;
@@ -498,7 +555,7 @@ namespace ReboundGuard
         private static readonly AccessTools.FieldRef<StatusEffect, bool> OnlySameHull =
             AccessTools.Field(typeof(StatusEffect), "OnlySameHull")?.FieldType == typeof(bool)
                 ? AccessTools.FieldRefAccess<StatusEffect, bool>("OnlySameHull") : null;
-        private static long sameHullFallbacks;
+        private static long sameHullQueries;
         private static readonly Identifier PoweredTag = "powered".ToIdentifier(), JunctionTag = "junctionbox".ToIdentifier(), RelayTag = "relaycomponent".ToIdentifier();
         public static bool BeforeQuery(StatusEffect __instance, Vector2 worldPosition, List<ISerializableEntity> targets)
         {
@@ -508,14 +565,18 @@ namespace ReboundGuard
             calls++;
             if (!__instance.HasTargetType(StatusEffect.TargetType.NearbyItems) || __instance.Range <= 0f) return true;
             if (__instance.HasTargetType(StatusEffect.TargetType.NearbyCharacters)) { mixedFallbacks++; return true; }
-            if (OnlySameHull != null && OnlySameHull(__instance)) { sameHullFallbacks++; return true; }
+            // Native: thisHull = Hull.FindHull(worldPosition) once, then item.CurrentHull == thisHull.
+            bool sameHull = OnlySameHull != null && OnlySameHull(__instance);
             var ids = __instance.TargetIdentifiers;
             if (ids != null && ids.Count == 1 && (ids.Contains(PoweredTag) || ids.Contains(JunctionTag) || ids.Contains(RelayTag))) { poweredFallbacks++; return true; }
             List<Item> candidates = GetCandidates(__instance, worldPosition);
             if (ReferenceEquals(candidates, Item.ItemList)) return true;
+            Hull thisHull = sameHull ? Hull.FindHull(worldPosition) : null;
+            if (sameHull) sameHullQueries++;
             foreach (Item item in candidates)
             {
-                if (!item.Removed && WithinRange(__instance, item, worldPosition) && __instance.IsValidTarget(item))
+                if (!item.Removed && WithinRange(__instance, item, worldPosition) && __instance.IsValidTarget(item) &&
+                    (!sameHull || item.CurrentHull == thisHull))
                     targets.AddRange(item.AllPropertyObjects);
             }
             return false;
@@ -534,11 +595,11 @@ namespace ReboundGuard
                 "; avoided_item_visits=" + avoidedCandidates + "; rebuilds=" + rebuilds + "; tag_updates=" + tagUpdates;
             text += "; parallel_tag_audits=" + parallelAudits + "; background_builds=" + backgroundBuilds + "; dense_fallbacks=" + denseFallbacks + "; spatial_fallbacks=" + spatialFallbacks;
             text += "; candidate_rebuilds=" + candidateRebuilds + "; candidate_reuses=" + candidateReuses;
-            text += "; tail_appends=" + tailAppends + "; tail_removals=" + tailRemovals + "; unchanged_sequences=" + unchangedSequences + "; prefix_items_checked=" + prefixItemsChecked;
-            text += "; same_hull_fallbacks=" + sameHullFallbacks; sameHullFallbacks = 0;
+            text += "; tail_appends=" + tailAppends + "; merge_removals=" + middleRemovals + "; stale_builds_adopted=" + staleBuildsAdopted + "; unchanged_sequences=" + unchangedSequences + "; prefix_items_checked=" + prefixItemsChecked;
+            text += "; same_hull_queries=" + sameHullQueries; sameHullQueries = 0;
             text += "; observed_calls=" + calls + "; mixed_fallbacks=" + mixedFallbacks + "; powered_fallbacks=" + poweredFallbacks + "; identifier_fallbacks=" + identifierFallbacks + "; small_fallbacks=" + smallFallbacks + "; max_items=" + maximumItems + "; safety_checks=" + safetyChecks;
             calls = mixedFallbacks = poweredFallbacks = identifierFallbacks = smallFallbacks = safetyChecks = 0; maximumItems = 0;
-            tailAppends = tailRemovals = unchangedSequences = prefixItemsChecked = 0;
+            tailAppends = middleRemovals = unchangedSequences = prefixItemsChecked = staleBuildsAdopted = 0;
             queries = scannedCandidates = avoidedCandidates = rebuilds = tagUpdates = parallelAudits = backgroundBuilds = denseFallbacks = spatialFallbacks = candidateRebuilds = candidateReuses = 0; return text;
         }
         internal static void Reset()
@@ -551,9 +612,9 @@ namespace ReboundGuard
             safetyChecked = safetyAllowed = false;
             reason = installed ? "installed; awaiting applicable query" : "not installed";
             calls = mixedFallbacks = poweredFallbacks = identifierFallbacks = smallFallbacks = safetyChecks = 0; maximumItems = 0;
-            Nodes.Clear(); OrderedNodes.Clear(); NextNodes.Clear(); Buckets.Clear(); ScratchKeys.Clear(); ScratchItems.Clear(); Candidates.Clear();
+            Nodes.Clear(); OrderedNodes.Clear(); NextNodes.Clear(); RemovedNodes.Clear(); Buckets.Clear(); ScratchKeys.Clear(); ScratchItems.Clear(); Candidates.Clear(); nextOrder = 0;
             foreach (var changed in ChangedByWorker) changed.Clear();
-            tailAppends = tailRemovals = unchangedSequences = prefixItemsChecked = 0;
+            tailAppends = middleRemovals = unchangedSequences = prefixItemsChecked = staleBuildsAdopted = 0;
             generation++; structureGeneration++; queries = scannedCandidates = avoidedCandidates = rebuilds = tagUpdates = parallelAudits = backgroundBuilds = denseFallbacks = spatialFallbacks = candidateRebuilds = candidateReuses = 0;
         }
     }

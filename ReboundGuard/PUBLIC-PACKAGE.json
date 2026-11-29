@@ -6,7 +6,7 @@
   "mod_version": "0.4.1",
   "build": "v115-adaptation-20261129",
   "validation_status": "server_compile_and_fingerprint_smoke_verified_1.15.33.2_client_pending",
-  "note": "1.15 adaptation. Server build compiles against 1.15.33.2 + LuaCs 1.0.121 and passes fingerprint/transpiler smoke tests on the vanilla Windows and Linux dedicated servers. Client fingerprints pending; nearby item index disabled on 1.15. No whole-game FPS or rubberbanding guarantee.",
+  "note": "1.15 adaptation. Server build compiles against 1.15.33.2 + LuaCs 1.0.121, passes fingerprint/transpiler/Harmony smoke tests on the vanilla Windows and Linux dedicated servers and a randomized nearby-index differential test. Client fingerprints pending. No whole-game FPS or rubberbanding guarantee.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -38,7 +38,7 @@
     },
     {
       "path": "CSharp/Shared/BinaryEvidence.cs",
-      "sha256": "6A87F9008A623076913A57C5A783A093C3FC52E20F52FBA8A6369ABEC8F12687"
+      "sha256": "050DFCBAC899DFFB362ED9FF02E2B1411682EA28DCB16E9FF5BC46CB023A7240"
     },
     {
       "path": "CSharp/Shared/BodyMaintenance.cs",
@@ -47,6 +47,10 @@
     {
       "path": "CSharp/Shared/BucketStamp.cs",
       "sha256": "E644CB482F9EAC957505F79ABF4F8DB10F96070C62D8295883E16D2A459CEBBE"
+    },
+    {
+      "path": "CSharp/Shared/ColliderUpdateFix.cs",
+      "sha256": "BE6BCA5083BFE14B587A31522FC88E2BBE028AC46A18143F4BE6F6D3A30761B6"
     },
     {
       "path": "CSharp/Shared/ConstraintSolverResearch.cs",
@@ -70,7 +74,7 @@
     },
     {
       "path": "CSharp/Shared/Fingerprints.cs",
-      "sha256": "F2C4F02E747E32604BBAAB47EEA023AD844E7621A0B9F9A83140CF60163BDA96"
+      "sha256": "AB905CF58B83D3B2544BF97BDB5E3ADAD7F00CF4D385DBF7B0CCEE7B721BC3D4"
     },
     {
       "path": "CSharp/Shared/FrameHealth.cs",
@@ -98,7 +102,7 @@
     },
     {
       "path": "CSharp/Shared/NearbyItemIndex.cs",
-      "sha256": "F4BC1586988D238E8EE7676D07E274FD34F32988C4564A147B1DCC3BFA7B6B52"
+      "sha256": "C60AC556789A93FB530785AE0234135E1D44AAEE5FA6413D09E0BC44ABE62807"
     },
     {
       "path": "CSharp/Shared/OrderedConstraintSchedule.cs",
@@ -114,7 +118,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "16C88CB95B101ABBD844A55D4FFF7B37A86514462F22CB8966938828BB26B822"
+      "sha256": "C522268B05B52F88B22B410791C8D23F0C137A977D8D4BFE472BC5AD5CA8A393"
     },
     {
       "path": "CSharp/Shared/QueueMembership.cs",
@@ -122,7 +126,7 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "95EC554C5925D4B12E3790F0F9971EDBA510D1ED42B0A12599CEF13D12454F31"
+      "sha256": "BB043D293D84E39E5EC388519F8473323BFA910A069AFC1730544ADE1A9F45F9"
     },
     {
       "path": "CSharp/Shared/StepHealth.cs",
@@ -158,7 +162,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "AB6B63933378FCD154F8F7F1844A1FB60708DBBD307C37C9C1B3E5400F397639"
+      "sha256": "A49306CEBF8C2B9C4DD0A8245A913E80902F4705EC74562A143A26E374E805BA"
     }
   ]
 }

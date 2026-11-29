@@ -35,10 +35,13 @@ namespace ReboundGuard
                 AccessTools.Method(typeof(Barotrauma.Items.Components.ItemContainer), "Update"),
                 AccessTools.Method(typeof(Barotrauma.Items.Components.ItemContainer), "ShouldApplyEffects"),
                 typeof(StatusEffect).GetMethods().FirstOrDefault(m => m.Name == "Apply" && m.GetParameters().Length == 5 &&
-                    m.GetParameters()[3].ParameterType == typeof(System.Collections.Generic.IReadOnlyList<ISerializableEntity>)) })
+                    m.GetParameters()[3].ParameterType == typeof(System.Collections.Generic.IReadOnlyList<ISerializableEntity>)),
+                AccessTools.Method(typeof(Item), "GetTags") }
+                .Concat(typeof(Item).GetMethods().Where(m => m.Name == "HasTag"))
+                .Concat(typeof(StatusEffect).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Where(m => m.Name == "IsValidTarget")))
             {
                 byte[] il = method?.GetMethodBody()?.GetILAsByteArray();
-                Plugin.Log("method evidence: " + method?.DeclaringType.Name + "." + method?.Name + "; il_sha256=" + (il == null ? "unavailable" : Convert.ToHexString(SHA256.HashData(il))));
+                Plugin.Log("method evidence: " + method?.DeclaringType.Name + "." + method?.Name + "(" + string.Join(",", method?.GetParameters().Select(p => p.ParameterType.Name) ?? Array.Empty<string>()) + "); il_sha256=" + (il == null ? "unavailable" : Convert.ToHexString(SHA256.HashData(il))));
             }
         }
     }

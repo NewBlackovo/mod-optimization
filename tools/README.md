@@ -1,12 +1,13 @@
 # 适配检查工具
 
-游戏大版本更新后，用这三样工具确认 Rebound Guard（或其它 LuaCs C# 模组）在新版上的状态，不用启动游戏。
+游戏大版本更新后，用这几样工具确认 Rebound Guard（或其它 LuaCs C# 模组）在新版上的状态，不用启动游戏。
 
 | 工具 | 作用 |
 | --- | --- |
 | `ilhash.py` | 计算 .NET 方法 IL 的 SHA256。结果与 `MethodBody.GetILAsByteArray()` 相同，已用模组内置的 Farseer 哈希核对过。 |
 | `compilecheck/` | 复刻 LuaCs 插件版的脚本编译流程：同样的全局 using、`IgnoresAccessChecksTo`、`MetadataImportOptions.All` 和 `IgnoreAccessibility` 绑定标志，报告模组在新版上的编译错误。 |
-| `smoketest/` | 把编译出的服务端程序集和真实的游戏 DLL 加载到同一个进程，执行各功能的指纹校验和 transpiler 的 IL 形状校验。 |
+| `indextest/` | 附近物品索引的随机化对拍测试：用未初始化的真实游戏对象，反复做中间删除、尾部追加、改标签，把索引的候选列表和暴力扫描逐项比对。用法和 smoketest 相同，可以用环境变量 `SEED` 换随机种子 |
+| `smoketest/` | 把编译出的服务端程序集和真实的游戏 DLL 加载到同一个进程，执行各功能的指纹校验和 transpiler 的 IL 形状校验，再用游戏自带的 HarmonyX 真实执行补丁，并演示碰撞体双重更新的影响。 |
 
 ## 准备引用（不进仓库，放在 `.ref/`）
 
