@@ -109,7 +109,13 @@ namespace ReboundGuard
         internal static void Install(Harmony harmony)
         {
             if (!Settings.UseNearbyItemIndex) { reason = "disabled by setting"; return; }
-            if (!SupportedCodeMatches()) { reason = "not installed: unsupported binary"; return; }
+            if (!SupportedCodeMatches())
+            {
+                // 1.15: AddNearbyTargets and many tag mutation paths changed (item
+                // extensions, overrides); the whole-assembly audit has not been redone.
+                reason = "not installed: unsupported binary"; Plugin.Log("nearby item index not installed: unaudited " + GameVersions.Role + " binary " + GameVersions.Current);
+                return;
+            }
             var protect = new List<MethodBase> { Original, AccessTools.Method(typeof(Item), "GetTags"),
                 AccessTools.PropertyGetter(typeof(Item), "Prefab"), AccessTools.PropertyGetter(typeof(ItemPrefab), "Tags"),
                 AccessTools.Method(typeof(StatusEffect), "HasTargetType") };
@@ -486,6 +492,13 @@ namespace ReboundGuard
             avoidedCandidates += items.Count - candidate.Items.Count;
             return candidate.Items;
         }
+        // 1.15 adds StatusEffect.OnlySameHull ("onlysharedhull"), filtered inside the
+        // native AddNearbyTargets. This prefix replaces that body, so such effects must
+        // stay on the native path. Null on builds without the field (1.13).
+        private static readonly AccessTools.FieldRef<StatusEffect, bool> OnlySameHull =
+            AccessTools.Field(typeof(StatusEffect), "OnlySameHull")?.FieldType == typeof(bool)
+                ? AccessTools.FieldRefAccess<StatusEffect, bool>("OnlySameHull") : null;
+        private static long sameHullFallbacks;
         private static readonly Identifier PoweredTag = "powered".ToIdentifier(), JunctionTag = "junctionbox".ToIdentifier(), RelayTag = "relaycomponent".ToIdentifier();
         public static bool BeforeQuery(StatusEffect __instance, Vector2 worldPosition, List<ISerializableEntity> targets)
         {
@@ -495,6 +508,7 @@ namespace ReboundGuard
             calls++;
             if (!__instance.HasTargetType(StatusEffect.TargetType.NearbyItems) || __instance.Range <= 0f) return true;
             if (__instance.HasTargetType(StatusEffect.TargetType.NearbyCharacters)) { mixedFallbacks++; return true; }
+            if (OnlySameHull != null && OnlySameHull(__instance)) { sameHullFallbacks++; return true; }
             var ids = __instance.TargetIdentifiers;
             if (ids != null && ids.Count == 1 && (ids.Contains(PoweredTag) || ids.Contains(JunctionTag) || ids.Contains(RelayTag))) { poweredFallbacks++; return true; }
             List<Item> candidates = GetCandidates(__instance, worldPosition);
@@ -521,6 +535,7 @@ namespace ReboundGuard
             text += "; parallel_tag_audits=" + parallelAudits + "; background_builds=" + backgroundBuilds + "; dense_fallbacks=" + denseFallbacks + "; spatial_fallbacks=" + spatialFallbacks;
             text += "; candidate_rebuilds=" + candidateRebuilds + "; candidate_reuses=" + candidateReuses;
             text += "; tail_appends=" + tailAppends + "; tail_removals=" + tailRemovals + "; unchanged_sequences=" + unchangedSequences + "; prefix_items_checked=" + prefixItemsChecked;
+            text += "; same_hull_fallbacks=" + sameHullFallbacks; sameHullFallbacks = 0;
             text += "; observed_calls=" + calls + "; mixed_fallbacks=" + mixedFallbacks + "; powered_fallbacks=" + poweredFallbacks + "; identifier_fallbacks=" + identifierFallbacks + "; small_fallbacks=" + smallFallbacks + "; max_items=" + maximumItems + "; safety_checks=" + safetyChecks;
             calls = mixedFallbacks = poweredFallbacks = identifierFallbacks = smallFallbacks = safetyChecks = 0; maximumItems = 0;
             tailAppends = tailRemovals = unchangedSequences = prefixItemsChecked = 0;

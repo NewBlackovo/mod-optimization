@@ -18,7 +18,11 @@ namespace ReboundGuard
         internal static void Install(Harmony harmony)
         {
             if (!Settings.FixExitDisposalOrder || !SupportedCodeMatches() || PatchSafety.HasForeignPatch(Original))
-            { Plugin.Log("exit lifetime fix not installed: disabled, unknown code or conflicting patch"); return; }
+            {
+                // Expected on 1.15+: GameMain.OnExiting no longer disposes LuaCs (it is a plugin
+                // with its own lifetime), so there is no ordering to repair.
+                Plugin.Log("exit lifetime fix not installed: disabled, unknown code or conflicting patch (not needed on 1.15 plugin builds)"); return;
+            }
             harmony.Patch(Original, transpiler: new HarmonyMethod(typeof(ExitLifetimePatch), nameof(Transpiler)),
                 finalizer: new HarmonyMethod(typeof(ExitLifetimePatch), nameof(FlushDeferred)));
             Plugin.Log("exit lifetime fix installed: Client.Quit/content restoration before LuaCs.Dispose; before Steam shutdown");

@@ -18,7 +18,10 @@ namespace ReboundGuard
     {
         private sealed class State
         {
-            internal LuaPatcherService.MethodKey Key;
+            // MethodKey is a private struct of LuaPatcherService. Since 1.15 LuaCs is a
+            // separate, non-publicized assembly, so a field of that type fails CS0052.
+            // Keep it boxed; lookups unbox it without allocating.
+            internal object Key;
             internal bool Prefix;
             internal MethodInfo Generated;
             internal MethodInfo Bridge;
@@ -29,7 +32,7 @@ namespace ReboundGuard
                 {
                     LuaPatcherService service = LuaPatcherService.instance;
                     if (service == null) return true; // retain native error handling
-                    if (!service.registeredPatches.TryGetValue(Key, out var entry)) return false;
+                    if (!service.registeredPatches.TryGetValue((LuaPatcherService.MethodKey)Key, out var entry)) return false;
                     bool active = Prefix ? entry.Prefixes.Count != 0 : entry.Postfixes.Count != 0;
                     if (!active) Interlocked.Increment(ref emptyCallsAvoided);
                     return active;
@@ -51,16 +54,11 @@ namespace ReboundGuard
         {
             if (!Settings.OptimizeLuaBridge || Factory == null || ClearAll == null) return;
             // The factory is checked independently of unrelated GameScreen code.
-            string hash = Convert.ToHexString(SHA256.HashData(Factory.GetMethodBody().GetILAsByteArray()));
-            bool supported = hash == "FDDE4BAB2C7F247FFAFFCEFF29FC9E60838E7BC8CEC9FD9B48516EDDE3CA30BE" ||
-                hash == "D3CD997DE4AF581816D86F5F6A6E809FAD18B4EB8E3B456B9A92C50A7BBB71B7" ||
-                // The installed LuaCs factory has the same resolved instructions
-                // and locals as the audited builds; only raw metadata tokens differ.
-                hash == "F75580569D4AF4C2D30753CCCA54BBFFC76DD44A5EFD3E0BC934C38CB1C23D2A" ||
-                hash == "CD852EB93E71D235BD698AFE705B0915692FDFE8C6506B106A963021787E8E2F";
-            string clearHash = Convert.ToHexString(SHA256.HashData(ClearAll.GetMethodBody().GetILAsByteArray()));
-            supported &= clearHash == "1A598A5252DA28324FDAD98DA2FF72DC33FF2CD373A90C7D1282471DA024B057" ||
-                clearHash == "A9CEFCABE087A9FCDE7CBCF3A4F3CED4907590FD9545766D1243AB5F83C4D41F";
+            // Installed LuaCs factories with the same resolved instructions and locals
+            // as the audited builds differ only in raw metadata tokens; see Fingerprints.
+            string hash = Fingerprints.Of(Factory);
+            bool supported = Fingerprints.Contains(Fingerprints.LuaFactory, hash) &&
+                Fingerprints.Contains(Fingerprints.LuaClearAll, Fingerprints.Of(ClearAll));
             if (!supported || PatchSafety.HasForeignPatch(Factory) || PatchSafety.HasForeignPatch(ClearAll))
             { Plugin.Log("Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=" + hash); return; }
             harmony.Patch(Factory, postfix: new HarmonyMethod(typeof(LuaBridgeOptimizer), nameof(AfterFactory)));
@@ -161,7 +159,7 @@ namespace ReboundGuard
                 LuaPatcherService service = pair.Key;
                 foreach (State state in pair.Value.States)
                 {
-                    if (!service.registeredPatches.TryGetValue(state.Key, out var entry)) continue;
+                    if (!service.registeredPatches.TryGetValue((LuaPatcherService.MethodKey)state.Key, out var entry)) continue;
                     MethodInfo current = state.Prefix ? entry.HarmonyPrefixMethod : entry.HarmonyPostfixMethod;
                     if (current != state.Bridge) continue;
                     // Restore native wrappers without touching any callback dictionary.

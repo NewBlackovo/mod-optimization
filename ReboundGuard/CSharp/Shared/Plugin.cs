@@ -8,6 +8,10 @@ using HarmonyLib;
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("Barotrauma")]
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("BarotraumaCore")]
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("DedicatedServer")]
+// Since 1.15 LuaCs is a separate plugin assembly. The Lua bridge and the loader
+// lifetime fix read its private members, which needs a runtime access grant too.
+[assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("LuaCsForBarotraumaPluginClient")]
+[assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("LuaCsForBarotraumaPluginServer")]
 
 namespace System.Runtime.CompilerServices
 {
@@ -23,9 +27,9 @@ namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v040";
-        internal const string ModVersion = "0.4.0";
-        internal const string BuildLabel = "performance-maintenance-20261019";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v041";
+        internal const string ModVersion = "0.4.1";
+        internal const string BuildLabel = "v115-adaptation-20261129";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -65,7 +69,8 @@ namespace ReboundGuard
                 NearbyItemIndex.Install(harmony);
                 ConstraintSolverResearch.Install(harmony);
                 if (Settings.DetailedProfiling) { SubsystemProfiler.Install(harmony); }
-                Log("loaded; version=" + ModVersion + "; build=" + BuildLabel + "; simulation monitor=" + Settings.Diagnostics +
+                Log("loaded; version=" + ModVersion + "; build=" + BuildLabel + "; game=" + GameVersions.Current + "; role=" + GameVersions.Role +
+                    "; simulation monitor=" + Settings.Diagnostics +
                     "; client correction patch=" + ClientPatchInstalled +
                     "; experimental correction=" + Settings.ApplyExperimentalCorrection +
                     "; diagnostic_file=" + DiagnosticLog.CurrentPath + "; diagnostic_error=" + DiagnosticLog.Failure);
@@ -90,9 +95,11 @@ namespace ReboundGuard
         public void OnLoadCompleted() { BodyMaintenance.RefreshSafety(); }
         public void Dispose()
         {
-            NativeModHotPaths.Stop(true);
-            LuaBridgeOptimizer.Stop();
-            harmony?.UnpatchSelf();
+            // Each step is independent: a failure in one must not leave our Harmony
+            // patches installed in a process that is unloading this assembly.
+            Safely("native hot paths", () => NativeModHotPaths.Stop(true));
+            Safely("Lua bridge", LuaBridgeOptimizer.Stop);
+            Safely("harmony", () => harmony?.UnpatchSelf());
             ResetServerCaches();
             ClientPatchInstalled = false;
             BodyMaintenance.Reset();
@@ -173,6 +180,20 @@ namespace ReboundGuard
             CorrectionTelemetry.Reset();
             steps = LargeCorrections = AdjustedCorrections = 0;
             simulated = workMs = worstMs = WorstOriginalJump = WorstAdjustedJump = 0;
+        }
+
+        internal static void Safely(string step, Action action)
+        {
+            try { action(); }
+            catch (Exception error) { Log("dispose step failed (" + step + "): " + error.GetType().Name + ": " + error.Message); }
+        }
+
+        // For features enabled on a new game build: an unknown IL shape disables only
+        // that feature instead of unwinding every other patch in Initialize.
+        internal static bool TryInstall(string feature, Action install)
+        {
+            try { install(); return true; }
+            catch (Exception error) { Log(feature + " not installed: " + error.GetType().Name + ": " + error.Message); return false; }
         }
 
         internal static void Log(string message)

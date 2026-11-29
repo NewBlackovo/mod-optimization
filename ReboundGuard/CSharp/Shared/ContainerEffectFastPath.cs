@@ -27,7 +27,7 @@ namespace ReboundGuard
         internal static void Install(Harmony harmony)
         {
             Bind();
-            if (!SupportedCodeMatches()) { reason = "unrecognized code; original behavior"; return; }
+            if (!SupportedCodeMatches()) { reason = "unrecognized code; original behavior"; Plugin.Log("container no-op nearby-search guard not installed: unaudited ItemContainer/StatusEffect code (" + GameVersions.Role + " " + GameVersions.Current + ")"); return; }
             harmony.Patch(update, transpiler: new HarmonyMethod(typeof(ContainerEffectFastPath), nameof(Transpiler)));
             harmony.Patch(AccessTools.Method(typeof(GameScreen), "Update", new[] { typeof(double) }),
                 prefix: new HarmonyMethod(typeof(ContainerEffectFastPath), nameof(BeginSimulation)),
@@ -56,15 +56,31 @@ namespace ReboundGuard
         internal static bool SupportedCodeMatches()
         {
             Bind();
-            if (typeof(Item).Assembly.GetName().Version != new Version(1, 13, 4, 0)) return false;
-            bool client = typeof(Item).Assembly.GetName().Name == "Barotrauma";
-            return Fingerprint(update) == (client ? "F0D3997735C26353D4861439BA94347935B982F695DF44B0AFFE0015ADC50A1F" : "9956365790E2E6FB60BB54F1AE0A6E7CB0460881E25212075CE2EAD45604C012") &&
-                Fingerprint(predicate) == (client ? "D702388C2578DF22C533E43FCB7F575BE99FF9912D96F20BEC93CF15A113A877" : "2BC8BC87560F357FA9B09040B366F659ED3C0940A15C6DE85F2DF8146AE8F60B") &&
-                Fingerprint(apply) == (client ? "C94563530DF28D5407CC0B28E9FCD6D16BC847959CF6859840933943DAC9F133" : "D3A26786A89A17F5D9B5E6D7BB1874B214796E3F25CA43BD1519B4D97AACD825");
+            // 1.15 changes reviewed: Update still calls ShouldApplyEffects once and then
+            // Apply(OnActive/OnContaining/OnWearing); Apply still returns first when
+            // Type != type. New Hull targets and status-effect overrides keep that order.
+            return EffectType != null &&
+                Fingerprints.Matches(update, Fingerprints.ContainerUpdate) &&
+                Fingerprints.Matches(predicate, Fingerprints.ContainerPredicate) &&
+                Fingerprints.Matches(apply, Fingerprints.EffectApply);
         }
 
-        private static string Fingerprint(MethodBase method) =>
-            Convert.ToHexString(SHA256.HashData(method.GetMethodBody().GetILAsByteArray()));
+        // 1.13 exposes the readonly field "type"; 1.15 replaced it with the "Type"
+        // property (overrides inherit it from the overridden effect). Read whichever
+        // exists so the same source compiles and runs on both builds.
+        private static readonly Func<StatusEffect, ActionType> EffectType = CreateTypeReader();
+        private static Func<StatusEffect, ActionType> CreateTypeReader()
+        {
+            MethodInfo getter = AccessTools.PropertyGetter(typeof(StatusEffect), "Type");
+            if (getter != null && getter.ReturnType == typeof(ActionType))
+                return (Func<StatusEffect, ActionType>)getter.CreateDelegate(typeof(Func<StatusEffect, ActionType>));
+            FieldInfo field = AccessTools.Field(typeof(StatusEffect), "type");
+            if (field == null || field.FieldType != typeof(ActionType)) return null;
+            var method = new System.Reflection.Emit.DynamicMethod("RG_ReadEffectType", typeof(ActionType), new[] { typeof(StatusEffect) }, typeof(ContainerEffectFastPath).Module, true);
+            var il = method.GetILGenerator();
+            il.Emit(OpCodes.Ldarg_0); il.Emit(OpCodes.Ldfld, field); il.Emit(OpCodes.Ret);
+            return (Func<StatusEffect, ActionType>)method.CreateDelegate(typeof(Func<StatusEffect, ActionType>));
+        }
 
         // Check once per synchronous simulation step, not once per contained item.
         // Calls from outside that scope never use the shortcut.
@@ -93,7 +109,7 @@ namespace ReboundGuard
         internal static bool IsIrrelevantNearbyEffect(StatusEffect effect)
         {
             if (effect == null || effect.GetType() != typeof(StatusEffect)) return false;
-            ActionType type = effect.type;
+            ActionType type = EffectType(effect);
             return type != ActionType.OnActive && type != ActionType.OnContaining && type != ActionType.OnWearing &&
                 effect.Range > 0f && (effect.HasTargetType(StatusEffect.TargetType.NearbyItems) ||
                 effect.HasTargetType(StatusEffect.TargetType.NearbyCharacters));
