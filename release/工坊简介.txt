@@ -1,7 +1,7 @@
 标题：Barotrauma Performance & Anti-Rubberband（Rebound Guard 深渊不卡）
 备选：Barotrauma Smooth Multiplayer（Rebound Guard 深渊不卡） / 深渊不卡 Rebound Guard | 潜渊症联机优化 · 防回弹 · 1.15
 标签建议：Client-side, Server-side, QOL
-封面：用两张游戏内 F7 状态窗口的真实截图拼成，方法见"发布步骤.txt"（包里的 preview.jpg 还是 0.4.3 的旧封面）
+封面：preview.jpg（已在模组目录内，英文，数据全部来自实测：8 分钟长局曲线、长局 -36% / -48%、卡顿窗口 3 → 0、云服务器最慢一帧 771 → 253 ms）
 
 ======== 以下为简介正文（Steam BBCode，直接粘贴） ========
 
@@ -15,7 +15,7 @@
 [*][b]托管内存分配：各场景平均 -26%[/b]（怪物 -37%、人形 AI -42%、病症 -44%）
 [*][b]射弹场景：平均每 tick -13%，P95 -20%[/b]，最慢一帧 138 → 75 ms
 [*][b]人形 AI 场景：平均每 tick -6%，P99 -10%[/b]，GC 暂停 -48%
-[*][b]长局射弹（连续 8 分钟）：平均每 tick -36%，P95 -48%[/b]。原版越打越卡（5 → 24 ms），深渊不卡一直稳定在约 10 ms
+[*][b]长局射弹（连续 8 分钟）：平均每 tick -36%，P95 -48%[/b]。原版越打越卡（10 → 约 24 ms），深渊不卡一直稳定在 8~11 ms
 [*][b]大缓存服务器（云服务器 Xeon，GC 用本机默认设置，60 只怪物）：最慢一帧 771 → 253 ms，GC 暂停 -54%[/b]；代价是 P99 增加约 4 ms（把一次大冻结拆成了很多次小回收）
 [/list]
 [i]实话说明：怪物、病症和混合场景的平均每 tick CPU 时间基本不变（±1%），那部分主要是原版物理和 AI 的计算，收益体现在更少的分配、更少的 GC 停顿和更低的峰值卡顿上。测试机是服务器 CPU，单核比家用 CPU 慢，绝对毫秒数偏高。完整报告、原始数据和测试脚本都在 GitHub 公开。[/i]
@@ -59,4 +59,4 @@
 源码、压力测试报告和数据：[url=https://github.com/NewBlackovo/mod-optimization]GitHub[/url]
 
 [hr][/hr]
-[b]English:[/b] Behaviour-equivalent performance mod for Barotrauma 1.15 + LuaCs (plugin), client and server. Real dedicated-server stress tests (60 monsters, 40 humanoid bots, hundreds of afflictions, 40 projectiles/s, mixed; same seed, vanilla vs mod alternated, desktop-sized GC): windows with a >=100 ms frame 3 -> 0 across all scenarios, managed allocation -26% on average, projectiles -13% mean tick / -20% P95 (8-minute round: -36% mean, -48% P95; vanilla climbs from 5 to 24 ms per tick, the mod stays at ~10 ms), humanoid AI -6% mean tick / -10% P99. Monster/affliction/mixed mean tick is unchanged (vanilla physics and AI dominate there). New in 0.4.4: server entity-event dedup index (vanilla compares every new network event with every unique event of the round), GC pacing for large-cache CPUs (cloud/EPYC/Xeon/X3D, where vanilla freezes for 0.6-0.9 s; measured worst frame 771 -> 253 ms, GC pause -54%, at the cost of ~4 ms higher P99), F7 standalone status window, and a fix for older versions breaking the compilation of C# mods loaded after it. Every patch is fingerprint- or shape-gated and falls back to vanilla code on unknown builds or conflicting patches.
+[b]English:[/b] Behaviour-equivalent performance mod for Barotrauma 1.15 + LuaCs (plugin), client and server. Real dedicated-server stress tests (60 monsters, 40 humanoid bots, hundreds of afflictions, 40 projectiles/s, mixed; same seed, vanilla vs mod alternated, desktop-sized GC): windows with a >=100 ms frame 3 -> 0 across all scenarios, managed allocation -26% on average, projectiles -13% mean tick / -20% P95 (8-minute round: -36% mean, -48% P95; vanilla climbs from 10 to ~24 ms per tick, the mod stays at 8-11 ms), humanoid AI -6% mean tick / -10% P99. Monster/affliction/mixed mean tick is unchanged (vanilla physics and AI dominate there). New in 0.4.4: server entity-event dedup index (vanilla compares every new network event with every unique event of the round), GC pacing for large-cache CPUs (cloud/EPYC/Xeon/X3D, where vanilla freezes for 0.6-0.9 s; measured worst frame 771 -> 253 ms, GC pause -54%, at the cost of ~4 ms higher P99), F7 standalone status window, and a fix for older versions breaking the compilation of C# mods loaded after it. Every patch is fingerprint- or shape-gated and falls back to vanilla code on unknown builds or conflicting patches.
