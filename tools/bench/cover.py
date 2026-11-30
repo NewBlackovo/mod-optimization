@@ -34,7 +34,7 @@ def change(data, metric):
 
 
 fig = plt.figure(figsize=(12.54, 12.54), dpi=100, facecolor=SURFACE)
-fig.text(0.06, 0.945, "深潜稳帧 Rebound Guard", color=TEXT, fontsize=40, weight="bold")
+fig.text(0.06, 0.945, "深渊不卡 Rebound Guard", color=TEXT, fontsize=40, weight="bold")
 fig.text(0.06, 0.905, f"v{version} · Barotrauma 1.15 · LuaCs 插件版 · 客户端 + 服务端", color=TEXT2, fontsize=17)
 fig.text(0.06, 0.875, f"实测：原版专用服务端 1.15.33.2 + LuaCs 1.0.121 + T.S.M MISSIONS · 同种子 · {scenario}", color=TEXT2, fontsize=14)
 fig.text(0.06, 0.852, runs, color=TEXT2, fontsize=13)
@@ -79,7 +79,7 @@ fig.patches.extend([
     plt.Rectangle((0.25, 0.04), 0.018, 0.018, color=OPT, transform=fig.transFigure, figure=fig),
 ])
 fig.text(0.083, 0.042, "原版（全部优化关闭）", color=TEXT, fontsize=14)
-fig.text(0.273, 0.042, "深潜稳帧（全部优化开启）", color=TEXT, fontsize=14)
+fig.text(0.273, 0.042, "深渊不卡（全部优化开启）", color=TEXT, fontsize=14)
 fig.text(0.06, 0.012, "行为等价：零订阅事件跳过、零分配读锁、标签索引、O(1) 活动刚体表、碰撞体双更新修复 · 越短越好 · P99 仅 1 局优化样本，差异不显著",
          color=TEXT2, fontsize=11)
 fig.savefig(out, facecolor=SURFACE)

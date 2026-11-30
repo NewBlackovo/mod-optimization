@@ -35,7 +35,7 @@ namespace ReboundGuard
             frame = new GUIFrame(new RectTransform(new Vector2(0.52f, 0.78f), GUI.Canvas, Anchor.Center) { MinSize = new Point(640, 480) });
             var layout = new GUILayoutGroup(new RectTransform(new Vector2(0.95f, 0.94f), frame.RectTransform, Anchor.Center)) { Stretch = true, RelativeSpacing = 0.012f };
             var header = new GUILayoutGroup(new RectTransform(new Vector2(1.0f, 0.06f), layout.RectTransform), isHorizontal: true) { Stretch = true };
-            new GUITextBlock(new RectTransform(new Vector2(0.78f, 1.0f), header.RectTransform), "深潜稳帧 Rebound Guard · 运行状态 Status", font: GUIStyle.SubHeadingFont);
+            new GUITextBlock(new RectTransform(new Vector2(0.78f, 1.0f), header.RectTransform), "深渊不卡 Rebound Guard · 运行状态 Status", font: GUIStyle.SubHeadingFont);
             new GUIButton(new RectTransform(new Vector2(0.22f, 1.0f), header.RectTransform), "关闭 Close")
             {
                 OnClicked = (button, data) => { CloseWindowImpl(); return true; }

@@ -64,7 +64,7 @@ BOLD = lambda w, c: [pe.withStroke(linewidth=w, foreground=c)]
 GLOW = lambda c: [pe.withStroke(linewidth=10, foreground=c, alpha=0.18), pe.withStroke(linewidth=2.2, foreground=c)]
 bg.add_patch(FancyBboxPatch((0.06, 0.905), 0.355, 0.042, boxstyle="round,pad=0.004,rounding_size=0.02", fc="#0e2a44", ec=ACCENT, lw=1.5))
 bg.text(0.075, 0.926, f"Barotrauma 1.15 · LuaCs · v{version}", color=ACCENT, fontsize=17, va="center")
-bg.text(0.06, 0.80, "深潜稳帧", color=TEXT, fontsize=100, va="center", path_effects=BOLD(3.2, TEXT) + [pe.withStroke(linewidth=9, foreground=ACCENT, alpha=0.06)])
+bg.text(0.06, 0.80, "深渊不卡", color=TEXT, fontsize=100, va="center", path_effects=BOLD(3.2, TEXT) + [pe.withStroke(linewidth=9, foreground=ACCENT, alpha=0.06)])
 bg.text(0.062, 0.715, "REBOUND GUARD", color=ACCENT, fontsize=48, va="center", path_effects=BOLD(1.8, ACCENT))
 bg.text(0.064, 0.66, "Performance & Anti-Rubberband · 联机优化 · 防回弹", color=TEXT2, fontsize=21, va="center")
 
@@ -79,7 +79,7 @@ for i, (value, cn, en) in enumerate(cards):
 
 # GC stall strip: freezes per round, baseline vs optimized.
 bg.text(0.06, 0.375, "服务端大卡顿（GC ≥ 250 ms）每局次数", color=TEXT, fontsize=19, va="center")
-for row, (label, value, color) in enumerate((("原版", base_stalls, WARN), ("深潜稳帧", opt_stalls, ACCENT))):
+for row, (label, value, color) in enumerate((("原版", base_stalls, WARN), ("深渊不卡", opt_stalls, ACCENT))):
     y = 0.325 - row * 0.05
     bg.text(0.06, y, label, color=TEXT2, fontsize=17, va="center")
     width = 0.55 * value / max(base_stalls, opt_stalls)

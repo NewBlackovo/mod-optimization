@@ -1,4 +1,4 @@
-深潜稳帧 Rebound Guard 发布步骤
+深渊不卡 Rebound Guard 发布步骤
 
 1. 解压后，把 "Rebound Guard" 整个文件夹复制到游戏目录下的 LocalMods 里，例如：
    ...\steamapps\common\Barotrauma\LocalMods\Rebound Guard
