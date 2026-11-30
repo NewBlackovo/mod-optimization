@@ -2,7 +2,6 @@ param([Parameter(Mandatory=$true)][string[]]$PackageDir, [switch]$Restore)
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 $rules=@(
-    @{Relative='Lua\Scripts\shared.lua';Hash='631DCB17A38167AFEFDD6A0D64678F1D90314DB8AB6554CCF7CFA4E612C973B0';Kind='Mudraptor';NamePattern='(?i)mudraptor|TF Mix'},
     @{Relative='Lua\Autorun\accessoriesbuff.lua';Hash='DDA5991659E6B1FE0398E612FC3D92317427E004AE79ED6B3CCAF24847AF77BE';Kind='TSM';NamePattern='(?i)T[.]?S[.]?M'}
 )
 $planned=[Collections.Generic.List[object]]::new()
@@ -27,13 +26,7 @@ foreach($package in $PackageDir) {
         if($text.Contains($marker)){Write-Output ('Already installed: '+$path);continue}
         if((Get-FileHash -LiteralPath $path).Hash -ne $rule.Hash){throw ('Unsupported or locally modified Lua source; no replacement made: '+$path)}
         if((Test-Path -LiteralPath $backup) -and (Get-FileHash -LiteralPath $backup).Hash -ne $rule.Hash){throw ('Backup already exists with different content: '+$backup)}
-        if($rule.Kind -eq 'Mudraptor') {
-            $pattern='(?s)Hook\.Patch\(\s*"Barotrauma\.Character",\s*"get_IsHuman",\s*\{\s*\},\s*function\(instance, ptable\)\s*return ptable\.OriginalReturnValue or instance\.Params\.UseHumanAI\s*end,\s*Hook\.HookMethodType\.After\s*\)'
-            $matches=[regex]::Matches($text,$pattern)
-            if($matches.Count -ne 1){throw 'Expected exactly one audited Mudraptor getter hook'}
-            $replacement=[IO.File]::ReadAllText((Join-Path $root 'compat\Mudraptor-IsHuman.lua'))
-            $match=$matches[0]; $text=$text.Substring(0,$match.Index)+$replacement+$text.Substring($match.Index+$match.Length)
-        } else { $text=[IO.File]::ReadAllText((Join-Path $root 'compat\TSM-accessoriesbuff.lua')) }
+        $text=[IO.File]::ReadAllText((Join-Path $root 'compat\TSM-accessoriesbuff.lua'))
         $planned.Add(@{Path=$path;Backup=$backup;Restore=$false;Text=$text;Expected=$rule.Hash;InstalledHash=$installedHashPath})
     }
 }

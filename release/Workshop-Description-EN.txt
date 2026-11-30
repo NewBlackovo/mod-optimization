@@ -1,0 +1,59 @@
+Title: Barotrauma Performance & Anti-Rubberband (Rebound Guard)
+Tags: Client-side, Server-side, QOL
+Cover: preview.jpg (inside the mod folder, used automatically when publishing)
+
+======== Description below (Steam BBCode, paste as-is) ========
+
+[h1]Rebound Guard 0.4.4[/h1]
+[b]Performance and anti-rubberband mod for Barotrauma 1.15 with the LuaCs plugin.[/b] Works on clients and servers. Every optimization is behaviour-equivalent: no tick rate or precision is reduced, no vanilla feature is cut, and other mods' behaviour is never changed.
+
+[h2]0.4.4: real-server stress tests[/h2]
+On a real dedicated server we spawned 60 monsters, 40 humanoid bots, hundreds of afflictions, 40 projectiles per second, and a mixed fight, then alternated vanilla and Rebound Guard runs (same seed, desktop-sized GC):
+[list]
+[*][b]Lag spikes (10-second windows containing a frame ≥100 ms): 3 → 0 across all stress tests[/b]
+[*][b]Managed memory allocation: -26% on average[/b] (monsters -37%, bots -42%, afflictions -44%)
+[*][b]Projectiles: -13% average tick, -20% P95[/b], worst frame 138 → 75 ms
+[*][b]8-minute projectile round: -36% average tick, -48% P95[/b]. Vanilla keeps getting slower (10 → ~24 ms per tick); Rebound Guard stays at 8-11 ms
+[*][b]Humanoid bots: -6% average tick, -10% P99[/b], GC pause -48%
+[*][b]Large-cache server (cloud Xeon, default GC, 60 monsters): worst frame 771 → 253 ms, GC pause -54%[/b]; the trade-off is ~4 ms higher P99 (one long freeze becomes many short collections)
+[/list]
+[i]Honest note: with many monsters, afflictions or a mixed fight, the average CPU time per tick is basically unchanged (±1%). That time is vanilla physics and AI; the gains there are less allocation, fewer GC pauses and lower spikes. The test machine is a server CPU with slower single-thread speed than a desktop, so absolute milliseconds are on the high side. The full report, raw data and test scripts are public on GitHub.[/i]
+
+[h2]New in 0.4.4[/h2]
+[list]
+[*][b]Network event dedup index (server)[/b]: for every new network event (spawn, removal, projectile...), vanilla compares it with every unique event of the whole round, so long rounds get slower and slower. Events are now indexed per entity; the result is identical to vanilla (0 mismatches in a real-server side-by-side check).
+[*][b]GC pacing[/b]: on large-cache CPUs (cloud servers, EPYC/Xeon, X3D) vanilla freezes the whole server for 0.6-0.9 s every few dozen seconds. Rebound Guard splits that into small collections of a few dozen milliseconds. It never triggers on normal desktop CPUs and changes no game logic.
+[*][b]Standalone status window[/b]: press [b]F7[/b] to cycle compact overlay → full report → hidden, no console needed, drag it by the title bar. Shows tick times, allocation, GC, this machine's gen0 budget, every feature's state and its counters.
+[*]Contained-item effects that cannot fire this tick no longer rebuild their target list
+[*][b]Fix:[/b] older versions broke the compilation of other C# mods loaded after this one (for example the C# part of T.S.M MISSIONS)
+[*]The optional Mudraptor IsHuman port was removed (a previously installed bridge falls back to Mudraptor's own Lua rule)
+[/list]
+
+[h2]All optimizations[/h2]
+[list]
+[*][b]LuaCs event pipeline[/b]: zero-allocation read lock; signal, status-effect, affliction and similar events with no subscriber are skipped. [b]Lua callbacks with subscribers still fire[/b] (checked frame by frame, identical counts).
+[*]Nearby-item tag index, skipped useless container searches, O(1) active body list, allocation-free voltage reads
+[*]Server position-queue index, network event dedup index
+[*]Parallel contact-constraint preparation and ordered parallel velocity solving (only on large physics islands, same order as vanilla)
+[*][b]Fix for a 1.15 vanilla issue[/b]: enabled character colliders were updated twice per tick, which made network position corrections harsher and the rubberband feel stronger
+[*][b]Rubberband projection[/b] (client, on by default): when your character is pulled back 0.5-2 units by the server, the movement made after that is kept, so snaps are gentler; can be turned off in the settings
+[*]GC pacing (large-cache CPUs only)
+[/list]
+
+[h2]Installation[/h2]
+[list]
+[*]Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url] with C# enabled in its settings
+[*]Enable this mod (below LuaCs), [b]disable any old Rebound Guard[/b], fully restart the game
+[*]Servers need LuaCs and this mod too; installing it only on clients does not affect the server
+[*]Press F3: you should see [i][ReboundGuard] loaded; version=0.4.4[/i]. Press [b]F7[/b] or type [i]rg[/i] to open the status window
+[/list]
+
+[h2]Safety[/h2]
+Before enabling each feature, the target code's fingerprint or shape is verified and patches from other mods are detected. On an unknown game build or a conflict only that feature is turned off and vanilla code runs; the status window shows "fallback to vanilla". Source code is included, no game DLLs are shipped, no game files are modified.
+
+[h2]A/B testing and settings[/h2]
+Create [i]ReboundGuardSettings.txt[/i] in the game folder: [i]profile=baseline[/i] turns every optimization off for a comparison; [i]StatusWindowKey=F8[/i] changes the window key; [i]GcPacingMegabytes=0[/i] disables GC pacing. Metrics are written every 10 s to [i]ReboundGuardReports/*_metrics.csv[/i] and stay on your machine.
+
+[h2]Feedback[/h2]
+Please attach the files from [i]ReboundGuardReports[/i] (check them for personal paths before posting).
+Source code, stress-test report and data: [url=https://github.com/NewBlackovo/mod-optimization]GitHub[/url]
