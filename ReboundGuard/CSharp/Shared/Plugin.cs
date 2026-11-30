@@ -13,23 +13,17 @@ using HarmonyLib;
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("LuaCsForBarotraumaPluginClient")]
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("LuaCsForBarotraumaPluginServer")]
 
-namespace System.Runtime.CompilerServices
-{
-    [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
-    public sealed class IgnoresAccessChecksToAttribute : Attribute
-    {
-        public string AssemblyName { get; }
-        public IgnoresAccessChecksToAttribute(string assemblyName) { AssemblyName = assemblyName; }
-    }
-}
+// No local IgnoresAccessChecksToAttribute declaration: LuaCs compiles every C# mod against the
+// previously compiled mod assemblies, so a public copy here made the attribute ambiguous with
+// MonoMod.Utils' copy (CS0433) and broke the compilation of every C# mod loaded after this one.
 
 namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v043";
-        internal const string ModVersion = "0.4.3";
-        internal const string BuildLabel = "v115-statuswindow-20261130";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v044";
+        internal const string ModVersion = "0.4.4";
+        internal const string BuildLabel = "v115-stress-20261130";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -145,6 +139,8 @@ namespace ReboundGuard
         }
         private static void AfterStep(double deltaTime, long __state)
         {
+            try { GcPacing.Tick(); }   // before "now": its pause counts in this step
+            catch (Exception error) { Settings.GcPacingMegabytes = 0; Log("gc pacing disabled after error: " + error.GetType().Name); }
             if (GameMain.NetworkMember == null || GameMain.GameSession == null)
             {
                 ResetWindow();
@@ -169,6 +165,7 @@ namespace ReboundGuard
                 Settings.ApplyExperimentalCorrection && ClientPatchInstalled));
             Log("body maintenance: " + BodyMaintenance.Report());
             Log(ContainerEffectFastPath.Report());
+            Log(GcPacing.Report());
             Log(ParallelConstraintPreparation.Report());
             Log(NearbyItemIndex.Report());
             Log(ColliderUpdateFix.Report());

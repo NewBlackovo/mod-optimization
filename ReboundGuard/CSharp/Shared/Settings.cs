@@ -45,10 +45,20 @@ namespace ReboundGuard
         // the same sequence of updates (identical arithmetic). Only used for islands with
         // >= MinimumConstraintsForParallel constraints. On by default since 0.4.3.
         public static bool ParallelConstraintSolver = true;
+        // Server: per-entity index for CreateEvent's duplicate check against the round-long
+        // uniqueEvents list (same IsDuplicate tests, list untouched). Verify = run both, count mismatches.
+        public static bool IndexUniqueEntityEvents = true;
+        // Collect gen0 after this many MB allocated without a collection (0 = off). Only fires on
+        // CPUs whose cache makes .NET pick a huge gen0 budget (see GcPacing.cs).
+        public static int GcPacingMegabytes = 32;
+        public static bool VerifyEntityEventIndex = false;
         public static int MinimumConstraintsForParallel = 2048;
         public static int MinimumConstraintBatchWidth = 128;
         public static int MinimumBodiesForParallel = 8192;
         public static int MaximumWorkers = 4;
+        // Client: key that cycles the status window (hidden -> compact -> full). Any
+        // Microsoft.Xna.Framework.Input.Keys name; F7 has no vanilla binding.
+        public static string StatusWindowKey = "F7";
         // Simulation units: vanilla uses 100 display units per simulation unit.
         public const float MaximumCorrection = 2.0f;
         public const float MaximumPreservedTravel = 3.0f;

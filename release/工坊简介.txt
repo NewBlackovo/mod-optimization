@@ -1,34 +1,43 @@
 标题：Barotrauma Performance & Anti-Rubberband（Rebound Guard 深渊不卡）
 备选：Barotrauma Smooth Multiplayer（Rebound Guard 深渊不卡） / 深渊不卡 Rebound Guard | 潜渊症联机优化 · 防回弹 · 1.15
 标签建议：Client-side, Server-side, QOL
-封面：preview.jpg（已在模组目录内，发布时游戏会自动使用）
+封面：用两张游戏内 F7 状态窗口的真实截图拼成，方法见"发布步骤.txt"（包里的 preview.jpg 还是 0.4.3 的旧封面）
 
 ======== 以下为简介正文（Steam BBCode，直接粘贴） ========
 
-[h1]深渊不卡 Rebound Guard 0.4.3[/h1]
-[b]适配 Barotrauma 1.15（DLC Companion Update）与 LuaCs 插件版。[/b]客户端、服务端通用，不降低任何更新频率或精度。
+[h1]深渊不卡 Rebound Guard 0.4.4[/h1]
+[b]适配 Barotrauma 1.15 与 LuaCs 插件版。[/b]客户端、服务端通用。全部优化行为等价，不降低任何更新频率或精度，不削减原版功能，不改动其他模组的功能。
 
-[h2]0.4.3 新增：中文状态窗口[/h2]
-按 F3 输入 [b]rg[/b]，打开状态窗口（每秒刷新）：每 tick 耗时（平均 / P99 / 最慢）、内存分配、GC 次数和暂停、跳过了多少无用的事件和搜索、每项功能是否启用。服务端控制台输入 rg 也能看到同样的报告。客户端现在也会直接启用全部优化。
-
-[h2]实测效果[/h2]
-在原版专用服务端 1.15.33.2 + LuaCs 1.0.121 + T.S.M MISSIONS 上，同种子 A/B 对比（空闲潜艇）：
+[h2]0.4.4：实机压力测试[/h2]
+在真实专用服务端上，分别刷出 60 只怪物、40 个人形 AI、大量病症、每秒 40 发射弹，以及混合场景，原版和本模组交替各跑 2 轮对比（同种子，GC 按家用 CPU 设定）：
 [list]
-[*][b]托管内存分配 -70%[/b]（22.9 → 7.0 MB/s）
-[*][b]GC 暂停 -61%[/b]
-[*][b]最大卡顿尖峰 -41%[/b]：原版每局两次 300~800 ms 的服务端大停顿（全服一起回弹）减为一次
+[*][b]卡顿窗口（10 秒内出现 ≥100 ms 的帧）：全部场景合计 3 → 0[/b]
+[*][b]托管内存分配：各场景平均 -26%[/b]（怪物 -37%、人形 AI -42%、病症 -44%）
+[*][b]射弹场景：平均每 tick -13%，P95 -20%[/b]，最慢一帧 138 → 75 ms
+[*][b]人形 AI 场景：平均每 tick -6%，P99 -10%[/b]，GC 暂停 -48%
+[*][b]长局射弹（连续 8 分钟）：平均每 tick -36%，P95 -48%[/b]。原版越打越卡（5 → 24 ms），深渊不卡一直稳定在约 10 ms
+[*][b]大缓存服务器（云服务器 Xeon，GC 用本机默认设置，60 只怪物）：最慢一帧 771 → 253 ms，GC 暂停 -54%[/b]；代价是 P99 增加约 4 ms（把一次大冻结拆成了很多次小回收）
 [/list]
-[i]数据来自空闲场景，样本有限，不代表整局 FPS 一定提升这么多。原始数据和测试脚本已在 GitHub 公开。[/i]
+[i]实话说明：怪物、病症和混合场景的平均每 tick CPU 时间基本不变（±1%），那部分主要是原版物理和 AI 的计算，收益体现在更少的分配、更少的 GC 停顿和更低的峰值卡顿上。测试机是服务器 CPU，单核比家用 CPU 慢，绝对毫秒数偏高。完整报告、原始数据和测试脚本都在 GitHub 公开。[/i]
 
-[h2]优化内容[/h2]
+[h2]0.4.4 新增[/h2]
 [list]
-[*][b]LuaCs 事件管线[/b]：1.15 的 LuaCs 在每一次电路信号、每一根导线上都会发布事件，并获取一把会分配内存的异步锁。本模组让读锁零分配，没有订阅者时直接跳过查询，判空不加锁。[b]有订阅者的 Lua 回调照常触发[/b]，已用测试模组逐帧核对，触发次数一致。
-[*]附近物品标签索引（包括同时以角色和物品为目标的混合查询），跳过无效的容器附近搜索
-[*]服务端位置同步队列索引、O(1) 活动刚体表、零分配电压读取、接触约束初始化并行
+[*][b]网络事件去重索引（服务端）[/b]：原版服务器每产生一个网络事件（刷出、删除、射弹……），都要和本局所有历史事件逐个比对，对局越长越慢。现在按实体建索引，比对结果与原版完全相同（真服对拍 0 次不一致）。
+[*][b]GC 节奏回收[/b]：大缓存 CPU（云服务器、EPYC/Xeon、X3D）上，原版每隔几十秒会整服冻结 0.6~0.9 秒。现在拆成十几毫秒的小回收。普通 PC 上不会触发，不改任何游戏逻辑。
+[*][b]独立状态窗口[/b]：按 [b]F7[/b] 在精简悬浮框、完整报告、关闭之间切换，不用开控制台，标题栏可以拖动。窗口里能看到每 tick 耗时、内存分配、GC、本机 Gen0 预算、每项功能的状态和优化计数。
+[*]容器里本 tick 不会触发的效果，不再重建目标表
+[*][b]修复：[/b]旧版本会导致排在它后面的其他 C# 模组编译失败（例如 T.S.M MISSIONS 的 C# 部分），现已修复
+[/list]
+
+[h2]全部优化内容[/h2]
+[list]
+[*][b]LuaCs 事件管线[/b]：读锁零分配；没有订阅者的信号、状态效果、病症等事件直接跳过。[b]有订阅者的 Lua 回调照常触发[/b]（已逐帧核对，触发次数一致）。
+[*]附近物品标签索引、无效容器搜索跳过、O(1) 活动刚体表、零分配电压读取
+[*]服务端位置同步队列索引、网络事件去重索引
+[*]接触约束初始化并行、速度约束有序并行求解（只在大物理岛触发，计算顺序与原版一致）
 [*][b]修复 1.15 原版问题[/b]：启用中的角色碰撞体每 tick 被更新两次，网络位置修正因此更突兀、回弹感更强
-[*][b]回弹投影修正[/b]（默认开启）：本地角色被服务器拉回 0.5~2 个单位时，保留之后的移动，回弹更轻；可在设置中关闭
-[*]速度约束有序并行求解（默认开启，只在大物理岛触发，计算顺序与原版一致）
-[*]修复 LuaCs 加载器的计数泄漏
+[*][b]回弹投影修正[/b]（客户端，默认开启）：本地角色被服务器拉回 0.5~2 个单位时，保留之后的移动，回弹更轻；可以在设置中关闭
+[*]GC 节奏回收（只在大缓存 CPU 上生效）
 [/list]
 
 [h2]安装[/h2]
@@ -36,18 +45,18 @@
 [*]需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url]，并在其设置中允许 C#
 [*]启用本模组（排在 LuaCs 下方），[b]停用旧版 Rebound Guard[/b]，完整重启游戏
 [*]服务器也要安装 LuaCs 和本模组，只装在客户端上不会让服务器生效
-[*]按 F3 应能看到 [i][ReboundGuard] loaded; version=0.4.3[/i]，输入 [i]rg[/i] 打开状态窗口
+[*]按 F3 应能看到 [i][ReboundGuard] loaded; version=0.4.4[/i]；按 [b]F7[/b] 或输入 [i]rg[/i] 打开状态窗口
 [/list]
 
 [h2]安全性[/h2]
-每项功能启用前都会校验目标代码的 IL 指纹，并检查是否有其他模组的补丁。遇到未知版本或冲突时，只关闭那一项，回到原版逻辑，原因会显示在 F3 控制台里。源码随包提供，不包含游戏 DLL，不修改游戏文件。
+每项功能启用前都会校验目标代码的指纹或形状，并检查是否有其他模组的补丁。遇到未知版本或冲突时，只关闭那一项，回到原版逻辑，状态窗口里会显示"回退原版"。源码随包提供，不包含游戏 DLL，不修改游戏文件。
 
-[h2]对照测试[/h2]
-在游戏根目录新建 [i]ReboundGuardSettings.txt[/i] 并写入 [i]profile=baseline[/i]，即可一键关闭全部优化做 A/B 对比。性能指标每 10 秒写一行到 [i]ReboundGuardReports/*_metrics.csv[/i]，只保存在本地。
+[h2]对照测试和设置[/h2]
+在游戏根目录新建 [i]ReboundGuardSettings.txt[/i]：写 [i]profile=baseline[/i] 一键关闭全部优化，做 A/B 对比；写 [i]StatusWindowKey=F8[/i] 改窗口快捷键；写 [i]GcPacingMegabytes=0[/i] 关闭 GC 节奏回收。性能指标每 10 秒写一行到 [i]ReboundGuardReports/*_metrics.csv[/i]，只保存在本地。
 
 [h2]反馈[/h2]
 遇到问题请附上 [i]ReboundGuardReports[/i] 里的报告（公开前请检查有没有个人路径）。
-源码、进展和测试数据：[url=https://github.com/NewBlackovo/mod-optimization]GitHub[/url]
+源码、压力测试报告和数据：[url=https://github.com/NewBlackovo/mod-optimization]GitHub[/url]
 
 [hr][/hr]
-[b]English:[/b] Type [i]rg[/i] in the F3 console for a live status window (frame time percentiles, allocation, GC, per-feature counters and state). Behaviour-equivalent performance mod for Barotrauma 1.15 + LuaCs (plugin). Measured on a vanilla 1.15.33.2 dedicated server with LuaCs and T.S.M MISSIONS (same seed A/B, idle sub): managed allocation -70%, GC pause -61%, worst step -41%. Zero-allocation LuaCs event path (callbacks with subscribers still fire), nearby-item tag index, O(1) active body list, fix for 1.15 character colliders being updated twice per tick. Requires LuaCsForBarotrauma with C# enabled on clients and the server. Every patch is fingerprint-gated and falls back to vanilla code on unknown builds or conflicting patches.
+[b]English:[/b] Behaviour-equivalent performance mod for Barotrauma 1.15 + LuaCs (plugin), client and server. Real dedicated-server stress tests (60 monsters, 40 humanoid bots, hundreds of afflictions, 40 projectiles/s, mixed; same seed, vanilla vs mod alternated, desktop-sized GC): windows with a >=100 ms frame 3 -> 0 across all scenarios, managed allocation -26% on average, projectiles -13% mean tick / -20% P95 (8-minute round: -36% mean, -48% P95; vanilla climbs from 5 to 24 ms per tick, the mod stays at ~10 ms), humanoid AI -6% mean tick / -10% P99. Monster/affliction/mixed mean tick is unchanged (vanilla physics and AI dominate there). New in 0.4.4: server entity-event dedup index (vanilla compares every new network event with every unique event of the round), GC pacing for large-cache CPUs (cloud/EPYC/Xeon/X3D, where vanilla freezes for 0.6-0.9 s; measured worst frame 771 -> 253 ms, GC pause -54%, at the cost of ~4 ms higher P99), F7 standalone status window, and a fix for older versions breaking the compilation of C# mods loaded after it. Every patch is fingerprint- or shape-gated and falls back to vanilla code on unknown builds or conflicting patches.

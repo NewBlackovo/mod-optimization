@@ -15,10 +15,11 @@ namespace ReboundGuard
         {
             TryInstall("server position queue index", () => NetworkQueuePatch.Install(patcher));
             TryInstall("server input backlog monitor", () => InputBacklogMonitor.Install(patcher));
+            TryInstall("unique entity event index", () => EntityEventIndex.Install(patcher));
             if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)}));
         }
-        static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); }
-        static partial void ResetServerCaches() { NetworkQueuePatch.Reset(); }
+        static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); }
+        static partial void ResetServerCaches() { NetworkQueuePatch.Reset(); EntityEventIndex.Reset(); }
     }
 
     public static class NetworkQueuePatch

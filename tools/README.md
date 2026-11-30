@@ -52,3 +52,15 @@ dotnet .ref/bin/smoketest/smoketest.dll "$TMPDIR/ReboundGuardCheck_SERVER.dll" .
 ```
 
 `.ref/pub_server` 里只放 `DedicatedServer.dll` 和 `BarotraumaCore.dll`，都从 LuaCs 的 `Content/Publicized/Windows/` 复制过来。
+
+## 压力测试（tools/bench）
+
+| 文件 | 用途 |
+| --- | --- |
+| `stress.sh` | 真服压力 A/B 驱动：`stress.sh OUT "baseline optimized optimized baseline" creatures 120`。场景有 creatures / humans / afflictions / projectiles / mixed。默认 `GCPROFILE=desktop`，即 `DOTNET_GCgen0size=16MB`，模拟家用 CPU；`GCPROFILE=cloud` 用本机默认。第 5 个参数 TRACE：1 = EventPipe，2 = perf（无安全点偏差），3 = GC 时间线。一次只能运行一个驱动（有锁）。不要在运行中修改脚本，可以复制一份再运行。 |
+| `rgstress/` | 只用于测试的服务端模组：`rgstress monsters/outside/humans/securityteam/spitters N`、`afflictions K`、`fire R`（每秒 R 发原版射弹）、`near on/off`（模拟附近有玩家，避免 AI 休眠）、`gcpace MB`、`report` |
+| `stress_summary.py` | 汇总为 JSON：只取刷完场景之后的窗口，先算每轮平均，再算各轮平均，并给出各轮的最小值和最大值 |
+| `stress_table.py` | 报告里的 A/B 表格 |
+| `compose_screenshots.py` | 把两张游戏内 F7 状态窗口的真实截图拼成封面（只排版，不绘制数据） |
+| `perfsummary.sh` | perf 采样的自身时间和包含子函数的时间 |
+| `../traceanalyze` | EventPipe 分析：调用者和被调用者（第 4 个参数），GC 暂停时间线 |
