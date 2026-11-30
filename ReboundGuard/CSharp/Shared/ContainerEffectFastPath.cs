@@ -10,7 +10,8 @@ using HarmonyLib;
 
 namespace ReboundGuard
 {
-    // Hoist the native Apply event-type rejection ahead of nearby-target gathering.
+    // Hoist the native Apply event-type rejection ahead of target gathering (nearby search
+    // and the per-tick target list rebuild) for effects Update can never apply.
     // Only this Update call site changes. Insertion/removal and custom subclasses
     // still call the original predicate and Apply implementations.
     public static class ContainerEffectFastPath
@@ -115,10 +116,29 @@ namespace ReboundGuard
                 effect.HasTargetType(StatusEffect.TargetType.NearbyCharacters));
         }
 
+        // ItemContainer.Update only ever calls Apply(OnActive), Apply(OnContaining) and
+        // Apply(OnWearing) after the predicate, and Apply returns before touching anything when
+        // Type differs. For any other effect type (OnUse, OnBroken, OnInserted, ...) the
+        // predicate's work - rebuilding the target list (item + contained property objects,
+        // hull, owner) and the optional nearby search - is discarded every tick. Skipping it is
+        // equivalent only while nobody else patches the predicate, Apply or Update (checked
+        // once per step) and for the exact StatusEffect type (subclasses may override Apply).
+        internal static bool IsIrrelevantDuringUpdate(StatusEffect effect)
+        {
+            if (effect == null || effect.GetType() != typeof(StatusEffect)) return false;
+            ActionType type = EffectType(effect);
+            return type != ActionType.OnActive && type != ActionType.OnContaining && type != ActionType.OnWearing;
+        }
+
+        private static long checkedEffects, skippedTargetBuilds;
         private static bool ShouldApplyDuringUpdate(ItemContainer container, ItemContainer.ActiveContainedItem active)
         {
-            if (safeInSimulation && Settings.SkipIrrelevantContainerSearches && IsIrrelevantNearbyEffect(active.StatusEffect) && EnsureSafety())
-            { skipped++; return false; }
+            checkedEffects++;
+            if (safeInSimulation && Settings.SkipIrrelevantContainerSearches && IsIrrelevantDuringUpdate(active.StatusEffect) && EnsureSafety())
+            {
+                if (IsIrrelevantNearbyEffect(active.StatusEffect)) skipped++; else skippedTargetBuilds++;
+                return false;
+            }
             return container.ShouldApplyEffects(active);
         }
 
@@ -139,10 +159,13 @@ namespace ReboundGuard
         internal static string Report()
         {
             MetricsCsv.Record("container_searches_skipped", skipped);
-            string report = "container search: " + reason + "; irrelevant_searches_skipped=" + skipped + "; safety_checks=" + safetyChecks;
-            skipped = safetyChecks = 0;
+            MetricsCsv.Record("container_target_builds_skipped", skippedTargetBuilds);
+            MetricsCsv.Record("container_effect_checks", checkedEffects);
+            string report = "container search: " + reason + "; irrelevant_searches_skipped=" + skipped + "; target_builds_skipped=" + skippedTargetBuilds +
+                "; effect_checks=" + checkedEffects + "; safety_checks=" + safetyChecks;
+            skipped = safetyChecks = skippedTargetBuilds = checkedEffects = 0;
             return report;
         }
-        internal static void Reset() { installed = safeInSimulation = safetyChecked = safetyAllowed = false; skipped = safetyChecks = 0; reason = "not installed"; }
+        internal static void Reset() { installed = safeInSimulation = safetyChecked = safetyAllowed = false; skipped = safetyChecks = skippedTargetBuilds = checkedEffects = 0; reason = "not installed"; }
     }
 }

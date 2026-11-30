@@ -1,5 +1,7 @@
 // Summarize a dotnet-trace (dotnet-sampled-thread-time + gc-verbose) capture.
-// args: <trace.nettrace> [threadFilterSubstring] [topN]
+// args: <trace.nettrace> [threadFilterSubstring] [topN] [focus1;focus2;...]
+// Focus frames (substring match): prints the direct callees and callers of each focus frame
+// on the main thread, as a share of all main-thread samples that contain the focus frame.
 using Microsoft.Diagnostics.Tracing;
 using Microsoft.Diagnostics.Tracing.Etlx;
 using Microsoft.Diagnostics.Tracing.Parsers.Clr;
@@ -12,11 +14,31 @@ var samplesByThread = new Dictionary<int, int>();
 var inclusive = new Dictionary<int, Dictionary<string, int>>();
 var exclusive = new Dictionary<int, Dictionary<string, int>>();
 var allocByType = new Dictionary<string, double>();
+string[] focus = args.Length > 3 ? args[3].Split(';', StringSplitOptions.RemoveEmptyEntries) : Array.Empty<string>();
+var focusTotal = new Dictionary<(int, string), int>();
+var focusCallees = new Dictionary<(int, string), Dictionary<string, int>>();
+var focusCallers = new Dictionary<(int, string), Dictionary<string, int>>();
 var allocBySite = new Dictionary<string, double>();
 var allocStackMain = new Dictionary<string, double>();
 double allocTotal = 0;
 static string Frame(TraceCallStack s) { var m = s.CodeAddress.FullMethodName; return string.IsNullOrEmpty(m) ? s.CodeAddress.ModuleName + "!?" : m; }
 static bool Skip(string f) => f.StartsWith("System.") || f.StartsWith("Microsoft.") || f.Contains("!?") || f.StartsWith("DynamicClass") || f.StartsWith("Interop");
+// GC timeline (needs the GC keyword): per GC suspension / work / restart, generation, reason.
+var gcRows = new List<string>();
+double suspendStart = -1, suspendEnd = -1, gcStart = -1, gcEnd = -1; int gcGen = -1; string gcReason = "", gcType = "";
+foreach (var ev in log.Events)
+{
+    if (ev is GCSuspendEETraceData) suspendStart = ev.TimeStampRelativeMSec;
+    else if (ev.EventName == "GC/SuspendEEStop") suspendEnd = ev.TimeStampRelativeMSec;
+    else if (ev is GCStartTraceData gs) { gcStart = ev.TimeStampRelativeMSec; gcGen = gs.Depth; gcReason = gs.Reason.ToString(); gcType = gs.Type.ToString(); }
+    else if (ev is GCEndTraceData) gcEnd = ev.TimeStampRelativeMSec;
+    else if (ev.EventName == "GC/RestartEEStop" && suspendStart >= 0)
+    {
+        double end = ev.TimeStampRelativeMSec;
+        gcRows.Add($"t={suspendStart / 1000,7:F1}s gen{gcGen} {gcType,-18} {gcReason,-14} total={end - suspendStart,7:F1}ms suspend={suspendEnd - suspendStart,7:F1}ms gc={gcEnd - gcStart,7:F1}ms restart={end - gcEnd,6:F1}ms");
+        suspendStart = suspendEnd = gcStart = gcEnd = -1;
+    }
+}
 foreach (var ev in log.Events)
 {
     var stack = ev.CallStack();
@@ -30,6 +52,19 @@ foreach (var ev in log.Events)
         exc[leaf] = exc.GetValueOrDefault(leaf) + 1;
         var seen = new HashSet<string>();
         for (var s = stack; s != null; s = s.Caller) { var f = Frame(s); if (seen.Add(f)) inc[f] = inc.GetValueOrDefault(f) + 1; }
+        foreach (string fx in focus)
+        {
+            // Outermost occurrence of the focus frame: its callee (one frame deeper) and caller.
+            TraceCallStack hit = null, below = null, prev = null;
+            for (var s = stack; s != null; prev = s, s = s.Caller) if (Frame(s).Contains(fx)) { hit = s; below = prev; }
+            if (hit == null) continue;
+            var key = (tid, fx);
+            focusTotal[key] = focusTotal.GetValueOrDefault(key) + 1;
+            string callee = below == null ? "(self)" : Frame(below), caller = hit.Caller == null ? "(root)" : Frame(hit.Caller);
+            var ce = focusCallees.TryGetValue(key, out var c1) ? c1 : focusCallees[key] = new();
+            var cr = focusCallers.TryGetValue(key, out var c2) ? c2 : focusCallers[key] = new();
+            ce[callee] = ce.GetValueOrDefault(callee) + 1; cr[caller] = cr.GetValueOrDefault(caller) + 1;
+        }
     }
     else if (ev is GCAllocationTickTraceData a)
     {
@@ -48,6 +83,7 @@ foreach (var ev in log.Events)
     }
 }
 double seconds = log.SessionDuration.TotalSeconds;
+if (gcRows.Count > 0) { Console.WriteLine($"--- GC pauses ({gcRows.Count}) ---"); foreach (var r in gcRows) Console.WriteLine(r); }
 int main = inclusive.Where(p => p.Value.Keys.Any(k => (k.Contains("GameScreen") && k.Contains("Update")))).OrderByDescending(p => p.Value.Where(k => (k.Key.Contains("GameScreen") && k.Key.Contains("Update"))).Sum(k => k.Value)).Select(p => p.Key).FirstOrDefault(-1);
 Console.WriteLine($"duration={seconds:F1}s threads={samplesByThread.Count} main_thread={main} main_samples={samplesByThread.GetValueOrDefault(main)}");
 if (main >= 0)
@@ -58,6 +94,19 @@ if (main >= 0)
     Console.WriteLine("--- main thread inclusive (% of busy) ---");
     foreach (var p in inclusive[main].Where(p => !p.Key.StartsWith("System.Threading") && !p.Key.Contains("!?")).OrderByDescending(p => p.Value).Take(top))
         Console.WriteLine($"{100.0 * p.Value / busy,6:F1}%  {(p.Key.Length > 150 ? p.Key[..150] : p.Key)}");
+}
+if (main >= 0)
+{
+    int update = inclusive[main].Where(p => p.Key.Contains("GameScreen") && p.Key.Contains("Update")).Select(p => p.Value).DefaultIfEmpty(0).Max();
+    Console.WriteLine($"GameScreen.Update samples={update} ({update / Math.Max(seconds, 1e-9):F0}/s; with 1 ms sampling = ms of update work per second)");
+    foreach (string fx in focus)
+    {
+        int n = focusTotal.GetValueOrDefault((main, fx));
+        Console.WriteLine($"--- focus '{fx}': {n} samples = {100.0 * n / Math.Max(update, 1):F1}% of GameScreen.Update ---");
+        if (n == 0) continue;
+        foreach (var p in focusCallees[(main, fx)].OrderByDescending(p => p.Value).Take(14)) Console.WriteLine($"   callee {100.0 * p.Value / n,5:F1}%  {(p.Key.Length > 140 ? p.Key[..140] : p.Key)}");
+        foreach (var p in focusCallers[(main, fx)].OrderByDescending(p => p.Value).Take(6)) Console.WriteLine($"   caller {100.0 * p.Value / n,5:F1}%  {(p.Key.Length > 140 ? p.Key[..140] : p.Key)}");
+    }
 }
 Console.WriteLine($"--- allocations: total~{allocTotal / 1048576 / seconds:F1} MB/s (sampled) ---");
 foreach (var p in allocByType.OrderByDescending(p => p.Value).Take(15)) Console.WriteLine($"{p.Value / allocTotal * 100,6:F1}%  {p.Key}");

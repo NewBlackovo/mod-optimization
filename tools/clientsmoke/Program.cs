@@ -43,4 +43,4 @@ Apply("GameScreen.Update collider fix", Method("Barotrauma.GameScreen", "Update"
 Apply("ItemContainer.Update", Method("Barotrauma.Items.Components.ItemContainer", "Update"), "ContainerEffectFastPath", transpiler: "Transpiler");
 Apply("StatusEffect.AddNearbyTargets", Method("Barotrauma.StatusEffect", "AddNearbyTargets"), "NearbyItemIndex", prefix: "BeforeQuery");
 Apply("PhysicsBody.Remove", Method("Barotrauma.PhysicsBody", "Remove"), "ActiveBodyIndex", transpiler: "RemoveTranspiler");
-Apply("DebugConsole.AddToGUIUpdateList (status window)", Method("Barotrauma.DebugConsole", "AddToGUIUpdateList"), "StatusReport", postfix: "AfterConsoleGuiList");
+Apply("DebugConsole.AddToGUIUpdateList (status window)", Method("Barotrauma.DebugConsole", "AddToGUIUpdateList"), "StatusReport", postfix: "EveryFrame");

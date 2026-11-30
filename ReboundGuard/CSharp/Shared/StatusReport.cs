@@ -31,7 +31,7 @@ namespace ReboundGuard
             new Feature("Lua 事件快速通道", "没人订阅的信号/状态效果事件直接跳过，读锁零分配", "LuaEventFastPath", "installed", nameof(Settings.OptimizeLuaEvents), "both"),
             new Feature("Lua 桥接优化", "Lua Hook 空阶段直接返回，少一次包装调用", "LuaBridgeOptimizer", "Installed", nameof(Settings.OptimizeLuaBridge), "both"),
             new Feature("附近物品标签索引", "效果找“附近的某类物品”时只查同标签物品", "NearbyItemIndex", "installed", nameof(Settings.UseNearbyItemIndex), "both"),
-            new Feature("容器无效搜索跳过", "容器里不会生效的效果，不再全图找附近目标", "ContainerEffectFastPath", "installed", nameof(Settings.SkipIrrelevantContainerSearches), "both"),
+            new Feature("容器无效搜索跳过", "容器里本 tick 不会触发的效果，不再重建目标表、不再全图找附近目标", "ContainerEffectFastPath", "installed", nameof(Settings.SkipIrrelevantContainerSearches), "both"),
             new Feature("角色碰撞体双更新修复", "修复 1.15 原版每帧更新两次导致的修正更“跳”", "ColliderUpdateFix", "installed", nameof(Settings.FixDoubleColliderUpdate), "both"),
             new Feature("活动刚体表 O(1)", "刚体启用/禁用不再整表扫描", "ActiveBodyIndex", "installed", nameof(Settings.IndexActiveBodyList), "both"),
             new Feature("电压读取零分配", "Powered.Voltage 去掉 LINQ，结果完全相同", "VoltageFastPath", "installed", nameof(Settings.AllocationFreeVoltage), "both"),
@@ -39,6 +39,7 @@ namespace ReboundGuard
             new Feature("速度约束有序并行求解", "大物理岛按依赖分批并行，顺序与原版一致", "ConstraintSolverResearch", "installed", nameof(Settings.ParallelConstraintSolver), "both"),
             new Feature("LuaCs 加载器计数修复", "修复插件加载器的计数泄漏", "LoadingLifecyclePatch", "Installed", nameof(Settings.FixReferenceEnumerationLifetime), "both"),
             new Feature("位置同步队列索引", "服务器给每个玩家排队发位置时不再线性查重", "NetworkQueuePatch", "Installed", nameof(Settings.OptimizePositionQueue), "server"),
+            new Feature("实体事件去重索引", "服务器每产生一个网络事件，不再和本局所有历史事件逐个比对（长局、多射弹/刷物品时越来越慢）", "EntityEventIndex", "Installed", nameof(Settings.IndexUniqueEntityEvents), "server"),
             new Feature("输入积压监控", "统计服务器丢弃了多少玩家输入（只观测）", "InputBacklogMonitor", "Installed", null, "server"),
             new Feature("回弹投影修正", "本地角色被服务器拉回时保留之后的移动，减轻回弹", "Plugin", "ClientPatchInstalled", nameof(Settings.ApplyExperimentalCorrection), "client"),
         };
@@ -75,6 +76,7 @@ namespace ReboundGuard
                 if (MetricsCsv.Windows > 0) Add($"已统计 {MetricsCsv.Windows} 个窗口，最近一次在 {Ago(MetricsCsv.LastWindowUtc)} 前。", Kind.Note);
             }
 
+            Add($"GC：Gen0 预算约 {GcPacing.Gen0BudgetMb()} MB" + (GcPacing.Gen0BudgetMb() > 64 ? "（大缓存 CPU，原版会出现长时间 GC 冻结；节奏回收" + (Settings.GcPacingMegabytes > 0 ? $"已开启，已执行 {GcPacing.Paced} 次，平均 {GcPacing.AverageMs:F1} ms）" : "已关闭）") : "（普通 PC 水平，节奏回收不会触发）"), Kind.Note);
             Add("优化成果（最近 10 秒 / 本次运行累计）", Kind.Header);
             Gain(lines, last, totals, "lua_signal_events_skipped", "跳过的无订阅信号事件", "每次省掉字符串拼接、闭包和两次锁");
             Gain(lines, last, totals, "lua_signal_events_forwarded", "照常转发给 Lua 的信号事件", "有人订阅的照常触发");
@@ -84,10 +86,13 @@ namespace ReboundGuard
             Gain(lines, last, totals, "nearby_avoided_item_visits", "附近搜索少检查的物品", "标签索引跳过的无关物品");
             Gain(lines, last, totals, "nearby_queries", "走索引的附近搜索", null);
             Gain(lines, last, totals, "container_searches_skipped", "跳过的无效容器附近搜索", "每次省一次全图物品遍历");
+            Gain(lines, last, totals, "container_target_builds_skipped", "跳过的无效容器目标表重建", "容器里不会在 Update 触发的效果（OnUse 等）");
             Gain(lines, last, totals, "collider_duplicate_updates_skipped", "跳过的碰撞体重复更新", "1.15 原版 bug，跳过后修正更平滑");
             Gain(lines, last, totals, "voltage_fast_reads", "零分配电压读取", "原版每次分配 LINQ 迭代器");
             Gain(lines, last, totals, "active_body_ops", "O(1) 活动刚体表操作", "原版每次整表扫描");
             Gain(lines, last, totals, "position_queue_checks", "位置同步队列 O(1) 查重", "服务器给每个玩家排队发位置");
+            Gain(lines, last, totals, "gc_paced", "GC 节奏回收", "大缓存 CPU 上把近 1 秒的 GC 冻结拆成十几毫秒的小回收");
+            Gain(lines, last, totals, "event_index_lookups", "网络事件去重走索引", "原版每次扫描本局全部唯一事件");
             Gain(lines, last, totals, "constraint_parallel_calls", "接触约束并行准备", "大规模碰撞时触发");
             Gain(lines, last, totals, "ordered_solver_parallel_calls", "速度约束有序并行求解", "大物理岛时触发");
             Gain(lines, last, totals, "correction_adjusted", "回弹投影修正", "本地角色被拉回时保留后续移动");
@@ -107,8 +112,49 @@ namespace ReboundGuard
             if (!server) Add("[说明] 刚体维护并行在 1.15 原版已由 ActiveBodyList 取代；退出顺序修复在 1.15 不再需要。", Kind.Note);
 
             Add("数据文件：游戏目录/ReboundGuardReports（*.log 文字报告，*_metrics.csv 每 10 秒一行）。" +
-                (server ? "命令：rg 再次输出本报告。" : "命令：rg 打开/关闭本窗口（每秒刷新），rg text 输出到控制台。"), Kind.Note);
+                (server ? "命令：rg 再次输出本报告。" : $"快捷键 {WindowHotkey()}：精简 → 完整 → 关闭（可拖动标题栏移动）；命令 rg 打开/关闭完整窗口，rg text 输出到控制台。"), Kind.Note);
             return lines;
+        }
+
+        // Five short lines for the compact HUD (client hotkey view).
+        internal static List<Line> BuildCompact()
+        {
+            var lines = new List<Line>();
+            Dictionary<string, double> last, totals;
+            lock (MetricsCsv.LastWindow)
+            {
+                last = new Dictionary<string, double>(MetricsCsv.LastWindow);
+                totals = new Dictionary<string, double>(MetricsCsv.Totals);
+            }
+            if (last.Count == 0)
+            {
+                lines.Add(new Line("等待数据：联机对局中每 10 秒统计一次", Kind.Note));
+                lines.Add(new Line("Waiting for the first 10 s window (multiplayer rounds)", Kind.Note));
+            }
+            else
+            {
+                lines.Add(new Line($"tick 平均 {N(last, "avg_update_ms")} ms · P99 {N(last, "p99_update_ms")} · 最慢 {N(last, "max_update_ms", "0")} ms", Kind.Text));
+                lines.Add(new Line($"分配 {N(last, "alloc_mb_per_s", "0.0")} MB/s · GC {N(last, "gc_gen0", "0")} 次 · 暂停 {N(last, "gc_pause_ms", "0")} ms /10s", Kind.Text));
+                lines.Add(new Line($"角色 {N(last, "characters", "0")} · 物品 {N(last, "items", "0")} · 刚体 {N(last, "physics_bodies", "0")}", Kind.Text));
+            }
+            double skipped = Sum(totals, "lua_signal_events_skipped", "lua_apply_hooks_skipped", "lua_bridge_empty_phases_avoided", "container_searches_skipped", "container_target_builds_skipped", "collider_duplicate_updates_skipped");
+            double visits = Sum(totals, "nearby_avoided_item_visits");
+            lines.Add(new Line($"累计省掉 {Count(skipped)} 次无效调用 · 少查 {Count(visits)} 个物品", Kind.Good));
+            int on = 0, all = 0;
+            foreach (Feature feature in Features)
+            {
+                if (feature.Role == "server" && !GameVersions.IsServer || feature.Role == "client" && GameVersions.IsServer) continue;
+                all++; if (Installed(feature)) on++;
+            }
+            lines.Add(new Line($"功能 {on}/{all} 已启用 · profile {SettingsOverrides.Profile}", on == all ? Kind.Good : Kind.Off));
+            return lines;
+        }
+
+        private static double Sum(Dictionary<string, double> values, params string[] keys)
+        {
+            double sum = 0;
+            foreach (string key in keys) if (values.TryGetValue(key, out double v)) sum += v;
+            return sum;
         }
 
         private static void Gain(List<Line> lines, Dictionary<string, double> last, Dictionary<string, double> totals, string key, string label, string hint)
@@ -185,6 +231,13 @@ namespace ReboundGuard
             }
         }
 
+        private static string WindowHotkey()
+        {
+            string key = Settings.StatusWindowKey;
+            WindowHotkeyImpl(ref key);
+            return key;
+        }
+        static partial void WindowHotkeyImpl(ref string key);
         static partial void InstallWindowImpl(HarmonyLib.Harmony harmony);
         internal static void InstallWindow(HarmonyLib.Harmony harmony) { InstallWindowImpl(harmony); }
         static partial void ToggleWindowImpl();
