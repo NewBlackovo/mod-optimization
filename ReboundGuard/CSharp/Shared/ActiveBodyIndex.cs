@@ -22,6 +22,8 @@ namespace ReboundGuard
         {
             "4A5F982554B9C1AB30B2E176CCAB89871A69A5D393085B1DED33EF9816FD0FB7", // AddOrRemoveToActiveBodyList, 1.15.33.2 server win+linux
             "7E6B1D8C1621859EEA3AA0458AC3998998BD2A9820319958FF74749603B8CA31", // Remove, 1.15.33.2 server win+linux
+            "SACBB1CF9C3CFB083E209A6696E098509DC43B62A8A1EDB410E542A7AE7AA1B41", // semantic (client/server 1.15.33.2)
+            "SCE57C9B80CF487D78595881A68FEBC9EC8617230981FB81B3E5A1435CE5B8882", // semantic (client/server 1.15.33.2)
         };
         private static readonly AccessTools.FieldRef<List<PhysicsBody>> ActiveList = AccessTools.StaticFieldRefAccess<List<PhysicsBody>>(AccessTools.Field(typeof(PhysicsBody), "activeBodyList"));
         private static readonly AccessTools.FieldRef<PhysicsBody, bool> IsEnabled = AccessTools.FieldRefAccess<PhysicsBody, bool>("isEnabled");

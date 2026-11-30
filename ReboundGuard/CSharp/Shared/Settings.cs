@@ -2,9 +2,11 @@ namespace ReboundGuard
 {
     public static class Settings
     {
-        // Approximate correction stays off. See README for all switches needed
-        // to compare the optimized build with diagnostics-only behavior.
-        public static bool ApplyExperimentalCorrection = false;
+        // Client-side rubberband projection: for the locally controlled character, a 0.5-2
+        // sim-unit server correction keeps the movement made since the acknowledged input
+        // (same hull only, otherwise vanilla). On by default since 0.4.3; it changes how a
+        // correction is applied (not what the server decides). Disable to get vanilla snapping.
+        public static bool ApplyExperimentalCorrection = true;
         public static bool Diagnostics = true;
         public static bool SaveDiagnostics = true;
         public static bool OptimizePositionQueue = true;
@@ -38,9 +40,11 @@ namespace ReboundGuard
         public static bool AllocationFreeVoltage = true;
         // Nearby queries targeting characters AND items: native character loop + indexed items.
         public static bool IndexMixedNearbyQueries = true;
-        // Research path: preserves per-body constraint order, but is NOT enabled
-        // until realistic scene profiling establishes an end-to-end benefit.
-        public static bool ParallelConstraintSolver = false;
+        // Ordered dependency batches for Farseer's velocity solver: constraints in one batch
+        // touch disjoint bodies and batches run in the original order, so every body sees
+        // the same sequence of updates (identical arithmetic). Only used for islands with
+        // >= MinimumConstraintsForParallel constraints. On by default since 0.4.3.
+        public static bool ParallelConstraintSolver = true;
         public static int MinimumConstraintsForParallel = 2048;
         public static int MinimumConstraintBatchWidth = 128;
         public static int MinimumBodiesForParallel = 8192;

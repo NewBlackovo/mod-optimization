@@ -20,8 +20,23 @@ namespace ReboundGuard
             return bytes == null ? "" : Convert.ToHexString(SHA256.HashData(bytes));
         }
 
+        // Raw IL hash first (cheap); otherwise the token-independent semantic fingerprint,
+        // which is how client builds are audited offline from LuaCs's publicized assembly.
         internal static bool Matches(MethodBase method, IReadOnlyCollection<string> accepted) =>
-            method != null && Contains(accepted, Of(method));
+            method != null && (Contains(accepted, Of(method)) || Contains(accepted, SemanticFingerprint.Of(method)));
+
+        // Farseer + XNA math assemblies, as used by the offline closure fingerprints.
+        internal static bool MatchesClosure(MethodBase root, IReadOnlyCollection<string> accepted)
+        {
+            if (root == null) return false;
+            var within = new List<Assembly>();
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                string name = assembly.GetName().Name;
+                if (name == "Farseer.NetStandard" || name == "XNATypes") within.Add(assembly);
+            }
+            return Contains(accepted, SemanticFingerprint.OfClosure(root, within));
+        }
 
         internal static bool Contains(IReadOnlyCollection<string> accepted, string hash)
         {
@@ -36,6 +51,8 @@ namespace ReboundGuard
             "9956365790E2E6FB60BB54F1AE0A6E7CB0460881E25212075CE2EAD45604C012", // 1.13.4.0 server
             "5DB3884778B7282217A2333B31E59BED86B49DC703443F55F3FD251B273696BA", // 1.15.33.2 server win
             "10D8F9E398471DFAD5EFAE25486A9A1EC62DC2DFBD3ABC9D4991332CA395E86B", // 1.15.33.2 server linux
+            "S0C0319E5620F0934C279BD0AF69C0F4E3ACCA6A03E8D6E55065A5868B840D9D3", // semantic (client/server 1.15.33.2)
+            "S2098782143E539E7D7CC2F456B275492251B1CC5B5DF1058E0B2E303412484E6", // semantic (client/server 1.15.33.2)
         };
         internal static readonly string[] ContainerPredicate =
         {
@@ -43,6 +60,7 @@ namespace ReboundGuard
             "2BC8BC87560F357FA9B09040B366F659ED3C0940A15C6DE85F2DF8146AE8F60B",
             "99355D503EB5EE74AA56A1CBF5780642EAF18B0295AB4C3522F2B3DB314CACB8",
             "A61EF600411056D0A3CD1E117EB824338E2A95BFF0FB3682832A5DAE4C3557E1",
+            "S2C3FB90CD010DB65BECE97D9ED7B2E24BD10E3C4F23C18B1CB0068C6E9CDB36A", // semantic (client/server 1.15.33.2)
         };
         internal static readonly string[] EffectApply =
         {
@@ -50,6 +68,9 @@ namespace ReboundGuard
             "D3A26786A89A17F5D9B5E6D7BB1874B214796E3F25CA43BD1519B4D97AACD825",
             "DC766CA258FEB973A1E65919B952B154B3B5C9AC52936BB9EDFDB7C754E1C68D",
             "A02204812644BA1CAD147E1CCFF76AD5A2FE8D616D7E6542FBB6A2413E42B675",
+            "S4491274F75B2CD5835A435C9DE4669B7BE334E2F9B5F118CC87601A5C867219F", // semantic (client/server 1.15.33.2)
+            "S6A436D572FFAE06C458CBFD2F68D75AADBD61D8339DDD1399F59267614D714B6", // semantic (client/server 1.15.33.2)
+            "S88742D20BA339ED48E95FDA02C1296B65BD3E72E7EAFB1FF55F5FF2D0CA0B512", // semantic (client/server 1.15.33.2)
         };
 
         // Nearby item index semantics on 1.15 (any overload order): StatusEffect.AddNearbyTargets,
@@ -74,6 +95,16 @@ namespace ReboundGuard
             // 1.15.33.2 server win + linux (identical)
             "CB2919DD59479095D29F72809FF42554491957180DD62EB727A55EA16DD266D9",
             "77C50B1EAA3E3FDE7295DBA38F2673A0BCC96772760DC2EDBB7E16C7FDB02D97",
+            "S01FDB615FBEEC20AF2BEF647574606F8CA643E3BE3C75C8CA4AFE6470030D252", // semantic (client/server 1.15.33.2)
+            "S3B76BA39386CFA97536CA25357B578FBBF938D014C0DE06632C9A50EFAF5BE62", // semantic (client/server 1.15.33.2)
+            "S11303C85CD3ABA26C1AA5A4493F50B72473A5082BA0FE917A03B7B37D60BA14D", // semantic (client/server 1.15.33.2)
+            "S48D396933A314D8971AD1E3F448D89C2EDABBBA073CCAFDAD9FA53D59E40A9EC", // semantic (client/server 1.15.33.2)
+            "S64954493E844BA5AC16BE8C01D36B2F0FB49397D9AA34A0031C87CC70B592EE5", // semantic (client/server 1.15.33.2)
+            "S8EFF529474CE672E80A441B3725464A69505A1D47C89BC5DC18150828DFEC60F", // semantic (client/server 1.15.33.2)
+            "SA389AC4C1C87FE5AE9C2DA17ADDFEB2468882B2E6CC1AC6B6F3E8F0B00A59357", // semantic (client/server 1.15.33.2)
+            "S591742685207683CC690B1760AA690B28CDEBE1E733D661EBCC350FD2F3D45D5", // semantic (client/server 1.15.33.2)
+            "SDF935E21F0597F33C80774DDF1362B8BEDCB027BBC9219A67F3F907FADCCC2AB", // semantic (client/server 1.15.33.2)
+            "S987746EFAA6B8639E42D4883784B329C858FF8337B34D9657F35F49FBC433AFA", // semantic (client/server 1.15.33.2)
         };
 
         // Farseer.NetStandard.dll. The 1.15 build only changes Settings.AABBExtension
@@ -88,6 +119,15 @@ namespace ReboundGuard
 
         // LuaPatcherService.CreateDynamicHarmonyPatch / ClearAll. Source identical between
         // the archived LuaCs 1.13 fork and the 1.15 plugin; tokens differ per build.
+        // SemanticFingerprint.OfClosure of the Farseer solver entry points (client and server
+        // 1.15.33.2 identical): accepts a Farseer build whose solver code is unchanged.
+        internal static readonly string[] FarseerSolverClosure =
+        {
+            "C203DB512BCE09B59BF27A1947EF496C0C9279859BB9398EA991819072B695881",
+            "C6F82974491D4D4AF21A99BA9B49071B69062E03F930A65F22C43DCEA8FA8BC11",
+            "CDDCBD1053CF927E14BFC4FC43C3A3B4FEC0C8F2779B3A69627BF6C74659AFA2A",
+        };
+
         internal static readonly string[] LuaFactory =
         {
             "FDDE4BAB2C7F247FFAFFCEFF29FC9E60838E7BC8CEC9FD9B48516EDDE3CA30BE",

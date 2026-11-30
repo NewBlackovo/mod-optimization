@@ -26,6 +26,7 @@ namespace ReboundGuard
         private static readonly AccessTools.FieldRef<Queue<Entity>,int> Version = AccessTools.FieldRefAccess<Queue<Entity>,int>("_version");
         [ThreadStatic] private static QueueMembershipCache<Entity> indexes;
         private static long lookups;
+        internal static bool Installed;
         private static int maxPending;
         internal static void Install(Harmony harmony)
         {
@@ -36,6 +37,7 @@ namespace ReboundGuard
                 finalizer: new HarmonyMethod(typeof(NetworkQueuePatch), nameof(Finish)));
             harmony.Patch(AccessTools.Method(typeof(GameSession), "EndRound"),
                 finalizer: new HarmonyMethod(typeof(NetworkQueuePatch), nameof(Reset)));
+            Installed = true;
             Plugin.Log("server position queue membership index installed; incremental dequeue and weak per-queue reuse; FIFO and packet budgets unchanged");
         }
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)

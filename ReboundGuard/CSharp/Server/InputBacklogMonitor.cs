@@ -11,12 +11,14 @@ namespace ReboundGuard
     internal static class InputBacklogMonitor
     {
         private static int trimEvents,discardedInputs,maxQueued;
+        internal static bool Installed;
         internal static void Install(Harmony harmony)
         {
             if(!GameVersions.AllowsShapeValidatedPatches(GameVersions.Current))return;
             harmony.Patch(AccessTools.Method(typeof(Character),"ServerReadInput"),
                 transpiler:new HarmonyMethod(typeof(InputBacklogMonitor),nameof(Transpiler)),
                 postfix:new HarmonyMethod(typeof(InputBacklogMonitor),nameof(AfterRead)));
+            Installed=true;
         }
         private static void AfterRead(Character __instance)
         {
@@ -44,6 +46,7 @@ namespace ReboundGuard
         }
         internal static string Report()
         {
+            MetricsCsv.Record("input_backlog_max_queue",maxQueued);MetricsCsv.Record("input_backlog_vanilla_discarded",discardedInputs);
             string result="server input backlog: max_queue="+maxQueued+"; vanilla_trim_events="+trimEvents+"; vanilla_discarded_inputs="+discardedInputs;
             maxQueued=trimEvents=discardedInputs=0;
             return result;

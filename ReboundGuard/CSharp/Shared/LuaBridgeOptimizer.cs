@@ -50,6 +50,7 @@ namespace ReboundGuard
         private static readonly MethodInfo Factory = AccessTools.Method(typeof(LuaPatcherService), "CreateDynamicHarmonyPatch");
         private static readonly MethodInfo ClearAll = AccessTools.Method(typeof(LuaPatcherService), "ClearAll");
         private static long wrappersBuilt, emptyCallsAvoided, resets;
+        internal static bool Installed;
         internal static void Install(Harmony harmony)
         {
             if (!Settings.OptimizeLuaBridge || Factory == null || ClearAll == null) return;
@@ -63,6 +64,7 @@ namespace ReboundGuard
             { Plugin.Log("Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=" + hash); return; }
             harmony.Patch(Factory, postfix: new HarmonyMethod(typeof(LuaBridgeOptimizer), nameof(AfterFactory)));
             harmony.Patch(ClearAll, postfix: new HarmonyMethod(typeof(LuaBridgeOptimizer), nameof(AfterClear)));
+            Installed = true;
             Plugin.Log("generic Lua bridge optimization installed: empty phase guard, cached method metadata, typed return forwarding; callbacks retained");
         }
         private static void AfterFactory(LuaPatcherService __instance, MethodBase original, ILuaCsHook.HookMethodType hookType, ref MethodInfo __result)
@@ -154,6 +156,7 @@ namespace ReboundGuard
         }
         internal static void Stop()
         {
+            Installed = false;
             foreach (var pair in Contexts.ToArray())
             {
                 LuaPatcherService service = pair.Key;
@@ -180,7 +183,11 @@ namespace ReboundGuard
                 Contexts.Remove(service);
             }
         }
-        internal static string Report() => "generic Lua bridge: wrappers_built=" + Interlocked.Exchange(ref wrappersBuilt, 0) +
-            "; empty_phases_avoided=" + Interlocked.Exchange(ref emptyCallsAvoided, 0) + "; contexts_released=" + Interlocked.Exchange(ref resets, 0);
+        internal static string Report()
+        {
+            long built = Interlocked.Exchange(ref wrappersBuilt, 0), avoided = Interlocked.Exchange(ref emptyCallsAvoided, 0);
+            MetricsCsv.Record("lua_bridge_empty_phases_avoided", avoided);
+            return "generic Lua bridge: wrappers_built=" + built + "; empty_phases_avoided=" + avoided + "; contexts_released=" + Interlocked.Exchange(ref resets, 0);
+        }
     }
 }

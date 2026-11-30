@@ -1,0 +1,195 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
+using Barotrauma;
+
+namespace ReboundGuard
+{
+    // Human-readable status (Chinese with common English terms) shared by the client window
+    // and the "rg" console command. Numbers come from the last 10 s metrics window and from
+    // totals since this process started; nothing here is estimated.
+    internal static partial class StatusReport
+    {
+        internal enum Kind { Title, Header, Good, Off, Text, Note }
+        internal readonly struct Line
+        {
+            internal readonly string Text; internal readonly Kind Kind;
+            internal Line(string text, Kind kind) { Text = text; Kind = kind; }
+        }
+
+        private sealed class Feature
+        {
+            internal string Name, Hint, Type, Field, Setting, Role;
+            internal Feature(string name, string hint, string type, string field, string setting, string role)
+            { Name = name; Hint = hint; Type = type; Field = field; Setting = setting; Role = role; }
+        }
+
+        // role: both / server / client. Type+field: the static install flag of that feature.
+        private static readonly Feature[] Features =
+        {
+            new Feature("Lua 事件快速通道", "没人订阅的信号/状态效果事件直接跳过，读锁零分配", "LuaEventFastPath", "installed", nameof(Settings.OptimizeLuaEvents), "both"),
+            new Feature("Lua 桥接优化", "Lua Hook 空阶段直接返回，少一次包装调用", "LuaBridgeOptimizer", "Installed", nameof(Settings.OptimizeLuaBridge), "both"),
+            new Feature("附近物品标签索引", "效果找“附近的某类物品”时只查同标签物品", "NearbyItemIndex", "installed", nameof(Settings.UseNearbyItemIndex), "both"),
+            new Feature("容器无效搜索跳过", "容器里不会生效的效果，不再全图找附近目标", "ContainerEffectFastPath", "installed", nameof(Settings.SkipIrrelevantContainerSearches), "both"),
+            new Feature("角色碰撞体双更新修复", "修复 1.15 原版每帧更新两次导致的修正更“跳”", "ColliderUpdateFix", "installed", nameof(Settings.FixDoubleColliderUpdate), "both"),
+            new Feature("活动刚体表 O(1)", "刚体启用/禁用不再整表扫描", "ActiveBodyIndex", "installed", nameof(Settings.IndexActiveBodyList), "both"),
+            new Feature("电压读取零分配", "Powered.Voltage 去掉 LINQ，结果完全相同", "VoltageFastPath", "installed", nameof(Settings.AllocationFreeVoltage), "both"),
+            new Feature("接触约束并行准备", "大规模碰撞时把约束初始化分给多核", "ParallelConstraintPreparation", "installed", nameof(Settings.ParallelConstraintPreparation), "both"),
+            new Feature("速度约束有序并行求解", "大物理岛按依赖分批并行，顺序与原版一致", "ConstraintSolverResearch", "installed", nameof(Settings.ParallelConstraintSolver), "both"),
+            new Feature("LuaCs 加载器计数修复", "修复插件加载器的计数泄漏", "LoadingLifecyclePatch", "Installed", nameof(Settings.FixReferenceEnumerationLifetime), "both"),
+            new Feature("位置同步队列索引", "服务器给每个玩家排队发位置时不再线性查重", "NetworkQueuePatch", "Installed", nameof(Settings.OptimizePositionQueue), "server"),
+            new Feature("输入积压监控", "统计服务器丢弃了多少玩家输入（只观测）", "InputBacklogMonitor", "Installed", null, "server"),
+            new Feature("回弹投影修正", "本地角色被服务器拉回时保留之后的移动，减轻回弹", "Plugin", "ClientPatchInstalled", nameof(Settings.ApplyExperimentalCorrection), "client"),
+        };
+
+        internal static List<Line> Build()
+        {
+            var lines = new List<Line>();
+            void Add(string text, Kind kind = Kind.Text) => lines.Add(new Line(text, kind));
+            bool server = GameVersions.IsServer;
+
+            Add("深潜稳帧 Rebound Guard " + Plugin.ModVersion, Kind.Title);
+            Add("游戏 " + GameVersions.Current + " · " + (server ? "服务端 Server" : "客户端 Client") +
+                " · 配置 profile: " + (SettingsOverrides.Profile == "baseline" ? "baseline（全部优化已关闭，对照用）" : "optimized") +
+                " · 已运行 " + Duration(MetricsCsv.Uptime), Kind.Note);
+
+            Dictionary<string, double> last; Dictionary<string, double> totals;
+            lock (MetricsCsv.LastWindow)
+            {
+                last = new Dictionary<string, double>(MetricsCsv.LastWindow);
+                totals = new Dictionary<string, double>(MetricsCsv.Totals);
+            }
+
+            Add("性能（最近 10 秒）", Kind.Header);
+            if (last.Count == 0)
+            {
+                Add("还没有数据：联机对局开始后每 10 秒统计一次（单人模式和菜单里不统计）。", Kind.Note);
+            }
+            else
+            {
+                Add($"每秒更新 {N(last, "updates_per_s", "0.0")} 次 (updates/s) · 模拟速度 {N(last, "sim_per_wall", "0.00")}x");
+                Add($"每 tick 耗时：平均 {N(last, "avg_update_ms")} ms · 中位 P50 {N(last, "p50_update_ms")} ms · P95 {N(last, "p95_update_ms")} ms · P99 {N(last, "p99_update_ms")} ms · 最慢 {N(last, "max_update_ms")} ms");
+                Add($"内存分配 {N(last, "alloc_mb_per_s")} MB/s · GC 次数 Gen0/1/2 = {N(last, "gc_gen0", "0")}/{N(last, "gc_gen1", "0")}/{N(last, "gc_gen2", "0")} · GC 暂停 {N(last, "gc_pause_ms", "0")} ms · 进程内存 {N(last, "working_set_mb", "0")} MB");
+                Add($"场景规模：物品 {N(last, "items", "0")} · 角色 {N(last, "characters", "0")} · 舱室 {N(last, "hulls", "0")} · 缝隙 {N(last, "gaps", "0")} · 物理刚体 {N(last, "physics_bodies", "0")}");
+                if (MetricsCsv.Windows > 0) Add($"已统计 {MetricsCsv.Windows} 个窗口，最近一次在 {Ago(MetricsCsv.LastWindowUtc)} 前。", Kind.Note);
+            }
+
+            Add("优化成果（最近 10 秒 / 本次运行累计）", Kind.Header);
+            Gain(lines, last, totals, "lua_signal_events_skipped", "跳过的无订阅信号事件", "每次省掉字符串拼接、闭包和两次锁");
+            Gain(lines, last, totals, "lua_signal_events_forwarded", "照常转发给 Lua 的信号事件", "有人订阅的照常触发");
+            Gain(lines, last, totals, "lua_apply_hooks_skipped", "跳过的无订阅状态效果钩子", "statusEffect.apply 查询");
+            Gain(lines, last, totals, "lua_lock_fast", "零分配读锁", "原版每次分配 Task/状态机/令牌");
+            Gain(lines, last, totals, "lua_bridge_empty_phases_avoided", "Lua Hook 空阶段直接返回", null);
+            Gain(lines, last, totals, "nearby_avoided_item_visits", "附近搜索少检查的物品", "标签索引跳过的无关物品");
+            Gain(lines, last, totals, "nearby_queries", "走索引的附近搜索", null);
+            Gain(lines, last, totals, "container_searches_skipped", "跳过的无效容器附近搜索", "每次省一次全图物品遍历");
+            Gain(lines, last, totals, "collider_duplicate_updates_skipped", "跳过的碰撞体重复更新", "1.15 原版 bug，跳过后修正更平滑");
+            Gain(lines, last, totals, "voltage_fast_reads", "零分配电压读取", "原版每次分配 LINQ 迭代器");
+            Gain(lines, last, totals, "active_body_ops", "O(1) 活动刚体表操作", "原版每次整表扫描");
+            Gain(lines, last, totals, "position_queue_checks", "位置同步队列 O(1) 查重", "服务器给每个玩家排队发位置");
+            Gain(lines, last, totals, "constraint_parallel_calls", "接触约束并行准备", "大规模碰撞时触发");
+            Gain(lines, last, totals, "ordered_solver_parallel_calls", "速度约束有序并行求解", "大物理岛时触发");
+            Gain(lines, last, totals, "correction_adjusted", "回弹投影修正", "本地角色被拉回时保留后续移动");
+            if (lines[lines.Count - 1].Kind == Kind.Header) Add("暂无计数：进入联机对局后开始累计。", Kind.Note);
+
+            Add("功能状态", Kind.Header);
+            foreach (Feature feature in Features)
+            {
+                if (feature.Role == "server" && !server || feature.Role == "client" && server) continue;
+                bool installed = Installed(feature);
+                bool enabled = feature.Setting == null || Setting(feature.Setting);
+                string state = installed ? "[已启用]" : !enabled ? "[已关闭]" : "[回退原版]";
+                string why = installed ? feature.Hint : !enabled ? "设置中已关闭（ReboundGuardSettings.txt 或 profile=baseline）"
+                    : "未通过代码指纹或与其他模组补丁冲突，已安全回退原版逻辑；原因见 F3 日志";
+                Add(state + " " + feature.Name + " — " + why, installed ? Kind.Good : Kind.Off);
+            }
+            if (!server) Add("[说明] 刚体维护并行在 1.15 原版已由 ActiveBodyList 取代；退出顺序修复在 1.15 不再需要。", Kind.Note);
+
+            Add("数据文件：游戏目录/ReboundGuardReports（*.log 文字报告，*_metrics.csv 每 10 秒一行）。" +
+                (server ? "命令：rg 再次输出本报告。" : "命令：rg 打开/关闭本窗口（每秒刷新），rg text 输出到控制台。"), Kind.Note);
+            return lines;
+        }
+
+        private static void Gain(List<Line> lines, Dictionary<string, double> last, Dictionary<string, double> totals, string key, string label, string hint)
+        {
+            bool hasLast = last.TryGetValue(key, out double now), hasTotal = totals.TryGetValue(key, out double total);
+            if (!hasLast && !hasTotal) return;
+            if (total <= 0 && now <= 0) return;
+            string text = $"{label}：{Count(now)} / {Count(total)}";
+            if (hint != null) text += "（" + hint + "）";
+            lines.Add(new Line(text, Kind.Text));
+        }
+
+        private static bool Installed(Feature feature)
+        {
+            Type type = typeof(StatusReport).Assembly.GetType("ReboundGuard." + feature.Type);
+            FieldInfo field = type?.GetField(feature.Field, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            return field != null && field.FieldType == typeof(bool) && (bool)field.GetValue(null);
+        }
+
+        private static bool Setting(string name)
+        {
+            FieldInfo field = typeof(Settings).GetField(name, BindingFlags.Static | BindingFlags.Public);
+            return field != null && field.FieldType == typeof(bool) && (bool)field.GetValue(null);
+        }
+
+        private static string N(Dictionary<string, double> values, string key, string format = "0.00") =>
+            values.TryGetValue(key, out double value) ? value.ToString(format, CultureInfo.InvariantCulture) : "-";
+
+        // 12,345 / 1.2 万 / 3.4 亿 — readable without losing the order of magnitude.
+        internal static string Count(double value)
+        {
+            if (value >= 1e8) return (value / 1e8).ToString("0.##", CultureInfo.InvariantCulture) + " 亿";
+            if (value >= 1e4) return (value / 1e4).ToString("0.#", CultureInfo.InvariantCulture) + " 万";
+            return value.ToString("#,0", CultureInfo.InvariantCulture);
+        }
+
+        private static string Duration(TimeSpan span) => span.TotalHours >= 1
+            ? $"{(int)span.TotalHours} 小时 {span.Minutes} 分" : $"{span.Minutes} 分 {span.Seconds} 秒";
+        private static string Ago(DateTime utc) => Duration(DateTime.UtcNow - utc);
+
+        // Console command: "rg" toggles the client window (server: prints), "rg text" prints.
+        private static DebugConsole.Command command;
+        internal static void InstallCommand()
+        {
+            if (command != null) return;
+            command = new DebugConsole.Command("rg|reboundguard", "rg: 深潜稳帧 Rebound Guard 状态窗口 / status (rg text: print to console)", args =>
+            {
+                bool print = GameVersions.IsServer || (args.Length > 0 && args[0].Equals("text", StringComparison.OrdinalIgnoreCase));
+                if (print) Print(); else ToggleWindow();
+            });
+            DebugConsole.Commands.Add(command);
+        }
+        internal static void RemoveCommand()
+        {
+            if (command != null) DebugConsole.Commands.Remove(command);
+            command = null;
+            CloseWindow();
+        }
+
+        internal static void Print()
+        {
+            foreach (Line line in Build())
+            {
+                Microsoft.Xna.Framework.Color color = line.Kind switch
+                {
+                    Kind.Title => Microsoft.Xna.Framework.Color.Cyan,
+                    Kind.Header => Microsoft.Xna.Framework.Color.LightSkyBlue,
+                    Kind.Good => Microsoft.Xna.Framework.Color.LightGreen,
+                    Kind.Off => Microsoft.Xna.Framework.Color.Orange,
+                    Kind.Note => Microsoft.Xna.Framework.Color.LightGray,
+                    _ => Microsoft.Xna.Framework.Color.White,
+                };
+                DebugConsole.NewMessage((line.Kind == Kind.Header ? "== " : "") + line.Text, color);
+            }
+        }
+
+        static partial void InstallWindowImpl(HarmonyLib.Harmony harmony);
+        internal static void InstallWindow(HarmonyLib.Harmony harmony) { InstallWindowImpl(harmony); }
+        static partial void ToggleWindowImpl();
+        static partial void CloseWindowImpl();
+        private static void ToggleWindow() { ToggleWindowImpl(); }
+        private static void CloseWindow() { CloseWindowImpl(); }
+    }
+}

@@ -27,9 +27,9 @@ namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v042";
-        internal const string ModVersion = "0.4.2";
-        internal const string BuildLabel = "v115-measured-20261129";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v043";
+        internal const string ModVersion = "0.4.3";
+        internal const string BuildLabel = "v115-statuswindow-20261130";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -73,6 +73,8 @@ namespace ReboundGuard
                 LuaEventFastPath.Install(harmony);
                 ActiveBodyIndex.Install(harmony);
                 VoltageFastPath.Install(harmony);
+                Safely("status command", StatusReport.InstallCommand);
+                Safely("status window", () => StatusReport.InstallWindow(harmony));
                 ConstraintSolverResearch.Install(harmony);
                 if (Settings.DetailedProfiling) { SubsystemProfiler.Install(harmony); }
                 Log("loaded; version=" + ModVersion + "; build=" + BuildLabel + "; game=" + GameVersions.Current + "; role=" + GameVersions.Role +
@@ -81,6 +83,7 @@ namespace ReboundGuard
                     "; client correction patch=" + ClientPatchInstalled +
                     "; experimental correction=" + Settings.ApplyExperimentalCorrection +
                     "; diagnostic_file=" + DiagnosticLog.CurrentPath + "; diagnostic_error=" + DiagnosticLog.Failure);
+                Log(GameVersions.IsServer ? "控制台输入 rg 查看中文运行状态 (status report)" : "按 F3 输入 rg 打开中文状态窗口 (status window)；rg text 输出到控制台");
             }
             catch (Exception exception)
             {
@@ -108,6 +111,7 @@ namespace ReboundGuard
             Safely("Lua bridge", LuaBridgeOptimizer.Stop);
             Safely("harmony", () => harmony?.UnpatchSelf());
             Safely("background work", () => ModWorkScope.Shutdown());
+            Safely("status command", StatusReport.RemoveCommand);
             ResetServerCaches();
             ClientPatchInstalled = false;
             BodyMaintenance.Reset();
@@ -174,6 +178,7 @@ namespace ReboundGuard
             Log(StepHealth.Report(now));
             ReportClientFrames();
             Log(CrashEvidence.MemoryReport());
+            MetricsCsv.Record("correction_large", LargeCorrections); MetricsCsv.Record("correction_adjusted", AdjustedCorrections);
             Log(CorrectionTelemetry.Report());
             Log(NativeModHotPaths.Report());
             Log(LuaBridgeOptimizer.Report());

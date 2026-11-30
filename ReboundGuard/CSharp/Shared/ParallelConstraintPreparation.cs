@@ -44,12 +44,16 @@ namespace ReboundGuard
         internal static bool SupportedCodeMatches()
         {
             if (Convert.ToHexString(SHA256.HashData(Original.GetMethodBody().GetILAsByteArray())) !=
-                "BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D") return false;
+                "BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D")
+                return Fingerprints.MatchesClosure(Original, Fingerprints.FarseerSolverClosure);
             using (var file = File.OpenRead(typeof(ContactSolver).Assembly.Location))
             {
                 // All 1,973 resolved method bodies match the audited Farseer
                 // binary in the installed LuaCs server package; see Fingerprints.
-                return Fingerprints.Contains(Fingerprints.FarseerBinary, Convert.ToHexString(SHA256.HashData(file)));
+                // Or a different Farseer build (e.g. the client's) whose solver code, including
+                // every Farseer/XNA method it reaches, is unchanged.
+                return Fingerprints.Contains(Fingerprints.FarseerBinary, Convert.ToHexString(SHA256.HashData(file))) ||
+                    Fingerprints.MatchesClosure(Original, Fingerprints.FarseerSolverClosure);
             }
         }
         internal static void Bind()

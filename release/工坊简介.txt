@@ -1,11 +1,14 @@
-标题：深潜稳帧 Rebound Guard 0.4.2（1.15 适配 · 实测优化）
+标题：深潜稳帧 Rebound Guard 0.4.3（1.15 适配 · 实测优化 · 中文状态窗口）
 标签建议：Client-side, Server-side, QOL
 封面：preview.jpg（已在模组目录内，发布时游戏会自动使用）
 
 ======== 以下为简介正文（Steam BBCode，直接粘贴） ========
 
-[h1]深潜稳帧 Rebound Guard 0.4.2[/h1]
-[b]适配 Barotrauma 1.15（DLC Companion Update）与 LuaCs 插件版。[/b]客户端、服务端通用，行为等价，不降低任何更新频率或精度。
+[h1]深潜稳帧 Rebound Guard 0.4.3[/h1]
+[b]适配 Barotrauma 1.15（DLC Companion Update）与 LuaCs 插件版。[/b]客户端、服务端通用，不降低任何更新频率或精度。
+
+[h2]0.4.3 新增：中文状态窗口[/h2]
+按 F3 输入 [b]rg[/b]，打开状态窗口（每秒刷新）：每 tick 耗时（平均 / P99 / 最慢）、内存分配、GC 次数和暂停、跳过了多少无用的事件和搜索、每项功能是否启用。服务端控制台输入 rg 也能看到同样的报告。客户端现在也会直接启用全部优化。
 
 [h2]实测效果[/h2]
 在原版专用服务端 1.15.33.2 + LuaCs 1.0.121 + T.S.M MISSIONS 上，同种子 A/B 对比（空闲潜艇）：
@@ -22,6 +25,8 @@
 [*]附近物品标签索引（包括同时以角色和物品为目标的混合查询），跳过无效的容器附近搜索
 [*]服务端位置同步队列索引、O(1) 活动刚体表、零分配电压读取、接触约束初始化并行
 [*][b]修复 1.15 原版问题[/b]：启用中的角色碰撞体每 tick 被更新两次，网络位置修正因此更突兀、回弹感更强
+[*][b]回弹投影修正[/b]（默认开启）：本地角色被服务器拉回 0.5~2 个单位时，保留之后的移动，回弹更轻；可在设置中关闭
+[*]速度约束有序并行求解（默认开启，只在大物理岛触发，计算顺序与原版一致）
 [*]修复 LuaCs 加载器的计数泄漏
 [/list]
 
@@ -30,7 +35,7 @@
 [*]需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url]，并在其设置中允许 C#
 [*]启用本模组（排在 LuaCs 下方），[b]停用旧版 Rebound Guard[/b]，完整重启游戏
 [*]服务器也要安装 LuaCs 和本模组，只装在客户端上不会让服务器生效
-[*]按 F3 应能看到 [i][ReboundGuard] loaded; version=0.4.2[/i]
+[*]按 F3 应能看到 [i][ReboundGuard] loaded; version=0.4.3[/i]，输入 [i]rg[/i] 打开状态窗口
 [/list]
 
 [h2]安全性[/h2]
@@ -44,4 +49,4 @@
 源码、进展和测试数据：[url=https://github.com/NewBlackovo/mod-optimization]GitHub[/url]
 
 [hr][/hr]
-[b]English:[/b] Behaviour-equivalent performance mod for Barotrauma 1.15 + LuaCs (plugin). Measured on a vanilla 1.15.33.2 dedicated server with LuaCs and T.S.M MISSIONS (same seed A/B, idle sub): managed allocation -70%, GC pause -61%, worst step -41%. Zero-allocation LuaCs event path (callbacks with subscribers still fire), nearby-item tag index, O(1) active body list, fix for 1.15 character colliders being updated twice per tick. Requires LuaCsForBarotrauma with C# enabled on clients and the server. Every patch is fingerprint-gated and falls back to vanilla code on unknown builds or conflicting patches.
+[b]English:[/b] Type [i]rg[/i] in the F3 console for a live status window (frame time percentiles, allocation, GC, per-feature counters and state). Behaviour-equivalent performance mod for Barotrauma 1.15 + LuaCs (plugin). Measured on a vanilla 1.15.33.2 dedicated server with LuaCs and T.S.M MISSIONS (same seed A/B, idle sub): managed allocation -70%, GC pause -61%, worst step -41%. Zero-allocation LuaCs event path (callbacks with subscribers still fire), nearby-item tag index, O(1) active body list, fix for 1.15 character colliders being updated twice per tick. Requires LuaCsForBarotrauma with C# enabled on clients and the server. Every patch is fingerprint-gated and falls back to vanilla code on unknown builds or conflicting patches.

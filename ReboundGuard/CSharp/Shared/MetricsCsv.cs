@@ -30,10 +30,19 @@ namespace ReboundGuard
             BeginWindow();
         }
 
-        internal static void ObserveStep(double milliseconds) { if (path != null) Steps.Add(milliseconds); }
+        // Last completed window (for the status window) and per-process totals of counters.
+        internal static readonly Dictionary<string, double> LastWindow = new Dictionary<string, double>(StringComparer.Ordinal);
+        internal static readonly Dictionary<string, double> Totals = new Dictionary<string, double>(StringComparer.Ordinal);
+        internal static DateTime LastWindowUtc { get; private set; }
+        internal static int Windows { get; private set; }
+        private static readonly DateTime Started = DateTime.UtcNow;
+        internal static TimeSpan Uptime => DateTime.UtcNow - Started;
+
+        internal static void ObserveStep(double milliseconds) => Steps.Add(milliseconds);
 
         // Called by features while composing their window report (values are pre-reset).
-        internal static void Record(string name, double value) { if (path != null) Counters[name] = value; }
+        internal static void Record(string name, double value) => Counters[name] = value;
+        private static bool IsGauge(string name) => name.Contains("max") || name == "active_body_rebuilds_now";
 
         internal static void BeginWindow()
         {
@@ -45,7 +54,7 @@ namespace ReboundGuard
 
         internal static void EndWindow(double wallSeconds, double simulatedSeconds)
         {
-            if (path == null || Steps.Count == 0) { BeginWindow(); return; }
+            if (Steps.Count == 0) { BeginWindow(); return; }
             Steps.Sort();
             double sum = 0; foreach (double step in Steps) sum += step;
             var columns = new List<KeyValuePair<string, string>>
@@ -64,6 +73,16 @@ namespace ReboundGuard
                 Pair("hulls", Hull.HullList.Count), Pair("gaps", Gap.GapList.Count), Pair("physics_bodies", PhysicsBody.List.Count),
             };
             foreach (var counter in Counters) columns.Add(Pair(counter.Key, counter.Value));
+            lock (LastWindow)
+            {
+                LastWindow.Clear();
+                foreach (var column in columns)
+                    if (double.TryParse(column.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)) LastWindow[column.Key] = number;
+                foreach (var counter in Counters)
+                    if (!IsGauge(counter.Key)) Totals[counter.Key] = (Totals.TryGetValue(counter.Key, out double total) ? total : 0) + counter.Value;
+                LastWindowUtc = DateTime.UtcNow; Windows++;
+            }
+            if (path == null) { BeginWindow(); return; }
             var names = new StringBuilder(); var values = new StringBuilder();
             foreach (var column in columns)
             {

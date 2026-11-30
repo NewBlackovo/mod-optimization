@@ -4,12 +4,13 @@
    ...\steamapps\common\Barotrauma\LocalMods\Rebound Guard
    如果 LocalMods 里已经有旧的 Rebound Guard 文件夹，先删除或移走，不要同时存在两份。
 2. 启动游戏，进入 主菜单 → 工坊（Mods）→ 发布（Publish）页。
-3. 选择 "Rebound Guard 0.4.2"：
+3. 选择 "Rebound Guard 0.4.3"：
    - 更新已有的工坊条目：选择对应的已发布条目后点“更新”。游戏会保留订阅者，并自动写入 steamworkshopid 和 expectedhash。
    - 发布为新条目：点“发布”。
 4. 标题、简介和标签照抄 "工坊简介.txt"。封面会自动使用文件夹里的 preview.jpg（1254×1254，183 KB）。
 5. 依赖：filelist.xml 已经声明依赖 LuaCsForBarotrauma（2559634234），订阅者会被自动提示安装。
 6. 发布后自测：订阅自己的条目，停用本地副本，完整重启，按 F3 确认出现
-   [ReboundGuard] loaded; version=0.4.2
+   [ReboundGuard] loaded; version=0.4.3
+   再输入 rg，确认能打开中文状态窗口。
 
 注意：游戏在发布时会重写 filelist.xml（加入 steamworkshopid 和 expectedhash），这是正常的。
