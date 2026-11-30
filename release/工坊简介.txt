@@ -1,4 +1,5 @@
-标题：深潜稳帧 Rebound Guard 0.4.3（1.15 适配 · 实测优化 · 中文状态窗口）
+标题：Barotrauma Performance & Anti-Rubberband（Rebound Guard 深潜稳帧）
+备选：Barotrauma Smooth Multiplayer（Rebound Guard 深潜稳帧） / 深潜稳帧 Rebound Guard | 潜渊症联机优化 · 防回弹 · 1.15
 标签建议：Client-side, Server-side, QOL
 封面：preview.jpg（已在模组目录内，发布时游戏会自动使用）
 
