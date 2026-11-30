@@ -49,7 +49,7 @@ namespace ReboundGuard
             void Add(string text, Kind kind = Kind.Text) => lines.Add(new Line(text, kind));
             bool server = GameVersions.IsServer;
 
-            Add("深潜稳帧 Rebound Guard " + Plugin.ModVersion, Kind.Title);
+            Add("深渊不卡 Rebound Guard " + Plugin.ModVersion, Kind.Title);
             Add("游戏 " + GameVersions.Current + " · " + (server ? "服务端 Server" : "客户端 Client") +
                 " · 配置 profile: " + (SettingsOverrides.Profile == "baseline" ? "baseline（全部优化已关闭，对照用）" : "optimized") +
                 " · 已运行 " + Duration(MetricsCsv.Uptime), Kind.Note);
@@ -154,7 +154,7 @@ namespace ReboundGuard
         internal static void InstallCommand()
         {
             if (command != null) return;
-            command = new DebugConsole.Command("rg|reboundguard", "rg: 深潜稳帧 Rebound Guard 状态窗口 / status (rg text: print to console)", args =>
+            command = new DebugConsole.Command("rg|reboundguard", "rg: 深渊不卡 Rebound Guard 状态窗口 / status (rg text: print to console)", args =>
             {
                 bool print = GameVersions.IsServer || (args.Length > 0 && args[0].Equals("text", StringComparison.OrdinalIgnoreCase));
                 if (print) Print(); else ToggleWindow();
