@@ -52,6 +52,6 @@ DetailedProfiling=true    # 打开子系统计时（自身约有 6% 开销）
 报告写在对应进程目录下的 `ReboundGuardReports`：`*.log` 是文字报告，`*_metrics.csv` 每 10 秒一行性能指标，只保存在本地，不会自动上传。`Collect-Reports.ps1 -GameDir '你的游戏目录'` 可以把近期的报告打包成 ZIP，公开前请检查里面有没有本地路径之类的个人信息。
 
 ## 可选项
-`Optional` 目录里是 Mudraptor 和 TSM 部分规则的原生移植，需要手动执行，普通使用不需要。
+`Optional` 目录里是 TSM 部分规则的原生移植，需要手动执行，普通使用不需要。（Mudraptor 的移植已在 0.4.4 删除。）
 
 源码随包提供，不包含任何游戏 DLL。源码、进展和测试数据：https://github.com/NewBlackovo/mod-optimization
