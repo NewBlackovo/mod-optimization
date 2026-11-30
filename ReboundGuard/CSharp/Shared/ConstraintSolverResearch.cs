@@ -30,24 +30,29 @@ namespace ReboundGuard
         private static Action<object,int,int> runRange;
         private static Func<object,int[],int[],int,bool> matches,copyIndices;
         private static bool bound;
+        internal static bool installed;
         private static long parallelCalls,fallbackCalls;
         public static long ParallelCalls=>parallelCalls;
 
         internal static void Install(Harmony harmony)
         {
             if(!Settings.ParallelConstraintSolver)return;
-            Bind();
-            if(!SupportedCodeMatches())throw new InvalidOperationException("Unknown Farseer velocity solver code");
-            harmony.Patch(reset,postfix:new HarmonyMethod(typeof(ConstraintSolverResearch),nameof(MarkReset)));
-            harmony.Patch(solve,prefix:new HarmonyMethod(typeof(ConstraintSolverResearch),nameof(BeforeSolve)));
-            Plugin.Log("research constraint solver enabled; ordered dependency batches, full original arithmetic");
+            Plugin.TryInstall("ordered parallel velocity solver",()=>
+            {
+                Bind();
+                if(!SupportedCodeMatches()){Plugin.Log("ordered parallel velocity solver not installed: unaudited Farseer solver code");return;}
+                harmony.Patch(reset,postfix:new HarmonyMethod(typeof(ConstraintSolverResearch),nameof(MarkReset)));
+                harmony.Patch(solve,prefix:new HarmonyMethod(typeof(ConstraintSolverResearch),nameof(BeforeSolve)));
+                installed=true;
+                Plugin.Log("ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order");
+            });
         }
 
         internal static bool SupportedCodeMatches()
         {
             Bind();
-            return Hash(solve)=="F10B85123C66F12553DB977A52A83C6C16D3DA7F5AB96ACED64E0F7B6402CAAD"&&
-                Hash(range)=="B8F6C140C03D1075F79C5B3DFC46CB94EE9BAB8130B9FF60935EC3FA3A300D17";
+            return (Hash(solve)=="F10B85123C66F12553DB977A52A83C6C16D3DA7F5AB96ACED64E0F7B6402CAAD"||Fingerprints.MatchesClosure(solve,Fingerprints.FarseerSolverClosure))&&
+                (Hash(range)=="B8F6C140C03D1075F79C5B3DFC46CB94EE9BAB8130B9FF60935EC3FA3A300D17"||Fingerprints.MatchesClosure(range,Fingerprints.FarseerSolverClosure));
         }
         private static string Hash(MethodBase method)=>Convert.ToHexString(SHA256.HashData(method.GetMethodBody().GetILAsByteArray()));
 
@@ -141,6 +146,7 @@ namespace ReboundGuard
         }
         internal static string Report()
         {
+            MetricsCsv.Record("ordered_solver_parallel_calls",parallelCalls);
             string result="research velocity solver: enabled="+Settings.ParallelConstraintSolver+"; parallel_calls="+parallelCalls+"; serial_calls="+fallbackCalls;
             parallelCalls=fallbackCalls=0;return result;
         }

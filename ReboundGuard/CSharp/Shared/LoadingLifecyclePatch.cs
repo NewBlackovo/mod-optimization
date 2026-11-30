@@ -10,6 +10,7 @@ namespace ReboundGuard
     internal static class LoadingLifecyclePatch
     {
         private static FieldInfo ownerField, stateField;
+        internal static bool Installed;
         internal static void Install(Harmony harmony)
         {
             if (!Settings.FixReferenceEnumerationLifetime) return;
@@ -36,6 +37,7 @@ namespace ReboundGuard
             // Patch the actual iterator methods instead of relying on that getter.
             harmony.Patch(dispose, prefix: new HarmonyMethod(typeof(LoadingLifecyclePatch), nameof(BeforeDispose)),
                 finalizer: new HarmonyMethod(typeof(LoadingLifecyclePatch), nameof(AfterDispose)));
+            Installed = true;
             Plugin.Log("reference enumeration lifetime fix installed: operation count released on early iterator disposal");
         }
         private static string Hash(MethodInfo method) => Convert.ToHexString(SHA256.HashData(method.GetMethodBody().GetILAsByteArray()));

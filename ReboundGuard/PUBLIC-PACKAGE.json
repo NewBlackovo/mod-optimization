@@ -3,9 +3,9 @@
   "project": "reboundguard-experimental-040",
   "app_id": 602960,
   "file_id": "3822098302",
-  "mod_version": "0.4.2",
-  "build": "v115-measured-20261129",
-  "validation_status": "server_live_ab_measured_1.15.33.2_client_pending",
+  "mod_version": "0.4.3",
+  "build": "v115-statuswindow-20261130",
+  "validation_status": "server_live_ab_measured_client_semantic_audited_1.15.33.2",
   "note": "Measured on a real 1.15.33.2 dedicated server with LuaCs 1.0.121 and T.S.M MISSIONS (same seed, A/B): managed allocation -70%, GC pause -61%, max step -41%. Behaviour-equivalent optimizations; client fingerprints pending.",
   "files": [
     {
@@ -26,19 +26,23 @@
     },
     {
       "path": "CSharp/Client/ExitLifetimePatch.cs",
-      "sha256": "438AE79A2537D1D182D220686C0E248BEE2D1C39BA59DAF55149D895358F48B9"
+      "sha256": "DDB66B219DAE39DCE4CAB21FA1071395A2ED24E62FB9D8647AD04F4D4D9E0174"
+    },
+    {
+      "path": "CSharp/Client/StatusWindow.cs",
+      "sha256": "3DA6724798830100F3D1CAE3177A4761206C2B7EF549DDDC02D7B8BF8CE97B0B"
     },
     {
       "path": "CSharp/Server/InputBacklogMonitor.cs",
-      "sha256": "A2F84D4FE26EC72A8947052832C883F02DB5CC008FFBB31127E80AF26A5C8F07"
+      "sha256": "F10B2DB6CF97E6FF6EA20F7AD374A0F8D9EF946981C82AC24022DDBE543E787E"
     },
     {
       "path": "CSharp/Server/NetworkQueuePatch.cs",
-      "sha256": "E6C21D3D2F36EF268C91F009F244D86FEC6675850DE8E613553A5825643FBB0C"
+      "sha256": "CCCBAEA6D5E006E9FAA802AADC48F89AFBDDEF16654648CB82DFC1C14D220F28"
     },
     {
       "path": "CSharp/Shared/ActiveBodyIndex.cs",
-      "sha256": "25B17116CC092F2AF7217C1F58C9A7577230603709B2AD768B5F460190A1E740"
+      "sha256": "DC8F2B949D9F632FE92C6FFB498FAD5B5116648D446D7FEC3895BCBF5F20176B"
     },
     {
       "path": "CSharp/Shared/BinaryEvidence.cs",
@@ -58,7 +62,7 @@
     },
     {
       "path": "CSharp/Shared/ConstraintSolverResearch.cs",
-      "sha256": "63E2E272BA3A0101EC7EA13837BC1501B64BC33A4372B449A8725825B2E1B75E"
+      "sha256": "F04E4D1EEDABFDF90E3CE7A2A51DEB4DBCA56C72D0F1541DBB99610045CA15FB"
     },
     {
       "path": "CSharp/Shared/ContainerEffectFastPath.cs",
@@ -78,7 +82,7 @@
     },
     {
       "path": "CSharp/Shared/Fingerprints.cs",
-      "sha256": "AB905CF58B83D3B2544BF97BDB5E3ADAD7F00CF4D385DBF7B0CCEE7B721BC3D4"
+      "sha256": "771D0A8BFF92E031E421D2059BF4F1320C5589B37C5253304536A8B2AF55697F"
     },
     {
       "path": "CSharp/Shared/FrameHealth.cs",
@@ -90,11 +94,11 @@
     },
     {
       "path": "CSharp/Shared/LoadingLifecyclePatch.cs",
-      "sha256": "5BC7EC527C2D91BE1AF836D92DCDEB03927C7857542F6C1AB94FBCFB38D91F85"
+      "sha256": "406732635168623ECCC8C9029D6A81F278C65EFDF790860DAF6F8E0667E296DB"
     },
     {
       "path": "CSharp/Shared/LuaBridgeOptimizer.cs",
-      "sha256": "AE36738484FD0D91D82699CE3588BE840B77FB11F7E824E439E1C598F5D78FCE"
+      "sha256": "2C1FF5EB5F9E575735611E84B12EF1F13CE32467C2CB733DFF880897936BBF1B"
     },
     {
       "path": "CSharp/Shared/LuaEventFastPath.cs",
@@ -102,7 +106,7 @@
     },
     {
       "path": "CSharp/Shared/MetricsCsv.cs",
-      "sha256": "BABC7BD33F75A37F148CB727302ECB041BC5DC994D401CED2B32D2C9BD7174B6"
+      "sha256": "D008857D4EE4EEE708569BC8B73BF5639662293CB9C3E6DE55242AB6659D763B"
     },
     {
       "path": "CSharp/Shared/ModWorkScope.cs",
@@ -126,7 +130,7 @@
     },
     {
       "path": "CSharp/Shared/ParallelConstraintPreparation.cs",
-      "sha256": "2A5846FF13DDF3CEA0B63F68E9DA1F91593D4EF8E6B5C584D04D3D9645FA7C53"
+      "sha256": "724B12A292B24BEF697BC3F2E626DE715FA037EA7AC064A71B4EB44B29E74D70"
     },
     {
       "path": "CSharp/Shared/PatchSafety.cs",
@@ -134,19 +138,27 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "4FD65AB7FE81301B29758CCF805C90824A1B29FF2E396C06C04ADFAFE974BBF7"
+      "sha256": "59D6C25AFEDDF39F7E1D0D4B2877D9FC82539A374F005A77C53EDD06C9301124"
     },
     {
       "path": "CSharp/Shared/QueueMembership.cs",
       "sha256": "F7E7877DEC3A46CB2218972227A1EEBF98A8365E8697E2728744EE468AE05495"
     },
     {
+      "path": "CSharp/Shared/SemanticFingerprint.cs",
+      "sha256": "888E48406EE33615BEF551C86EA01056EC608B0718DC3EF7753836EC986D1E50"
+    },
+    {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "54DE2243EA206754C90FB284E36924AB5F9F267F0900BB8986F7EEFFA37FF82E"
+      "sha256": "9F2C03C357A0D40574A066C48E841634E0E5C239AC8E248A5329B3852AD0342D"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
       "sha256": "9490D9FCE86638011A134C6AEBC08B9DCBFE20AE9895D29CB39ADB5E31908913"
+    },
+    {
+      "path": "CSharp/Shared/StatusReport.cs",
+      "sha256": "BBD95B8F5868BD60B4209022DA0554653C26A13F9CBEB7C9C02ED9CB90507550"
     },
     {
       "path": "CSharp/Shared/StepHealth.cs",
@@ -158,11 +170,11 @@
     },
     {
       "path": "CSharp/Shared/VoltageFastPath.cs",
-      "sha256": "DE4BBB944B3B33460C5B5D8407E76D74AE6A7EFA6A0E444832883F4DB7E78439"
+      "sha256": "8DA723419A92250E9483ED73D77725E89D19AC5AB67364894406B996A26E6600"
     },
     {
       "path": "filelist.xml",
-      "sha256": "FC8953D30F25AFB9003B972DCCC5A5ADFB9BBA3E2B827A76FF9F57F5A5477A37"
+      "sha256": "8BDC87885136F6952C0128AC8A6D45962B501DF030A6D303403B72843279A410"
     },
     {
       "path": "Optional/compat/Mudraptor-IsHuman.lua",
@@ -182,11 +194,11 @@
     },
     {
       "path": "preview.jpg",
-      "sha256": "603CC7FFE0C39A83BDC180A50A1378CD5F91C528CB06A0CEFFF82A59D32D4976"
+      "sha256": "17294D9048D01C38F68E9F7BF7884136FBD8BD2D243DA4E1AB58FF1AAE0224CF"
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "E69477C70831DB139846E754843DF01FE5FADA1F9F820D5996B9B09F685BF971"
+      "sha256": "2BD3B889870126483E5C2CE6F21A81C6496EF896509D044979E037F8587EF18A"
     }
   ]
 }

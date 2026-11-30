@@ -14,6 +14,7 @@ namespace ReboundGuard
     internal static class ExitLifetimePatch
     {
         [ThreadStatic] private static LuaCsSetup pending;
+        internal static bool Installed;
         private static readonly MethodInfo Original = AccessTools.Method(typeof(GameMain), "OnExiting");
         internal static void Install(Harmony harmony)
         {
@@ -25,6 +26,7 @@ namespace ReboundGuard
             }
             harmony.Patch(Original, transpiler: new HarmonyMethod(typeof(ExitLifetimePatch), nameof(Transpiler)),
                 finalizer: new HarmonyMethod(typeof(ExitLifetimePatch), nameof(FlushDeferred)));
+            Installed = true;
             Plugin.Log("exit lifetime fix installed: Client.Quit/content restoration before LuaCs.Dispose; before Steam shutdown");
         }
         internal static bool SupportedCodeMatches() => Original?.GetMethodBody() != null &&

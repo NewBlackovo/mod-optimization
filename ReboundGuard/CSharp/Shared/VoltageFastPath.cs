@@ -18,6 +18,8 @@ namespace ReboundGuard
         {
             "727DC961A8FAC8662A31F94D29A09D902AEFCB2AA6D80FE0A21F05DDD412818D", // 1.15.33.2 server win
             "06562CED7BCCEDEFD4DA7B0634FD9CED7EA4B7BFADB293C95576CE05B857A938", // 1.15.33.2 server linux
+            "SE048F554189152B503FCB0D8DF1C108DC558E935D8376DA4B9DF392ECB9A6A8E", // semantic (client/server 1.15.33.2)
+            "SFC8165C45F54E806269688140A1D718E7515F1A336AD38771FCB3D36BFA1FEFC", // semantic (client/server 1.15.33.2)
         };
         private static bool installed;
         private static long fastReads;
