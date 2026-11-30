@@ -4,7 +4,7 @@
    ...\steamapps\common\Barotrauma\LocalMods\Rebound Guard
    如果 LocalMods 里已经有旧的 Rebound Guard 文件夹，先删除或移走，不要同时存在两份。
 2. 启动游戏，进入 主菜单 → 工坊（Mods）→ 发布（Publish）页。
-   filelist.xml 已写入 steamworkshopid="3822960332"，游戏会把这个文件夹认作该工坊条目的本地副本。
+   filelist.xml 已写入 steamworkshopid="3848036735"，游戏会把这个文件夹认作该工坊条目的本地副本。
    如果发布页提示“你没有该项目的本地副本……要创建一个吗？”，点“否”，确认文件夹位置正确后重启游戏。
 3. 选择 "Rebound Guard 0.4.3"：
    - 更新已有的工坊条目：选择对应的已发布条目后点“更新”。游戏会保留订阅者，并自动写入 steamworkshopid 和 expectedhash。
