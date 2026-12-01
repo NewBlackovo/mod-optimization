@@ -9,7 +9,7 @@ export PATH="$PATH:$HOME/.dotnet/tools"
 # One driver at a time: two drivers would type into the same server console.
 exec 9>/tmp/rg-bench.lock; flock -w 600 9 || { echo "another benchmark holds /tmp/rg-bench.lock"; exit 1; }
 OUT="$1"; PROFILES="$2"; SCENARIO="$3"; MEASURE="${4:-120}"; TRACE="${5:-0}"; SEED="${6:-rgstress}"
-SRV=/opt/barotrauma-server; LOG=/tmp/baro.log; CMD=/tmp/baro.cmd
+SRV="${SRV:-/opt/barotrauma-server}"; SERVER_PY="${SERVER_PY:-/opt/baro-tools/server.py}"; LOG=/tmp/baro.log; CMD=/tmp/baro.cmd
 mkdir -p "$OUT"; echo "${GCPROFILE:-desktop}" > "$OUT/gcprofile"
 # GC profile (env GCPROFILE): "desktop" (default) pins the gen0 budget to what a consumer CPU
 # gets. .NET sizes gen0 from the L3 cache: this cloud Xeon has 260 MB of L3, which gives a
@@ -25,7 +25,7 @@ wait_for() { local i=0; until grep -q "$1" "$LOG" 2>/dev/null; do sleep 1; i=$((
 send() { timeout 5 bash -c 'echo "$1" > "$2"' _ "$1" "$CMD" || { echo "server console not reachable (send: $1)"; return 1; }; }
 stop_server() {
   if pgrep -f "DedicatedServer" >/dev/null; then send "exit" || true; sleep 8; fi
-  pkill -f "baro-tools/server.py" 2>/dev/null || true; pkill -f "DedicatedServer" 2>/dev/null || true; sleep 2
+  pkill -x -f "\S*python3\S* \S*/server(_pep)?\.py" 2>/dev/null || true; pkill -f "^\./DedicatedServer" 2>/dev/null || true; sleep 2
 }
 spawn() {
   case "$SCENARIO" in
@@ -44,7 +44,7 @@ for profile in $PROFILES; do
   stop_server
   printf 'profile=%s\n' "$profile" > "$SRV/ReboundGuardSettings.txt"
   [ -n "${EXTRA_SETTINGS:-}" ] && printf '%b\n' "$EXTRA_SETTINGS" >> "$SRV/ReboundGuardSettings.txt"
-  rm -f "$LOG"; nohup /opt/baro-tools/server.py >/dev/null 2>&1 &
+  rm -f "$LOG"; nohup "$SERVER_PY" >/dev/null 2>&1 &
   wait_for "Server started" 240 || { echo "server did not start"; exit 1; }
   wait_for "ReboundGuard\] loaded" 120 || { echo "mod did not load"; exit 1; }
   wait_for "RGStress\] test harness loaded" 60 || { echo "RGStress missing"; exit 1; }

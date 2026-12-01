@@ -80,6 +80,7 @@ namespace ReboundGuard
             }
 
             Add($"GC：Gen0 预算约 {GcPacing.Gen0BudgetMb()} MB" + (GcPacing.Gen0BudgetMb() > 64 ? "（大缓存 CPU，原版会出现长时间 GC 冻结；节奏回收" + (Settings.GcPacingMegabytes > 0 ? $"已开启，已执行 {GcPacing.Paced} 次，平均 {GcPacing.AverageMs:F1} ms）" : "已关闭）") : "（普通 PC 水平，节奏回收不会触发）"), Kind.Note);
+            if (ProjectEpCompat.Summary() is string pep) Add(pep, Kind.Note);
             Add("优化成果（最近 10 秒 / 本次运行累计）", Kind.Header);
             Gain(lines, last, totals, "lua_signal_events_skipped", "跳过的无订阅信号事件", "每次省掉字符串拼接、闭包和两次锁");
             Gain(lines, last, totals, "lua_signal_events_forwarded", "照常转发给 Lua 的信号事件", "有人订阅的照常触发");

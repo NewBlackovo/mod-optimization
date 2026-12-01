@@ -4,8 +4,11 @@ Cover: preview.jpg (inside the mod folder, used automatically when publishing)
 
 ======== Description below (Steam BBCode, paste as-is) ========
 
-[h1]Rebound Guard 0.4.5[/h1]
+[h1]Rebound Guard 0.4.6[/h1]
 [b]Performance and anti-rubberband mod for Barotrauma 1.15 with the LuaCs plugin.[/b] Works on clients and servers. Every optimization is behaviour-equivalent: no tick rate or precision is reduced, no vanilla feature is cut, and other mods' behaviour is never changed.
+
+[h2]0.4.6: ProjectEP compatibility[/h2]
+Works together with ProjectEP (PEP): every Rebound Guard feature loads on the PEP server (tested on the PEP Linux build). Rebound Guard patches none of the methods PEP's water parallelism depends on, so it never turns that off. When PEP is detected, the F7 window shows whether PEP's hull/gap water batches are blocked by patches and by whose (measured: LuaCs's own patch keeps PEP's gap batch off). Detection only: nothing in PEP or other mods is changed.
 
 [h2]0.4.5: faster campaign loading[/h2]
 The longer a campaign runs and the more items the submarine carries, the longer round start and level transitions take. Measured on a real server (8,000 extra items plus monsters, NPCs and afflictions; vanilla and Rebound Guard alternated, 2 runs each):
@@ -55,7 +58,7 @@ On a real dedicated server we spawned 60 monsters, 40 humanoid bots, hundreds of
 [*]Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url] with C# enabled in its settings
 [*]Enable this mod (below LuaCs), [b]disable any old Rebound Guard[/b], fully restart the game
 [*]Servers need LuaCs and this mod too; installing it only on clients does not affect the server
-[*]Press F3: you should see [i][ReboundGuard] loaded; version=0.4.5[/i]. Press [b]F7[/b] or type [i]rg[/i] to open the status window
+[*]Press F3: you should see [i][ReboundGuard] loaded; version=0.4.6[/i]. Press [b]F7[/b] or type [i]rg[/i] to open the status window
 [/list]
 
 [h2]Safety[/h2]
