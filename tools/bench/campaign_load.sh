@@ -12,7 +12,7 @@ set -euo pipefail
 export PATH="$PATH:$HOME/.dotnet/tools"
 exec 9>/tmp/rg-bench.lock; flock -w 600 9 || { echo "another benchmark holds /tmp/rg-bench.lock"; exit 1; }
 OUT="$1"; PROFILE="$2"; ITEMS="$3"; CYCLES="$4"; TRACE="${5:-0}"
-SRV=/opt/barotrauma-server; LOG=/tmp/baro.log; CMD=/tmp/baro.cmd
+SRV="${SRV:-/opt/barotrauma-server}"; SERVER_PY="${SERVER_PY:-/opt/baro-tools/server.py}"; LOG=/tmp/baro.log; CMD=/tmp/baro.cmd
 GCPROFILE="${GCPROFILE:-desktop}"; [ "$GCPROFILE" = desktop ] && export DOTNET_GCgen0size=0x1000000
 [ "$TRACE" = 2 ] && export DOTNET_PerfMapEnabled=1 DOTNET_EnableWriteXorExecute=0
 PERF=$(ls /usr/lib/linux-tools/*/perf 2>/dev/null | head -1)
@@ -23,12 +23,12 @@ wait_count() { local i=0; until [ "$(count "$1")" -ge "$2" ]; do sleep 1; i=$((i
 send() { timeout 5 bash -c 'echo "$1" > "$2"' _ "$1" "$CMD" || { echo "server console not reachable (send: $1)"; return 1; }; }
 stop_server() {
   if pgrep -f "DedicatedServer" >/dev/null; then send "exit" || true; sleep 8; fi
-  pkill -f "baro-tools/server.py" 2>/dev/null || true; pkill -f "DedicatedServer" 2>/dev/null || true; sleep 2
+  pkill -x -f "\S*python3\S* \S*/server(_pep)?\.py" 2>/dev/null || true; pkill -f "^\./DedicatedServer" 2>/dev/null || true; sleep 2
 }
 stop_server
 printf 'profile=%s\n' "$PROFILE" > "$SRV/ReboundGuardSettings.txt"
 [ -n "${EXTRA_SETTINGS:-}" ] && printf '%b\n' "$EXTRA_SETTINGS" >> "$SRV/ReboundGuardSettings.txt"
-rm -f "$LOG"; nohup /opt/baro-tools/server.py >/dev/null 2>&1 &
+rm -f "$LOG"; nohup "$SERVER_PY" >/dev/null 2>&1 &
 wait_count "Server started" 1 240 || { echo "server did not start"; exit 1; }
 wait_count "RGStress\] test harness loaded" 1 120 || { echo "RGStress missing"; exit 1; }
 tracepid=""

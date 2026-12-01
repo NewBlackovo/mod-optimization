@@ -5,8 +5,11 @@
 
 ======== 以下为简介正文（Steam BBCode，直接粘贴） ========
 
-[h1]深渊不卡 Rebound Guard 0.4.5[/h1]
+[h1]深渊不卡 Rebound Guard 0.4.6[/h1]
 [b]适配 Barotrauma 1.15 与 LuaCs 插件版。[/b]客户端、服务端通用。全部优化行为等价，不降低任何更新频率或精度，不削减原版功能，不改动其他模组的功能。
+
+[h2]0.4.6：适配 ProjectEP[/h2]
+可以和 ProjectEP（PEP）同时使用，本模组全部功能在 PEP 服务端上实测正常装载。本模组不修改 PEP 水体并行依赖的任何方法，不会让它的并行失效。检测到 PEP 时，F7 状态窗口会显示 PEP 的水体并行有没有被其他补丁阻止、是谁的补丁（实测：LuaCs 自己的补丁会让 PEP 的缝隙并行始终关闭）。只做检测，不改动 PEP 或其他模组。
 
 [h2]0.4.5：战役加载更快[/h2]
 战役打得越久，船上物品越多，开局和换图加载就越慢。实测（服务端，8,000 件额外物品加怪物、NPC 和病症，原版和本模组交替各 2 轮）：
@@ -56,7 +59,7 @@
 [*]需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url]，并在其设置中允许 C#
 [*]启用本模组（排在 LuaCs 下方），[b]停用旧版 Rebound Guard[/b]，完整重启游戏
 [*]服务器也要安装 LuaCs 和本模组，只装在客户端上不会让服务器生效
-[*]按 F3 应能看到 [i][ReboundGuard] loaded; version=0.4.5[/i]；按 [b]F7[/b] 或输入 [i]rg[/i] 打开状态窗口
+[*]按 F3 应能看到 [i][ReboundGuard] loaded; version=0.4.6[/i]；按 [b]F7[/b] 或输入 [i]rg[/i] 打开状态窗口
 [/list]
 
 [h2]安全性[/h2]

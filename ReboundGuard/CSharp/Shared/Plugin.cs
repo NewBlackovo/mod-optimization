@@ -21,9 +21,9 @@ namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v045";
-        internal const string ModVersion = "0.4.5";
-        internal const string BuildLabel = "v115-campaignload-20261201";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v046";
+        internal const string ModVersion = "0.4.6";
+        internal const string BuildLabel = "v115-pepcompat-20261201";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -88,6 +88,7 @@ namespace ReboundGuard
                 Safely("status command", StatusReport.InstallCommand);
                 Safely("status window", () => StatusReport.InstallWindow(harmony));
                 ConstraintSolverResearch.Install(harmony);
+                Safely("ProjectEP check", ProjectEpCompat.CheckOwnPatches);
                 if (Settings.DetailedProfiling) { SubsystemProfiler.Install(harmony); }
                 Log("loaded; version=" + ModVersion + "; build=" + BuildLabel + "; game=" + GameVersions.Current + "; role=" + GameVersions.Role +
                     "; profile=" + SettingsOverrides.Profile + " (" + SettingsOverrides.Source + "); metrics_csv=" + MetricsCsv.CurrentPath +
@@ -198,6 +199,7 @@ namespace ReboundGuard
             Log(UpgradeSanityFastPath.Report());
             Log(CleanableItemIndex.Report());
             Log(AutoItemPlacerFastPath.Report());
+            if (ProjectEpCompat.Detected) Log(ProjectEpCompat.Report());
             Log(StepHealth.Report(now));
             ReportClientFrames();
             Log(CrashEvidence.MemoryReport());
