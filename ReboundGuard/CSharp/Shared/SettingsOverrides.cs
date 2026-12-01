@@ -29,6 +29,7 @@ namespace ReboundGuard
             nameof(Settings.AllocationFreeVoltage), nameof(Settings.IndexMixedNearbyQueries),
             nameof(Settings.ParallelConstraintSolver), nameof(Settings.ApplyExperimentalCorrection),
             nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),
+            nameof(Settings.SkipUnreadPhysicsTimers), nameof(Settings.CacheEnumRanges),
         };
 
         internal static void Load()

@@ -14,6 +14,7 @@ namespace ReboundGuard
     internal static class MetricsCsv
     {
         private static readonly List<double> Steps = new List<double>(1024);
+        private static readonly List<double> NetSteps = new List<double>(1024);
         private static readonly SortedDictionary<string, double> Counters = new SortedDictionary<string, double>(StringComparer.Ordinal);
         private static string path, header;
         private static long allocatedStart;
@@ -39,6 +40,8 @@ namespace ReboundGuard
         internal static TimeSpan Uptime => DateTime.UtcNow - Started;
 
         internal static void ObserveStep(double milliseconds) => Steps.Add(milliseconds);
+        // Server only: GameServer.Update duration per frame (see NetUpdateTimer).
+        internal static void ObserveNet(double milliseconds) => NetSteps.Add(milliseconds);
 
         // Called by features while composing their window report (values are pre-reset).
         internal static void Record(string name, double value) => Counters[name] = value;
@@ -46,7 +49,7 @@ namespace ReboundGuard
 
         internal static void BeginWindow()
         {
-            Steps.Clear(); Counters.Clear();
+            Steps.Clear(); NetSteps.Clear(); Counters.Clear();
             allocatedStart = GC.GetTotalAllocatedBytes(false);
             gen0 = GC.CollectionCount(0); gen1 = GC.CollectionCount(1); gen2 = GC.CollectionCount(2);
             pauseStart = GC.GetTotalPauseDuration();
@@ -72,6 +75,15 @@ namespace ReboundGuard
                 Pair("items", Item.ItemList.Count), Pair("characters", Character.CharacterList.Count),
                 Pair("hulls", Hull.HullList.Count), Pair("gaps", Gap.GapList.Count), Pair("physics_bodies", PhysicsBody.List.Count),
             };
+            if (NetSteps.Count > 0)
+            {
+                NetSteps.Sort();
+                double netSum = 0; foreach (double step in NetSteps) netSum += step;
+                columns.Add(Pair("avg_net_ms", netSum / NetSteps.Count));
+                columns.Add(Pair("p99_net_ms", NetSteps[Math.Min(NetSteps.Count - 1, Math.Max(0, (int)Math.Ceiling(.99 * NetSteps.Count) - 1))]));
+                columns.Add(Pair("max_net_ms", NetSteps[NetSteps.Count - 1]));
+                columns.Add(Pair("net_ms_per_s", netSum / wallSeconds));
+            }
             foreach (var counter in Counters) columns.Add(Pair(counter.Key, counter.Value));
             lock (LastWindow)
             {

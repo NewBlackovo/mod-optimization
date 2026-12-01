@@ -21,9 +21,9 @@ namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v046";
-        internal const string ModVersion = "0.4.6";
-        internal const string BuildLabel = "v115-pepcompat-20261201";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v047";
+        internal const string ModVersion = "0.4.7";
+        internal const string BuildLabel = "v115-multiplayer-20261201";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -85,6 +85,8 @@ namespace ReboundGuard
                 TryInstall("upgrade sanity fast path", () => UpgradeSanityFastPath.Install(harmony));
                 TryInstall("cleanable item index", () => CleanableItemIndex.Install(harmony));
                 TryInstall("auto item placer fast path", () => AutoItemPlacerFastPath.Install(harmony));
+                TryInstall("physics joint timer skip", () => IslandTimerFix.Install(harmony));
+                TryInstall("enum range cache", () => EnumRangeCache.Install(harmony));
                 Safely("status command", StatusReport.InstallCommand);
                 Safely("status window", () => StatusReport.InstallWindow(harmony));
                 ConstraintSolverResearch.Install(harmony);
@@ -139,6 +141,8 @@ namespace ReboundGuard
             VoltageFastPath.Reset();
             UpgradeSanityFastPath.Reset();
             CleanableItemIndex.Reset();
+            IslandTimerFix.Reset();
+            EnumRangeCache.Reset();
             AutoItemPlacerFastPath.Reset();
             SubsystemProfiler.Reset();
             Log("unloaded; version=" + ModVersion);
@@ -198,6 +202,8 @@ namespace ReboundGuard
             Log(VoltageFastPath.Report());
             Log(UpgradeSanityFastPath.Report());
             Log(CleanableItemIndex.Report());
+            Log(IslandTimerFix.Report());
+            Log(EnumRangeCache.Report());
             Log(AutoItemPlacerFastPath.Report());
             if (ProjectEpCompat.Detected) Log(ProjectEpCompat.Report());
             Log(StepHealth.Report(now));
