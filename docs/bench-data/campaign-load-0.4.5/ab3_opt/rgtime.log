@@ -1,0 +1,954 @@
+[RGTime] load probe installed: 49 methods timed; transition patch=True    
+[RGTime] t=8.022 SubmarineInfo.ctor/5 37.7 ms
+[RGTime] t=8.663   SaveUtil.CompressDirectory/2 6.1 ms
+[RGTime] t=8.663 SaveUtil.SaveGame/2 76.4 ms
+[RGTime] t=8.666 mono=7247.700 MARK Starting a new round... items=0 characters=0
+[RGTime] t=8.674 GameServer.TryStartGame/0 10.1 ms
+[RGTime] t=8.970   AfflictionPrefab.LoadAllEffectsAndTreatmentSuitabilities/0 291.2 ms
+[RGTime] t=8.976     Entity.RemoveAll/0 3.3 ms
+[RGTime] t=9.202   Submarine.Unload/0 232.0 ms
+[RGTime] t=10.881     MapEntity.MapLoaded/2 99.9 ms
+[RGTime] t=10.883   Submarine.ctor/4 1678.4 ms
+[RGTime] t=10.999           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=11.007           SubmarineInfo.ctor/5 7.3 ms
+[RGTime] t=11.043           SubmarineInfo.ctor/5 35.9 ms
+[RGTime] t=11.045           SubmarineInfo.ctor/5 1.7 ms
+[RGTime] t=11.046           SubmarineInfo.ctor/5 1.0 ms
+[RGTime] t=11.125           SubmarineInfo.ctor/5 79.1 ms
+[RGTime] t=11.129           SubmarineInfo.ctor/5 3.4 ms
+[RGTime] t=11.137           SubmarineInfo.ctor/5 8.5 ms
+[RGTime] t=11.146           SubmarineInfo.ctor/5 8.7 ms
+[RGTime] t=11.202           SubmarineInfo.ctor/5 56.1 ms
+[RGTime] t=11.204           SubmarineInfo.ctor/5 1.5 ms
+[RGTime] t=11.206           SubmarineInfo.ctor/5 1.9 ms
+[RGTime] t=11.211           SubmarineInfo.ctor/5 5.0 ms
+[RGTime] t=11.213           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=11.214           SubmarineInfo.ctor/5 1.3 ms
+[RGTime] t=11.227           SubmarineInfo.ctor/5 3.4 ms
+[RGTime] t=11.230           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=11.237           SubmarineInfo.ctor/5 7.2 ms
+[RGTime] t=11.241           SubmarineInfo.ctor/5 3.8 ms
+[RGTime] t=11.243           SubmarineInfo.ctor/5 2.6 ms
+[RGTime] t=11.245           SubmarineInfo.ctor/5 1.7 ms
+[RGTime] t=11.248           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=11.272           SubmarineInfo.ctor/5 1.5 ms
+[RGTime] t=11.277           SubmarineInfo.ctor/5 2.6 ms
+[RGTime] t=11.281           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=11.287           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=11.290           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=11.293           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=11.311           SubmarineInfo.ctor/5 17.7 ms
+[RGTime] t=11.314           SubmarineInfo.ctor/5 2.9 ms
+[RGTime] t=11.315           SubmarineInfo.ctor/5 1.8 ms
+[RGTime] t=11.319           SubmarineInfo.ctor/5 3.4 ms
+[RGTime] t=11.322           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=11.324           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=11.364           SubmarineInfo.ctor/5 40.0 ms
+[RGTime] t=11.366           SubmarineInfo.ctor/5 1.8 ms
+[RGTime] t=11.368           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=11.372           SubmarineInfo.ctor/5 3.4 ms
+[RGTime] t=11.394           SubmarineInfo.ctor/5 22.6 ms
+[RGTime] t=11.411           SubmarineInfo.ctor/5 16.7 ms
+[RGTime] t=11.414           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=11.424           SubmarineInfo.ctor/5 9.3 ms
+[RGTime] t=11.467           SubmarineInfo.ctor/5 43.0 ms
+[RGTime] t=11.479           SubmarineInfo.ctor/5 12.5 ms
+[RGTime] t=11.486           SubmarineInfo.ctor/5 6.8 ms
+[RGTime] t=11.492           SubmarineInfo.ctor/5 5.6 ms
+[RGTime] t=11.503           SubmarineInfo.ctor/5 4.9 ms
+[RGTime] t=11.523           SubmarineInfo.ctor/5 5.5 ms
+[RGTime] t=11.531           SubmarineInfo.ctor/5 8.0 ms
+[RGTime] t=11.534           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=11.540           SubmarineInfo.ctor/5 6.6 ms
+[RGTime] t=11.563           SubmarineInfo.ctor/5 18.7 ms
+[RGTime] t=11.593           SubmarineInfo.ctor/5 27.1 ms
+[RGTime] t=11.597           SubmarineInfo.ctor/5 2.6 ms
+[RGTime] t=11.601           SubmarineInfo.ctor/5 4.3 ms
+[RGTime] t=11.608           SubmarineInfo.ctor/5 6.6 ms
+[RGTime] t=11.617           SubmarineInfo.ctor/5 9.2 ms
+[RGTime] t=11.627           SubmarineInfo.ctor/5 8.4 ms
+[RGTime] t=11.629           SubmarineInfo.ctor/5 1.8 ms
+[RGTime] t=11.641           SubmarineInfo.ctor/5 10.3 ms
+[RGTime] t=11.648           SubmarineInfo.ctor/5 5.9 ms
+[RGTime] t=11.651           SubmarineInfo.ctor/5 1.2 ms
+[RGTime] t=11.653           SubmarineInfo.ctor/5 1.2 ms
+[RGTime] t=11.687           SubmarineInfo.ctor/5 33.5 ms
+[RGTime] t=11.697           SubmarineInfo.ctor/5 7.2 ms
+[RGTime] t=11.708           SubmarineInfo.ctor/5 11.0 ms
+[RGTime] t=11.718           SubmarineInfo.ctor/5 10.1 ms
+[RGTime] t=11.722           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=11.727           SubmarineInfo.ctor/5 4.7 ms
+[RGTime] t=11.733           SubmarineInfo.ctor/5 5.9 ms
+[RGTime] t=11.764           SubmarineInfo.ctor/5 29.7 ms
+[RGTime] t=11.771           SubmarineInfo.ctor/5 5.4 ms
+[RGTime] t=11.776           SubmarineInfo.ctor/5 5.3 ms
+[RGTime] t=11.779           SubmarineInfo.ctor/5 2.7 ms
+[RGTime] t=11.795           SubmarineInfo.ctor/5 16.4 ms
+[RGTime] t=11.816           SubmarineInfo.ctor/5 18.3 ms
+[RGTime] t=11.825           SubmarineInfo.ctor/5 9.4 ms
+[RGTime] t=11.852           SubmarineInfo.ctor/5 24.7 ms
+[RGTime] t=11.859           SubmarineInfo.ctor/5 7.2 ms
+[RGTime] t=11.872           SubmarineInfo.ctor/5 12.6 ms
+[RGTime] t=11.880           SubmarineInfo.ctor/5 8.5 ms
+[RGTime] t=11.884           SubmarineInfo.ctor/5 3.4 ms
+[RGTime] t=11.890           SubmarineInfo.ctor/5 4.5 ms
+[RGTime] t=11.901           SubmarineInfo.ctor/5 9.9 ms
+[RGTime] t=11.910           SubmarineInfo.ctor/5 8.0 ms
+[RGTime] t=11.935           SubmarineInfo.ctor/5 24.8 ms
+[RGTime] t=11.942           SubmarineInfo.ctor/5 6.9 ms
+[RGTime] t=11.957           SubmarineInfo.ctor/5 15.0 ms
+[RGTime] t=11.961           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=11.967           SubmarineInfo.ctor/5 6.4 ms
+[RGTime] t=11.969           SubmarineInfo.ctor/5 1.4 ms
+[RGTime] t=11.981           SubmarineInfo.ctor/5 4.8 ms
+[RGTime] t=11.987           SubmarineInfo.ctor/5 5.2 ms
+[RGTime] t=11.995           SubmarineInfo.ctor/5 8.0 ms
+[RGTime] t=12.025           SubmarineInfo.ctor/5 30.1 ms
+[RGTime] t=12.033           SubmarineInfo.ctor/5 8.4 ms
+[RGTime] t=12.048           SubmarineInfo.ctor/5 15.0 ms
+[RGTime] t=12.052           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=12.069           SubmarineInfo.ctor/5 17.0 ms
+[RGTime] t=12.082           SubmarineInfo.ctor/5 12.5 ms
+[RGTime] t=12.085           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=12.092           SubmarineInfo.ctor/5 6.9 ms
+[RGTime] t=12.104           SubmarineInfo.ctor/5 11.3 ms
+[RGTime] t=12.111           SubmarineInfo.ctor/5 7.2 ms
+[RGTime] t=12.139           SubmarineInfo.ctor/5 27.8 ms
+[RGTime] t=12.143           SubmarineInfo.ctor/5 4.1 ms
+[RGTime] t=12.146           SubmarineInfo.ctor/5 3.4 ms
+[RGTime] t=12.148           SubmarineInfo.ctor/5 1.5 ms
+[RGTime] t=12.152           SubmarineInfo.ctor/5 4.1 ms
+[RGTime] t=12.154           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=12.169           SubmarineInfo.ctor/5 14.5 ms
+[RGTime] t=12.171           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=12.174           SubmarineInfo.ctor/5 2.8 ms
+[RGTime] t=12.181           SubmarineInfo.ctor/5 3.3 ms
+[RGTime] t=12.182           SubmarineInfo.ctor/5 1.2 ms
+[RGTime] t=12.189           SubmarineInfo.ctor/5 6.5 ms
+[RGTime] t=12.190           SubmarineInfo.ctor/5 1.4 ms
+[RGTime] t=12.208           SubmarineInfo.ctor/5 18.3 ms
+[RGTime] t=12.212           SubmarineInfo.ctor/5 4.0 ms
+[RGTime] t=12.217           SubmarineInfo.ctor/5 4.8 ms
+[RGTime] t=12.223           SubmarineInfo.ctor/5 5.3 ms
+[RGTime] t=12.229           SubmarineInfo.ctor/5 6.6 ms
+[RGTime] t=12.238           SubmarineInfo.ctor/5 9.2 ms
+[RGTime] t=12.242           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=12.246           SubmarineInfo.ctor/5 4.1 ms
+[RGTime] t=12.277           SubmarineInfo.ctor/5 31.3 ms
+[RGTime] t=12.279           SubmarineInfo.ctor/5 1.4 ms
+[RGTime] t=12.280           SubmarineInfo.ctor/5 1.1 ms
+[RGTime] t=12.281           SubmarineInfo.ctor/5 1.1 ms
+[RGTime] t=12.284           SubmarineInfo.ctor/5 2.9 ms
+[RGTime] t=12.292           SubmarineInfo.ctor/5 5.3 ms
+[RGTime] t=12.294           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=12.311           SubmarineInfo.ctor/5 17.4 ms
+[RGTime] t=12.316           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=12.318           SubmarineInfo.ctor/5 2.6 ms
+[RGTime] t=12.321           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=12.323           SubmarineInfo.ctor/5 2.6 ms
+[RGTime] t=12.329           SubmarineInfo.ctor/5 5.4 ms
+[RGTime] t=12.331           SubmarineInfo.ctor/5 2.6 ms
+[RGTime] t=12.334           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=12.355           SubmarineInfo.ctor/5 21.1 ms
+[RGTime] t=12.359           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=12.365           SubmarineInfo.ctor/5 4.7 ms
+[RGTime] t=12.368           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=12.371           SubmarineInfo.ctor/5 3.0 ms
+[RGTime] t=12.374           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=12.377           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=12.379           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=12.382           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=12.423           SubmarineInfo.ctor/5 41.4 ms
+[RGTime] t=12.425           SubmarineInfo.ctor/5 1.3 ms
+[RGTime] t=12.428           SubmarineInfo.ctor/5 2.9 ms
+[RGTime] t=12.429           SubmarineInfo.ctor/5 1.8 ms
+[RGTime] t=12.440           SubmarineInfo.ctor/5 10.8 ms
+[RGTime] t=12.443           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=12.460           SubmarineInfo.ctor/5 17.3 ms
+[RGTime] t=12.462           SubmarineInfo.ctor/5 1.6 ms
+[RGTime] t=12.467           SubmarineInfo.ctor/5 5.6 ms
+[RGTime] t=12.469           SubmarineInfo.ctor/5 1.7 ms
+[RGTime] t=12.481           SubmarineInfo.ctor/5 12.4 ms
+[RGTime] t=13.442             MapEntity.MapLoaded/2 35.3 ms
+[RGTime] t=13.444           Submarine.ctor/4 936.0 ms
+[RGTime] t=13.449         OutpostGenerator.Generate/5 2462.2 ms
+[RGTime] t=13.449       OutpostGenerator.Generate/4 2462.3 ms
+[RGTime] t=14.493     Level.Generate/3 3605.6 ms
+[RGTime] t=14.494   Level.Generate/4 3610.0 ms
+[RGTime] t=14.503       SubmarineInfo.ctor/1 2.1 ms
+[RGTime] t=14.523       MapEntity.MapLoaded/2 4.2 ms
+[RGTime] t=14.524     Submarine.ctor/4 22.8 ms
+[RGTime] t=14.892   GameSession.InitializeLevel/1 398.4 ms
+[RGTime] t=14.893 GameSession.StartRound/2 6214.4 ms
+[RGTime]   (sum) Item.Load/4 x1302 1391.9 ms
+[RGTime]   (sum) Hull.Load/3 x59 661.5 ms
+[RGTime]   (sum) Structure.Load/3 x1527 173.4 ms
+[RGTime] t=15.663 Level.SpawnNPCs/0 676.0 ms
+[RGTime]   (sum) Character.Create/11 x15 265.5 ms
+[RGTime]   (sum) Character.Create/10 x15 265.2 ms
+[RGTime] t=15.663 Level.SpawnCorpses/0 0.0 ms
+[RGTime] t=16.087 AutoItemPlacer.SpawnItems/1 423.6 ms
+[RGTime] t=16.174   SaveUtil.CompressDirectory/2 6.8 ms
+[RGTime] t=16.174 SaveUtil.SaveGame/2 80.1 ms
+[RGTime] t=16.239 mono=7255.273 MARK Round started. items=1762 characters=15
+[RGTime] t=57.102 mono=7296.135 MARK leave outpost -> Fuming City (outpost=True) items=11379
+[RGTime] t=57.102 CampaignMode.LoadNewLevel/0 0.4 ms
+[RGTime]   (sum) Character.Create/11 x50 627.2 ms
+[RGTime]   (sum) Character.Create/10 x50 626.4 ms
+[RGTime] t=57.150   CampaignMode.End/1 37.1 ms
+[RGTime] t=57.153 GameSession.EndRound/5 45.2 ms
+[RGTime]   (sum) Item.Remove/0 x3 4.9 ms
+[RGTime] t=57.155   Map.ProgressWorld/5 1.5 ms
+[RGTime] t=57.155 Map.ProgressWorld/5 1.5 ms
+[RGTime] t=57.398 MultiPlayerCampaign.SavePlayers/0 243.1 ms
+[RGTime]   (sum) Item.Remove/0 x352 136.4 ms
+[RGTime]   (sum) Item.Save/1 x352 93.3 ms
+[RGTime] t=58.745   Submarine.SaveToXElement/1 1346.1 ms
+[RGTime] t=58.745 SubmarineInfo.ctor/1 1346.2 ms
+[RGTime]   (sum) Item.Save/1 x9605 1293.4 ms
+[RGTime] t=59.076   SaveUtil.CompressDirectory/2 19.5 ms
+[RGTime] t=59.076 SaveUtil.SaveGame/2 331.2 ms
+[RGTime] t=59.077 mono=7298.111 MARK Ending the round... items=11025 characters=62
+[RGTime] t=60.887     Entity.RemoveAll/0 1805.7 ms
+[RGTime] t=61.485   Submarine.Unload/0 2404.0 ms
+[RGTime] t=61.485 GameServer.EndGame/4 2408.5 ms
+[RGTime]   (sum) Item.Remove/0 x11025 1726.9 ms
+[RGTime] t=63.927 mono=7302.961 MARK Starting a new round... items=0 characters=0
+[RGTime] t=63.927 GameServer.TryStartGame/0 0.2 ms
+[RGTime] t=64.105   AfflictionPrefab.LoadAllEffectsAndTreatmentSuitabilities/0 144.4 ms
+[RGTime] t=64.374   Submarine.Unload/0 269.4 ms
+[RGTime] t=71.276     MapEntity.MapLoaded/2 1138.3 ms
+[RGTime] t=71.278   Submarine.ctor/4 6901.3 ms
+[RGTime] t=71.827       SubmarineInfo.ctor/5 58.9 ms
+[RGTime] t=71.841       SubmarineInfo.ctor/5 13.8 ms
+[RGTime] t=71.915       SubmarineInfo.ctor/5 73.4 ms
+[RGTime] t=71.917       SubmarineInfo.ctor/5 2.7 ms
+[RGTime] t=71.989       SubmarineInfo.ctor/5 71.8 ms
+[RGTime] t=72.006       SubmarineInfo.ctor/5 16.5 ms
+[RGTime] t=72.048       SubmarineInfo.ctor/5 42.6 ms
+[RGTime] t=72.087       SubmarineInfo.ctor/5 38.0 ms
+[RGTime] t=72.187         MapEntity.MapLoaded/2 21.4 ms
+[RGTime] t=72.191       Submarine.ctor/4 103.6 ms
+[RGTime] t=72.294       SubmarineInfo.ctor/5 44.7 ms
+[RGTime] t=72.316       SubmarineInfo.ctor/5 22.7 ms
+[RGTime] t=72.399       SubmarineInfo.ctor/5 82.2 ms
+[RGTime] t=72.401       SubmarineInfo.ctor/5 2.7 ms
+[RGTime] t=72.441       SubmarineInfo.ctor/5 40.0 ms
+[RGTime] t=72.480       SubmarineInfo.ctor/5 38.9 ms
+[RGTime] t=72.496       SubmarineInfo.ctor/5 15.7 ms
+[RGTime] t=72.554       SubmarineInfo.ctor/5 57.5 ms
+[RGTime] t=72.642         MapEntity.MapLoaded/2 20.7 ms
+[RGTime] t=72.648       Submarine.ctor/4 93.9 ms
+[RGTime] t=72.908       MapEntity.MapLoaded/2 2.2 ms
+[RGTime] t=72.908     Level.Generate/3 1628.8 ms
+[RGTime] t=72.908   Level.Generate/4 1629.0 ms
+[RGTime] t=73.063   GameSession.InitializeLevel/1 155.7 ms
+[RGTime] t=73.063 GameSession.StartRound/2 9103.1 ms
+[RGTime]   (sum) Item.Load/4 x9675 5612.6 ms
+[RGTime]   (sum) Structure.Load/3 x578 45.4 ms
+[RGTime]   (sum) Hull.Load/3 x22 4.3 ms
+[RGTime] t=73.071   SubmarineInfo.ctor/1 7.8 ms
+[RGTime] t=73.463   MapEntity.MapLoaded/2 156.6 ms
+[RGTime] t=73.463 Submarine.ctor/4 399.2 ms
+[RGTime]   (sum) Item.Load/4 x238 189.9 ms
+[RGTime]   (sum) Structure.Load/3 x179 29.5 ms
+[RGTime]   (sum) Hull.Load/3 x17 2.5 ms
+[RGTime] t=73.472 Level.SpawnNPCs/0 0.0 ms
+[RGTime] t=73.472 Level.SpawnCorpses/0 0.0 ms
+[RGTime] t=73.472 AutoItemPlacer.SpawnItems/1 0.0 ms
+[RGTime] t=74.128 mono=7313.162 MARK Round started. items=10111 characters=47
+[RGTime] t=94.563 MARK teleported and docked at end outpost
+[RGTime] t=94.571 CampaignMode.LoadNewLevel/0 0.2 ms
+[RGTime]   (sum) Character.Create/10 x99 800.8 ms
+[RGTime]   (sum) Character.Create/11 x52 476.4 ms
+[RGTime]   (sum) Item.Load/4 x177 213.6 ms
+[RGTime]   (sum) Character.Create/8 x19 176.9 ms
+[RGTime] t=94.867   CampaignMode.End/1 255.7 ms
+[RGTime] t=94.867 GameSession.EndRound/5 257.0 ms
+[RGTime]   (sum) Item.Remove/0 x19 25.3 ms
+[RGTime] t=94.910 Map.MoveToNextLocation/1 42.9 ms
+[RGTime] t=95.061     Map.ProgressWorld/3 151.0 ms
+[RGTime] t=95.070   Map.ProgressWorld/5 159.5 ms
+[RGTime] t=95.070 Map.ProgressWorld/5 159.6 ms
+[RGTime] t=95.544 MultiPlayerCampaign.SavePlayers/0 473.7 ms
+[RGTime]   (sum) Item.Remove/0 x317 351.1 ms
+[RGTime]   (sum) Item.Save/1 x317 82.6 ms
+[RGTime] t=98.017   Submarine.SaveToXElement/1 2471.9 ms
+[RGTime] t=98.017 SubmarineInfo.ctor/1 2472.1 ms
+[RGTime]   (sum) Item.Save/1 x9643 2358.2 ms
+[RGTime] t=98.389   SaveUtil.CompressDirectory/2 31.0 ms
+[RGTime] t=98.389 SaveUtil.SaveGame/2 372.1 ms
+[RGTime] t=98.389 mono=7337.423 MARK Ending the round... items=9975 characters=79
+[RGTime] t=100.324     Entity.RemoveAll/0 1933.4 ms
+[RGTime] t=101.120   Submarine.Unload/0 2730.5 ms
+[RGTime] t=101.120 GameServer.EndGame/4 2731.4 ms
+[RGTime]   (sum) Item.Remove/0 x9975 1819.4 ms
+[RGTime] t=101.576 mono=7340.609 MARK dock -> transition (None) items=0
+[RGTime] t=101.584 CampaignMode.LoadNewLevel/0 7.2 ms
+[RGTime] t=103.623 mono=7342.657 MARK Starting a new round... items=0 characters=0
+[RGTime] t=103.623 GameServer.TryStartGame/0 0.1 ms
+[RGTime] t=103.886   AfflictionPrefab.LoadAllEffectsAndTreatmentSuitabilities/0 226.5 ms
+[RGTime] t=104.295   Submarine.Unload/0 409.4 ms
+[RGTime] t=112.945     MapEntity.MapLoaded/2 1278.7 ms
+[RGTime] t=112.947   Submarine.ctor/4 8651.1 ms
+[RGTime] t=112.971           SubmarineInfo.ctor/5 2.6 ms
+[RGTime] t=112.978           SubmarineInfo.ctor/5 6.2 ms
+[RGTime] t=113.030           SubmarineInfo.ctor/5 52.3 ms
+[RGTime] t=113.034           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=113.035           SubmarineInfo.ctor/5 1.8 ms
+[RGTime] t=113.104           SubmarineInfo.ctor/5 68.1 ms
+[RGTime] t=113.107           SubmarineInfo.ctor/5 3.0 ms
+[RGTime] t=113.113           SubmarineInfo.ctor/5 6.2 ms
+[RGTime] t=113.158           SubmarineInfo.ctor/5 45.6 ms
+[RGTime] t=113.214           SubmarineInfo.ctor/5 55.1 ms
+[RGTime] t=113.216           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=113.221           SubmarineInfo.ctor/5 4.7 ms
+[RGTime] t=113.228           SubmarineInfo.ctor/5 7.1 ms
+[RGTime] t=113.230           SubmarineInfo.ctor/5 1.9 ms
+[RGTime] t=113.247           SubmarineInfo.ctor/5 16.8 ms
+[RGTime] t=113.251           SubmarineInfo.ctor/5 4.0 ms
+[RGTime] t=113.253           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=113.259           SubmarineInfo.ctor/5 6.0 ms
+[RGTime] t=113.264           SubmarineInfo.ctor/5 4.9 ms
+[RGTime] t=113.267           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=113.270           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=113.274           SubmarineInfo.ctor/5 4.0 ms
+[RGTime] t=113.276           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=113.280           SubmarineInfo.ctor/5 3.9 ms
+[RGTime] t=113.294           SubmarineInfo.ctor/5 14.7 ms
+[RGTime] t=113.301           SubmarineInfo.ctor/5 5.8 ms
+[RGTime] t=113.306           SubmarineInfo.ctor/5 5.1 ms
+[RGTime] t=113.310           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=113.319           SubmarineInfo.ctor/5 8.1 ms
+[RGTime] t=113.324           SubmarineInfo.ctor/5 5.2 ms
+[RGTime] t=113.328           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=113.350           SubmarineInfo.ctor/5 22.1 ms
+[RGTime] t=113.357           SubmarineInfo.ctor/5 6.1 ms
+[RGTime] t=113.360           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=113.435           SubmarineInfo.ctor/5 75.7 ms
+[RGTime] t=113.439           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=113.444           SubmarineInfo.ctor/5 5.7 ms
+[RGTime] t=113.450           SubmarineInfo.ctor/5 5.2 ms
+[RGTime] t=113.455           SubmarineInfo.ctor/5 5.2 ms
+[RGTime] t=113.487           SubmarineInfo.ctor/5 31.6 ms
+[RGTime] t=113.489           SubmarineInfo.ctor/5 1.9 ms
+[RGTime] t=113.493           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=113.498           SubmarineInfo.ctor/5 5.2 ms
+[RGTime] t=113.512           SubmarineInfo.ctor/5 14.1 ms
+[RGTime] t=113.534           SubmarineInfo.ctor/5 21.2 ms
+[RGTime] t=113.538           SubmarineInfo.ctor/5 4.5 ms
+[RGTime] t=113.544           SubmarineInfo.ctor/5 5.3 ms
+[RGTime] t=113.548           SubmarineInfo.ctor/5 4.3 ms
+[RGTime] t=113.552           SubmarineInfo.ctor/5 3.8 ms
+[RGTime] t=113.558           SubmarineInfo.ctor/5 5.8 ms
+[RGTime] t=113.562           SubmarineInfo.ctor/5 3.4 ms
+[RGTime] t=113.609           SubmarineInfo.ctor/5 47.4 ms
+[RGTime] t=113.624           SubmarineInfo.ctor/5 15.2 ms
+[RGTime] t=113.632           SubmarineInfo.ctor/5 7.2 ms
+[RGTime] t=113.635           SubmarineInfo.ctor/5 2.8 ms
+[RGTime] t=113.636           SubmarineInfo.ctor/5 1.2 ms
+[RGTime] t=113.643           SubmarineInfo.ctor/5 7.3 ms
+[RGTime] t=113.664           SubmarineInfo.ctor/5 20.7 ms
+[RGTime] t=113.671           SubmarineInfo.ctor/5 7.3 ms
+[RGTime] t=113.675           SubmarineInfo.ctor/5 4.0 ms
+[RGTime] t=113.681           SubmarineInfo.ctor/5 6.0 ms
+[RGTime] t=113.687           SubmarineInfo.ctor/5 5.4 ms
+[RGTime] t=113.689           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=113.690           SubmarineInfo.ctor/5 1.0 ms
+[RGTime] t=113.692           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=113.700           SubmarineInfo.ctor/5 7.2 ms
+[RGTime] t=113.711           SubmarineInfo.ctor/5 11.1 ms
+[RGTime] t=113.747           SubmarineInfo.ctor/5 36.1 ms
+[RGTime] t=113.755           SubmarineInfo.ctor/5 8.1 ms
+[RGTime] t=113.759           SubmarineInfo.ctor/5 4.1 ms
+[RGTime] t=113.770           SubmarineInfo.ctor/5 10.6 ms
+[RGTime] t=113.779           SubmarineInfo.ctor/5 9.3 ms
+[RGTime] t=113.786           SubmarineInfo.ctor/5 6.8 ms
+[RGTime] t=113.797           SubmarineInfo.ctor/5 10.3 ms
+[RGTime] t=113.814           SubmarineInfo.ctor/5 17.4 ms
+[RGTime] t=113.826           SubmarineInfo.ctor/5 11.7 ms
+[RGTime] t=113.840           SubmarineInfo.ctor/5 14.4 ms
+[RGTime] t=113.848           SubmarineInfo.ctor/5 7.5 ms
+[RGTime] t=113.854           SubmarineInfo.ctor/5 6.0 ms
+[RGTime] t=113.859           SubmarineInfo.ctor/5 5.1 ms
+[RGTime] t=113.874           SubmarineInfo.ctor/5 15.2 ms
+[RGTime] t=113.909           SubmarineInfo.ctor/5 34.7 ms
+[RGTime] t=113.914           SubmarineInfo.ctor/5 5.3 ms
+[RGTime] t=113.919           SubmarineInfo.ctor/5 4.5 ms
+[RGTime] t=113.924           SubmarineInfo.ctor/5 5.2 ms
+[RGTime] t=113.928           SubmarineInfo.ctor/5 4.2 ms
+[RGTime] t=113.933           SubmarineInfo.ctor/5 4.1 ms
+[RGTime] t=113.934           SubmarineInfo.ctor/5 1.4 ms
+[RGTime] t=113.947           SubmarineInfo.ctor/5 12.4 ms
+[RGTime] t=113.961           SubmarineInfo.ctor/5 14.5 ms
+[RGTime] t=113.966           SubmarineInfo.ctor/5 4.7 ms
+[RGTime] t=113.968           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=113.976           SubmarineInfo.ctor/5 8.0 ms
+[RGTime] t=113.980           SubmarineInfo.ctor/5 4.5 ms
+[RGTime] t=113.988           SubmarineInfo.ctor/5 8.0 ms
+[RGTime] t=114.005           SubmarineInfo.ctor/5 17.0 ms
+[RGTime] t=114.016           SubmarineInfo.ctor/5 10.1 ms
+[RGTime] t=114.073           SubmarineInfo.ctor/5 57.7 ms
+[RGTime] t=114.076           SubmarineInfo.ctor/5 3.0 ms
+[RGTime] t=114.083           SubmarineInfo.ctor/5 6.2 ms
+[RGTime] t=114.092           SubmarineInfo.ctor/5 9.2 ms
+[RGTime] t=114.096           SubmarineInfo.ctor/5 3.7 ms
+[RGTime] t=114.124           SubmarineInfo.ctor/5 27.9 ms
+[RGTime] t=114.132           SubmarineInfo.ctor/5 8.8 ms
+[RGTime] t=114.145           SubmarineInfo.ctor/5 12.1 ms
+[RGTime] t=114.151           SubmarineInfo.ctor/5 6.1 ms
+[RGTime] t=114.164           SubmarineInfo.ctor/5 13.1 ms
+[RGTime] t=114.198           SubmarineInfo.ctor/5 33.6 ms
+[RGTime] t=114.200           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=114.207           SubmarineInfo.ctor/5 6.7 ms
+[RGTime] t=114.209           SubmarineInfo.ctor/5 2.4 ms
+[RGTime] t=114.217           SubmarineInfo.ctor/5 7.7 ms
+[RGTime] t=114.223           SubmarineInfo.ctor/5 6.2 ms
+[RGTime] t=114.224           SubmarineInfo.ctor/5 1.1 ms
+[RGTime] t=114.233           SubmarineInfo.ctor/5 8.4 ms
+[RGTime] t=114.255           SubmarineInfo.ctor/5 22.8 ms
+[RGTime] t=114.259           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=114.272           SubmarineInfo.ctor/5 13.2 ms
+[RGTime] t=114.275           SubmarineInfo.ctor/5 2.8 ms
+[RGTime] t=114.289           SubmarineInfo.ctor/5 14.3 ms
+[RGTime] t=114.301           SubmarineInfo.ctor/5 11.9 ms
+[RGTime] t=114.311           SubmarineInfo.ctor/5 9.9 ms
+[RGTime] t=114.321           SubmarineInfo.ctor/5 9.7 ms
+[RGTime] t=114.368           SubmarineInfo.ctor/5 47.1 ms
+[RGTime] t=114.375           SubmarineInfo.ctor/5 6.8 ms
+[RGTime] t=114.381           SubmarineInfo.ctor/5 5.3 ms
+[RGTime] t=114.389           SubmarineInfo.ctor/5 7.9 ms
+[RGTime] t=114.410           SubmarineInfo.ctor/5 20.9 ms
+[RGTime] t=114.414           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=114.418           SubmarineInfo.ctor/5 4.1 ms
+[RGTime] t=114.424           SubmarineInfo.ctor/5 5.6 ms
+[RGTime] t=114.433           SubmarineInfo.ctor/5 8.9 ms
+[RGTime] t=114.462           SubmarineInfo.ctor/5 29.1 ms
+[RGTime] t=114.467           SubmarineInfo.ctor/5 4.4 ms
+[RGTime] t=114.480           SubmarineInfo.ctor/5 12.9 ms
+[RGTime] t=114.493           SubmarineInfo.ctor/5 12.9 ms
+[RGTime] t=114.498           SubmarineInfo.ctor/5 5.4 ms
+[RGTime] t=114.502           SubmarineInfo.ctor/5 3.8 ms
+[RGTime] t=114.512           SubmarineInfo.ctor/5 9.6 ms
+[RGTime] t=114.539           SubmarineInfo.ctor/5 27.6 ms
+[RGTime] t=114.545           SubmarineInfo.ctor/5 5.8 ms
+[RGTime] t=114.549           SubmarineInfo.ctor/5 4.3 ms
+[RGTime] t=114.562           SubmarineInfo.ctor/5 12.6 ms
+[RGTime] t=114.567           SubmarineInfo.ctor/5 5.1 ms
+[RGTime] t=114.570           SubmarineInfo.ctor/5 2.5 ms
+[RGTime] t=114.621           SubmarineInfo.ctor/5 50.3 ms
+[RGTime] t=114.624           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=114.626           SubmarineInfo.ctor/5 1.9 ms
+[RGTime] t=114.630           SubmarineInfo.ctor/5 3.7 ms
+[RGTime] t=114.654           SubmarineInfo.ctor/5 23.6 ms
+[RGTime] t=114.656           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=114.659           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=114.672           SubmarineInfo.ctor/5 13.1 ms
+[RGTime] t=114.674           SubmarineInfo.ctor/5 1.8 ms
+[RGTime] t=114.680           SubmarineInfo.ctor/5 5.3 ms
+[RGTime] t=114.681           SubmarineInfo.ctor/5 1.8 ms
+[RGTime] t=114.696           SubmarineInfo.ctor/5 14.8 ms
+[RGTime] t=114.702           SubmarineInfo.ctor/5 5.2 ms
+[RGTime] t=114.707           SubmarineInfo.ctor/5 5.3 ms
+[RGTime] t=114.709           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=114.715           SubmarineInfo.ctor/5 5.5 ms
+[RGTime] t=114.717           SubmarineInfo.ctor/5 2.5 ms
+[RGTime] t=114.728           SubmarineInfo.ctor/5 10.9 ms
+[RGTime] t=117.262             MapEntity.MapLoaded/2 146.0 ms
+[RGTime] t=117.265           Submarine.ctor/4 2535.7 ms
+[RGTime] t=117.270         OutpostGenerator.Generate/5 4307.8 ms
+[RGTime] t=117.270       OutpostGenerator.Generate/4 4307.8 ms
+[RGTime] t=117.797     Level.Generate/3 4848.0 ms
+[RGTime] t=117.797   Level.Generate/4 4848.2 ms
+[RGTime] t=118.149   GameSession.InitializeLevel/1 351.8 ms
+[RGTime] t=118.149 GameSession.StartRound/2 14489.4 ms
+[RGTime]   (sum) Item.Load/4 x11091 8597.2 ms
+[RGTime]   (sum) Structure.Load/3 x3493 436.6 ms
+[RGTime]   (sum) Hull.Load/3 x117 31.4 ms
+[RGTime] t=118.931 Level.SpawnNPCs/0 752.3 ms
+[RGTime]   (sum) Character.Create/11 x21 348.2 ms
+[RGTime]   (sum) Character.Create/10 x21 347.8 ms
+[RGTime] t=118.931 Level.SpawnCorpses/0 0.0 ms
+[RGTime] t=119.135 AutoItemPlacer.SpawnItems/1 203.8 ms
+[RGTime] t=120.613 mono=7359.647 MARK Round started. items=11764 characters=100
+[RGTime] t=141.521 mono=7380.555 MARK leave outpost -> Nome Mine (outpost=True) items=12042
+[RGTime] t=141.521 CampaignMode.LoadNewLevel/0 0.1 ms
+[RGTime]   (sum) Character.Create/10 x129 1546.6 ms
+[RGTime]   (sum) Character.Create/8 x34 630.7 ms
+[RGTime]   (sum) Character.Create/11 x50 604.6 ms
+[RGTime]   (sum) Item.Load/4 x317 354.6 ms
+[RGTime]   (sum) Item.Remove/0 x4 6.1 ms
+[RGTime] t=141.657   CampaignMode.End/1 127.5 ms
+[RGTime] t=141.657 GameSession.EndRound/5 128.0 ms
+[RGTime]   (sum) Item.Remove/0 x13 13.4 ms
+[RGTime] t=141.665   Map.ProgressWorld/5 7.2 ms
+[RGTime] t=141.665 Map.ProgressWorld/5 7.3 ms
+[RGTime] t=142.466 MultiPlayerCampaign.SavePlayers/0 801.1 ms
+[RGTime]   (sum) Item.Remove/0 x805 597.6 ms
+[RGTime]   (sum) Item.Save/1 x805 181.5 ms
+[RGTime] t=144.129   Submarine.SaveToXElement/1 1663.3 ms
+[RGTime] t=144.130 SubmarineInfo.ctor/1 1663.5 ms
+[RGTime]   (sum) Item.Save/1 x9643 1612.6 ms
+[RGTime] t=144.505   SaveUtil.CompressDirectory/2 32.9 ms
+[RGTime] t=144.505 SaveUtil.SaveGame/2 375.0 ms
+[RGTime] t=144.505 mono=7383.539 MARK Ending the round... items=11225 characters=139
+[RGTime] t=146.567     Entity.RemoveAll/0 2060.8 ms
+[RGTime] t=147.552   Submarine.Unload/0 3046.5 ms
+[RGTime] t=147.552 GameServer.EndGame/4 3047.4 ms
+[RGTime]   (sum) Item.Remove/0 x11225 1895.3 ms
+[RGTime] t=149.873 mono=7388.907 MARK Starting a new round... items=0 characters=0
+[RGTime] t=149.874 GameServer.TryStartGame/0 0.1 ms
+[RGTime] t=150.135   AfflictionPrefab.LoadAllEffectsAndTreatmentSuitabilities/0 228.0 ms
+[RGTime] t=150.625   Submarine.Unload/0 490.0 ms
+[RGTime] t=158.002     MapEntity.MapLoaded/2 1314.1 ms
+[RGTime] t=158.004   Submarine.ctor/4 7378.7 ms
+[RGTime] t=158.220       SubmarineInfo.ctor/5 55.9 ms
+[RGTime] t=158.229       SubmarineInfo.ctor/5 9.1 ms
+[RGTime] t=158.329       SubmarineInfo.ctor/5 99.7 ms
+[RGTime] t=158.337       SubmarineInfo.ctor/5 8.5 ms
+[RGTime] t=158.416       SubmarineInfo.ctor/5 78.3 ms
+[RGTime] t=158.432       SubmarineInfo.ctor/5 16.5 ms
+[RGTime] t=158.460       SubmarineInfo.ctor/5 28.1 ms
+[RGTime] t=158.529       SubmarineInfo.ctor/5 68.6 ms
+[RGTime] t=158.612         MapEntity.MapLoaded/2 18.5 ms
+[RGTime] t=158.614       Submarine.ctor/4 84.8 ms
+[RGTime] t=158.713       SubmarineInfo.ctor/5 69.9 ms
+[RGTime] t=158.722       SubmarineInfo.ctor/5 8.9 ms
+[RGTime] t=158.819       SubmarineInfo.ctor/5 96.5 ms
+[RGTime] t=158.821       SubmarineInfo.ctor/5 2.4 ms
+[RGTime] t=158.869       SubmarineInfo.ctor/5 48.2 ms
+[RGTime] t=158.892       SubmarineInfo.ctor/5 22.3 ms
+[RGTime] t=158.933       SubmarineInfo.ctor/5 41.1 ms
+[RGTime] t=158.990       SubmarineInfo.ctor/5 56.6 ms
+[RGTime] t=159.114         MapEntity.MapLoaded/2 21.6 ms
+[RGTime] t=159.115       Submarine.ctor/4 125.4 ms
+[RGTime] t=159.453       MapEntity.MapLoaded/2 2.3 ms
+[RGTime] t=159.454     Level.Generate/3 1447.9 ms
+[RGTime] t=159.454   Level.Generate/4 1448.0 ms
+[RGTime] t=159.576   GameSession.InitializeLevel/1 122.1 ms
+[RGTime] t=159.576 GameSession.StartRound/2 9668.6 ms
+[RGTime]   (sum) Item.Load/4 x9713 5950.8 ms
+[RGTime]   (sum) Structure.Load/3 x578 61.6 ms
+[RGTime]   (sum) Hull.Load/3 x22 5.4 ms
+[RGTime] t=159.980   MapEntity.MapLoaded/2 191.2 ms
+[RGTime] t=159.980 Submarine.ctor/4 404.5 ms
+[RGTime]   (sum) Item.Load/4 x238 173.0 ms
+[RGTime]   (sum) Structure.Load/3 x179 24.9 ms
+[RGTime]   (sum) Hull.Load/3 x17 2.8 ms
+[RGTime] t=159.997 Level.SpawnNPCs/0 0.0 ms
+[RGTime] t=159.997 Level.SpawnCorpses/0 0.0 ms
+[RGTime] t=159.997 AutoItemPlacer.SpawnItems/1 0.0 ms
+[RGTime] t=162.438 mono=7401.472 MARK Round started. items=10461 characters=118
+[RGTime] t=182.697 MARK teleported and docked at end outpost
+[RGTime] t=182.704 CampaignMode.LoadNewLevel/0 0.1 ms
+[RGTime]   (sum) Character.Create/10 x172 2128.6 ms
+[RGTime]   (sum) Character.Create/11 x54 733.4 ms
+[RGTime]   (sum) Item.Load/4 x486 661.6 ms
+[RGTime]   (sum) Character.Create/8 x53 612.9 ms
+[RGTime] t=182.922   CampaignMode.End/1 132.7 ms
+[RGTime] t=182.922 GameSession.EndRound/5 133.8 ms
+[RGTime]   (sum) Item.Remove/0 x10 12.6 ms
+[RGTime] t=182.938 Map.MoveToNextLocation/1 15.9 ms
+[RGTime] t=183.052     Map.ProgressWorld/3 113.3 ms
+[RGTime] t=183.056   Map.ProgressWorld/5 117.6 ms
+[RGTime] t=183.056 Map.ProgressWorld/5 117.7 ms
+[RGTime] t=183.614 MultiPlayerCampaign.SavePlayers/0 557.6 ms
+[RGTime]   (sum) Item.Remove/0 x648 400.2 ms
+[RGTime]   (sum) Item.Save/1 x648 141.4 ms
+[RGTime] t=185.454   Submarine.SaveToXElement/1 1839.4 ms
+[RGTime] t=185.454 SubmarineInfo.ctor/1 1839.6 ms
+[RGTime]   (sum) Item.Save/1 x9667 1795.8 ms
+[RGTime] t=186.432   SaveUtil.CompressDirectory/2 27.9 ms
+[RGTime] t=186.432 SaveUtil.SaveGame/2 978.1 ms
+[RGTime] t=186.432 mono=7425.466 MARK Ending the round... items=10003 characters=158
+[RGTime] t=188.182     Entity.RemoveAll/0 1747.4 ms
+[RGTime] t=188.901   Submarine.Unload/0 2468.7 ms
+[RGTime] t=188.902 GameServer.EndGame/4 2469.3 ms
+[RGTime]   (sum) Item.Remove/0 x10003 1563.2 ms
+[RGTime] t=189.359 mono=7428.393 MARK dock -> transition (None) items=0
+[RGTime] t=189.360 CampaignMode.LoadNewLevel/0 0.4 ms
+[RGTime] t=191.402 mono=7430.436 MARK Starting a new round... items=0 characters=0
+[RGTime] t=191.402 GameServer.TryStartGame/0 0.1 ms
+[RGTime] t=191.593   AfflictionPrefab.LoadAllEffectsAndTreatmentSuitabilities/0 156.8 ms
+[RGTime] t=192.230   Submarine.Unload/0 636.9 ms
+[RGTime] t=201.097     MapEntity.MapLoaded/2 1242.4 ms
+[RGTime] t=201.099   Submarine.ctor/4 8869.2 ms
+[RGTime] t=201.127           SubmarineInfo.ctor/5 2.8 ms
+[RGTime] t=201.134           SubmarineInfo.ctor/5 6.7 ms
+[RGTime] t=201.168           SubmarineInfo.ctor/5 33.6 ms
+[RGTime] t=201.170           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=201.172           SubmarineInfo.ctor/5 1.5 ms
+[RGTime] t=201.226           SubmarineInfo.ctor/5 53.8 ms
+[RGTime] t=201.271           SubmarineInfo.ctor/5 45.8 ms
+[RGTime] t=201.275           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=201.279           SubmarineInfo.ctor/5 4.1 ms
+[RGTime] t=201.323           SubmarineInfo.ctor/5 43.7 ms
+[RGTime] t=201.324           SubmarineInfo.ctor/5 1.4 ms
+[RGTime] t=201.326           SubmarineInfo.ctor/5 1.7 ms
+[RGTime] t=201.363           SubmarineInfo.ctor/5 36.9 ms
+[RGTime] t=201.365           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=201.367           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=201.372           SubmarineInfo.ctor/5 4.9 ms
+[RGTime] t=201.375           SubmarineInfo.ctor/5 2.5 ms
+[RGTime] t=201.391           SubmarineInfo.ctor/5 15.9 ms
+[RGTime] t=201.399           SubmarineInfo.ctor/5 7.4 ms
+[RGTime] t=201.440           SubmarineInfo.ctor/5 41.1 ms
+[RGTime] t=201.441           SubmarineInfo.ctor/5 1.5 ms
+[RGTime] t=201.444           SubmarineInfo.ctor/5 2.6 ms
+[RGTime] t=201.446           SubmarineInfo.ctor/5 1.9 ms
+[RGTime] t=201.450           SubmarineInfo.ctor/5 4.1 ms
+[RGTime] t=201.453           SubmarineInfo.ctor/5 2.9 ms
+[RGTime] t=201.461           SubmarineInfo.ctor/5 7.5 ms
+[RGTime] t=201.466           SubmarineInfo.ctor/5 5.4 ms
+[RGTime] t=201.471           SubmarineInfo.ctor/5 4.3 ms
+[RGTime] t=201.497           SubmarineInfo.ctor/5 26.0 ms
+[RGTime] t=201.503           SubmarineInfo.ctor/5 6.2 ms
+[RGTime] t=201.506           SubmarineInfo.ctor/5 3.3 ms
+[RGTime] t=201.515           SubmarineInfo.ctor/5 8.3 ms
+[RGTime] t=201.521           SubmarineInfo.ctor/5 5.8 ms
+[RGTime] t=201.524           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=201.624           SubmarineInfo.ctor/5 99.8 ms
+[RGTime] t=201.627           SubmarineInfo.ctor/5 3.3 ms
+[RGTime] t=201.633           SubmarineInfo.ctor/5 5.6 ms
+[RGTime] t=201.653           SubmarineInfo.ctor/5 20.3 ms
+[RGTime] t=201.659           SubmarineInfo.ctor/5 5.1 ms
+[RGTime] t=201.673           SubmarineInfo.ctor/5 14.7 ms
+[RGTime] t=201.676           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=201.680           SubmarineInfo.ctor/5 4.9 ms
+[RGTime] t=201.717           SubmarineInfo.ctor/5 36.8 ms
+[RGTime] t=201.731           SubmarineInfo.ctor/5 14.0 ms
+[RGTime] t=201.739           SubmarineInfo.ctor/5 7.8 ms
+[RGTime] t=201.743           SubmarineInfo.ctor/5 3.7 ms
+[RGTime] t=201.750           SubmarineInfo.ctor/5 6.6 ms
+[RGTime] t=201.754           SubmarineInfo.ctor/5 4.3 ms
+[RGTime] t=201.780           SubmarineInfo.ctor/5 25.9 ms
+[RGTime] t=201.788           SubmarineInfo.ctor/5 7.2 ms
+[RGTime] t=201.792           SubmarineInfo.ctor/5 3.9 ms
+[RGTime] t=201.799           SubmarineInfo.ctor/5 6.6 ms
+[RGTime] t=201.812           SubmarineInfo.ctor/5 13.6 ms
+[RGTime] t=201.817           SubmarineInfo.ctor/5 4.2 ms
+[RGTime] t=201.835           SubmarineInfo.ctor/5 18.6 ms
+[RGTime] t=201.839           SubmarineInfo.ctor/5 3.3 ms
+[RGTime] t=201.845           SubmarineInfo.ctor/5 5.7 ms
+[RGTime] t=201.855           SubmarineInfo.ctor/5 10.1 ms
+[RGTime] t=201.857           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=201.861           SubmarineInfo.ctor/5 4.2 ms
+[RGTime] t=201.865           SubmarineInfo.ctor/5 3.7 ms
+[RGTime] t=201.888           SubmarineInfo.ctor/5 21.4 ms
+[RGTime] t=201.890           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=201.895           SubmarineInfo.ctor/5 4.8 ms
+[RGTime] t=201.899           SubmarineInfo.ctor/5 4.5 ms
+[RGTime] t=201.903           SubmarineInfo.ctor/5 3.7 ms
+[RGTime] t=201.908           SubmarineInfo.ctor/5 5.0 ms
+[RGTime] t=201.912           SubmarineInfo.ctor/5 3.7 ms
+[RGTime] t=201.938           SubmarineInfo.ctor/5 26.4 ms
+[RGTime] t=201.946           SubmarineInfo.ctor/5 8.0 ms
+[RGTime] t=201.949           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=201.952           SubmarineInfo.ctor/5 2.8 ms
+[RGTime] t=201.954           SubmarineInfo.ctor/5 1.6 ms
+[RGTime] t=201.957           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=201.964           SubmarineInfo.ctor/5 6.8 ms
+[RGTime] t=201.988           SubmarineInfo.ctor/5 24.5 ms
+[RGTime] t=201.990           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=201.992           SubmarineInfo.ctor/5 1.7 ms
+[RGTime] t=201.998           SubmarineInfo.ctor/5 5.4 ms
+[RGTime] t=202.003           SubmarineInfo.ctor/5 5.3 ms
+[RGTime] t=202.009           SubmarineInfo.ctor/5 5.6 ms
+[RGTime] t=202.012           SubmarineInfo.ctor/5 3.7 ms
+[RGTime] t=202.034           SubmarineInfo.ctor/5 21.5 ms
+[RGTime] t=202.037           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=202.041           SubmarineInfo.ctor/5 3.8 ms
+[RGTime] t=202.042           SubmarineInfo.ctor/5 1.1 ms
+[RGTime] t=202.046           SubmarineInfo.ctor/5 3.9 ms
+[RGTime] t=202.048           SubmarineInfo.ctor/5 1.7 ms
+[RGTime] t=202.050           SubmarineInfo.ctor/5 2.7 ms
+[RGTime] t=202.053           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=202.056           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=202.080           SubmarineInfo.ctor/5 24.1 ms
+[RGTime] t=202.083           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=202.088           SubmarineInfo.ctor/5 5.1 ms
+[RGTime] t=202.091           SubmarineInfo.ctor/5 3.0 ms
+[RGTime] t=202.118           SubmarineInfo.ctor/5 26.3 ms
+[RGTime] t=202.120           SubmarineInfo.ctor/5 2.4 ms
+[RGTime] t=202.125           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=202.130           SubmarineInfo.ctor/5 5.4 ms
+[RGTime] t=202.133           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=202.137           SubmarineInfo.ctor/5 4.8 ms
+[RGTime] t=202.164           SubmarineInfo.ctor/5 26.8 ms
+[RGTime] t=202.168           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=202.172           SubmarineInfo.ctor/5 4.0 ms
+[RGTime] t=202.176           SubmarineInfo.ctor/5 4.0 ms
+[RGTime] t=202.179           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=202.181           SubmarineInfo.ctor/5 1.5 ms
+[RGTime] t=202.203           SubmarineInfo.ctor/5 21.7 ms
+[RGTime] t=202.206           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=202.210           SubmarineInfo.ctor/5 4.4 ms
+[RGTime] t=202.213           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=202.216           SubmarineInfo.ctor/5 2.6 ms
+[RGTime] t=202.220           SubmarineInfo.ctor/5 3.7 ms
+[RGTime] t=202.221           SubmarineInfo.ctor/5 1.0 ms
+[RGTime] t=202.245           SubmarineInfo.ctor/5 24.2 ms
+[RGTime] t=202.246           SubmarineInfo.ctor/5 1.5 ms
+[RGTime] t=202.251           SubmarineInfo.ctor/5 4.4 ms
+[RGTime] t=202.256           SubmarineInfo.ctor/5 4.8 ms
+[RGTime] t=202.259           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=202.263           SubmarineInfo.ctor/5 4.3 ms
+[RGTime] t=202.267           SubmarineInfo.ctor/5 4.0 ms
+[RGTime] t=202.293           SubmarineInfo.ctor/5 25.5 ms
+[RGTime] t=202.296           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=202.301           SubmarineInfo.ctor/5 4.8 ms
+[RGTime] t=202.316           SubmarineInfo.ctor/5 14.7 ms
+[RGTime] t=202.318           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=202.320           SubmarineInfo.ctor/5 1.7 ms
+[RGTime] t=202.322           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=202.327           SubmarineInfo.ctor/5 5.4 ms
+[RGTime] t=202.351           SubmarineInfo.ctor/5 24.0 ms
+[RGTime] t=202.355           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=202.362           SubmarineInfo.ctor/5 7.6 ms
+[RGTime] t=202.370           SubmarineInfo.ctor/5 7.4 ms
+[RGTime] t=202.373           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=202.378           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=202.384           SubmarineInfo.ctor/5 5.8 ms
+[RGTime] t=202.409           SubmarineInfo.ctor/5 25.3 ms
+[RGTime] t=202.414           SubmarineInfo.ctor/5 4.2 ms
+[RGTime] t=202.417           SubmarineInfo.ctor/5 3.9 ms
+[RGTime] t=202.427           SubmarineInfo.ctor/5 9.3 ms
+[RGTime] t=202.432           SubmarineInfo.ctor/5 4.8 ms
+[RGTime] t=202.433           SubmarineInfo.ctor/5 1.1 ms
+[RGTime] t=202.441           SubmarineInfo.ctor/5 7.5 ms
+[RGTime] t=202.447           SubmarineInfo.ctor/5 5.7 ms
+[RGTime] t=202.450           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=202.457           SubmarineInfo.ctor/5 6.4 ms
+[RGTime] t=202.487           SubmarineInfo.ctor/5 30.3 ms
+[RGTime] t=202.490           SubmarineInfo.ctor/5 2.9 ms
+[RGTime] t=202.495           SubmarineInfo.ctor/5 4.9 ms
+[RGTime] t=202.518           SubmarineInfo.ctor/5 23.2 ms
+[RGTime] t=202.521           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=202.527           SubmarineInfo.ctor/5 6.0 ms
+[RGTime] t=202.529           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=202.544           SubmarineInfo.ctor/5 15.6 ms
+[RGTime] t=202.549           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=202.557           SubmarineInfo.ctor/5 7.7 ms
+[RGTime] t=202.560           SubmarineInfo.ctor/5 2.8 ms
+[RGTime] t=202.569           SubmarineInfo.ctor/5 8.8 ms
+[RGTime] t=202.571           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=202.588           SubmarineInfo.ctor/5 17.6 ms
+[RGTime] t=204.642             MapEntity.MapLoaded/2 64.9 ms
+[RGTime] t=204.643           Submarine.ctor/4 2016.6 ms
+[RGTime] t=204.644         OutpostGenerator.Generate/5 3525.3 ms
+[RGTime] t=204.644       OutpostGenerator.Generate/4 3525.4 ms
+[RGTime] t=204.978     Level.Generate/3 3877.3 ms
+[RGTime] t=204.978   Level.Generate/4 3877.5 ms
+[RGTime] t=205.208   GameSession.InitializeLevel/1 230.5 ms
+[RGTime] t=205.209 GameSession.StartRound/2 13772.6 ms
+[RGTime]   (sum) Item.Load/4 x10574 8278.8 ms
+[RGTime]   (sum) Structure.Load/3 x1426 234.3 ms
+[RGTime]   (sum) Hull.Load/3 x60 21.6 ms
+[RGTime] t=205.677 Level.SpawnNPCs/0 445.1 ms
+[RGTime]   (sum) Character.Create/11 x18 250.9 ms
+[RGTime]   (sum) Character.Create/10 x18 250.6 ms
+[RGTime] t=205.677 Level.SpawnCorpses/0 0.0 ms
+[RGTime] t=205.832 AutoItemPlacer.SpawnItems/1 155.2 ms
+[RGTime] t=208.593 mono=7447.627 MARK Round started. items=11578 characters=176
+[RGTime] t=229.138 mono=7468.171 MARK user:settle items=11788 characters=226
+[RGTime] t=229.776 mono=7468.810 MARK Ending the round... items=11788 characters=226
+[RGTime] t=229.996     CampaignMode.End/1 219.4 ms
+[RGTime] t=229.996   GameSession.EndRound/5 220.1 ms
+[RGTime] t=232.728     Entity.RemoveAll/0 2730.3 ms
+[RGTime] t=234.143   Submarine.Unload/0 4146.2 ms
+[RGTime] t=234.144 GameServer.EndGame/4 4367.5 ms
+[RGTime]   (sum) Item.Remove/0 x11789 2507.8 ms
+[RGTime]   (sum) Character.Create/10 x208 2260.2 ms
+[RGTime]   (sum) Character.Create/8 x70 1066.6 ms
+[RGTime]   (sum) Item.Load/4 x648 769.5 ms
+[RGTime]   (sum) Character.Create/11 x50 622.8 ms
+[RGTime] t=546.835 mono=7785.869 MARK user:reload items=0 characters=0
+[RGTime] t=552.744     Submarine.Unload/0 893.0 ms
+[RGTime] t=552.757     SaveUtil.DecompressToDirectory/2 13.1 ms
+[RGTime] t=553.011     SubmarineInfo.ctor/5 230.2 ms
+[RGTime] t=553.302     SubmarineInfo.ctor/5 291.0 ms
+[RGTime] t=553.667 mono=7792.701 MARK Starting a new round... items=0 characters=0
+[RGTime] t=554.109       SaveUtil.CompressDirectory/2 45.0 ms
+[RGTime] t=554.109     SaveUtil.SaveGame/2 441.1 ms
+[RGTime] t=554.109   SaveUtil.LoadGame/1 2257.6 ms
+[RGTime] t=554.109 MultiPlayerCampaign.LoadCampaign/2 2257.6 ms
+[RGTime] t=554.417   AfflictionPrefab.LoadAllEffectsAndTreatmentSuitabilities/0 307.6 ms
+[RGTime] t=555.343   Submarine.Unload/0 925.8 ms
+[RGTime] t=563.157     MapEntity.MapLoaded/2 1315.5 ms
+[RGTime] t=563.159   Submarine.ctor/4 7815.6 ms
+[RGTime] t=563.182           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=563.188           SubmarineInfo.ctor/5 6.7 ms
+[RGTime] t=563.224           SubmarineInfo.ctor/5 35.7 ms
+[RGTime] t=563.227           SubmarineInfo.ctor/5 2.0 ms
+[RGTime] t=563.228           SubmarineInfo.ctor/5 1.6 ms
+[RGTime] t=563.288           SubmarineInfo.ctor/5 59.2 ms
+[RGTime] t=563.313           SubmarineInfo.ctor/5 25.7 ms
+[RGTime] t=563.318           SubmarineInfo.ctor/5 4.7 ms
+[RGTime] t=563.324           SubmarineInfo.ctor/5 6.2 ms
+[RGTime] t=563.379           SubmarineInfo.ctor/5 55.1 ms
+[RGTime] t=563.382           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=563.384           SubmarineInfo.ctor/5 2.8 ms
+[RGTime] t=563.410           SubmarineInfo.ctor/5 25.0 ms
+[RGTime] t=563.413           SubmarineInfo.ctor/5 3.9 ms
+[RGTime] t=563.416           SubmarineInfo.ctor/5 2.6 ms
+[RGTime] t=563.421           SubmarineInfo.ctor/5 4.7 ms
+[RGTime] t=563.424           SubmarineInfo.ctor/5 2.7 ms
+[RGTime] t=563.431           SubmarineInfo.ctor/5 7.1 ms
+[RGTime] t=563.435           SubmarineInfo.ctor/5 4.7 ms
+[RGTime] t=563.462           SubmarineInfo.ctor/5 26.3 ms
+[RGTime] t=563.464           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=563.468           SubmarineInfo.ctor/5 3.7 ms
+[RGTime] t=563.470           SubmarineInfo.ctor/5 2.7 ms
+[RGTime] t=563.473           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=563.475           SubmarineInfo.ctor/5 2.1 ms
+[RGTime] t=563.479           SubmarineInfo.ctor/5 3.8 ms
+[RGTime] t=563.483           SubmarineInfo.ctor/5 4.5 ms
+[RGTime] t=563.487           SubmarineInfo.ctor/5 3.4 ms
+[RGTime] t=563.510           SubmarineInfo.ctor/5 22.7 ms
+[RGTime] t=563.517           SubmarineInfo.ctor/5 6.8 ms
+[RGTime] t=563.520           SubmarineInfo.ctor/5 2.9 ms
+[RGTime] t=563.524           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=563.528           SubmarineInfo.ctor/5 3.9 ms
+[RGTime] t=563.532           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=563.603           SubmarineInfo.ctor/5 71.0 ms
+[RGTime] t=563.607           SubmarineInfo.ctor/5 4.0 ms
+[RGTime] t=563.611           SubmarineInfo.ctor/5 4.0 ms
+[RGTime] t=563.614           SubmarineInfo.ctor/5 2.7 ms
+[RGTime] t=563.640           SubmarineInfo.ctor/5 26.2 ms
+[RGTime] t=563.650           SubmarineInfo.ctor/5 10.2 ms
+[RGTime] t=563.652           SubmarineInfo.ctor/5 1.3 ms
+[RGTime] t=563.655           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=563.662           SubmarineInfo.ctor/5 7.2 ms
+[RGTime] t=563.703           SubmarineInfo.ctor/5 40.3 ms
+[RGTime] t=563.710           SubmarineInfo.ctor/5 7.2 ms
+[RGTime] t=563.715           SubmarineInfo.ctor/5 5.0 ms
+[RGTime] t=563.719           SubmarineInfo.ctor/5 4.3 ms
+[RGTime] t=563.722           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=563.746           SubmarineInfo.ctor/5 23.7 ms
+[RGTime] t=563.748           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=563.753           SubmarineInfo.ctor/5 4.5 ms
+[RGTime] t=563.756           SubmarineInfo.ctor/5 3.0 ms
+[RGTime] t=563.761           SubmarineInfo.ctor/5 5.4 ms
+[RGTime] t=563.771           SubmarineInfo.ctor/5 10.4 ms
+[RGTime] t=563.792           SubmarineInfo.ctor/5 20.7 ms
+[RGTime] t=563.796           SubmarineInfo.ctor/5 2.8 ms
+[RGTime] t=563.801           SubmarineInfo.ctor/5 5.5 ms
+[RGTime] t=563.808           SubmarineInfo.ctor/5 7.1 ms
+[RGTime] t=563.816           SubmarineInfo.ctor/5 7.4 ms
+[RGTime] t=563.818           SubmarineInfo.ctor/5 2.3 ms
+[RGTime] t=563.826           SubmarineInfo.ctor/5 7.8 ms
+[RGTime] t=563.856           SubmarineInfo.ctor/5 30.4 ms
+[RGTime] t=563.860           SubmarineInfo.ctor/5 1.7 ms
+[RGTime] t=563.864           SubmarineInfo.ctor/5 4.4 ms
+[RGTime] t=563.871           SubmarineInfo.ctor/5 6.2 ms
+[RGTime] t=563.874           SubmarineInfo.ctor/5 3.0 ms
+[RGTime] t=563.877           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=563.884           SubmarineInfo.ctor/5 6.4 ms
+[RGTime] t=563.912           SubmarineInfo.ctor/5 28.5 ms
+[RGTime] t=563.919           SubmarineInfo.ctor/5 7.0 ms
+[RGTime] t=563.923           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=563.927           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=563.933           SubmarineInfo.ctor/5 5.6 ms
+[RGTime] t=563.940           SubmarineInfo.ctor/5 7.2 ms
+[RGTime] t=563.946           SubmarineInfo.ctor/5 5.6 ms
+[RGTime] t=563.977           SubmarineInfo.ctor/5 30.8 ms
+[RGTime] t=563.980           SubmarineInfo.ctor/5 3.3 ms
+[RGTime] t=563.983           SubmarineInfo.ctor/5 3.4 ms
+[RGTime] t=563.996           SubmarineInfo.ctor/5 12.1 ms
+[RGTime] t=564.001           SubmarineInfo.ctor/5 5.8 ms
+[RGTime] t=564.005           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=564.009           SubmarineInfo.ctor/5 4.2 ms
+[RGTime] t=564.044           SubmarineInfo.ctor/5 34.6 ms
+[RGTime] t=564.048           SubmarineInfo.ctor/5 4.3 ms
+[RGTime] t=564.056           SubmarineInfo.ctor/5 7.9 ms
+[RGTime] t=564.059           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=564.072           SubmarineInfo.ctor/5 12.8 ms
+[RGTime] t=564.077           SubmarineInfo.ctor/5 4.4 ms
+[RGTime] t=564.080           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=564.082           SubmarineInfo.ctor/5 1.5 ms
+[RGTime] t=564.086           SubmarineInfo.ctor/5 4.2 ms
+[RGTime] t=564.107           SubmarineInfo.ctor/5 20.8 ms
+[RGTime] t=564.114           SubmarineInfo.ctor/5 6.6 ms
+[RGTime] t=564.125           SubmarineInfo.ctor/5 11.2 ms
+[RGTime] t=564.131           SubmarineInfo.ctor/5 6.4 ms
+[RGTime] t=564.187           SubmarineInfo.ctor/5 55.2 ms
+[RGTime] t=564.190           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=564.195           SubmarineInfo.ctor/5 5.5 ms
+[RGTime] t=564.203           SubmarineInfo.ctor/5 7.3 ms
+[RGTime] t=564.205           SubmarineInfo.ctor/5 2.7 ms
+[RGTime] t=564.211           SubmarineInfo.ctor/5 5.9 ms
+[RGTime] t=564.234           SubmarineInfo.ctor/5 22.4 ms
+[RGTime] t=564.242           SubmarineInfo.ctor/5 8.0 ms
+[RGTime] t=564.249           SubmarineInfo.ctor/5 6.8 ms
+[RGTime] t=564.259           SubmarineInfo.ctor/5 9.7 ms
+[RGTime] t=564.266           SubmarineInfo.ctor/5 6.9 ms
+[RGTime] t=564.269           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=564.288           SubmarineInfo.ctor/5 18.8 ms
+[RGTime] t=564.291           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=564.296           SubmarineInfo.ctor/5 5.4 ms
+[RGTime] t=564.300           SubmarineInfo.ctor/5 3.4 ms
+[RGTime] t=564.301           SubmarineInfo.ctor/5 1.1 ms
+[RGTime] t=564.305           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=564.310           SubmarineInfo.ctor/5 5.0 ms
+[RGTime] t=564.313           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=564.337           SubmarineInfo.ctor/5 24.5 ms
+[RGTime] t=564.340           SubmarineInfo.ctor/5 2.5 ms
+[RGTime] t=564.346           SubmarineInfo.ctor/5 6.2 ms
+[RGTime] t=564.351           SubmarineInfo.ctor/5 5.1 ms
+[RGTime] t=564.354           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=564.358           SubmarineInfo.ctor/5 3.7 ms
+[RGTime] t=564.363           SubmarineInfo.ctor/5 4.3 ms
+[RGTime] t=564.367           SubmarineInfo.ctor/5 4.6 ms
+[RGTime] t=564.397           SubmarineInfo.ctor/5 29.6 ms
+[RGTime] t=564.399           SubmarineInfo.ctor/5 2.5 ms
+[RGTime] t=564.408           SubmarineInfo.ctor/5 8.2 ms
+[RGTime] t=564.409           SubmarineInfo.ctor/5 1.3 ms
+[RGTime] t=564.411           SubmarineInfo.ctor/5 1.0 ms
+[RGTime] t=564.414           SubmarineInfo.ctor/5 2.8 ms
+[RGTime] t=564.423           SubmarineInfo.ctor/5 8.7 ms
+[RGTime] t=564.438           SubmarineInfo.ctor/5 15.8 ms
+[RGTime] t=564.444           SubmarineInfo.ctor/5 5.2 ms
+[RGTime] t=564.448           SubmarineInfo.ctor/5 4.5 ms
+[RGTime] t=564.452           SubmarineInfo.ctor/5 3.9 ms
+[RGTime] t=564.456           SubmarineInfo.ctor/5 3.9 ms
+[RGTime] t=564.463           SubmarineInfo.ctor/5 6.7 ms
+[RGTime] t=564.472           SubmarineInfo.ctor/5 8.8 ms
+[RGTime] t=564.496           SubmarineInfo.ctor/5 24.1 ms
+[RGTime] t=564.498           SubmarineInfo.ctor/5 2.5 ms
+[RGTime] t=564.503           SubmarineInfo.ctor/5 4.9 ms
+[RGTime] t=564.507           SubmarineInfo.ctor/5 3.1 ms
+[RGTime] t=564.512           SubmarineInfo.ctor/5 5.0 ms
+[RGTime] t=564.515           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=564.517           SubmarineInfo.ctor/5 1.7 ms
+[RGTime] t=564.521           SubmarineInfo.ctor/5 4.4 ms
+[RGTime] t=564.525           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=564.552           SubmarineInfo.ctor/5 26.6 ms
+[RGTime] t=564.555           SubmarineInfo.ctor/5 3.6 ms
+[RGTime] t=564.567           SubmarineInfo.ctor/5 11.8 ms
+[RGTime] t=564.568           SubmarineInfo.ctor/5 1.1 ms
+[RGTime] t=564.572           SubmarineInfo.ctor/5 3.2 ms
+[RGTime] t=564.573           SubmarineInfo.ctor/5 1.4 ms
+[RGTime] t=564.588           SubmarineInfo.ctor/5 15.4 ms
+[RGTime] t=564.592           SubmarineInfo.ctor/5 3.5 ms
+[RGTime] t=564.598           SubmarineInfo.ctor/5 5.5 ms
+[RGTime] t=564.599           SubmarineInfo.ctor/5 1.9 ms
+[RGTime] t=564.607           SubmarineInfo.ctor/5 7.6 ms
+[RGTime] t=564.609           SubmarineInfo.ctor/5 2.2 ms
+[RGTime] t=564.631           SubmarineInfo.ctor/5 21.7 ms
+[RGTime] t=566.198             MapEntity.MapLoaded/2 62.3 ms
+[RGTime] t=566.200           Submarine.ctor/4 1565.2 ms
+[RGTime] t=566.201         OutpostGenerator.Generate/5 3027.6 ms
+[RGTime] t=566.201       OutpostGenerator.Generate/4 3027.6 ms
+[RGTime] t=566.517     Level.Generate/3 3355.5 ms
+[RGTime] t=566.517   Level.Generate/4 3355.7 ms
+[RGTime] t=566.745   GameSession.InitializeLevel/1 228.2 ms
+[RGTime] t=566.745 GameSession.StartRound/2 12635.2 ms
+[RGTime]   (sum) Item.Load/4 x10574 6940.7 ms
+[RGTime]   (sum) Structure.Load/3 x1426 162.7 ms
+[RGTime]   (sum) Hull.Load/3 x60 28.9 ms
+[RGTime] t=567.257 Level.SpawnNPCs/0 491.4 ms
+[RGTime]   (sum) Character.Create/11 x18 273.4 ms
+[RGTime]   (sum) Character.Create/10 x18 273.1 ms
+[RGTime] t=567.257 Level.SpawnCorpses/0 0.0 ms
+[RGTime] t=567.433 AutoItemPlacer.SpawnItems/1 175.9 ms
+[RGTime] t=570.547 mono=7809.581 MARK Round started. items=11578 characters=176

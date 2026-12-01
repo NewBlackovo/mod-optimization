@@ -62,6 +62,33 @@ namespace ReboundGuard
             "A61EF600411056D0A3CD1E117EB824338E2A95BFF0FB3682832A5DAE4C3557E1",
             "S2C3FB90CD010DB65BECE97D9ED7B2E24BD10E3C4F23C18B1CB0068C6E9CDB36A", // semantic (client/server 1.15.33.2)
         };
+        // UpgradeManager.SanityCheckUpgrades and the callees whose results UpgradeSanityFastPath
+        // reuses (semantic, 1.15.33.2; server reads GameMain.GameSession as a field, the client
+        // through its getter - otherwise identical IL).
+        internal static readonly string[] UpgradeSanityCheck =
+        {
+            "SE9D344B7D62F24939D0DA5A652692F4E45CE91454F95B4D6D6DD833BF6C2AE64", // server (Windows build)
+            "S6B58812C7EEBA6C0BF0998FF00F31405804643ABF1B3C5ABC6EA23CA2D8B69DF", // server (Linux build: fewer temporaries, same instructions)
+            "S0796AFDAF9B181BBCE0019C32D560D53E4C049A92C05F496075FB4E8AE51BDCF", // client (Windows)
+        };
+        internal static readonly string[] UpgradeTryFix = { "S4AB2F0079311440F3E24301B029C8CBC25B14B62D3969364AF1BA16226417854" };
+        internal static readonly string[] UpgradeCanBeApplied =
+        {
+            "SF0F7F9A5FECAF4DAF4EC339BD41A918AF698633898D9440891CB6E186F59CEE6", // Windows server/client
+            "S3BA61C6B9E7CAECE3A78993A23AAABE0CA2B170FC42BC3A383ADEF43B613BC6A", // Linux server
+        };
+        internal static readonly string[] UpgradeGetMaxLevel =
+        {
+            "S2C3D03E11BD170A43EE719F8C02B309632A5A17D9D3DDAA6BB052C744427AAE4", // server
+            "SBC438C3DD534CFEA6EC81FF9592E11240CCA88007EA5D7D950189E77CF499D52", // client
+        };
+        internal static readonly string[] UpgradeRealLevel = { "S73E459E45D1F07210FC7FF9B9CFD7E9DAD98E09ADBAB284060734E274C70877B" };
+        internal static readonly string[] UpgradeFixOnItem = { "S17AADFBC7DF877F919AEC3EBC91BF45B96AB8CF4AA44FB3B2341706F72AB150A" };
+        internal static readonly string[] AutoPlacerCanSpawnIn =
+        {
+            "S28FBDDDA525571AD2A6B8C8DA833403DBAD94F1DBF36001A394F496C49CE8B8F", // 1.15.33.2 Windows server/client
+            "SD2620081EA145714B14264CF4A58C697463A0D2B4F27B9087BFC71D894ADB4C5", // 1.15.33.2 Linux server
+        };
         internal static readonly string[] EffectApply =
         {
             "C94563530DF28D5407CC0B28E9FCD6D16BC847959CF6859840933943DAC9F133",

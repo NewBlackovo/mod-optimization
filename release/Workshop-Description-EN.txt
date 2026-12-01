@@ -4,8 +4,18 @@ Cover: preview.jpg (inside the mod folder, used automatically when publishing)
 
 ======== Description below (Steam BBCode, paste as-is) ========
 
-[h1]Rebound Guard 0.4.4[/h1]
+[h1]Rebound Guard 0.4.5[/h1]
 [b]Performance and anti-rubberband mod for Barotrauma 1.15 with the LuaCs plugin.[/b] Works on clients and servers. Every optimization is behaviour-equivalent: no tick rate or precision is reduced, no vanilla feature is cut, and other mods' behaviour is never changed.
+
+[h2]0.4.5: faster campaign loading[/h2]
+The longer a campaign runs and the more items the submarine carries, the longer round start and level transitions take. Measured on a real server (8,000 extra items plus monsters, NPCs and afflictions; vanilla and Rebound Guard alternated, 2 runs each):
+[list]
+[*][b]Loading a campaign save: 23.8 → 17.9 s (-25%)[/b]
+[*][b]New campaign start: 10.5 → 8.0 s (-24%)[/b]
+[*][b]Leaving an outpost until the crew spawns on the sub: 21.7 → 18.1 s (-17%)[/b]
+[*]Docking until spawning at the station: 25.7 → 23.6 s (-8%, varies with the random map)
+[/list]
+The round-start submarine upgrade check drops from ~3.5 s to ~0.2 s (server and clients), and the station supply placement's container classification from ~1.5 s to ~0.16 s. Results are identical to vanilla: 7.78 million upgrade checks and 1,616 placement decisions compared in verification mode, 0 mismatches. Also fixed: LuaCs occasionally loads the plugin twice, and the failing second instance removed the first one's patches, silently disabling the mod.
 
 [h2]0.4.4: real-server stress tests[/h2]
 On a real dedicated server we spawned 60 monsters, 40 humanoid bots, hundreds of afflictions, 40 projectiles per second, and a mixed fight, then alternated vanilla and Rebound Guard runs (same seed, desktop-sized GC):
@@ -26,7 +36,6 @@ On a real dedicated server we spawned 60 monsters, 40 humanoid bots, hundreds of
 [*][b]Standalone status window[/b]: press [b]F7[/b] to cycle compact overlay → full report → hidden, no console needed, drag it by the title bar. Shows tick times, allocation, GC, this machine's gen0 budget, every feature's state and its counters.
 [*]Contained-item effects that cannot fire this tick no longer rebuild their target list
 [*][b]Fix:[/b] older versions broke the compilation of other C# mods loaded after this one (for example the C# part of T.S.M MISSIONS)
-[*]The optional Mudraptor IsHuman port was removed (a previously installed bridge falls back to Mudraptor's own Lua rule)
 [/list]
 
 [h2]All optimizations[/h2]
@@ -34,6 +43,7 @@ On a real dedicated server we spawned 60 monsters, 40 humanoid bots, hundreds of
 [*][b]LuaCs event pipeline[/b]: zero-allocation read lock; signal, status-effect, affliction and similar events with no subscriber are skipped. [b]Lua callbacks with subscribers still fire[/b] (checked frame by frame, identical counts).
 [*]Nearby-item tag index, skipped useless container searches, O(1) active body list, allocation-free voltage reads
 [*]Server position-queue index, network event dedup index
+[*]Campaign round start: faster upgrade sanity check, supply placement and cleanable-item index
 [*]Parallel contact-constraint preparation and ordered parallel velocity solving (only on large physics islands, same order as vanilla)
 [*][b]Fix for a 1.15 vanilla issue[/b]: enabled character colliders were updated twice per tick, which made network position corrections harsher and the rubberband feel stronger
 [*][b]Rubberband projection[/b] (client, on by default): when your character is pulled back 0.5-2 units by the server, the movement made after that is kept, so snaps are gentler; can be turned off in the settings
@@ -45,7 +55,7 @@ On a real dedicated server we spawned 60 monsters, 40 humanoid bots, hundreds of
 [*]Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url] with C# enabled in its settings
 [*]Enable this mod (below LuaCs), [b]disable any old Rebound Guard[/b], fully restart the game
 [*]Servers need LuaCs and this mod too; installing it only on clients does not affect the server
-[*]Press F3: you should see [i][ReboundGuard] loaded; version=0.4.4[/i]. Press [b]F7[/b] or type [i]rg[/i] to open the status window
+[*]Press F3: you should see [i][ReboundGuard] loaded; version=0.4.5[/i]. Press [b]F7[/b] or type [i]rg[/i] to open the status window
 [/list]
 
 [h2]Safety[/h2]

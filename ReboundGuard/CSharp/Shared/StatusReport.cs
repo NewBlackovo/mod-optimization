@@ -40,6 +40,9 @@ namespace ReboundGuard
             new Feature("LuaCs 加载器计数修复", "修复插件加载器的计数泄漏", "LoadingLifecyclePatch", "Installed", nameof(Settings.FixReferenceEnumerationLifetime), "both"),
             new Feature("位置同步队列索引", "服务器给每个玩家排队发位置时不再线性查重", "NetworkQueuePatch", "Installed", nameof(Settings.OptimizePositionQueue), "server"),
             new Feature("实体事件去重索引", "服务器每产生一个网络事件，不再和本局所有历史事件逐个比对（长局、多射弹/刷物品时越来越慢）", "EntityEventIndex", "Installed", nameof(Settings.IndexUniqueEntityEvents), "server"),
+            new Feature("开局升级检查加速", "战役开局时的潜艇升级检查按物品种类复用结果（原版按每件物品逐一重算），大存档开局快几秒", "UpgradeSanityFastPath", "Installed", nameof(Settings.FastUpgradeSanityCheck), "both"),
+            new Feature("可清理物品索引", "物品放入/取出容器时不再线性扫描全图可清理物品表，大存档加载更快", "CleanableItemIndex", "Installed", nameof(Settings.IndexCleanableItems), "both"),
+            new Feature("站点物资放置加速", "开局自动放置物资时，容器分类由“物品种类的平方次”比较改为一次汇总查表，结果与随机数使用完全相同", "AutoItemPlacerFastPath", "Installed", nameof(Settings.FastAutoItemPlacerClassification), "server"),
             new Feature("输入积压监控", "统计服务器丢弃了多少玩家输入（只观测）", "InputBacklogMonitor", "Installed", null, "server"),
             new Feature("回弹投影修正", "本地角色被服务器拉回时保留之后的移动，减轻回弹", "Plugin", "ClientPatchInstalled", nameof(Settings.ApplyExperimentalCorrection), "client"),
         };

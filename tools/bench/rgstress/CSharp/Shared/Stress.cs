@@ -30,6 +30,7 @@ namespace RGStress
             // (Patch the squared variant too: the one-line GetDistanceToClosestPlayer can be inlined.)
             foreach (string name in new[] { "GetDistanceToClosestPlayer", "GetDistanceSqrToClosestPlayer" })
                 harmony.Patch(AccessTools.Method(typeof(Character), name), postfix: new HarmonyMethod(typeof(StressPlugin), nameof(NearPlayer)));
+            LoadProbe.Install(harmony);
             command = new DebugConsole.Command("rgstress", "rgstress monsters|humans|spitters N | afflictions K | report | hold on|off", Run);
             DebugConsole.Commands.Add(command);
             DebugConsole.NewMessage("[RGStress] test harness loaded");
@@ -91,6 +92,7 @@ namespace RGStress
 
         private static void KeepRound(Barotrauma.Networking.GameServer __instance, float deltaTime)
         {
+            LoadProbe.Tick();
             Pace();
             if (GameMain.GameSession?.IsRunning == true) Fire(deltaTime);
             if (GameMain.GameSession?.IsRunning == true && Timing.TotalTime >= nextReport)
@@ -150,6 +152,18 @@ namespace RGStress
                     break;
                 case "gcpace":
                     paceBytes = (long)n << 20; lastPaceAlloc = GC.GetTotalAllocatedBytes();
+                    break;
+                case "mark":
+                    LoadProbe.Mark(args.Length > 1 ? args[1] : "mark");
+                    break;
+                case "items":
+                    LoadProbe.Items(n);
+                    break;
+                case "cycle":
+                    LoadProbe.Cycle();
+                    break;
+                case "forceplayers":
+                    LoadProbe.ForcePlayers = args.Length < 2 || args[1] != "off";
                     break;
                 case "near":
                     near = args.Length < 2 || args[1] != "off";
