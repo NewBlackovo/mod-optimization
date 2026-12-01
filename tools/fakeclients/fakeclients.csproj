@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Test-only load generator: N protocol-level Barotrauma clients over Lidgren (loopback).
+       Build: dotnet build tools/fakeclients -c Release -o OUT -p:GameDir=/opt/barotrauma-server
+       Uses LuaCs's publicized server assemblies for the shared protocol types. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GameDir Condition="'$(GameDir)' == ''">/opt/barotrauma-server</GameDir>
+    <PubDir Condition="'$(PubDir)' == ''">$(GameDir)/LocalMods/LuaCsForBarotrauma/Content/Publicized/Linux</PubDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="DedicatedServer"><HintPath>$(PubDir)/DedicatedServer.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="BarotraumaCore"><HintPath>$(PubDir)/BarotraumaCore.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Lidgren.NetStandard"><HintPath>$(GameDir)/Lidgren.NetStandard.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="XNATypes"><HintPath>$(GameDir)/XNATypes.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

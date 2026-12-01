@@ -113,6 +113,12 @@ namespace RGStress
                     string[] species = { "crawler", "mudraptor", "husk", "crawler", "mudraptor_veteran" };
                     for (int i = 0; i < n; i++) DebugConsole.ExecuteCommand($"spawn {species[i % species.Length]} inside");
                     break;
+                case "species":
+                    // rgstress species <name> <count>: e.g. 50 husks inside the sub (user-reported case)
+                    string name = args.Length > 1 ? args[1] : "husk";
+                    int count = args.Length > 2 && int.TryParse(args[2], out int c2) ? c2 : 10;
+                    for (int i = 0; i < count; i++) DebugConsole.ExecuteCommand($"spawn {name} inside");
+                    break;
                 case "outside":
                     string[] big = { "tigerthresher", "crawler", "hammerhead" };
                     for (int i = 0; i < n; i++) DebugConsole.ExecuteCommand($"spawn {big[i % big.Length]} outside");
@@ -168,11 +174,36 @@ namespace RGStress
                 case "near":
                     near = args.Length < 2 || args[1] != "off";
                     break;
+                case "propevents":
+                    // Diagnostic only (adds a patch on Item.WritePropertyChange): counts per-recipient writes.
+                    if (propCounts == null)
+                    {
+                        propCounts = new Dictionary<string, int>();
+                        new Harmony("rgstress.propevents").Patch(AccessTools.Method(typeof(Item), "WritePropertyChange"),
+                            prefix: new HarmonyMethod(typeof(StressPlugin), nameof(CountProp)));
+                    }
+                    foreach (var kv in propCounts.OrderByDescending(k => k.Value).Take(12))
+                        DebugConsole.NewMessage($"[RGStress] propevent {kv.Key} x{kv.Value}");
+                    propCounts.Clear();
+                    break;
+                case "players":
+#if SERVER
+                    foreach (var c in GameMain.Server?.ConnectedClients ?? new List<Barotrauma.Networking.Client>())
+                        DebugConsole.NewMessage($"[RGStress] player {c.Name}: ingame={c.InGame} character={(c.Character == null ? "none" : c.Character.Name)} pos={(c.Character == null ? "-" : c.Character.WorldPosition.ToString())} dead={c.Character?.IsDead}");
+#endif
+                    break;
                 case "hold":
                     hold = args.Length < 2 || args[1] != "off";
                     break;
             }
             Report();
+        }
+
+        private static Dictionary<string, int> propCounts;
+        public static void CountProp(Item __instance, Item.ChangePropertyEventData extraData, bool inGameEditableOnly)
+        {
+            string key = __instance.Prefab.Identifier + "/" + (extraData.Entity?.GetType().Name ?? "null") + "." + (extraData.SerializableProperty?.Name ?? "null") + (inGameEditableOnly ? " [ingame]" : " [editable]");
+            propCounts[key] = propCounts.TryGetValue(key, out int n) ? n + 1 : 1;
         }
 
         internal static void Report()

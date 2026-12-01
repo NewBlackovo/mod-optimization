@@ -18,7 +18,7 @@ import sys
 
 METRICS = ["avg_update_ms", "p50_update_ms", "p95_update_ms", "p99_update_ms", "max_update_ms",
            "alloc_mb_per_s", "gc_gen0", "gc_pause_ms", "sim_per_wall", "updates_per_s",
-           "characters", "items", "physics_bodies"]
+           "characters", "items", "physics_bodies", "avg_net_ms", "p99_net_ms", "max_net_ms", "net_ms_per_s"]
 COUNTERS = ["event_index_lookups", "event_index_max_unique", "container_target_builds_skipped",
             "container_effect_checks", "gc_paced", "lua_signal_events_skipped", "nearby_avoided_item_visits"]
 

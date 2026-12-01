@@ -16,6 +16,7 @@ namespace ReboundGuard
             TryInstall("server position queue index", () => NetworkQueuePatch.Install(patcher));
             TryInstall("server input backlog monitor", () => InputBacklogMonitor.Install(patcher));
             TryInstall("unique entity event index", () => EntityEventIndex.Install(patcher));
+            TryInstall("server network update timer", () => NetUpdateTimer.Install(patcher));
             if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)}));
         }
         static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); }
@@ -26,7 +27,7 @@ namespace ReboundGuard
     {
         private static readonly AccessTools.FieldRef<Queue<Entity>,int> Version = AccessTools.FieldRefAccess<Queue<Entity>,int>("_version");
         [ThreadStatic] private static QueueMembershipCache<Entity> indexes;
-        private static long lookups;
+        private static long lookups, indexedLookups;
         internal static bool Installed;
         private static int maxPending;
         internal static void Install(Harmony harmony)
@@ -60,24 +61,35 @@ namespace ReboundGuard
         }
         private static QueueMembership<Entity> Index(Queue<Entity> queue) =>
             (indexes ?? (indexes = new QueueMembershipCache<Entity>(value => Version(value)))).Get(queue);
+        // Short queues use the plain Queue calls: measured with 32 clients (queues <= 33 entries) the
+        // index bookkeeping cost more than the linear Contains it replaced (+7% GameServer.Update).
+        // The index only serves long queues (bandwidth-limited sends with many moving entities).
+        // Mixing is safe: every indexed call checks the queue's _version and rebuilds after any
+        // change it did not make itself, so plain-path mutations are never trusted stale.
+        // Hysteresis: lookups use the index from 64 entries, but Enqueue/Dequeue keep it maintained
+        // down to 32, so a queue hovering around 64 does not rebuild the index on every call; at
+        // most one rebuild per excursion from below 32 to 64+.
+        internal const int IndexFromCount = 64, MaintainFromCount = 32;
         public static bool Contains(Queue<Entity> queue, Entity entity)
         {
             lookups++;
             maxPending = Math.Max(maxPending,queue.Count);
-            return Settings.OptimizePositionQueue ? Index(queue).Contains(queue,entity) : queue.Contains(entity);
+            if (!Settings.OptimizePositionQueue || queue.Count < IndexFromCount) return queue.Contains(entity);
+            indexedLookups++;
+            return Index(queue).Contains(queue,entity);
         }
         public static void Enqueue(Queue<Entity> queue, Entity entity)
         {
-            if (Settings.OptimizePositionQueue) Index(queue).Enqueue(queue,entity); else queue.Enqueue(entity);
+            if (Settings.OptimizePositionQueue && queue.Count >= MaintainFromCount) Index(queue).Enqueue(queue,entity); else queue.Enqueue(entity);
         }
-        public static Entity Dequeue(Queue<Entity> queue) { return Settings.OptimizePositionQueue ? Index(queue).Dequeue(queue) : queue.Dequeue(); }
+        public static Entity Dequeue(Queue<Entity> queue) { return Settings.OptimizePositionQueue && queue.Count > MaintainFromCount ? Index(queue).Dequeue(queue) : queue.Dequeue(); }
         public static void Finish() { indexes?.Finish(); }
-        internal static void Reset() { indexes?.Clear(); indexes = null; lookups = 0; maxPending = 0; }
+        internal static void Reset() { indexes?.Clear(); indexes = null; lookups = 0; indexedLookups = 0; maxPending = 0; }
         internal static string Report()
         {
-            MetricsCsv.Record("position_queue_checks", lookups); MetricsCsv.Record("position_queue_max_pending", maxPending);
-            string result = "server position queue: membership_checks="+lookups+"; max_pending="+maxPending;
-            lookups=0; maxPending=0;
+            MetricsCsv.Record("position_queue_checks", lookups); MetricsCsv.Record("position_queue_indexed_checks", indexedLookups); MetricsCsv.Record("position_queue_max_pending", maxPending);
+            string result = "server position queue: membership_checks="+lookups+"; indexed_checks="+indexedLookups+" (queues >= "+IndexFromCount+"); max_pending="+maxPending;
+            lookups=0; indexedLookups=0; maxPending=0;
             return result;
         }
     }

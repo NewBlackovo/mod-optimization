@@ -1,0 +1,14 @@
+[fake] t=10s connected=32 lobby=32 ingame=0 recv_kb=541 sent_kb=144 msgs_in=5696 events=0 disconnects=0 last_error=none
+[fake] t=20s connected=32 lobby=0 ingame=0 recv_kb=704 sent_kb=376 msgs_in=10944 events=0 disconnects=0 last_error=none
+[fake] t=30s connected=32 lobby=0 ingame=32 recv_kb=3082 sent_kb=631 msgs_in=16336 events=66816 disconnects=0 last_error=none
+[fake] t=40s connected=32 lobby=0 ingame=32 recv_kb=6392 sent_kb=924 msgs_in=23312 events=72032 disconnects=0 last_error=none
+[fake] t=50s connected=32 lobby=0 ingame=32 recv_kb=9728 sent_kb=1218 msgs_in=30256 events=76896 disconnects=0 last_error=none
+[fake] t=60s connected=32 lobby=0 ingame=32 recv_kb=13003 sent_kb=1513 msgs_in=37200 events=81824 disconnects=0 last_error=none
+[fake] t=70s connected=32 lobby=0 ingame=32 recv_kb=16229 sent_kb=1807 msgs_in=43920 events=86464 disconnects=0 last_error=none
+[fake] t=80s connected=32 lobby=0 ingame=32 recv_kb=19520 sent_kb=2099 msgs_in=50608 events=91008 disconnects=0 last_error=none
+[fake] t=90s connected=32 lobby=0 ingame=32 recv_kb=23207 sent_kb=2392 msgs_in=57200 events=95488 disconnects=0 last_error=none
+[fake] t=100s connected=32 lobby=0 ingame=32 recv_kb=26964 sent_kb=2684 msgs_in=63856 events=99328 disconnects=0 last_error=none
+[fake] t=110s connected=32 lobby=0 ingame=32 recv_kb=30568 sent_kb=2975 msgs_in=70480 events=103200 disconnects=0 last_error=none
+[fake] t=120s connected=32 lobby=0 ingame=32 recv_kb=34198 sent_kb=3267 msgs_in=77136 events=107200 disconnects=0 last_error=none
+[fake] t=130s connected=32 lobby=0 ingame=32 recv_kb=37823 sent_kb=3560 msgs_in=83728 events=110944 disconnects=0 last_error=none
+[fake] t=140s connected=32 lobby=0 ingame=32 recv_kb=41422 sent_kb=3851 msgs_in=90352 events=114784 disconnects=0 last_error=none

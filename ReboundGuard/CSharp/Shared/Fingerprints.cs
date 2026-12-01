@@ -83,6 +83,7 @@ namespace ReboundGuard
             "SBC438C3DD534CFEA6EC81FF9592E11240CCA88007EA5D7D950189E77CF499D52", // client
         };
         internal static readonly string[] UpgradeRealLevel = { "S73E459E45D1F07210FC7FF9B9CFD7E9DAD98E09ADBAB284060734E274C70877B" };
+        internal static readonly string[] GetEnumRange = { "SED10329B7317E3389385C13DBF15439C13DA1CCFB06C0745A553E0316B0925CE" }; // 1.15.33.2 server (Windows/Linux) and client
         internal static readonly string[] UpgradeFixOnItem = { "S17AADFBC7DF877F919AEC3EBC91BF45B96AB8CF4AA44FB3B2341706F72AB150A" };
         internal static readonly string[] AutoPlacerCanSpawnIn =
         {
