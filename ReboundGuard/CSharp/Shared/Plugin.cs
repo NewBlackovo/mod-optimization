@@ -21,9 +21,9 @@ namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v044";
-        internal const string ModVersion = "0.4.4";
-        internal const string BuildLabel = "v115-stress-20261130";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v045";
+        internal const string ModVersion = "0.4.5";
+        internal const string BuildLabel = "v115-campaignload-20261201";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -34,8 +34,23 @@ namespace ReboundGuard
         internal static double WorstOriginalJump, WorstAdjustedJump;
         internal static bool ClientPatchInstalled;
 
+        // LuaCs can (rarely, observed once in ~40 dedicated-server starts) instantiate this plugin
+        // twice in one process. Every instance shares the Harmony owner id, so a second
+        // instance that failed or was disposed would UnpatchSelf() the first one's patches and
+        // silently disable the mod. The process-wide marker (AppDomain data, shared even by two
+        // separately compiled copies of this assembly) keeps exactly one active instance.
+        private const string ActiveInstanceKey = "ReboundGuard.ActiveInstance";
+        private bool duplicate;
+
         public void Initialize()
         {
+            if (AppDomain.CurrentDomain.GetData(ActiveInstanceKey) is object active && !ReferenceEquals(active, this))
+            {
+                duplicate = true;
+                Console.WriteLine("[ReboundGuard] duplicate plugin instance ignored; the first instance stays active");
+                return;
+            }
+            AppDomain.CurrentDomain.SetData(ActiveInstanceKey, this);
             harmony = new Harmony(HarmonyId);
             try
             {
@@ -67,6 +82,9 @@ namespace ReboundGuard
                 LuaEventFastPath.Install(harmony);
                 ActiveBodyIndex.Install(harmony);
                 VoltageFastPath.Install(harmony);
+                TryInstall("upgrade sanity fast path", () => UpgradeSanityFastPath.Install(harmony));
+                TryInstall("cleanable item index", () => CleanableItemIndex.Install(harmony));
+                TryInstall("auto item placer fast path", () => AutoItemPlacerFastPath.Install(harmony));
                 Safely("status command", StatusReport.InstallCommand);
                 Safely("status window", () => StatusReport.InstallWindow(harmony));
                 ConstraintSolverResearch.Install(harmony);
@@ -96,9 +114,11 @@ namespace ReboundGuard
         static partial void InstallClientPatch(Harmony patcher);
         static partial void InstallServerPatch(Harmony patcher);
         public void PreInitPatching() { }
-        public void OnLoadCompleted() { BodyMaintenance.RefreshSafety(); }
+        public void OnLoadCompleted() { if (!duplicate) BodyMaintenance.RefreshSafety(); }
         public void Dispose()
         {
+            if (duplicate) { return; }   // never touch the active instance's patches
+            if (ReferenceEquals(AppDomain.CurrentDomain.GetData(ActiveInstanceKey), this)) AppDomain.CurrentDomain.SetData(ActiveInstanceKey, null);
             // Each step is independent: a failure in one must not leave our Harmony
             // patches installed in a process that is unloading this assembly.
             Safely("native hot paths", () => NativeModHotPaths.Stop(true));
@@ -116,6 +136,9 @@ namespace ReboundGuard
             LuaEventFastPath.Reset();
             ActiveBodyIndex.Reset();
             VoltageFastPath.Reset();
+            UpgradeSanityFastPath.Reset();
+            CleanableItemIndex.Reset();
+            AutoItemPlacerFastPath.Reset();
             SubsystemProfiler.Reset();
             Log("unloaded; version=" + ModVersion);
             DiagnosticLog.Stop();
@@ -172,6 +195,9 @@ namespace ReboundGuard
             Log(LuaEventFastPath.Report());
             Log(ActiveBodyIndex.Report());
             Log(VoltageFastPath.Report());
+            Log(UpgradeSanityFastPath.Report());
+            Log(CleanableItemIndex.Report());
+            Log(AutoItemPlacerFastPath.Report());
             Log(StepHealth.Report(now));
             ReportClientFrames();
             Log(CrashEvidence.MemoryReport());

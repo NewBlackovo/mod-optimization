@@ -48,6 +48,15 @@ namespace ReboundGuard
         // Server: per-entity index for CreateEvent's duplicate check against the round-long
         // uniqueEvents list (same IsDuplicate tests, list untouched). Verify = run both, count mismatches.
         public static bool IndexUniqueEntityEvents = true;
+        // Campaign round start: reuse per-prefab results inside UpgradeManager.SanityCheckUpgrades
+        // (same loops and fixes). Verify = also call the original CanBeApplied, count mismatches.
+        public static bool FastUpgradeSanityCheck = true;
+        public static bool VerifyUpgradeSanityFastPath = false;
+        // Occurrence counts beside Item._cleanableItems (CheckCleanable/RemoveFromLists).
+        public static bool IndexCleanableItems = true;
+        // AutoItemPlacer container classification via a union set instead of |prefabs|^2 LINQ.
+        public static bool FastAutoItemPlacerClassification = true;
+        public static bool VerifyAutoItemPlacerFastPath = false;
         // Collect gen0 after this many MB allocated without a collection (0 = off). Only fires on
         // CPUs whose cache makes .NET pick a huge gen0 budget (see GcPacing.cs).
         public static int GcPacingMegabytes = 32;

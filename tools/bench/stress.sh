@@ -21,7 +21,8 @@ GCPROFILE="${GCPROFILE:-desktop}"
 [ "$TRACE" = 2 ] && export DOTNET_PerfMapEnabled=1 DOTNET_EnableWriteXorExecute=0  # W^X double mapping hides JIT code from perf
 PERF=$(ls /usr/lib/linux-tools/*/perf 2>/dev/null | head -1)
 wait_for() { local i=0; until grep -q "$1" "$LOG" 2>/dev/null; do sleep 1; i=$((i+1)); [ $i -ge "$2" ] && return 1; done; return 0; }
-send() { echo "$1" > "$CMD"; }
+# A FIFO write blocks forever when the server is gone: give up after 5 s.
+send() { timeout 5 bash -c 'echo "$1" > "$2"' _ "$1" "$CMD" || { echo "server console not reachable (send: $1)"; return 1; }; }
 stop_server() {
   if pgrep -f "DedicatedServer" >/dev/null; then send "exit" || true; sleep 8; fi
   pkill -f "baro-tools/server.py" 2>/dev/null || true; pkill -f "DedicatedServer" 2>/dev/null || true; sleep 2

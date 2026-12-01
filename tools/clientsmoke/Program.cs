@@ -32,6 +32,20 @@ Check("ColliderUpdateFix.Transpiler(GameScreen.Update)", () => Count(Call(T("Col
 Check("ContainerEffectFastPath.Transpiler(ItemContainer.Update)", () => Count(Call(T("ContainerEffectFastPath"), "Transpiler", Instructions(Method("Barotrauma.Items.Components.ItemContainer", "Update")))) + " instructions");
 var ragdoll = Method("Barotrauma.Ragdoll", "UpdateNetPlayerPositionProjSpecific");
 Check("CorrectionPatch.TranspileCorrection(Ragdoll.UpdateNetPlayerPositionProjSpecific)", () => Count(T("Plugin").GetMethod("TranspileCorrection", All)!.Invoke(null, new object[] { Instructions(ragdoll), ragdoll })!) + " instructions");
+// 0.4.5 campaign-load paths that also run on clients.
+var um = game.GetType("Barotrauma.UpgradeManager", true)!;
+MethodBase tryFix = um.GetMethods(All | BindingFlags.Instance).First(m => m.Name.StartsWith("<SanityCheckUpgrades>g__TryFixUpgrade"));
+object Fp(string list) => T("Fingerprints").GetField(list, All)!.GetValue(null)!;
+Check("UpgradeSanityFastPath fingerprints", () => string.Join("/", new[] {
+    Call(fp, "Matches", Method("Barotrauma.UpgradeManager", "SanityCheckUpgrades"), Fp("UpgradeSanityCheck")),
+    Call(fp, "Matches", tryFix, Fp("UpgradeTryFix")),
+    Call(fp, "Matches", Method("Barotrauma.UpgradeCategory", "CanBeApplied"), Fp("UpgradeCanBeApplied")),
+    Call(fp, "Matches", Method("Barotrauma.UpgradePrefab", "GetMaxLevel"), Fp("UpgradeGetMaxLevel")),
+    Call(fp, "Matches", Method("Barotrauma.UpgradeManager", "GetRealUpgradeLevel"), Fp("UpgradeRealLevel")),
+    Call(fp, "Matches", Method("Barotrauma.UpgradeManager", "FixUpgradeOnItem"), Fp("UpgradeFixOnItem")) }));
+T("CleanableItemIndex").GetField("listField", All)!.SetValue(null, game.GetType("Barotrauma.Item", true)!.GetField("_cleanableItems", All));
+Check("CleanableItemIndex.CheckTranspiler(Item.CheckCleanable)", () => Count(Call(T("CleanableItemIndex"), "CheckTranspiler", Instructions(Method("Barotrauma.Item", "CheckCleanable")))) + " instructions");
+Check("CleanableItemIndex.RemoveTranspiler(Item.RemoveFromLists)", () => Count(Call(T("CleanableItemIndex"), "RemoveTranspiler", Instructions(Method("Barotrauma.Item", "RemoveFromLists")))) + " instructions");
 var harmonyType = harmony.GetType("HarmonyLib.Harmony")!; var hm = harmony.GetType("HarmonyLib.HarmonyMethod")!;
 object instance = Activator.CreateInstance(harmonyType, "rg.clientsmoke")!;
 var patch = harmonyType.GetMethods().First(m => m.Name == "Patch" && m.GetParameters().Length == 5 && m.GetParameters()[1].ParameterType == hm);
@@ -43,4 +57,7 @@ Apply("GameScreen.Update collider fix", Method("Barotrauma.GameScreen", "Update"
 Apply("ItemContainer.Update", Method("Barotrauma.Items.Components.ItemContainer", "Update"), "ContainerEffectFastPath", transpiler: "Transpiler");
 Apply("StatusEffect.AddNearbyTargets", Method("Barotrauma.StatusEffect", "AddNearbyTargets"), "NearbyItemIndex", prefix: "BeforeQuery");
 Apply("PhysicsBody.Remove", Method("Barotrauma.PhysicsBody", "Remove"), "ActiveBodyIndex", transpiler: "RemoveTranspiler");
+Apply("UpgradeManager.SanityCheckUpgrades", Method("Barotrauma.UpgradeManager", "SanityCheckUpgrades"), "UpgradeSanityFastPath", prefix: "Before");
+Apply("Item.CheckCleanable", Method("Barotrauma.Item", "CheckCleanable"), "CleanableItemIndex", transpiler: "CheckTranspiler");
+Apply("Item.RemoveFromLists", Method("Barotrauma.Item", "RemoveFromLists"), "CleanableItemIndex", transpiler: "RemoveTranspiler");
 Apply("DebugConsole.AddToGUIUpdateList (status window)", Method("Barotrauma.DebugConsole", "AddToGUIUpdateList"), "StatusReport", postfix: "EveryFrame");

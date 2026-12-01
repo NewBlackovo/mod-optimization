@@ -28,7 +28,7 @@ namespace ReboundGuard
             nameof(Settings.OptimizeLuaEvents), nameof(Settings.IndexActiveBodyList),
             nameof(Settings.AllocationFreeVoltage), nameof(Settings.IndexMixedNearbyQueries),
             nameof(Settings.ParallelConstraintSolver), nameof(Settings.ApplyExperimentalCorrection),
-            nameof(Settings.IndexUniqueEntityEvents),
+            nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),
         };
 
         internal static void Load()

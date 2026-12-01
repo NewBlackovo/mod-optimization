@@ -65,3 +65,12 @@ dotnet .ref/bin/smoketest/smoketest.dll "$TMPDIR/ReboundGuardCheck_SERVER.dll" .
 | `compose_screenshots.py` | 把两张游戏内 F7 状态窗口的真实截图拼成封面（只排版，不绘制数据） |
 | `perfsummary.sh` | perf 采样的自身时间和包含子函数的时间 |
 | `../traceanalyze` | EventPipe 分析：调用者和被调用者（第 4 个参数），GC 暂停时间线 |
+
+## 战役加载测试（tools/bench）
+
+| 文件 | 用途 |
+| --- | --- |
+| `campaign_load.sh` | `campaign_load.sh OUT optimized 8000 2 [TRACE=2]`：新战役开局，往船上刷 N 件物品，循环“离开前哨 → 对接 → 站点”K 次；`RELOAD=1` 时再加“结算出巡回 + 加载进巡回”。`MONSTERS`/`HUMANS`/`AFF` 指定每段加载前刷出的实体和病症，`EXTRA_SETTINGS` 追加设置（例如验证模式） |
+| `rgstress/` 的 `LoadProbe` | 加载阶段计时（`[RGTime]`，带单调时钟时间，可以和 perf 对齐），命令有 `rgstress items/cycle/mark/forceplayers` |
+| `load_summary.py` | 按加载段汇总：总耗时、各阶段、高频调用累计、未计时部分 |
+| `perfcallers.py` | `perf script` 导出里某个函数的直接调用者和被调用者 |
