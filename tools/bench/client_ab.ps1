@@ -72,7 +72,7 @@ if ($rgFilelist) {
     if (Test-Path $rgPath) {
         $version = [regex]::Match((Get-Content -Raw -LiteralPath $rgPath), 'modversion="([^"]+)"').Groups[1].Value
         Log "Rebound Guard installed version: $version"
-        if ([version]$version -lt [version]"0.4.9") { throw "Rebound Guard $version is too old; update the Workshop item to 0.4.9 or newer" }
+        if ([version]$version -lt [version]"0.4.10") { throw "Rebound Guard $version is too old; update the Workshop item to 0.4.10 or newer" }
     }
 }
 $TraceExe = Join-Path $ScriptDir "dotnet-trace.exe"
