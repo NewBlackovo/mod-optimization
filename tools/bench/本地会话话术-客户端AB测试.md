@@ -15,7 +15,7 @@
   - `rgbench\`：只用于测试的辅助模组，只在服务端生效。Windows 版专用服务器会忽略重定向的标准输入，脚本没法直接输入控制台命令，所以这个模组每秒读一次游戏目录下的 `rgbench_commands.txt`，把每一行当作服务器控制台命令执行，然后删除这个文件；同时写 `rgbench_status.txt` 报告状态。它不做别的事。
 
 ## 脚本做什么（请先通读 `client_ab.ps1` 和 `rgbench\CSharp\Server\Bench.cs`，确认和下面一致）
-1. 从注册表和 `libraryfolders.vdf` 找到游戏目录，检查 Steam 正在运行、游戏没有在运行、LuaCs（2559634234）和深渊不卡（3848036735，版本 ≥ 0.4.9）都已在模组列表里启用。
+1. 从注册表和 `libraryfolders.vdf` 找到游戏目录，检查 Steam 正在运行、游戏没有在运行、LuaCs（2559634234）和深渊不卡（3848036735，版本 ≥ 0.4.10）都已在模组列表里启用。
 2. 备份 `config_player.xml` 和 `ReboundGuardSettings.txt`，把 `rgbench` 复制到 `LocalMods\RGBench` 并加入模组列表。
 3. 按 原版 → 优化 → 优化 → 原版 → 原版 → 优化 跑 6 轮，每一轮：
    - 写入设置文件；
@@ -28,7 +28,7 @@
 5. 无论成功还是失败，最后都会还原 `config_player.xml` 和 `ReboundGuardSettings.txt`，删除辅助模组和临时文件，再把结果打成 zip 放到桌面。
 
 ## 你要做的
-1. 先检查环境：Steam 已登录；工坊里的深渊不卡已经更新到 0.4.9，可以看工坊安装目录里 `filelist.xml` 的 `modversion`；游戏已完全关闭。有任何一项不满足就停下来告诉我，不要自己改。
+1. 先检查环境：Steam 已登录；工坊里的深渊不卡已经更新到 0.4.10，可以看工坊安装目录里 `filelist.xml` 的 `modversion`；游戏已完全关闭。有任何一项不满足就停下来告诉我，不要自己改。
 2. 下载微软官方的诊断工具 dotnet-trace（单文件版，不需要安装）：
    `Invoke-WebRequest -Uri https://aka.ms/dotnet-trace/win-x64 -OutFile .\dotnet-trace.exe`
    放在 `client_ab.ps1` 同一个文件夹，然后运行 `.\dotnet-trace.exe --version` 确认能用。下载失败就告诉我，不要从其他网站找替代品。

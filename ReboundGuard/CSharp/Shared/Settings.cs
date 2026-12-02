@@ -63,6 +63,8 @@ namespace ReboundGuard
         public static bool SkipUnreadPhysicsTimers = true;
         // Network serializer: cache NetSerializableProperties.GetEnumRange per enum type.
         public static bool CacheEnumRanges = true;
+        // Client: Limb drawing reads ActiveWearingItems through a pooled lazy view (no LINQ iterator per read).
+        public static bool PoolLimbWearableViews = true;
         public static bool VerifyAutoItemPlacerFastPath = false;
         // Collect gen0 after this many MB allocated without a collection (0 = off). Only fires on
         // CPUs whose cache makes .NET pick a huge gen0 budget (see GcPacing.cs).

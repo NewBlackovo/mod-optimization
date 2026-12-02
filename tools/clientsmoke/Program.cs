@@ -61,3 +61,66 @@ Apply("UpgradeManager.SanityCheckUpgrades", Method("Barotrauma.UpgradeManager", 
 Apply("Item.CheckCleanable", Method("Barotrauma.Item", "CheckCleanable"), "CleanableItemIndex", transpiler: "CheckTranspiler");
 Apply("Item.RemoveFromLists", Method("Barotrauma.Item", "RemoveFromLists"), "CleanableItemIndex", transpiler: "RemoveTranspiler");
 Apply("DebugConsole.AddToGUIUpdateList (status window)", Method("Barotrauma.DebugConsole", "AddToGUIUpdateList"), "StatusReport", postfix: "EveryFrame");
+// 0.4.10: Limb drawing reads ActiveWearingItems through a pooled lazy view.
+var limbType = game.GetType("Barotrauma.Limb", true)!;
+var wsType = game.GetType("Barotrauma.WearableSprite", true)!;
+var lw = T("LimbWearablesFastPath");
+var activeGetter = (MethodInfo)accessTools.GetMethod("PropertyGetter", new[] { typeof(Type), typeof(string) })!.Invoke(null, new object[] { limbType, "ActiveWearingItems" })!;
+lw.GetField("getter", All)!.SetValue(null, activeGetter);
+Check("LimbWearablesFastPath getter fingerprint", () => Call(fp, "Matches", activeGetter, Fp("LimbActiveWearingItems")));
+foreach (var m in limbType.GetMethods(All | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(m => (m.Name == "Draw" && m.GetParameters().Length == 4) || m.Name.StartsWith("<Draw>g__ShouldHideLimb") || m.Name == "DrawWearable"))
+{
+    Check("LimbWearablesFastPath.Transpiler(" + m.Name + ")", () => Count(lw.GetMethod("Transpiler", All)!.Invoke(null, new object[] { Instructions(m), m })!) + " instructions");
+    Check("Harmony.Patch Limb." + m.Name, () => { patch.Invoke(instance, new[] { m, null, null, HM("LimbWearablesFastPath", "Transpiler"), null }); return "ok"; });
+}
+// Differential test against the original getter: random lists, random IsActive, nested and partial enumeration.
+Check("LimbWearablesFastPath differential test", () =>
+{
+    var rng = new Random(1234); long cases = 0, mismatches = 0;
+    var listField = limbType.GetField("WearingItems", All | BindingFlags.Instance)!;
+    var activeField = wsType.GetField("<IsActive>k__BackingField", All | BindingFlags.Instance)!;
+    var listType = typeof(List<>).MakeGenericType(wsType);
+    var activeM = lw.GetMethod("Active", All)!;
+    for (int n = 0; n < 4000; n++)
+    {
+        object limb = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(limbType);
+        var list = (System.Collections.IList)Activator.CreateInstance(listType)!;
+        listField.SetValue(limb, list);
+        int size = rng.Next(0, 7);
+        var items = new List<object>();
+        for (int i = 0; i < size; i++) { var w = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(wsType); activeField.SetValue(w, rng.Next(3) > 0); list.Add(w); items.Add(w); }
+        for (int round = 0; round < 3; round++)
+        {
+            var orig = ((System.Collections.IEnumerable)activeGetter.Invoke(limb, null)!).Cast<object>().ToList();
+            var mine = ((System.Collections.IEnumerable)activeM.Invoke(null, new[] { limb })!).Cast<object>().ToList();
+            cases++; if (!orig.SequenceEqual(mine)) mismatches++;
+            // nested: for each element of the outer view, enumerate the inner view fully (same limb)
+            var nestedOrig = new List<object>(); var nestedMine = new List<object>();
+            foreach (var a in (System.Collections.IEnumerable)activeGetter.Invoke(limb, null)!) foreach (var b in (System.Collections.IEnumerable)activeGetter.Invoke(limb, null)!) nestedOrig.Add(b);
+            foreach (var a in (System.Collections.IEnumerable)activeM.Invoke(null, new[] { limb })!) foreach (var b in (System.Collections.IEnumerable)activeM.Invoke(null, new[] { limb })!) nestedMine.Add(b);
+            cases++; if (!nestedOrig.SequenceEqual(nestedMine)) mismatches++;
+            // partial enumeration (break after the first element), then a full one: pooled enumerator reuse
+            foreach (var a in (System.Collections.IEnumerable)activeM.Invoke(null, new[] { limb })!) break;
+            var again = ((System.Collections.IEnumerable)activeM.Invoke(null, new[] { limb })!).Cast<object>().ToList();
+            cases++; if (!orig.SequenceEqual(again)) mismatches++;
+            // lazy filtering: flip IsActive of a later element while enumerating, in both
+            if (items.Count >= 2)
+            {
+                var flip = items[items.Count - 1]; bool before = (bool)activeField.GetValue(flip)!;
+                List<object> Run(Func<System.Collections.IEnumerable> src) { var r = new List<object>(); bool first = true; foreach (var x in src()) { if (first) { activeField.SetValue(flip, !before); first = false; } r.Add(x); } activeField.SetValue(flip, before); return r; }
+                var lo = Run(() => (System.Collections.IEnumerable)activeGetter.Invoke(limb, null)!);
+                var lm = Run(() => (System.Collections.IEnumerable)activeM.Invoke(null, new[] { limb })!);
+                cases++; if (!lo.SequenceEqual(lm)) mismatches++;
+            }
+            // modifying the list during enumeration throws in both
+            if (items.Count >= 1)
+            {
+                string Throws(Func<System.Collections.IEnumerable> src) { try { foreach (var x in src()) { list.Add(items[0]); } return "none"; } catch (InvalidOperationException) { return "IOE"; } finally { while (list.Count > items.Count) list.RemoveAt(list.Count - 1); } }
+                string to = Throws(() => (System.Collections.IEnumerable)activeGetter.Invoke(limb, null)!), tm = Throws(() => (System.Collections.IEnumerable)activeM.Invoke(null, new[] { limb })!);
+                cases++; if (to != tm) mismatches++;
+            }
+            foreach (var w in items) activeField.SetValue(w, rng.Next(3) > 0);
+        }
+    }
+    return "cases=" + cases + " mismatches=" + mismatches;
+});

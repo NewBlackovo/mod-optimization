@@ -45,6 +45,7 @@ namespace ReboundGuard
             new Feature("站点物资放置加速", "开局自动放置物资时，容器分类由“物品种类的平方次”比较改为一次汇总查表，结果与随机数使用完全相同", "AutoItemPlacerFastPath", "Installed", nameof(Settings.FastAutoItemPlacerClassification), "server"),
             new Feature("物理关节计时器跳过", "物理引擎每个关节每次迭代都启停一次调试计时器，结果没有任何地方读取；去掉后物理计算完全不变", "IslandTimerFix", "Installed", nameof(Settings.SkipUnreadPhysicsTimers), "both"),
             new Feature("网络枚举范围缓存", "网络包每写一个枚举字段，原版都要用反射重新算一遍枚举取值范围；改为按类型缓存，写出的字节完全相同", "EnumRangeCache", "Installed", nameof(Settings.CacheEnumRanges), "both"),
+            new Feature("肢体穿戴物遍历复用", "绘制角色肢体时，不再每次新建 LINQ 迭代器来筛选“生效中的穿戴物”（每个肢体每次绘制 5~6 个）；筛选方式和顺序与原版相同", "LimbWearablesFastPath", "Installed", nameof(Settings.PoolLimbWearableViews), "client"),
             new Feature("输入积压监控", "统计服务器丢弃了多少玩家输入（只观测）", "InputBacklogMonitor", "Installed", null, "server"),
             new Feature("回弹投影修正", "本地角色被服务器拉回时保留之后的移动，减轻回弹", "Plugin", "ClientPatchInstalled", nameof(Settings.ApplyExperimentalCorrection), "client"),
         };

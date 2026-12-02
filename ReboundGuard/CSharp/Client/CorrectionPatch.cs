@@ -16,6 +16,7 @@ namespace ReboundGuard
         {
             ClientFrameProfiler.Install(patcher);
             ExitLifetimePatch.Install(patcher);
+            TryInstall("limb wearable view pooling", () => LimbWearablesFastPath.Install(patcher));
             Version version = GameVersions.Current;
             if (!GameVersions.AllowsShapeValidatedPatches(version))
             {

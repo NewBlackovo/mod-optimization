@@ -70,6 +70,7 @@ namespace ReboundGuard
             "SE9D344B7D62F24939D0DA5A652692F4E45CE91454F95B4D6D6DD833BF6C2AE64", // server (Windows build)
             "S6B58812C7EEBA6C0BF0998FF00F31405804643ABF1B3C5ABC6EA23CA2D8B69DF", // server (Linux build: fewer temporaries, same instructions)
             "S0796AFDAF9B181BBCE0019C32D560D53E4C049A92C05F496075FB4E8AE51BDCF", // client (Windows)
+            "SB16759E1A0ABBBC38710E0EBEB2BC69F1F13B4CAFA9484215EA7503ECE361944", // client (Linux build: only local slot numbering differs)
         };
         internal static readonly string[] UpgradeTryFix = { "S4AB2F0079311440F3E24301B029C8CBC25B14B62D3969364AF1BA16226417854" };
         internal static readonly string[] UpgradeCanBeApplied =
@@ -83,6 +84,7 @@ namespace ReboundGuard
             "SBC438C3DD534CFEA6EC81FF9592E11240CCA88007EA5D7D950189E77CF499D52", // client
         };
         internal static readonly string[] UpgradeRealLevel = { "S73E459E45D1F07210FC7FF9B9CFD7E9DAD98E09ADBAB284060734E274C70877B" };
+        internal static readonly string[] LimbActiveWearingItems = { "S58D225B710DA1E6EFE5451AB2E698A70824451952D8ED7EBA9A755BB8F29A4F6" }; // 1.15.33.2 client (Windows/Linux): WearingItems.Where(w => w.IsActive)
         internal static readonly string[] GetEnumRange = { "SED10329B7317E3389385C13DBF15439C13DA1CCFB06C0745A553E0316B0925CE" }; // 1.15.33.2 server (Windows/Linux) and client
         internal static readonly string[] UpgradeFixOnItem = { "S17AADFBC7DF877F919AEC3EBC91BF45B96AB8CF4AA44FB3B2341706F72AB150A" };
         internal static readonly string[] AutoPlacerCanSpawnIn =

@@ -49,3 +49,15 @@
 
 ## 0.4.9 的物理小改动
 客户端每 10 秒约 3.5 万次物理岛求解全部低于并行门槛。现在约束数量不够时，`ContactSolver.Reset` 的补丁直接返回，不再查计划表。会用到计划表的求解，之前一定有一次约束数量达到门槛的 Reset 并把它标记为需要重建，所以结果不变。估计节省不到帧时间的 0.1%。
+
+## 0.4.10：肢体穿戴物遍历复用（云端分析的结果）
+从 `GameScreen.DrawMap` 和 `LightManager.RenderLightMap` 出发，用 Cecil 沿调用图往下扫 5 层（含虚方法重写，共 1,971 个方法），找到量级能对上的来源：`Limb.ActiveWearingItems => WearingItems.Where(static w => w.IsActive)`。它每读一次就新建一个 LINQ 迭代器。`Limb.Draw` 读 4 次，`ShouldHideLimb` 读 1 次（每个肢体可能调用两遍），`DrawWearable` 每画一件穿戴物再读 1 次。所以每个肢体每次绘制要新建 5~6 个迭代器，没有穿戴物的画皮也一样。以 30 只画皮、每只约 15 个肢体、每帧绘制 1~3 遍、220 fps 估算，约每秒几十 MB，和实测 `DrawMap` + `RenderLightMap` 合计约 50 MB/s 的量级吻合。
+
+- 做法：只把这三个方法里读这个属性的调用，换成按肢体缓存的惰性视图。遍历时才读取 `IsActive`，用的是 `List<T>.Enumerator`（列表被修改时同样抛异常），并且在第一次 `MoveNext` 时才开始，这些都和原版的 `Where` 迭代器一致。枚举器放在池里复用，嵌套遍历会拿到不同的实例。
+- 校验：属性本身做指纹校验（Windows 和 Linux 客户端相同）；调用方做形状校验（Draw 4 处、ShouldHideLimb 1 处、DrawWearable 1 处）。在 Linux 版客户端程序集上实际打补丁并编译通过。Windows 版因为依赖 SharpDX，在 Linux 上无法加载，改用 Cecil 直接核对调用次数。
+- 随机对拍：在真实的 `Limb` 和 `WearableSprite` 对象上，和原版属性比较完整遍历、嵌套遍历、中途退出、遍历中切换 `IsActive`、遍历中修改列表这些情况，**54,924 组，0 次不一致**。
+- 实际收益要在玩家电脑上用 `client_ab.ps1` 测量。
+
+其他候选（没有做）：`Ragdoll.Draw` 末尾的 `LimbJoints.ForEach(j => j.Draw(spriteBatch))`，每个角色每次绘制约 3 个小对象，估计 2~5 MB/s，等分配采样数据出来再决定。`Item.Draw` 里的 LINQ 只在物品拿在手上时执行；`GetSpriteColor` 的枚举只针对少数物品；`UpdateHighlights` 和 `DrawMap` 本身每帧只有一次。这几处都不是主要来源。
+
+另外，Linux 客户端的“开局升级检查加速”之前没有指纹，一直走原版代码。0.4.10 补上了，和 Windows 客户端相比只有局部变量编号不同。
