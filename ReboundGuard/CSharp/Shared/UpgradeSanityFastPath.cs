@@ -39,7 +39,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.FastUpgradeSanityCheck) { reason = "disabled"; return; }
+            if (!Settings.Wanted(Settings.FastUpgradeSanityCheck)) { reason = "disabled"; return; }
             target = AccessTools.Method(typeof(UpgradeManager), "SanityCheckUpgrades");
             tryFix = typeof(UpgradeManager).GetMethods(BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic)
                 .FirstOrDefault(m => m.Name.StartsWith("<SanityCheckUpgrades>g__TryFixUpgrade"));

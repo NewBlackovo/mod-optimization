@@ -33,7 +33,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.IndexActiveBodyList || !GameVersions.IsPluginEra(GameVersions.Current)) return;
+            if (!Settings.Wanted(Settings.IndexActiveBodyList) || !GameVersions.IsPluginEra(GameVersions.Current)) return;
             MethodInfo update = AccessTools.Method(typeof(PhysicsBody), "AddOrRemoveToActiveBodyList"), remove = AccessTools.Method(typeof(PhysicsBody), "Remove");
             if (!Fingerprints.Matches(update, Audited) || !Fingerprints.Matches(remove, Audited) || PatchSafety.HasForeignPatch(update) || PatchSafety.HasForeignPatch(remove))
             { Plugin.Log("active body index not installed: unaudited PhysicsBody code (" + GameVersions.Role + ")"); return; }
@@ -76,6 +76,7 @@ namespace ReboundGuard
         private static void Add(PhysicsBody body)
         {
             List<PhysicsBody> list = ActiveList();
+            if (!Settings.IndexActiveBodyList) { Positions.Clear(); if (!list.Contains(body)) list.Add(body); return; } // live off: vanilla; index rebuilt when back on
             operations++;
             if (!Sync(list, body)) { if (!list.Contains(body)) list.Add(body); return; }
             if (Positions.ContainsKey(body)) return;
@@ -85,6 +86,7 @@ namespace ReboundGuard
         internal static void RemoveFromList(PhysicsBody body)
         {
             List<PhysicsBody> list = ActiveList();
+            if (!Settings.IndexActiveBodyList) { Positions.Clear(); list.Remove(body); return; }
             operations++;
             if (!Sync(list, body)) { list.Remove(body); return; }
             if (!Positions.TryGetValue(body, out int index)) return; // not a member: vanilla Remove is a no-op

@@ -36,7 +36,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if(!Settings.ParallelConstraintSolver)return;
+            if(!Settings.Wanted(Settings.ParallelConstraintSolver))return;
             Plugin.TryInstall("ordered parallel velocity solver",()=>
             {
                 Bind();

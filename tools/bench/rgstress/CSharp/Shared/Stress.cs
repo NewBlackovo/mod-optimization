@@ -50,8 +50,20 @@ namespace RGStress
         // spawn queue inside random main-sub hulls and launched with Projectile.Shoot (the same
         // call RangedWeapon uses) in random directions. At most 400 fired items stay alive.
         private static float fireRate, fireAcc;
+        private static int fireCap = 400;          // "rgstress firecap N": at most N fired items alive (oldest removed)
+        private static string fireZone = "in";     // "rgstress firezone in|out|mix": inside main-sub hulls, open water around it, or both
         private static string[] fireIds = { "spear", "riflebullet" };
+        // "rgstress fire R tsm": the physical (non-hitscan) projectiles of TSM MISSIONS (问君) that a
+        // fight produces: shotgun flare pellets, turret bolts, boss fireballs/spikes, spears.
+        private static readonly string[] TsmPhysical = { "tsm_12gflare1", "tsm_12gflare2", "tsm_12gflare3", "tsm_chaingunbolt_bg", "tsm_coilgunbolt_bg",
+            "Boss_Fireballprojectile", "Boss_FireballprojectileMax", "Boss_Spike", "tsm_kep_spear", "tsm_guard_d", "minitoothspike" };
+        // "rgstress fire R tsmhitscan": TSM hitscan rounds (rifle, shotgun 7-pellet, flash shells that spawn 3 flares each).
+        private static readonly string[] TsmHitscan = { "tsm_556_physicorium", "pt762*39", "tsm_9_ammo", "tsm_12_ld", "tsm_12_bs", "127_55_pt" };
+        // "rgstress fire R touhou": 东方潜渊行动组 danmaku - boss shots that split into 6-8 bullets, rapid bolts, weapon bolts.
+        private static readonly string[] Touhou = { "Touhou_Yuyuko_ButterflySeed", "Touhou_Nue_Phase2_StarOrb", "Touhou_Yuyuko_PetalShot", "Touhou_Nue_Phase2_RapidBolt",
+            "Touhou_UFO_Danmu_Blue", "Touhou_Little_Ghost_Danmu", "Touhou_Starbow_Break_Bolt01", "Touhou_Thousand_Needle_Bolt", "Touhou_Elements_Jin_Bolt", "Touhou_Homing_Amulet_Bullet" };
         private static readonly Queue<Item> fired = new Queue<Item>();
+        private static int fireSpawned;
         private static void Fire(float deltaTime)
         {
             if (fireRate <= 0 || Submarine.MainSub == null || Entity.Spawner == null) return;
@@ -63,15 +75,32 @@ namespace RGStress
                 fireAcc -= 1f;
                 var prefab = ItemPrefab.Find(null, fireIds[Rng.Next(fireIds.Length)].ToIdentifier());
                 if (prefab == null) continue;
-                Hull hull = hulls[Rng.Next(hulls.Count)];
-                var rect = hull.WorldRect;
-                Vector2 pos = new Vector2(rect.X + rect.Width * (0.2f + 0.6f * (float)Rng.NextDouble()), rect.Y - rect.Height * (0.2f + 0.6f * (float)Rng.NextDouble()));
+                bool outside = fireZone == "out" || (fireZone == "mix" && Rng.Next(2) == 0);
+                Vector2 pos;
+                if (outside)
+                {
+                    // open water around the main sub, 1500-4000 px from its centre
+                    double a = Rng.NextDouble() * Math.PI * 2, d = 1500 + Rng.NextDouble() * 2500;
+                    pos = Submarine.MainSub.WorldPosition + new Vector2((float)(Math.Cos(a) * d), (float)(Math.Sin(a) * d));
+                }
+                else
+                {
+                    Hull hull = hulls[Rng.Next(hulls.Count)];
+                    var rect = hull.WorldRect;
+                    pos = new Vector2(rect.X + rect.Width * (0.2f + 0.6f * (float)Rng.NextDouble()), rect.Y - rect.Height * (0.2f + 0.6f * (float)Rng.NextDouble()));
+                }
                 float rotation = (float)(Rng.NextDouble() * Math.PI * 2);
                 Entity.Spawner.AddItemToSpawnQueue(prefab, pos, onSpawned: item =>
                 {
-                    item.GetComponent<Projectile>()?.Shoot(null, item.SimPosition, item.SimPosition, rotation, null, createNetworkEvent: true);
+                    fireSpawned++;
+                    var projectile = item.GetComponent<Projectile>();
+                    if (projectile == null) return;
+                    // Shoot -> Launch -> Use, as RangedWeapon/Turret do: hitscan rays, HitScanCount pellets, OnUse effects (TSM flash shells spawn flares), launch event
+                    projectile.Shoot(null, item.SimPosition, item.SimPosition, rotation, null, createNetworkEvent: true);
+                    if (item.Removed) return;
                     fired.Enqueue(item);
-                    while (fired.Count > 400) { Item old = fired.Dequeue(); if (!old.Removed) Entity.Spawner.AddEntityToRemoveQueue(old); }
+                    if (fired.Count > fireCap) { var alive = fired.Where(i => !i.Removed).ToList(); fired.Clear(); foreach (var i in alive) fired.Enqueue(i); }
+                    while (fired.Count > fireCap) { Item old = fired.Dequeue(); if (!old.Removed) Entity.Spawner.AddEntityToRemoveQueue(old); }
                 });
             }
         }
@@ -161,7 +190,14 @@ namespace RGStress
                     break;
                 case "fire":
                     fireRate = n;
-                    if (args.Length > 2) fireIds = args.Skip(2).ToArray();
+                    if (args.Length > 2) fireIds = args[2] == "tsm" ? TsmPhysical : args[2] == "tsmhitscan" ? TsmHitscan : args[2] == "touhou" ? Touhou : args[2] == "both" ? TsmPhysical.Concat(Touhou).ToArray() : args.Skip(2).ToArray();
+                    DebugConsole.NewMessage($"[RGStress] fire: {fireRate}/s, cap {fireCap}, zone {fireZone}, ids {string.Join(",", fireIds)} (missing: {string.Join(",", fireIds.Where(i => ItemPrefab.Find(null, i.ToIdentifier()) == null))})");
+                    break;
+                case "firecap":
+                    fireCap = Math.Max(1, n);
+                    break;
+                case "firezone":
+                    fireZone = args.Length > 1 ? args[1] : "in";
                     break;
                 case "gcpace":
                     paceBytes = (long)n << 20; lastPaceAlloc = GC.GetTotalAllocatedBytes();
@@ -251,7 +287,7 @@ namespace RGStress
             var gci = GC.GetGCMemoryInfo(GCKind.Any);
             DebugConsole.NewMessage($"[RGStress] gc: heap={GC.GetTotalMemory(false) >> 20}MB gen0_budget~={(gci.GenerationInfo.Length > 0 ? gci.GenerationInfo[0].SizeBeforeBytes >> 20 : -1)}MB last_index={gci.Index} last_gen={gci.Generation} last_pause={(gci.PauseDurations.Length > 0 ? gci.PauseDurations[0].TotalMilliseconds : -1):F1}ms promoted={gci.PromotedBytes >> 20}MB counts={GC.CollectionCount(0)}/{GC.CollectionCount(1)}/{GC.CollectionCount(2)} concurrent={System.Runtime.GCSettings.IsServerGC}/{System.Runtime.GCSettings.LatencyMode} paced={paced} paced_avg={(paced > 0 ? pacedTotalMs / paced : 0):F1}ms paced_max={pacedMaxMs:F1}ms");
             DebugConsole.NewMessage($"[RGStress] bodies={bodies} awake={awake} dynamic_awake={dynamicAwake} joints={world?.JointList.Count ?? 0} contacts={contacts} touching={touching}");
-            DebugConsole.NewMessage($"[RGStress] characters={Character.CharacterList.Count} alive={alive} enabled={enabled} humans={humans} monsters={alive - humans} afflictions={afflictions} active_projectiles={projectiles} max_projectiles={maxProjectiles} items={Item.ItemList.Count}");
+            DebugConsole.NewMessage($"[RGStress] characters={Character.CharacterList.Count} alive={alive} enabled={enabled} humans={humans} monsters={alive - humans} afflictions={afflictions} active_projectiles={projectiles} max_projectiles={maxProjectiles} fired_alive={fired.Count(i => !i.Removed)} fired_spawned={fireSpawned} items={Item.ItemList.Count}");
         }
     }
 }

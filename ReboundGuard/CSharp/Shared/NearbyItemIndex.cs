@@ -130,7 +130,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.UseNearbyItemIndex) { reason = "disabled by setting"; return; }
+            if (!Settings.Wanted(Settings.UseNearbyItemIndex)) { reason = "disabled by setting"; return; }
             if (!SupportedCodeMatches())
             {
                 // Unknown build or semantics methods (e.g. 1.15 client fingerprints not yet

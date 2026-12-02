@@ -30,7 +30,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.FixDoubleColliderUpdate || !GameVersions.IsPluginEra(GameVersions.Current)) return;
+            if (!Settings.Wanted(Settings.FixDoubleColliderUpdate) || !GameVersions.IsPluginEra(GameVersions.Current)) return;
             MethodInfo target = AccessTools.Method(typeof(GameScreen), "Update", new[] { typeof(double) });
             Plugin.TryInstall("collider double-update fix", () =>
             {
@@ -69,13 +69,14 @@ namespace ReboundGuard
         private static void UpdateAndMark(PhysicsBody body)
         {
             body.Update();
+            if (!Settings.FixDoubleColliderUpdate) return;
             // Only character colliders can be visited again by the second loop.
             if (body.UserData is Character) UpdatedThisStep.Add(body);
         }
 
         private static void UpdateUnlessMarked(PhysicsBody body)
         {
-            if (body != null && UpdatedThisStep.Remove(body)) { skipped++; return; }
+            if (body != null && UpdatedThisStep.Remove(body) && Settings.FixDoubleColliderUpdate) { skipped++; return; }
             body.Update(); // null still throws the native NullReferenceException
             updated++;
         }

@@ -75,7 +75,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.OptimizeLuaEvents) return;
+            if (!Settings.Wanted(Settings.OptimizeLuaEvents)) return;
             var patches = typeof(HarmonyEventPatchesService);
             MethodInfo signal = AccessTools.Method(patches, "Connection_SendSignal_Post"), apply = AccessTools.Method(patches, "StatusEffect_Apply_Pre"),
                 update = AccessTools.Method(patches, "CoroutineManager_Update_Post"), gap = AccessTools.Method(patches, "Gap_UpdateOxygen_Pre"),
@@ -111,6 +111,7 @@ namespace ReboundGuard
 
         private static bool BeforeAcquireReader(AsyncReaderWriterLock __instance, CancellationToken token, ref Task<IDisposable> __result)
         {
+            if (!Settings.OptimizeLuaEvents) return true; // live switch: original LuaCs path
             if (token.CanBeCanceled || !__instance._writeSemaphore.Wait(0)) { Interlocked.Increment(ref lockContended); return true; }
             // Holding the write semaphore excludes writers and other incrementers, as in the original.
             if (Interlocked.Increment(ref __instance._readerCount) == 1 && !__instance._readSemaphore.Wait(0))
@@ -170,6 +171,7 @@ namespace ReboundGuard
         // Harmony would inject as the (null) instance: bind both arguments by position.
         private static bool BeforeSignalPost(Connection __0, Signal __1)
         {
+            if (!Settings.OptimizeLuaEvents) return true; // live switch: original LuaCs path
             EventService service = Service;
             if (service == null) return true; // original behaviour, including its errors
             Connection source = __0; Signal signal = __1;
@@ -192,6 +194,7 @@ namespace ReboundGuard
 
         private static bool BeforeApplyPre(Entity entity, ref bool __result)
         {
+            if (!Settings.OptimizeLuaEvents) return true; // live switch: original LuaCs path
             EventService service = Service;
             if (service == null) return true;
             object key;
@@ -215,6 +218,7 @@ namespace ReboundGuard
 
         private static bool BeforeUpdatePost()
         {
+            if (!Settings.OptimizeLuaEvents) return true; // live switch: original LuaCs path
             EventService service = Service;
             if (service == null || HasTyped(service, UpdateKey)) return true;
             HarmonyEventPatchesService._loggerService?.ProcessLogs(); // the original's other step
@@ -224,6 +228,7 @@ namespace ReboundGuard
 
         private static bool BeforeGapPre(ref bool __result)
         {
+            if (!Settings.OptimizeLuaEvents) return true; // live switch: original LuaCs path
             EventService service = Service;
             if (service == null || HasTyped(service, GapKey)) return true;
             __result = true; gapsSkipped++; // no subscriber can veto: "should" stays null
@@ -232,6 +237,7 @@ namespace ReboundGuard
 
         private static bool BeforeAfflictionPost()
         {
+            if (!Settings.OptimizeLuaEvents) return true; // live switch: original LuaCs path
             EventService service = Service;
             if (service == null || HasTyped(service, AfflictionKey)) return true;
             afflictionsSkipped++;

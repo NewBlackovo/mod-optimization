@@ -49,7 +49,7 @@ namespace ReboundGuard
         internal static void Install(Harmony harmony)
         {
             Reset();
-            if (!Settings.CachePropertyChangeLists || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
+            if (!Settings.Wanted(Settings.CachePropertyChangeLists) || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
             target = AccessTools.Method(typeof(Item), "WritePropertyChange");
             inGameMethod = AccessTools.Method(typeof(Item), "GetInGameEditableProperties", new[] { typeof(bool) });
             MethodInfo generic = typeof(Item).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)

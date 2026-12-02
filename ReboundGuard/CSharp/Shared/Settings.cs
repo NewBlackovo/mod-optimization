@@ -6,6 +6,14 @@ namespace ReboundGuard
         // sim-unit server correction keeps the movement made since the acknowledged input
         // (same hull only, otherwise vanilla). On by default since 0.4.3; it changes how a
         // correction is applied (not what the server decides). Disable to get vanilla snapping.
+        // Live switches (F7 window / "rg set"): features are installed even when their switch is off, so they can
+        // be turned on without restarting; each checks its switch at runtime and otherwise runs the original code.
+        // profile=baseline turns this off, so a baseline A/B run has no Rebound Guard patches in the game at all.
+        public static bool LiveToggles = true;
+        // Client frame-rate trade-offs (NOT equivalent; off by default; F7 "开关" or rg set): see FpsTradeoffs.cs.
+        public static bool SkipProjectileTrailParticles = false;
+        public static bool ProjectileLightsNoShadows = false;
+        internal static bool Wanted(bool flag) => flag || LiveToggles;
         public static bool ApplyExperimentalCorrection = true;
         public static bool Diagnostics = true;
         public static bool SaveDiagnostics = true;
@@ -51,6 +59,10 @@ namespace ReboundGuard
         // Server: per-entity index for CreateEvent's duplicate check against the round-long
         // uniqueEvents list (same IsDuplicate tests, list untouched). Verify = run both, count mismatches.
         public static bool IndexUniqueEntityEvents = true;
+        // Server: CreateEvent's per-event cleanup (RemoveAll over the pending event list) runs again only when
+        // its inputs changed, and the duplicate scan of that list uses a per-entity index. Verify = compare.
+        public static bool IndexPendingEntityEvents = true;
+        public static bool VerifyPendingEventIndex = false;
         // Campaign round start: reuse per-prefab results inside UpgradeManager.SanityCheckUpgrades
         // (same loops and fixes). Verify = also call the original CanBeApplied, count mismatches.
         public static bool FastUpgradeSanityCheck = true;

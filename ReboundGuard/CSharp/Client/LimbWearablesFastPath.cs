@@ -34,7 +34,7 @@ namespace ReboundGuard
         internal static void Install(Harmony harmony)
         {
             Reset();
-            if (!Settings.PoolLimbWearableViews || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
+            if (!Settings.Wanted(Settings.PoolLimbWearableViews) || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
             getter = AccessTools.PropertyGetter(typeof(Limb), "ActiveWearingItems");
             var targets = new List<(MethodInfo method, int sites)>
             {

@@ -39,7 +39,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.ShortcutPositionIntervals || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
+            if (!Settings.Wanted(Settings.ShortcutPositionIntervals) || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
             MethodInfo target = AccessTools.Method(typeof(GameServer), "ClientWriteIngame");
             itemInterval = AccessTools.Method(typeof(Item), "GetPositionUpdateInterval", new[] { typeof(Client) });
             intervalGetter = AccessTools.PropertyGetter(typeof(Item), "PositionUpdateInterval");
