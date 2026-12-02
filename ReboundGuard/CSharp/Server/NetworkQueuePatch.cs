@@ -16,12 +16,13 @@ namespace ReboundGuard
             TryInstall("server position queue index", () => NetworkQueuePatch.Install(patcher));
             TryInstall("server input backlog monitor", () => InputBacklogMonitor.Install(patcher));
             TryInstall("unique entity event index", () => EntityEventIndex.Install(patcher));
+            TryInstall("pending entity event index", () => PendingEventIndex.Install(patcher));
             TryInstall("server network update timer", () => NetUpdateTimer.Install(patcher));
             TryInstall("position interval shortcut", () => PositionIntervalShortcut.Install(patcher));
             if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)}));
         }
-        static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); Log(PositionIntervalShortcut.Report()); }
-        static partial void ResetServerCaches() { NetworkQueuePatch.Reset(); EntityEventIndex.Reset(); PositionIntervalShortcut.Reset(); }
+        static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); Log(PendingEventIndex.Report()); Log(PositionIntervalShortcut.Report()); }
+        static partial void ResetServerCaches() { NetworkQueuePatch.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); PositionIntervalShortcut.Reset(); }
     }
 
     public static class NetworkQueuePatch
@@ -34,7 +35,7 @@ namespace ReboundGuard
         internal static void Install(Harmony harmony)
         {
             indexes = null;
-            if (!Settings.OptimizePositionQueue || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) { return; }
+            if (!Settings.Wanted(Settings.OptimizePositionQueue) || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) { return; }
             harmony.Patch(AccessTools.Method(typeof(GameServer), "ClientWriteIngame"),
                 transpiler: new HarmonyMethod(typeof(NetworkQueuePatch), nameof(Transpiler)),
                 finalizer: new HarmonyMethod(typeof(NetworkQueuePatch), nameof(Finish)));

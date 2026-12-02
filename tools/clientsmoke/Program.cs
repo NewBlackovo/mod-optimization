@@ -61,6 +61,13 @@ Apply("UpgradeManager.SanityCheckUpgrades", Method("Barotrauma.UpgradeManager", 
 Apply("Item.CheckCleanable", Method("Barotrauma.Item", "CheckCleanable"), "CleanableItemIndex", transpiler: "CheckTranspiler");
 Apply("Item.RemoveFromLists", Method("Barotrauma.Item", "RemoveFromLists"), "CleanableItemIndex", transpiler: "RemoveTranspiler");
 Apply("DebugConsole.AddToGUIUpdateList (status window)", Method("Barotrauma.DebugConsole", "AddToGUIUpdateList"), "StatusReport", postfix: "EveryFrame");
+// 0.4.12: optional frame-rate trade-offs (live switches) and the F7 switch page.
+Check("FpsTradeoffs.BindEffectType", () => Call(T("FpsTradeoffs"), "BindEffectType"));
+Apply("StatusEffect.ApplyProjSpecific (trail particles)", game.GetType("Barotrauma.StatusEffect", true)!.GetMethod("ApplyProjSpecific", All | BindingFlags.Instance)!, "FpsTradeoffs", prefix: "BeforeApply");
+foreach (var m in game.GetType("Barotrauma.Particles.ParticleEmitter", true)!.GetMethods(All | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(m => m.Name == "Emit")) Console.WriteLine("Emit overload: " + string.Join(", ", m.GetParameters().Select(p => p.ParameterType.Name + " " + p.Name)));
+Check("FpsTradeoffs.FindEmit", () => Call(T("FpsTradeoffs"), "FindEmit")?.ToString() ?? "null");
+Apply("ParticleEmitter.Emit (trail particles)", (MethodBase)Call(T("FpsTradeoffs"), "FindEmit"), "FpsTradeoffs", prefix: "BeforeEmit");
+Apply("LightComponent.Update (projectile light shadows)", Method("Barotrauma.Items.Components.LightComponent", "Update"), "FpsTradeoffs", postfix: "AfterLightUpdate");
 // 0.4.10: Limb drawing reads ActiveWearingItems through a pooled lazy view.
 var limbType = game.GetType("Barotrauma.Limb", true)!;
 var wsType = game.GetType("Barotrauma.WearableSprite", true)!;

@@ -13,7 +13,7 @@ namespace ReboundGuard
         internal static bool Installed;
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.FixReferenceEnumerationLifetime) return;
+            if (!Settings.Wanted(Settings.FixReferenceEnumerationLifetime)) return;
             MethodInfo getter = AccessTools.PropertyGetter(typeof(AssemblyLoader), "AssemblyReferences");
             Type iterator = getter?.GetCustomAttribute<IteratorStateMachineAttribute>()?.StateMachineType;
             MethodInfo move = iterator == null ? null : AccessTools.Method(iterator, "MoveNext");
@@ -52,7 +52,7 @@ namespace ReboundGuard
         {
             // Original Dispose still releases the inner enumerator and sets
             // its completed state. This adds only the missing counter release.
-            if (__state != null) __state.AreOperationRunning = false;
+            if (__state != null && Settings.FixReferenceEnumerationLifetime) __state.AreOperationRunning = false;
         }
     }
 }

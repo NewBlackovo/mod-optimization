@@ -21,8 +21,9 @@ namespace ReboundGuard
         private sealed class Feature
         {
             internal string Name, Hint, Type, Field, Setting, Role;
-            internal Feature(string name, string hint, string type, string field, string setting, string role)
-            { Name = name; Hint = hint; Type = type; Field = field; Setting = setting; Role = role; }
+            internal bool Tradeoff; // not equivalent: trades a visual detail for frame rate (default off)
+            internal Feature(string name, string hint, string type, string field, string setting, string role, bool tradeoff = false)
+            { Name = name; Hint = hint; Type = type; Field = field; Setting = setting; Role = role; Tradeoff = tradeoff; }
         }
 
         // role: both / server / client. Type+field: the static install flag of that feature.
@@ -40,6 +41,7 @@ namespace ReboundGuard
             new Feature("LuaCs 加载器计数修复", "修复插件加载器的计数泄漏", "LoadingLifecyclePatch", "Installed", nameof(Settings.FixReferenceEnumerationLifetime), "both"),
             new Feature("位置同步队列索引", "服务器给每个玩家排队发位置时不再线性查重", "NetworkQueuePatch", "Installed", nameof(Settings.OptimizePositionQueue), "server"),
             new Feature("实体事件去重索引", "服务器每产生一个网络事件，不再和本局所有历史事件逐个比对（长局、多射弹/刷物品时越来越慢）", "EntityEventIndex", "Installed", nameof(Settings.IndexUniqueEntityEvents), "server"),
+            new Feature("待发事件索引", "服务器每产生一个网络事件，原版都要把最近十几秒的全部待发事件扫两遍（清理+查重）；射弹/弹幕暴增时事件成千上万，变成平方级卡顿。现在清理每帧最多做一次、查重只看同一实体", "PendingEventIndex", "Installed", nameof(Settings.IndexPendingEntityEvents), "server"),
             new Feature("开局升级检查加速", "战役开局时的潜艇升级检查按物品种类复用结果（原版按每件物品逐一重算），大存档开局快几秒", "UpgradeSanityFastPath", "Installed", nameof(Settings.FastUpgradeSanityCheck), "both"),
             new Feature("可清理物品索引", "物品放入/取出容器时不再线性扫描全图可清理物品表，大存档加载更快", "CleanableItemIndex", "Installed", nameof(Settings.IndexCleanableItems), "both"),
             new Feature("站点物资放置加速", "开局自动放置物资时，容器分类由“物品种类的平方次”比较改为一次汇总查表，结果与随机数使用完全相同", "AutoItemPlacerFastPath", "Installed", nameof(Settings.FastAutoItemPlacerClassification), "server"),
@@ -49,6 +51,8 @@ namespace ReboundGuard
             new Feature("位置同步间隔捷径", "服务器给每个玩家筛选要同步位置的物品时，静止且还没到发送间隔的物品不再逐个计算到玩家的距离（结果必然是跳过）；物品多、人多时省得最多", "PositionIntervalShortcut", "Installed", nameof(Settings.ShortcutPositionIntervals), "server"),
             new Feature("属性事件列表缓存", "物品属性变化事件每次发给玩家（包括网络差时的重发）不再重建整件物品的可编辑属性列表；列表内容与原版逐项相同", "PropertyListCache", "Installed", nameof(Settings.CachePropertyChangeLists), "both"),
             new Feature("输入积压监控", "统计服务器丢弃了多少玩家输入（只观测）", "InputBacklogMonitor", "Installed", null, "server"),
+            new Feature("飞行射弹不出拖尾粒子", "飞行中的子弹/弹幕不再喷拖尾、光晕粒子（问君炮塔弹每发每秒 50~300 个，东方 65 种弹幕带拖尾）；命中、爆炸等其他粒子照常", "FpsTradeoffs", "Installed", nameof(Settings.SkipProjectileTrailParticles), "client", tradeoff: true),
+            new Feature("飞行射弹光源不投阴影", "照明弹、发光弹幕飞行时的光源不计算阴影（光照仍在），把阴影光源名额留给潜艇自己的灯；落地/停止后恢复原样", "FpsTradeoffs", "Installed", nameof(Settings.ProjectileLightsNoShadows), "client", tradeoff: true),
             new Feature("回弹投影修正", "本地角色被服务器拉回时保留之后的移动，减轻回弹", "Plugin", "ClientPatchInstalled", nameof(Settings.ApplyExperimentalCorrection), "client"),
         };
 
@@ -113,12 +117,8 @@ namespace ReboundGuard
             foreach (Feature feature in Features)
             {
                 if (feature.Role == "server" && !server || feature.Role == "client" && server) continue;
-                bool installed = Installed(feature);
-                bool enabled = feature.Setting == null || Setting(feature.Setting);
-                string state = installed ? "[已启用]" : !enabled ? "[已关闭]" : "[回退原版]";
-                string why = installed ? feature.Hint : !enabled ? "设置中已关闭（ReboundGuardSettings.txt 或 profile=baseline）"
-                    : "未通过代码指纹或与其他模组补丁冲突，已安全回退原版逻辑；原因见 F3 日志";
-                Add(state + " " + feature.Name + " — " + why, installed ? Kind.Good : Kind.Off);
+                var (state, why, good) = Describe(feature);
+                Add(state + " " + feature.Name + (feature.Tradeoff ? "（画质取舍）" : "") + " — " + why, good ? Kind.Good : Kind.Off);
             }
             if (!server) Add("[说明] 刚体维护并行在 1.15 原版已由 ActiveBodyList 取代；退出顺序修复在 1.15 不再需要。", Kind.Note);
 
@@ -155,7 +155,8 @@ namespace ReboundGuard
             foreach (Feature feature in Features)
             {
                 if (feature.Role == "server" && !GameVersions.IsServer || feature.Role == "client" && GameVersions.IsServer) continue;
-                all++; if (Installed(feature)) on++;
+                if (feature.Tradeoff) continue;
+                all++; if (Installed(feature) && (feature.Setting == null || Setting(feature.Setting))) on++;
             }
             lines.Add(new Line($"功能 {on}/{all} 已启用 · profile {SettingsOverrides.Profile}", on == all ? Kind.Good : Kind.Off));
             return lines;
@@ -176,6 +177,45 @@ namespace ReboundGuard
             string text = $"{label}：{Count(now)} / {Count(total)}";
             if (hint != null) text += "（" + hint + "）";
             lines.Add(new Line(text, Kind.Text));
+        }
+
+        // State of one feature: running / switched off (live) / switched off (needs restart) / fell back to vanilla.
+        private static (string state, string why, bool good) Describe(Feature feature)
+        {
+            bool installed = Installed(feature);
+            bool enabled = feature.Setting == null || Setting(feature.Setting);
+            if (installed && enabled) return ("[已启用]", feature.Hint, true);
+            if (installed) return ("[已关闭]", feature.Tradeoff ? "可选项，默认关闭：" + feature.Hint : "已在开关里关闭，随时可以再打开（立即生效）", !feature.Tradeoff ? false : true);
+            if (!enabled) return ("[已关闭]", "设置中已关闭" + (Settings.LiveToggles ? "" : "（profile=baseline：重启后才能打开）"), false);
+            return ("[回退原版]", "未通过代码指纹或与其他模组补丁冲突，已安全回退原版逻辑；原因见 F3 日志", false);
+        }
+
+        // Switches this process can change: (name, setting, installed, on, tradeoff, hint). Server-only ones on a server, client-only on a client.
+        internal static List<(string name, string setting, bool installed, bool on, bool tradeoff, string hint)> Switches()
+        {
+            var result = new List<(string, string, bool, bool, bool, string)>();
+            foreach (Feature f in Features)
+            {
+                if (f.Setting == null || f.Role == "server" && !GameVersions.IsServer || f.Role == "client" && GameVersions.IsServer) continue;
+                result.Add((f.Name, f.Setting, Installed(f), Setting(f.Setting), f.Tradeoff, f.Hint));
+            }
+            return result;
+        }
+        internal static List<(string name, string setting)> ServerSwitches()
+        {
+            var result = new List<(string, string)>();
+            foreach (Feature f in Features) if (f.Setting != null && f.Role == "server") result.Add((f.Name, f.Setting));
+            return result;
+        }
+
+        // Live switch. Returns a message for the user.
+        internal static string Toggle(string setting, bool on)
+        {
+            Feature feature = Array.Find(Features, f => string.Equals(f.Setting, setting, StringComparison.OrdinalIgnoreCase));
+            if (feature == null) return "没有这个开关: " + setting;
+            if (!SettingsOverrides.SetAndSave(feature.Setting, on ? "true" : "false", out string error)) return "失败: " + error;
+            string note = on && !Installed(feature) ? "（已保存；该功能本次启动未安装——profile=baseline 或指纹不符——重启后生效）" : "（已立即生效并保存）";
+            return feature.Name + (on ? " 已开启" : " 已关闭") + note + (error != null ? " " + error : "");
         }
 
         private static bool Installed(Feature feature)
@@ -211,9 +251,21 @@ namespace ReboundGuard
         internal static void InstallCommand()
         {
             if (command != null) return;
-            command = new DebugConsole.Command("rg|reboundguard", "rg: 深渊不卡 Rebound Guard 状态窗口 / status (rg text: print to console)", args =>
+            command = new DebugConsole.Command("rg|reboundguard", "rg: 深渊不卡 Rebound Guard 状态窗口 / status (rg text: 输出到控制台; rg list: 开关列表; rg set <编号或名称> on|off: 实时开关)", args =>
             {
-                bool print = GameVersions.IsServer || (args.Length > 0 && args[0].Equals("text", StringComparison.OrdinalIgnoreCase));
+                string sub = args.Length > 0 ? args[0].ToLowerInvariant() : "";
+                if (sub == "list") { PrintSwitches(); return; }
+                if (sub == "set")
+                {
+                    var switches = Switches();
+                    if (args.Length < 3) { DebugConsole.NewMessage("用法: rg set <编号或设置名> on|off", Microsoft.Xna.Framework.Color.Orange); PrintSwitches(); return; }
+                    string key = args[1];
+                    if (int.TryParse(key, out int index) && index >= 1 && index <= switches.Count) key = switches[index - 1].setting;
+                    bool on = args[2] == "1" || args[2].Equals("on", StringComparison.OrdinalIgnoreCase) || args[2].Equals("true", StringComparison.OrdinalIgnoreCase) || args[2] == "开";
+                    DebugConsole.NewMessage(Toggle(key, on), Microsoft.Xna.Framework.Color.LightGreen);
+                    return;
+                }
+                bool print = GameVersions.IsServer || sub == "text";
                 if (print) Print(); else ToggleWindow();
             });
             DebugConsole.Commands.Add(command);
@@ -223,6 +275,18 @@ namespace ReboundGuard
             if (command != null) DebugConsole.Commands.Remove(command);
             command = null;
             CloseWindow();
+        }
+
+        internal static void PrintSwitches()
+        {
+            var switches = Switches();
+            for (int i = 0; i < switches.Count; i++)
+            {
+                var sw = switches[i];
+                DebugConsole.NewMessage($"{i + 1}. [{(sw.on ? "开" : "关")}] {sw.name}{(sw.tradeoff ? "（画质取舍）" : "")}  ({sw.setting}){(sw.installed ? "" : " 本次未安装，改动重启后生效")}",
+                    sw.on ? Microsoft.Xna.Framework.Color.LightGreen : Microsoft.Xna.Framework.Color.Orange);
+            }
+            DebugConsole.NewMessage("rg set <编号> on|off 实时开关，并写入 ReboundGuardSettings.txt" + (GameVersions.IsServer ? "" : "；服务器功能请在服务器控制台设置"), Microsoft.Xna.Framework.Color.LightGray);
         }
 
         internal static void Print()

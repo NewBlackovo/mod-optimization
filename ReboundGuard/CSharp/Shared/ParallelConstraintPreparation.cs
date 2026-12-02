@@ -68,7 +68,7 @@ namespace ReboundGuard
         }
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.ParallelConstraintPreparation || !SupportedCodeMatches()) return;
+            if (!Settings.Wanted(Settings.ParallelConstraintPreparation) || !SupportedCodeMatches()) return;
             Bind();
             harmony.Patch(Original, prefix: new HarmonyMethod(typeof(ParallelConstraintPreparation), nameof(Before)));
             harmony.Patch(AccessTools.Method(typeof(Barotrauma.GameScreen), "Update", new[] { typeof(double) }),

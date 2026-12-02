@@ -53,7 +53,7 @@ namespace ReboundGuard
         internal static bool Installed;
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.OptimizeLuaBridge || Factory == null || ClearAll == null) return;
+            if (!Settings.Wanted(Settings.OptimizeLuaBridge) || Factory == null || ClearAll == null) return;
             // The factory is checked independently of unrelated GameScreen code.
             // Installed LuaCs factories with the same resolved instructions and locals
             // as the audited builds differ only in raw metadata tokens; see Fingerprints.

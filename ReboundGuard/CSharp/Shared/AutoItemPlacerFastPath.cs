@@ -32,7 +32,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.FastAutoItemPlacerClassification || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
+            if (!Settings.Wanted(Settings.FastAutoItemPlacerClassification) || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
             MethodInfo target = AccessTools.Method(typeof(AutoItemPlacer), "CreateAndPlace");
             canSpawnIn = typeof(AutoItemPlacer).GetMethods(BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic)
                 .FirstOrDefault(m => m.Name.StartsWith("<CreateAndPlace>g__CanSpawnIn"));

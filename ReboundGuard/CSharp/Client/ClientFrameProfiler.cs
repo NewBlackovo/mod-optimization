@@ -99,6 +99,6 @@ namespace ReboundGuard
     public partial class Plugin
     {
         static partial void ObserveClientStep() { ClientFrameProfiler.ObserveSimulationStep(); }
-        static partial void ReportClientFrames() { ClientFrameProfiler.Report(); Log(LimbWearablesFastPath.Report()); }
+        static partial void ReportClientFrames() { ClientFrameProfiler.Report(); Log(LimbWearablesFastPath.Report()); Log(FpsTradeoffs.Report()); }
     }
 }

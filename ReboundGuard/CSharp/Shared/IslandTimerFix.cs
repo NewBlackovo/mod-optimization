@@ -29,7 +29,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.SkipUnreadPhysicsTimers || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
+            if (!Settings.Wanted(Settings.SkipUnreadPhysicsTimers) || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
             MethodInfo solve = AccessTools.Method(typeof(Island), "Solve");
             watchField = AccessTools.Field(typeof(Island), "_watch");
             string problem = solve == null ? "Island.Solve not found" : watchField == null || watchField.FieldType != typeof(System.Diagnostics.Stopwatch) ? "Island._watch not found" :
@@ -49,13 +49,17 @@ namespace ReboundGuard
                 if (!(code[i].operand is MethodInfo m) || (m != StartMethod && m != StopMethod)) continue;
                 if (!code[i - 1].LoadsField(watchField) || !code[i - 2].IsLdarg(0)) continue;
                 if (m == StartMethod) starts++; else stops++;
-                // Keep labels and exception blocks on the first instruction: branches into the
-                // sequence then land on a nop, which falls through like the removed calls did.
-                for (int k = i - 2; k <= i; k++) { code[k].opcode = OpCodes.Nop; code[k].operand = null; }
+                // ldarg.0; ldfld _watch; callvirt Start/Stop -> ldarg.0; ldfld _watch; call TimerStart/TimerStop
+                // (labels and exception blocks stay where they were; the helper calls the original unless skipping is on)
+                code[i].opcode = OpCodes.Call; code[i].operand = AccessTools.Method(typeof(IslandTimerFix), m == StartMethod ? nameof(TimerStart) : nameof(TimerStop));
             }
             if (starts != 3 || stops != 3) throw new InvalidOperationException("Unknown Island.Solve IL (stopwatch starts " + starts + ", stops " + stops + ")");
             return code;
         }
+
+        // Live switch: the stopwatch is only started/stopped when skipping is turned off.
+        public static void TimerStart(System.Diagnostics.Stopwatch watch) { if (!Settings.SkipUnreadPhysicsTimers) watch.Start(); }
+        public static void TimerStop(System.Diagnostics.Stopwatch watch) { if (!Settings.SkipUnreadPhysicsTimers) watch.Stop(); }
 
         internal static string Report() => "physics joint timer skip: installed=" + Installed;
         internal static void Reset() { Installed = false; }

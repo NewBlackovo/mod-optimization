@@ -34,7 +34,7 @@ for profile in $PROFILES; do
   wait_for "RGStress\] test harness loaded" 60 || { echo "RGStress missing"; exit 1; }
   fakepid=""
   if [ "$PLAYERS" -gt 0 ]; then
-    total=$(( 60 + PLAYERS / 5 + 20 + MEASURE + 60 ))
+    total=$(( 60 + PLAYERS / 5 + 20 + ${PRE_SLEEP:-0} + MEASURE + 60 ))
     taskset -c "$LASTCPU" dotnet "$FAKE/fakeclients.dll" 127.0.0.1 27015 "$PLAYERS" "$total" > "$OUT/$tag.fake.log" 2>&1 &
     fakepid=$!
     i=0; until [ "$(grep -c 'has joined the server' "$LOG" 2>/dev/null || true)" -ge "$PLAYERS" ]; do sleep 1; i=$((i+1)); [ $i -ge 120 ] && { echo "only $(grep -c 'has joined the server' "$LOG") of $PLAYERS joined"; break; }; done
@@ -43,6 +43,8 @@ for profile in $PROFILES; do
   send "seed $SEED"; sleep 1; send "start"
   wait_for "Round started" 240 || { echo "round did not start"; exit 1; }
   sleep 5
+  # PRE_SLEEP: wait this long first (e.g. 125 to get past RoundStartSyncDuration, when vanilla starts pruning entity events)
+  [ -n "${PRE_SLEEP:-}" ] && sleep "$PRE_SLEEP"
   # EXTRA_CMD may hold several console commands separated by ";" (sent 5 s apart)
   if [ -n "$EXTRA_CMD" ]; then IFS=';' read -ra cmds <<< "$EXTRA_CMD"; for c in "${cmds[@]}"; do send "$(echo "$c" | sed 's/^ *//')"; sleep 5; done; fi
   sleep 20

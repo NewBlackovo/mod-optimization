@@ -26,7 +26,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.AllocationFreeVoltage) return;
+            if (!Settings.Wanted(Settings.AllocationFreeVoltage)) return;
             MethodInfo getter = AccessTools.PropertyGetter(typeof(Powered), "Voltage");
             if (!Fingerprints.Matches(getter, Audited) || PatchSafety.HasForeignPatch(getter))
             { Plugin.Log("voltage fast path not installed: unaudited Powered.Voltage (" + GameVersions.Role + ") " + Fingerprints.Of(getter)); return; }
@@ -40,6 +40,7 @@ namespace ReboundGuard
 
         private static bool BeforeVoltage(Powered __instance, ref float __result)
         {
+            if (!Settings.AllocationFreeVoltage) return true;
             fastReads++;
             if (__instance.PoweredByTinkering) { __result = 1.0f; return false; }
             if (__instance.powerIn != null)

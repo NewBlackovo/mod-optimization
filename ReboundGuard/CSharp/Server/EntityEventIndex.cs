@@ -79,7 +79,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.IndexUniqueEntityEvents || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) { reason = "disabled"; return; }
+            if (!Settings.Wanted(Settings.IndexUniqueEntityEvents) || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) { reason = "disabled"; return; }
             MethodInfo target = AccessTools.Method(typeof(ServerEntityEventManager), "CreateEvent");
             if (target == null || PatchSafety.HasForeignPatch(target)) { reason = "original fallback: unknown or patched CreateEvent"; Plugin.Log("unique entity event index not installed: " + reason); return; }
             harmony.Patch(target, transpiler: new HarmonyMethod(typeof(EntityEventIndex), nameof(Transpiler)));

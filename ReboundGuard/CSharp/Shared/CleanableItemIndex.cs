@@ -32,7 +32,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.IndexCleanableItems || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
+            if (!Settings.Wanted(Settings.IndexCleanableItems) || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) return;
             listField = AccessTools.Field(typeof(Item), "_cleanableItems");
             MethodInfo check = AccessTools.Method(typeof(Item), "CheckCleanable");
             MethodInfo removeFromLists = AccessTools.Method(typeof(Item), "RemoveFromLists");

@@ -16,6 +16,7 @@ namespace ReboundGuard
     internal static class SettingsOverrides
     {
         internal static string Profile { get; private set; } = "optimized";
+        private static string settingsPath;
         internal static string Source { get; private set; } = "defaults";
 
         private static readonly string[] Optimizations =
@@ -28,7 +29,7 @@ namespace ReboundGuard
             nameof(Settings.OptimizeLuaEvents), nameof(Settings.IndexActiveBodyList),
             nameof(Settings.AllocationFreeVoltage), nameof(Settings.IndexMixedNearbyQueries),
             nameof(Settings.ParallelConstraintSolver), nameof(Settings.ApplyExperimentalCorrection),
-            nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),
+            nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.IndexPendingEntityEvents), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),
             nameof(Settings.SkipUnreadPhysicsTimers), nameof(Settings.CacheEnumRanges), nameof(Settings.PoolLimbWearableViews), nameof(Settings.ShortcutPositionIntervals), nameof(Settings.CachePropertyChangeLists),
         };
 
@@ -37,6 +38,7 @@ namespace ReboundGuard
             string profile = Environment.GetEnvironmentVariable("REBOUNDGUARD_PROFILE");
             string path = Environment.GetEnvironmentVariable("REBOUNDGUARD_SETTINGS");
             if (string.IsNullOrEmpty(path)) path = Path.Combine(AppContext.BaseDirectory, "ReboundGuardSettings.txt");
+            settingsPath = path;
             string[] lines = Array.Empty<string>();
             try { if (File.Exists(path)) { lines = File.ReadAllLines(path); Source = path; } }
             catch (Exception error) { Plugin.Log("settings file unreadable: " + error.GetType().Name); }
@@ -60,7 +62,32 @@ namespace ReboundGuard
             Profile = profile;
             if (profile != "baseline") return;
             foreach (string name in Optimizations) Set(name, "false");
+            Set(nameof(Settings.LiveToggles), "false");
             Set(nameof(Settings.GcPacingMegabytes), "0");
+        }
+
+        // Live switch (F7 / "rg set"): change the field now and remember it in the settings file
+        // (the line for this name is replaced or appended; other lines are kept as they are).
+        internal static bool SetAndSave(string name, string value, out string error)
+        {
+            error = null;
+            FieldInfo field = typeof(Settings).GetField(name, BindingFlags.Public | BindingFlags.Static);
+            if (field == null || field.IsLiteral || field.IsInitOnly) { error = "unknown setting " + name; return false; }
+            object before = field.GetValue(null);
+            Set(name, value);
+            if (Equals(before, field.GetValue(null)) && !string.Equals(Convert.ToString(before, CultureInfo.InvariantCulture), value, StringComparison.OrdinalIgnoreCase)) { error = "invalid value " + value; return false; }
+            try
+            {
+                string path = settingsPath ?? Path.Combine(AppContext.BaseDirectory, "ReboundGuardSettings.txt");
+                var lines = File.Exists(path) ? new System.Collections.Generic.List<string>(File.ReadAllLines(path)) : new System.Collections.Generic.List<string>();
+                string text = name + "=" + Convert.ToString(field.GetValue(null), CultureInfo.InvariantCulture).ToLowerInvariant();
+                int at = lines.FindIndex(l => l.Trim().StartsWith(name + "=", StringComparison.OrdinalIgnoreCase));
+                if (at >= 0) lines[at] = text; else lines.Add(text);
+                File.WriteAllLines(path, lines);
+            }
+            catch (Exception e) { error = "applied now, but not saved: " + e.GetType().Name; }
+            Plugin.Log("live switch: " + name + "=" + field.GetValue(null) + (error != null ? " (" + error + ")" : ""));
+            return true;
         }
 
         private static void Set(string name, string value)

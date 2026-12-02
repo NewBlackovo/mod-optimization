@@ -23,7 +23,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (!Settings.CacheEnumRanges) return;
+            if (!Settings.Wanted(Settings.CacheEnumRanges)) return;
             MethodInfo target = AccessTools.Method(typeof(NetSerializableProperties), "GetEnumRange", new[] { typeof(Type) });
             string problem = target == null ? "GetEnumRange not found" : PatchSafety.HasForeignPatch(target) ? "other patch on GetEnumRange" :
                 !Fingerprints.Matches(target, Fingerprints.GetEnumRange) ? "unaudited GetEnumRange (" + SemanticFingerprint.Of(target) + ")" : null;
