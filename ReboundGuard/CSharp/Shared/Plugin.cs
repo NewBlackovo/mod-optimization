@@ -21,9 +21,9 @@ namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0413";
-        internal const string ModVersion = "0.4.13";
-        internal const string BuildLabel = "v115-defaults-20261202";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0414";
+        internal const string ModVersion = "0.4.14";
+        internal const string BuildLabel = "v115-quietf3-20261202";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -253,10 +253,21 @@ namespace ReboundGuard
             catch (Exception error) { Log(feature + " not installed: " + error.GetType().Name + ": " + error.Message); return false; }
         }
 
+        // Everything goes to the report file (ReboundGuardReports/*.log). The F3 console only shows what a
+        // player needs to see: the load line, failures/fallbacks and switch changes. The 10 s window reports
+        // and per-feature "installed" lines stay out of it unless Settings.ConsoleVerbose is on.
         internal static void Log(string message)
         {
-            DebugConsole.NewMessage("[ReboundGuard] " + message);
+            if (Settings.ConsoleVerbose || ConsoleWorthy(message)) DebugConsole.NewMessage("[ReboundGuard] " + message);
             DiagnosticLog.Append(message);
         }
+        internal static bool ConsoleAvailable = true; // the console switch always exists (F7 status lookup)
+        private static bool ConsoleWorthy(string m) =>
+            m.StartsWith("loaded;", StringComparison.Ordinal) || m.StartsWith("unloaded;", StringComparison.Ordinal) ||
+            m.StartsWith("live switch", StringComparison.Ordinal) || m.StartsWith("控制台输入", StringComparison.Ordinal) || m.StartsWith("按 F3", StringComparison.Ordinal) ||
+            (m.Contains("not installed", StringComparison.Ordinal) && !m.Contains("disabled", StringComparison.Ordinal)) ||
+            m.Contains("failed", StringComparison.Ordinal) || m.Contains("error:", StringComparison.Ordinal) || m.Contains(" error", StringComparison.Ordinal) ||
+            m.Contains("Exception", StringComparison.Ordinal) || m.Contains("unreadable", StringComparison.Ordinal) || m.Contains("unavailable", StringComparison.Ordinal) ||
+            m.Contains("fallback:", StringComparison.Ordinal) || m.Contains("patches removed", StringComparison.Ordinal);
     }
 }

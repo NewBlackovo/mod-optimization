@@ -21,9 +21,10 @@ namespace ReboundGuard
         private sealed class Feature
         {
             internal string Name, Hint, Type, Field, Setting, Role;
-            internal bool Tradeoff; // not equivalent: trades a visual detail for frame rate (default off)
-            internal Feature(string name, string hint, string type, string field, string setting, string role, bool tradeoff = false)
-            { Name = name; Hint = hint; Type = type; Field = field; Setting = setting; Role = role; Tradeoff = tradeoff; }
+            internal bool Tradeoff; // not equivalent: trades a visual detail for frame rate
+            internal bool Display;  // not an optimization (console/display option): only on the switch page
+            internal Feature(string name, string hint, string type, string field, string setting, string role, bool tradeoff = false, bool display = false)
+            { Name = name; Hint = hint; Type = type; Field = field; Setting = setting; Role = role; Tradeoff = tradeoff; Display = display; }
         }
 
         // role: both / server / client. Type+field: the static install flag of that feature.
@@ -53,6 +54,7 @@ namespace ReboundGuard
             new Feature("输入积压监控", "统计服务器丢弃了多少玩家输入（只观测）", "InputBacklogMonitor", "Installed", null, "server"),
             new Feature("飞行射弹不出拖尾粒子", "飞行中的子弹/弹幕不再喷拖尾、光晕粒子（问君炮塔弹每发每秒 50~300 个，东方 65 种弹幕带拖尾）；命中、爆炸等其他粒子照常", "FpsTradeoffs", "Installed", nameof(Settings.SkipProjectileTrailParticles), "client", tradeoff: true),
             new Feature("飞行射弹光源不投阴影", "照明弹、发光弹幕飞行时的光源不计算阴影（光照仍在），把阴影光源名额留给潜艇自己的灯；落地/停止后恢复原样", "FpsTradeoffs", "Installed", nameof(Settings.ProjectileLightsNoShadows), "client", tradeoff: true),
+            new Feature("F3 显示详细日志", "每 10 秒的统计报告和每个功能的安装信息也显示在 F3 控制台（默认只写进 ReboundGuardReports 日志文件，F3 只显示加载、出错和开关变化）", "Plugin", "ConsoleAvailable", nameof(Settings.ConsoleVerbose), "both", display: true),
             new Feature("回弹投影修正", "本地角色被服务器拉回时保留之后的移动，减轻回弹", "Plugin", "ClientPatchInstalled", nameof(Settings.ApplyExperimentalCorrection), "client"),
         };
 
@@ -116,7 +118,7 @@ namespace ReboundGuard
             Add("功能状态", Kind.Header);
             foreach (Feature feature in Features)
             {
-                if (feature.Role == "server" && !server || feature.Role == "client" && server) continue;
+                if (feature.Role == "server" && !server || feature.Role == "client" && server || feature.Display) continue;
                 var (state, why, good) = Describe(feature);
                 Add(state + " " + feature.Name + (feature.Tradeoff ? "（画质取舍）" : "") + " — " + why, good ? Kind.Good : Kind.Off);
             }
@@ -155,7 +157,7 @@ namespace ReboundGuard
             foreach (Feature feature in Features)
             {
                 if (feature.Role == "server" && !GameVersions.IsServer || feature.Role == "client" && GameVersions.IsServer) continue;
-                if (feature.Tradeoff) continue;
+                if (feature.Tradeoff || feature.Display) continue;
                 all++; if (Installed(feature) && (feature.Setting == null || Setting(feature.Setting))) on++;
             }
             lines.Add(new Line($"功能 {on}/{all} 已启用 · profile {SettingsOverrides.Profile}", on == all ? Kind.Good : Kind.Off));

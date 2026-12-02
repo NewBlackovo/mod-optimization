@@ -182,7 +182,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "80ED10EDDB22114F96D03583B12F33F79F63B82B39761E858124708C6E1B64CD"
+      "sha256": "D4A3FA7AFAD54E74370839567289F7B6879C73B54B18E1B487D11B4F0BC5F5A4"
     },
     {
       "path": "CSharp/Shared/ProjectEpCompat.cs",
@@ -202,7 +202,7 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "03CD936DBD001579E05BD49FFD2B3F021811D9D6548A344D84A07EA8202B64F0"
+      "sha256": "393B015EA83A5309523C235C71309E7FEA3C32A6D38412D4BD61DE0BF1FB4A3E"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
@@ -210,7 +210,7 @@
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
-      "sha256": "DD67DE1AC8FBA73E548C96F091B9E5C3D321996603B7264A12534164B068740C"
+      "sha256": "43B58FA784A52E73C66CB1E5B545B0C9A98B7126B7434DCB9D9E38F0A13F2ADA"
     },
     {
       "path": "CSharp/Shared/StepHealth.cs",
@@ -230,7 +230,7 @@
     },
     {
       "path": "filelist.xml",
-      "sha256": "8C9CAC376A3F224C62B8B8034950F5BB7A07A9664E75DDD7F6498BC349D653F1"
+      "sha256": "BF9DD3C66E6A52DB0B7A78FDBD952ED0E170B48E9E26E3A34952AD42515BC649"
     },
     {
       "path": "Optional/compat/TSM-accessoriesbuff.lua",
