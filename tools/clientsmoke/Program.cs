@@ -67,6 +67,7 @@ var wsType = game.GetType("Barotrauma.WearableSprite", true)!;
 var lw = T("LimbWearablesFastPath");
 var activeGetter = (MethodInfo)accessTools.GetMethod("PropertyGetter", new[] { typeof(Type), typeof(string) })!.Invoke(null, new object[] { limbType, "ActiveWearingItems" })!;
 lw.GetField("getter", All)!.SetValue(null, activeGetter);
+lw.GetField("watch", All)!.SetValue(null, Activator.CreateInstance(mod.GetType("ReboundGuard.PatchSafety+Watch", true)!, All | BindingFlags.Instance, null, new object[] { new MethodBase[] { activeGetter } }, null));
 Check("LimbWearablesFastPath getter fingerprint", () => Call(fp, "Matches", activeGetter, Fp("LimbActiveWearingItems")));
 foreach (var m in limbType.GetMethods(All | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(m => (m.Name == "Draw" && m.GetParameters().Length == 4) || m.Name.StartsWith("<Draw>g__ShouldHideLimb") || m.Name == "DrawWearable"))
 {
@@ -122,5 +123,5 @@ Check("LimbWearablesFastPath differential test", () =>
             foreach (var w in items) activeField.SetValue(w, rng.Next(3) > 0);
         }
     }
-    return "cases=" + cases + " mismatches=" + mismatches;
+    return "cases=" + cases + " mismatches=" + mismatches + " views_created=" + lw.GetField("views_created", All)!.GetValue(null);
 });

@@ -164,6 +164,27 @@ namespace RGStress
             DebugConsole.NewMessage($"[RGStress] items: queued {crates} crates with {count} items");
         }
 
+        // Loose items (each one an active physics body), scattered over the main sub's hulls:
+        // the long-campaign clutter that makes a server's body count explode.
+        internal static void Loose(int count)
+        {
+            var sub = Submarine.MainSub;
+            if (sub == null || Entity.Spawner == null) return;
+            string[] ids = { "smgmagazine", "antibleeding1", "morphine", "oxygentank", "weldingfueltank", "fpgacircuit", "copper", "steel",
+                "battery", "screwdriver", "wrench", "plastic", "lead", "spear", "flare", "scrap", "divingmask", "crowbar", "flashlight" };
+            var prefabs = ids.Select(i => ItemPrefab.Find(null, i.ToIdentifier())).Where(p => p != null).ToList();
+            var hulls = Hull.HullList.Where(h => h.Submarine == sub && h.Rect.Width > 80 && h.Rect.Height > 80).ToList();
+            if (prefabs.Count == 0 || hulls.Count == 0) { DebugConsole.NewMessage("[RGStress] loose: missing prefabs or hulls"); return; }
+            for (int i = 0; i < count; i++)
+            {
+                Hull hull = hulls[i % hulls.Count];
+                Vector2 pos = new Vector2(hull.WorldRect.X + hull.WorldRect.Width * (0.1f + 0.8f * (float)Rng.NextDouble()),
+                    hull.WorldRect.Y - hull.WorldRect.Height * (0.2f + 0.6f * (float)Rng.NextDouble()));
+                Entity.Spawner.AddItemToSpawnQueue(prefabs[Rng.Next(prefabs.Count)], pos);
+            }
+            DebugConsole.NewMessage($"[RGStress] loose: queued {count} loose items in {hulls.Count} hulls");
+        }
+
         internal static void Cycle()
         {
             if (GameMain.GameSession?.GameMode is not CampaignMode campaign || Level.Loaded == null) { DebugConsole.NewMessage("[RGStress] cycle: not in a campaign round"); return; }

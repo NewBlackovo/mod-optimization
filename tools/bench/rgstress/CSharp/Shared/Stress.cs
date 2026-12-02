@@ -165,6 +165,9 @@ namespace RGStress
                 case "items":
                     LoadProbe.Items(n);
                     break;
+                case "loose":
+                    LoadProbe.Loose(n);
+                    break;
                 case "cycle":
                     LoadProbe.Cycle();
                     break;

@@ -21,9 +21,9 @@ namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0410";
-        internal const string ModVersion = "0.4.10";
-        internal const string BuildLabel = "v115-limbdraw-20261202";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0411";
+        internal const string ModVersion = "0.4.11";
+        internal const string BuildLabel = "v115-bodies-20261202";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -87,6 +87,7 @@ namespace ReboundGuard
                 TryInstall("auto item placer fast path", () => AutoItemPlacerFastPath.Install(harmony));
                 TryInstall("physics joint timer skip", () => IslandTimerFix.Install(harmony));
                 TryInstall("enum range cache", () => EnumRangeCache.Install(harmony));
+                TryInstall("property change list cache", () => PropertyListCache.Install(harmony));
                 Safely("status command", StatusReport.InstallCommand);
                 Safely("status window", () => StatusReport.InstallWindow(harmony));
                 ConstraintSolverResearch.Install(harmony);
@@ -204,6 +205,7 @@ namespace ReboundGuard
             Log(CleanableItemIndex.Report());
             Log(IslandTimerFix.Report());
             Log(EnumRangeCache.Report());
+            Log(PropertyListCache.Report());
             Log(AutoItemPlacerFastPath.Report());
             if (ProjectEpCompat.Detected) Log(ProjectEpCompat.Report());
             Log(StepHealth.Report(now));

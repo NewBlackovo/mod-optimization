@@ -16,6 +16,29 @@ namespace ReboundGuard
         internal static bool HasForeignPatch(Patches patches) => patches != null &&
             (Foreign(patches.Prefixes) || Foreign(patches.Postfixes) || Foreign(patches.Transpilers) ||
              Foreign(patches.Finalizers) || Foreign(patches.ILManipulators));
+        // For per-item / per-call hot paths: Harmony.GetPatchInfo takes a lock and a dictionary lookup,
+        // which at millions of calls per second costs more than the optimization saves (measured: the
+        // position interval shortcut was slower than vanilla while checking on every call). The result is
+        // re-evaluated at most once per second. Mods patch at load time; a patch added mid-round makes the
+        // feature fall back to the original within one second.
+        internal sealed class Watch
+        {
+            private readonly MethodBase[] methods;
+            private long nextCheck;
+            private bool foreign;
+            internal Watch(params MethodBase[] methods) { this.methods = methods; }
+            internal bool Foreign()
+            {
+                long now = System.Environment.TickCount64;
+                if (now >= nextCheck)
+                {
+                    bool any = false;
+                    foreach (MethodBase method in methods) if (HasForeignPatch(method)) { any = true; break; }
+                    foreign = any; nextCheck = now + 1000;
+                }
+                return foreign;
+            }
+        }
         private static bool Foreign(ReadOnlyCollection<Patch> patches)
         {
             for (int i = 0; i < patches.Count; i++) if (patches[i].owner != Plugin.HarmonyId) return true;

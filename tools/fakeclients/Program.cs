@@ -73,6 +73,25 @@ sealed class FakeClient
     public string State = "idle"; public bool Connected => conn?.Status == NetConnectionStatus.Connected;
     public long BytesIn, BytesOut, MessagesIn, EventsAccepted; public int Disconnects; public string LastError;
     ushort lobbyId, chatId, clientListId, eventId, inputId;
+    // FAKE_ACK_LAG_MS: report the entity event id the client had this many ms ago, like a player whose
+    // acks are late (packet loss / high ping); the server then re-sends unacknowledged events.
+    static readonly int AckLagMs = int.TryParse(Environment.GetEnvironmentVariable("FAKE_ACK_LAG_MS"), out int lag) ? lag : 0;
+    readonly Queue<(DateTime time, ushort id)> ackHistory = new Queue<(DateTime, ushort)>();
+    // FAKE_STUCK_CLIENTS=N: the first N clients never acknowledge entity events (a client stuck on an
+    // event it cannot read / desynced); the server keeps re-sending every unacknowledged event to it.
+    static readonly int StuckClients = int.TryParse(Environment.GetEnvironmentVariable("FAKE_STUCK_CLIENTS"), out int stuck) ? stuck : 0;
+    ushort AckedEventId()
+    {
+        if (index < StuckClients) return 0;
+        if (AckLagMs <= 0) return eventId;
+        var now = DateTime.UtcNow;
+        ackHistory.Enqueue((now, eventId));
+        ushort acked = 0; bool any = false;
+        while (ackHistory.Count > 0 && (now - ackHistory.Peek().time).TotalMilliseconds >= AckLagMs) { acked = ackHistory.Dequeue().id; any = true; }
+        if (any) lastAcked = acked;
+        return lastAcked;
+    }
+    ushort lastAcked;
     bool gameStarted, finalized; DateTime nextSend = DateTime.MinValue, finalizeAt = DateTime.MaxValue;
     DateTime walkFlip = DateTime.UtcNow; bool walkRight;
 
@@ -182,7 +201,7 @@ sealed class FakeClient
             case ServerPacketHeader.UPDATE_LOBBY: ReadLobby(msg); break;
             case ServerPacketHeader.UPDATE_INGAME: ReadIngame(msg); break;
             case ServerPacketHeader.STARTGAME:
-                gameStarted = true; finalized = false; State = "loading"; eventId = 0; firstNewId = null; // the client clears its event state per round
+                gameStarted = true; finalized = false; State = "loading"; eventId = 0; ackHistory.Clear(); lastAcked = 0; firstNewId = null; // the client clears its event state per round
                 finalizeAt = DateTime.UtcNow.AddSeconds(1 + index * 0.05); // "loading" time
                 break;
             case ServerPacketHeader.STARTGAMEFINALIZE:
@@ -277,7 +296,7 @@ sealed class FakeClient
         {
             table.StartNewSegment(ClientNetSegment.SyncIds);
             outmsg.WriteUInt16(chatId);
-            outmsg.WriteUInt16(eventId);
+            outmsg.WriteUInt16(AckedEventId());
             outmsg.WriteUInt16(clientListId);
             outmsg.WriteUInt16(0); // no campaign save
             if (walk)

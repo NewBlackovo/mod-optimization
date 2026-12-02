@@ -59,8 +59,8 @@ dotnet .ref/bin/smoketest/smoketest.dll "$TMPDIR/ReboundGuardCheck_SERVER.dll" .
 | --- | --- |
 | `stress.sh` | 真服压力 A/B 驱动：`stress.sh OUT "baseline optimized optimized baseline" creatures 120`。场景有 creatures / humans / afflictions / projectiles / mixed。默认 `GCPROFILE=desktop`，即 `DOTNET_GCgen0size=16MB`，模拟家用 CPU；`GCPROFILE=cloud` 用本机默认。第 5 个参数 TRACE：1 = EventPipe，2 = perf（无安全点偏差），3 = GC 时间线。一次只能运行一个驱动（有锁）。不要在运行中修改脚本，可以复制一份再运行。 |
 | `mp.sh` | 多人联机 A/B 驱动：`FAKE=<fakeclients 编译目录> mp.sh OUT "baseline optimized" 32 90 [TRACE] [刷怪命令]`。N 个假客户端加入服务器、开局、走动，再测量（含网络收发耗时 `avg_net_ms`）。测试服需要设置 `RequireAuthentication="False"`、`MaxPlayers >= N` |
-| `../fakeclients/` | 协议级假客户端：`dotnet build tools/fakeclients -c Release -o OUT`，然后 `dotnet OUT/fakeclients.dll 127.0.0.1 27015 N 秒数`。复用 LuaCs 公开化服务器程序集里的协议结构；握手、大厅、开局确认和实体事件确认都与原版客户端相同，不解析事件内容 |
-| `rgstress/` | 只用于测试的服务端模组：`rgstress monsters/outside/humans/securityteam/spitters N`、`afflictions K`、`fire R`（每秒 R 发原版射弹）、`near on/off`（模拟附近有玩家，避免 AI 休眠）、`species 名字 N`（指定种类刷怪）、`players`（列出玩家角色位置）、`propevents`（统计属性事件，诊断用）、`gcpace MB`、`report` |
+| `../fakeclients/` | 协议级假客户端：`dotnet build tools/fakeclients -c Release -o OUT`，然后 `dotnet OUT/fakeclients.dll 127.0.0.1 27015 N 秒数`。复用 LuaCs 公开化服务器程序集里的协议结构；握手、大厅、开局确认和实体事件确认都与原版客户端相同，不解析事件内容。环境变量 `FAKE_ACK_LAG_MS`（确认号滞后多少毫秒，模拟高延迟、丢包）、`FAKE_STUCK_CLIENTS`（前 N 个客户端一直不确认事件，模拟卡住或不同步的玩家） |
+| `rgstress/` | 只用于测试的服务端模组：`rgstress monsters/outside/humans/securityteam/spitters N`、`afflictions K`、`fire R`（每秒 R 发原版射弹）、`near on/off`（模拟附近有玩家，避免 AI 休眠）、`species 名字 N`（指定种类刷怪）、`loose N`（在潜艇各舱随机刷 N 件散落物品，用来测大量刚体）、`players`（列出玩家角色位置）、`propevents`（统计属性事件，诊断用）、`gcpace MB`、`report` |
 | `stress_summary.py` | 汇总为 JSON：只取刷完场景之后的窗口，先算每轮平均，再算各轮平均，并给出各轮的最小值和最大值 |
 | `stress_table.py` | 报告里的 A/B 表格 |
 | `cover_en.py` | 工坊封面（英文），数据全部取自 `docs/bench-data/stress-0.4.4`：长局逐窗口曲线和汇总数字 |
