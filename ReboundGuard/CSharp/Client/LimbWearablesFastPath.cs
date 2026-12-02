@@ -29,6 +29,7 @@ namespace ReboundGuard
         private static MethodInfo getter;
         private static readonly ConditionalWeakTable<List<WearableSprite>, View> views = new ConditionalWeakTable<List<WearableSprite>, View>();
         private static long views_created, enumerations;
+        private static PatchSafety.Watch watch;
 
         internal static void Install(Harmony harmony)
         {
@@ -47,6 +48,7 @@ namespace ReboundGuard
                 targets.Any(t => PatchSafety.HasForeignPatch(t.method)) ? "other patch on a Limb draw method" :
                 PatchSafety.HasForeignPatch(getter) ? "other patch on ActiveWearingItems" : null;
             if (problem != null) { Plugin.Log("limb wearable view pooling not installed: " + problem); return; }
+            watch = new PatchSafety.Watch(getter);
             foreach (var (method, _) in targets)
                 harmony.Patch(method, transpiler: new HarmonyMethod(typeof(LimbWearablesFastPath), nameof(Transpiler)));
             Installed = true;
@@ -75,7 +77,7 @@ namespace ReboundGuard
         // Same value as limb.ActiveWearingItems, without allocating per read.
         public static IEnumerable<WearableSprite> Active(Limb limb)
         {
-            if (!Settings.PoolLimbWearableViews || PatchSafety.HasForeignPatch(getter)) return limb.ActiveWearingItems;
+            if (!Settings.PoolLimbWearableViews || watch == null || watch.Foreign()) return limb.ActiveWearingItems;
             List<WearableSprite> list = limb.WearingItems; // readonly field, never null (Where would throw on null)
             if (!views.TryGetValue(list, out View view)) { view = new View(list); views.AddOrUpdate(list, view); views_created++; }
             return view;

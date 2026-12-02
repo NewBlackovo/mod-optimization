@@ -85,6 +85,20 @@ namespace ReboundGuard
         };
         internal static readonly string[] UpgradeRealLevel = { "S73E459E45D1F07210FC7FF9B9CFD7E9DAD98E09ADBAB284060734E274C70877B" };
         internal static readonly string[] LimbActiveWearingItems = { "S58D225B710DA1E6EFE5451AB2E698A70824451952D8ED7EBA9A755BB8F29A4F6" }; // 1.15.33.2 client (Windows/Linux): WearingItems.Where(w => w.IsActive)
+        internal static readonly string[] ItemPositionUpdateInterval = { "S700A3FAA3F23F1B73CAEB98E1D327E79C2C60466716579F59B8035F0DB32A7F7" }; // 1.15.33.2 server (Windows/Linux)
+        internal static readonly string[] ItemPositionUpdateIntervalGetter = { "S46D661BB64CF8FDF5DBD4B2BF3456F3DB5C6269AD896B328B219EA5A2D9F7041" }; // auto-property getter
+        // Audited: the list from GetInGameEditableProperties(true)/GetProperties<Editable>() is only read
+        // (get_Count and the None() lookup). Server and client IL are identical apart from closure numbering.
+        internal static readonly string[] WritePropertyChange =
+        {
+            "S386697CBCBC27167B9621EBE97FE2758A4AD27437F1F034E4B6E5646618B964F", // 1.15.33.2 Windows/Linux server
+            "SEDB6BA74367490E43C767D11F3C14DA40D2BA2CE562F2CA7457C49EF39C32CA0", // 1.15.33.2 client
+        };
+        internal static readonly string[] GetInGameEditableProperties =
+        {
+            "SED854B1D6BB7831CC39FD7756DB829203016E87BF9540E5727C03FA1A754ADE5", // 1.15.33.2 Windows/Linux server
+            "S96D3D19A530BC175D2D26E6409044D685E8ED3C521BC87019D83E12B7C6B4C47", // 1.15.33.2 client
+        };
         internal static readonly string[] GetEnumRange = { "SED10329B7317E3389385C13DBF15439C13DA1CCFB06C0745A553E0316B0925CE" }; // 1.15.33.2 server (Windows/Linux) and client
         internal static readonly string[] UpgradeFixOnItem = { "S17AADFBC7DF877F919AEC3EBC91BF45B96AB8CF4AA44FB3B2341706F72AB150A" };
         internal static readonly string[] AutoPlacerCanSpawnIn =

@@ -46,6 +46,8 @@ namespace ReboundGuard
             new Feature("物理关节计时器跳过", "物理引擎每个关节每次迭代都启停一次调试计时器，结果没有任何地方读取；去掉后物理计算完全不变", "IslandTimerFix", "Installed", nameof(Settings.SkipUnreadPhysicsTimers), "both"),
             new Feature("网络枚举范围缓存", "网络包每写一个枚举字段，原版都要用反射重新算一遍枚举取值范围；改为按类型缓存，写出的字节完全相同", "EnumRangeCache", "Installed", nameof(Settings.CacheEnumRanges), "both"),
             new Feature("肢体穿戴物遍历复用", "绘制角色肢体时，不再每次新建 LINQ 迭代器来筛选“生效中的穿戴物”（每个肢体每次绘制 5~6 个）；筛选方式和顺序与原版相同", "LimbWearablesFastPath", "Installed", nameof(Settings.PoolLimbWearableViews), "client"),
+            new Feature("位置同步间隔捷径", "服务器给每个玩家筛选要同步位置的物品时，静止且还没到发送间隔的物品不再逐个计算到玩家的距离（结果必然是跳过）；物品多、人多时省得最多", "PositionIntervalShortcut", "Installed", nameof(Settings.ShortcutPositionIntervals), "server"),
+            new Feature("属性事件列表缓存", "物品属性变化事件每次发给玩家（包括网络差时的重发）不再重建整件物品的可编辑属性列表；列表内容与原版逐项相同", "PropertyListCache", "Installed", nameof(Settings.CachePropertyChangeLists), "both"),
             new Feature("输入积压监控", "统计服务器丢弃了多少玩家输入（只观测）", "InputBacklogMonitor", "Installed", null, "server"),
             new Feature("回弹投影修正", "本地角色被服务器拉回时保留之后的移动，减轻回弹", "Plugin", "ClientPatchInstalled", nameof(Settings.ApplyExperimentalCorrection), "client"),
         };
