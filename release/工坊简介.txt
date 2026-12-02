@@ -5,8 +5,11 @@
 
 ======== 以下为简介正文（Steam BBCode，直接粘贴） ========
 
-[h1]深渊不卡 Rebound Guard 0.4.13[/h1]
+[h1]深渊不卡 Rebound Guard 0.4.14[/h1]
 [b]适配 Barotrauma 1.15 与 LuaCs 插件版。[/b]客户端、服务端通用。所有性能优化行为等价，不降低任何更新频率或精度，不削减原版功能，不改动其他模组的功能；唯一的例外是两个标明“画质取舍”的客户端帧率开关（去掉飞行子弹的拖尾粒子和光源阴影），只影响自己的画面，可在 F7 开关页一键关闭。
+
+[h2]0.4.14[/h2]
+F3 控制台不再刷屏：只显示加载、出错/回退和开关变化；每 10 秒的统计报告照常写进 ReboundGuardReports 日志文件（F7 开关页可打开“F3 显示详细日志”）。
 
 [h2]0.4.13[/h2]
 所有优化项默认开启（包括下面两个帧率开关）；诊断和校验模式仍默认关闭。
@@ -94,7 +97,7 @@
 [*]需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url]，并在其设置中允许 C#
 [*]启用本模组（排在 LuaCs 下方），[b]停用旧版 Rebound Guard[/b]，完整重启游戏
 [*]服务器也要安装 LuaCs 和本模组，只装在客户端上不会让服务器生效
-[*]按 F3 应能看到 [i][ReboundGuard] loaded; version=0.4.13[/i]；按 [b]F7[/b] 或输入 [i]rg[/i] 打开状态窗口
+[*]按 F3 应能看到 [i][ReboundGuard] loaded; version=0.4.14[/i]；按 [b]F7[/b] 或输入 [i]rg[/i] 打开状态窗口
 [/list]
 
 [h2]安全性[/h2]

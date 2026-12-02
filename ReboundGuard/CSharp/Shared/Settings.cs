@@ -10,6 +10,8 @@ namespace ReboundGuard
         // be turned on without restarting; each checks its switch at runtime and otherwise runs the original code.
         // profile=baseline turns this off, so a baseline A/B run has no Rebound Guard patches in the game at all.
         public static bool LiveToggles = true;
+        // F3 console: false = only the load line, failures/fallbacks and switch changes (reports go to the log file).
+        public static bool ConsoleVerbose = false;
         // Client frame-rate trade-offs (NOT equivalent; on by default since 0.4.13; F7 "开关" or rg set to turn off): see FpsTradeoffs.cs.
         public static bool SkipProjectileTrailParticles = true;
         public static bool ProjectileLightsNoShadows = true;
