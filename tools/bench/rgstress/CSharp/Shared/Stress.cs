@@ -16,6 +16,7 @@ namespace RGStress
         private Harmony harmony;
         private static DebugConsole.Command command;
         private static bool hold = true;
+        private static bool protectAll; private static double nextProtect;
         private static readonly Random Rng = new Random(20261130);
 
         public void Initialize()
@@ -95,6 +96,12 @@ namespace RGStress
             LoadProbe.Tick();
             Pace();
             if (GameMain.GameSession?.IsRunning == true) Fire(deltaTime);
+            // bigserver: keep the scene stable for A/B (nobody dies, so creature and player counts stay fixed).
+            if (protectAll && GameMain.GameSession?.IsRunning == true && Timing.TotalTime >= nextProtect)
+            {
+                nextProtect = Timing.TotalTime + 1.0;
+                foreach (var c in Character.CharacterList) if (!c.IsDead && !c.GodMode) c.GodMode = true;
+            }
             if (GameMain.GameSession?.IsRunning == true && Timing.TotalTime >= nextReport)
             {
                 nextReport = Timing.TotalTime + 10.0;
@@ -164,6 +171,21 @@ namespace RGStress
                     break;
                 case "items":
                     LoadProbe.Items(n);
+                    break;
+                case "bigserver":
+                    // The user's standard large-server scene: 70 creatures, 7,000 items, ~10,000 bodies.
+                    // 50 creatures inside + 20 outside, then loose items until the item total reaches the target.
+                    int creatures = n > 0 && args.Length > 1 ? n : 70;
+                    int itemTarget = args.Length > 2 && int.TryParse(args[2], out int it) ? it : 7000;
+                    string[] inside = { "crawler", "mudraptor", "husk", "crawler", "mudraptor_veteran" };
+                    string[] outside = { "tigerthresher", "crawler", "hammerhead" };
+                    int inCount = creatures * 5 / 7;
+                    for (int i = 0; i < inCount; i++) DebugConsole.ExecuteCommand($"spawn {inside[i % inside.Length]} inside");
+                    for (int i = 0; i < creatures - inCount; i++) DebugConsole.ExecuteCommand($"spawn {outside[i % outside.Length]} outside");
+                    int loose = Math.Max(0, itemTarget - Item.ItemList.Count);
+                    LoadProbe.Loose(loose);
+                    protectAll = true;
+                    DebugConsole.NewMessage($"[RGStress] bigserver: {creatures} creatures ({inCount} inside), {loose} loose items queued for ~{itemTarget} items");
                     break;
                 case "loose":
                     LoadProbe.Loose(n);
