@@ -115,14 +115,18 @@ namespace ReboundGuard
         }
         public static void MarkReset(object __instance)
         {
+            // Below the parallel threshold no plan is ever used for this Reset's solve (TryRun
+            // returns before touching it, and _count is fixed by Reset), so skip the table lookup.
+            // Any Reset whose solve can use the plan has count >= threshold and still marks it dirty.
+            if(!Settings.ParallelConstraintSolver||readCount(__instance)<Settings.MinimumConstraintsForParallel)return;
             Plan plan=Plans.GetValue(__instance,_=>new Plan());plan.Dirty=true;
         }
         public static bool TryRun(object solver)
         {
-            Bind();
-            if(!Settings.ParallelConstraintSolver||Environment.ProcessorCount<4){fallbackCalls++;return false;}
+            // Cheapest checks first: almost every island is below the threshold.
+            if(!Settings.ParallelConstraintSolver){fallbackCalls++;return false;}
             int count=readCount(solver);
-            if(count<Settings.MinimumConstraintsForParallel){fallbackCalls++;return false;}
+            if(count<Settings.MinimumConstraintsForParallel||Environment.ProcessorCount<4){fallbackCalls++;return false;}
             foreach(MethodBase method in new MethodBase[]{solve,range,reset})
             {
                 if(PatchSafety.HasForeignPatch(method)){fallbackCalls++;return false;}

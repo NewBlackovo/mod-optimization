@@ -11,15 +11,19 @@
 # the client frame statistics pause while the window is not active.
 #
 # Usage:  powershell -ExecutionPolicy Bypass -File client_ab.ps1 [-GameDir "D:\...\Barotrauma"]
-#         [-Species husk] [-Monsters 30] [-MeasureSeconds 180] [-OutDir "$env:USERPROFILE\Desktop\RG-ClientAB"]
+#         [-Species husk] [-Monsters 60] [-MeasureSeconds 180] [-OutDir "$env:USERPROFILE\Desktop\RG-ClientAB"]
+#         [-Diagnostic]   one extra run after the A/B runs (not part of the comparison): per-entity draw timing
+#                         (ProfileClientDraws=true) plus a 30 s dotnet-trace allocation sample of the client
+#                         (needs dotnet-trace.exe next to this script; see the instructions).
 param(
     [string]$GameDir = "",
-    [string[]]$Profiles = @("baseline", "optimized", "optimized", "baseline"),
+    [string[]]$Profiles = @("baseline", "optimized", "optimized", "baseline", "baseline", "optimized"),
     [string]$Species = "husk",
-    [int]$Monsters = 30,
+    [int]$Monsters = 60,
     [int]$SettleSeconds = 30,
     [int]$MeasureSeconds = 180,
-    [string]$OutDir = (Join-Path $env:USERPROFILE "Desktop\RG-ClientAB")
+    [string]$OutDir = (Join-Path $env:USERPROFILE "Desktop\RG-ClientAB"),
+    [switch]$Diagnostic
 )
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -68,9 +72,11 @@ if ($rgFilelist) {
     if (Test-Path $rgPath) {
         $version = [regex]::Match((Get-Content -Raw -LiteralPath $rgPath), 'modversion="([^"]+)"').Groups[1].Value
         Log "Rebound Guard installed version: $version"
-        if ([version]$version -lt [version]"0.4.8") { throw "Rebound Guard $version is too old; update the Workshop item to 0.4.8 or newer" }
+        if ([version]$version -lt [version]"0.4.9") { throw "Rebound Guard $version is too old; update the Workshop item to 0.4.9 or newer" }
     }
 }
+$TraceExe = Join-Path $ScriptDir "dotnet-trace.exe"
+if ($Diagnostic -and -not (Test-Path $TraceExe)) { throw "-Diagnostic needs dotnet-trace.exe next to the script" }
 $BenchSource = Join-Path $ScriptDir "rgbench"
 if (-not (Test-Path (Join-Path $BenchSource "filelist.xml"))) { throw "rgbench folder not found next to the script" }
 
@@ -123,10 +129,15 @@ try {
     }
 
     $run = 0
-    foreach ($prof in $Profiles) {
-        $run++; $tag = "run{0}_{1}" -f $run, $prof
+    $plan = @($Profiles | ForEach-Object { @{ Profile = $_; Diagnostic = $false } })
+    if ($Diagnostic) { $plan += @{ Profile = "optimized"; Diagnostic = $true } }
+    foreach ($step in $plan) {
+        $prof = $step.Profile; $diag = $step.Diagnostic
+        $run++; $tag = if ($diag) { "diag_{0}" -f $prof } else { "run{0}_{1}" -f $run, $prof }
         Log "=== $tag ==="
-        Set-Content -LiteralPath $SettingsPath -Value @("profile=$prof", "DetailedProfiling=true") -Encoding ASCII
+        $settings = @("profile=$prof", "DetailedProfiling=true")
+        if ($diag) { $settings += "ProfileClientDraws=true" }
+        Set-Content -LiteralPath $SettingsPath -Value $settings -Encoding ASCII
         Remove-Item -LiteralPath $StatusPath, $CommandsPath -ErrorAction SilentlyContinue
         $runStart = Get-Date
         $server = $null; $client = $null
@@ -158,7 +169,15 @@ try {
             Focus $client
             Start-Sleep -Seconds $SettleSeconds
             Log "measuring $MeasureSeconds s (do not touch the PC)"
+            $trace = $null
+            if ($diag) {
+                # Allocation sampling (GCAllocationTick, every ~100 KB, with stacks) of the client for 30 s.
+                $traceFile = Join-Path $OutDir "diag_client.nettrace"
+                $trace = Start-Process -FilePath $TraceExe -WindowStyle Minimized -PassThru `
+                    -ArgumentList ('collect -p {0} --profile gc-verbose --duration 00:00:00:30 -o "{1}"' -f $client.Id, $traceFile)
+            }
             for ($t = 0; $t -lt $MeasureSeconds; $t += 15) { Focus $client; Start-Sleep -Seconds 15 }
+            if ($trace) { if (-not $trace.WaitForExit(120000)) { $trace.Kill() }; Log ("trace: " + $(if (Test-Path $traceFile) { "{0:N1} MB" -f ((Get-Item $traceFile).Length / 1MB) } else { "missing" })) }
             $s = Status; Log ("status: players_ingame={0} characters={1} monsters={2}" -f $s["players_ingame"], $s["characters"], $s["monsters"])
             Send @("end")
             Start-Sleep -Seconds 12
@@ -182,5 +201,6 @@ finally {
 }
 
 $zip = Join-Path (Split-Path -Parent $OutDir) ("RG-ClientAB-{0}.zip" -f (Get-Date -Format "yyyyMMdd_HHmm"))
-Compress-Archive -Path (Join-Path $OutDir "run*"), (Join-Path $OutDir "run.log") -DestinationPath $zip -Force
+$parts = @(Get-ChildItem -LiteralPath $OutDir | Where-Object { $_.Name -like "run*" -or $_.Name -like "diag*" } | ForEach-Object { $_.FullName })
+Compress-Archive -Path $parts -DestinationPath $zip -Force
 Log "done: $zip"

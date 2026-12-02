@@ -5,11 +5,11 @@
 
 ======== 以下为简介正文（Steam BBCode，直接粘贴） ========
 
-[h1]深渊不卡 Rebound Guard 0.4.8[/h1]
+[h1]深渊不卡 Rebound Guard 0.4.9[/h1]
 [b]适配 Barotrauma 1.15 与 LuaCs 插件版。[/b]客户端、服务端通用。全部优化行为等价，不降低任何更新频率或精度，不削减原版功能，不改动其他模组的功能。
 
-[h2]0.4.8[/h2]
-优化与 0.4.7 相同；新增客户端性能剖析（设置 DetailedProfiling=true 后统计光照、粒子、绘制、界面、声音的耗时），用于定位客户端帧率瓶颈。
+[h2]0.4.8 / 0.4.9[/h2]
+优化与 0.4.7 相同；新增客户端性能剖析与渲染诊断（设置 DetailedProfiling=true 后统计光照、粒子、绘制、界面、声音的耗时），用于定位客户端帧率瓶颈。
 
 [h2]0.4.7：多人联机实测[/h2]
 用协议级假客户端真实连上服务器测试人多的情况（原版和本模组交替各 2 轮）：
@@ -73,7 +73,7 @@
 [*]需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url]，并在其设置中允许 C#
 [*]启用本模组（排在 LuaCs 下方），[b]停用旧版 Rebound Guard[/b]，完整重启游戏
 [*]服务器也要安装 LuaCs 和本模组，只装在客户端上不会让服务器生效
-[*]按 F3 应能看到 [i][ReboundGuard] loaded; version=0.4.8[/i]；按 [b]F7[/b] 或输入 [i]rg[/i] 打开状态窗口
+[*]按 F3 应能看到 [i][ReboundGuard] loaded; version=0.4.9[/i]；按 [b]F7[/b] 或输入 [i]rg[/i] 打开状态窗口
 [/list]
 
 [h2]安全性[/h2]

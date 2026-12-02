@@ -6,19 +6,19 @@
 2. 启动游戏，进入 主菜单 → 工坊（Mods）→ 发布（Publish）页。
    filelist.xml 已写入 steamworkshopid="3848036735"，游戏会把这个文件夹认作该工坊条目的本地副本。
    如果发布页提示“你没有该项目的本地副本……要创建一个吗？”，点“否”，确认文件夹位置正确后重启游戏。
-3. 选择 "Rebound Guard 0.4.8"：
+3. 选择 "Rebound Guard 0.4.9"：
    - 更新已有的工坊条目：选择对应的已发布条目后点“更新”。游戏会保留订阅者，并自动写入 steamworkshopid 和 expectedhash。
    - 发布为新条目：点“发布”。
 4. 标题、简介和标签照抄 "工坊简介.txt"（中文）；英文版在 "Workshop-Description-EN.txt"，上传方法见下面的“多语言简介”。封面会自动使用文件夹里的 preview.jpg（0.4.4 英文封面，数据全部来自实测）。
 5. 依赖：filelist.xml 已经声明依赖 LuaCsForBarotrauma（2559634234），订阅者会被自动提示安装。
 6. 发布后自测：订阅自己的条目，停用本地副本，完整重启，按 F3 确认出现
-   [ReboundGuard] loaded; version=0.4.8
+   [ReboundGuard] loaded; version=0.4.9
    再按 F7（或输入 rg），确认能打开中文状态窗口。
 
 注意：游戏在发布时会重写 filelist.xml（加入 steamworkshopid 和 expectedhash），这是正常的。
 
 ======== 可选：用游戏内状态窗口的真实截图做封面 ========
-包里的 preview.jpg 已经是 0.4.8 的英文封面。如果想换成两张真实截图的对比：
+包里的 preview.jpg 已经是 0.4.9 的英文封面。如果想换成两张真实截图的对比：
 
 1. 自己开一个服务器（主机模式或专用服务端都可以，服务器和客户端都要装本模组），选一个固定种子，比如在控制台输入 seed rgtest，然后开局。
 2. 制造同样的压力。控制台先输入 enablecheats，再刷同样数量的东西，例如：
