@@ -4,8 +4,11 @@ Cover: preview.jpg (inside the mod folder, used automatically when publishing)
 
 ======== Description below (Steam BBCode, paste as-is) ========
 
-[h1]Rebound Guard 0.4.7[/h1]
+[h1]Rebound Guard 0.4.8[/h1]
 [b]Performance and anti-rubberband mod for Barotrauma 1.15 with the LuaCs plugin.[/b] Works on clients and servers. Every optimization is behaviour-equivalent: no tick rate or precision is reduced, no vanilla feature is cut, and other mods' behaviour is never changed.
+
+[h2]0.4.8[/h2]
+Same optimizations as 0.4.7, plus client profiling (DetailedProfiling=true breaks down lights, particles, map drawing, GUI and sound) to find client frame-rate bottlenecks.
 
 [h2]0.4.7: real multiplayer tests[/h2]
 Protocol-level fake clients now connect to a real server, so crowded servers can be measured (vanilla and Rebound Guard alternated, 2 runs each):
@@ -69,7 +72,7 @@ On a real dedicated server we spawned 60 monsters, 40 humanoid bots, hundreds of
 [*]Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url] with C# enabled in its settings
 [*]Enable this mod (below LuaCs), [b]disable any old Rebound Guard[/b], fully restart the game
 [*]Servers need LuaCs and this mod too; installing it only on clients does not affect the server
-[*]Press F3: you should see [i][ReboundGuard] loaded; version=0.4.7[/i]. Press [b]F7[/b] or type [i]rg[/i] to open the status window
+[*]Press F3: you should see [i][ReboundGuard] loaded; version=0.4.8[/i]. Press [b]F7[/b] or type [i]rg[/i] to open the status window
 [/list]
 
 [h2]Safety[/h2]

@@ -1,4 +1,4 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="Rebound Guard 0.4.7" modversion="0.4.7" corepackage="False" steamworkshopid="3848036735" gameversion="1.15.33.2">
+<contentpackage name="Rebound Guard 0.4.8" modversion="0.4.8" corepackage="False" steamworkshopid="3848036735" gameversion="1.15.33.2">
   <Dependency identifier="luacs" names="LuaCsForBarotrauma" ids="2559634234" SteamAppIds="" isoptional="False" order="Below" />
 </contentpackage>

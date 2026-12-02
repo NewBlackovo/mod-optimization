@@ -20,6 +20,24 @@ namespace ReboundGuard
             Add(harmony, AccessTools.DeclaredMethod(typeof(GameMain), "Update", new[] { typeof(GameTime) }), nameof(BeforeUpdate), nameof(AfterUpdate));
             Add(harmony, AccessTools.DeclaredMethod(typeof(GameMain), "Draw", new[] { typeof(GameTime) }), nameof(BeforeDraw), nameof(AfterDraw));
             Add(harmony, AccessTools.DeclaredMethod(typeof(GameScreen), "Draw"), nameof(BeforeGameDraw), nameof(AfterGameDraw));
+            // Client rendering/audio entry points for the per-subsystem breakdown (observation only,
+            // DetailedProfiling): where a client frame goes in crowded scenes (lights, particles, map,
+            // GUI, sound). Missing methods are skipped.
+            foreach (var (type, name) in new[]
+            {
+                (typeof(Barotrauma.Lights.LightManager), "Update"), (typeof(Barotrauma.Lights.LightManager), "RenderLightMap"),
+                (typeof(Barotrauma.Lights.LightManager), "UpdateObstructVision"),
+                (typeof(Barotrauma.Particles.ParticleManager), "Update"), (typeof(Barotrauma.Particles.ParticleManager), "Draw"),
+                (typeof(GameScreen), "DrawMap"), (typeof(GUI), "Draw"),
+                (typeof(Submarine), "DrawBack"), (typeof(Submarine), "DrawFront"), (typeof(Submarine), "DrawDamageable"),
+                (typeof(Barotrauma.Sounds.SoundManager), "Update"),
+            })
+            {
+                // Every declared overload (DeclaredMethod would be ambiguous for overloaded names).
+                var methods = AccessTools.GetDeclaredMethods(type).FindAll(m => m.Name == name && !m.IsAbstract && !m.IsGenericMethodDefinition);
+                if (methods.Count == 0) { Plugin.Log("client subsystem measurement unavailable: " + type.Name + "." + name); continue; }
+                foreach (MethodInfo method in methods) SubsystemProfiler.Add(harmony, method);
+            }
         }
         private static void Add(Harmony harmony, MethodInfo method, string before, string after)
         {
