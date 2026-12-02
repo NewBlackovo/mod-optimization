@@ -4,15 +4,18 @@ Cover: preview.jpg (inside the mod folder, used automatically when publishing)
 
 ======== Description below (Steam BBCode, paste as-is) ========
 
-[h1]Rebound Guard 0.4.12[/h1]
-[b]Performance and anti-rubberband mod for Barotrauma 1.15 with the LuaCs plugin.[/b] Works on clients and servers. Every optimization is behaviour-equivalent: no tick rate or precision is reduced, no vanilla feature is cut, and other mods' behaviour is never changed.
+[h1]Rebound Guard 0.4.13[/h1]
+[b]Performance and anti-rubberband mod for Barotrauma 1.15 with the LuaCs plugin.[/b] Works on clients and servers. Every optimization is behaviour-equivalent: no tick rate or precision is reduced, no vanilla feature is cut, and other mods' behaviour is never changed. The only exceptions are two client frame-rate switches marked "visual trade-off" (no trail particles and no light shadows on flying projectiles); they only affect your own screen and can be turned off on the F7 Switches page.
+
+[h2]0.4.13[/h2]
+Every optimization is now on by default (including the two frame-rate switches below); diagnostics and verification modes stay off.
 
 [h2]0.4.12: heavy fights, bullet hell, body surges[/h2]
 [list]
 [*][b]Projectile storm (two large weapon mods, 12,000 bodies, 8 players): vanilla runs at 0.04x simulation speed, Rebound Guard at 0.21x (5x), network time -95%[/b]
 [*]New pending-event index: vanilla scans the last ~15 s of network events twice for every new event; the cleanup now runs at most once per frame and the duplicate check only looks at the same entity. 0 mismatches against vanilla in verification mode
 [*][b]F7 window: new "Switches" page, one click per feature, applied immediately and saved[/b]. Server console: rg list, rg set <number> on|off
-[*]Two [b]optional[/b] frame-rate switches (off by default, trade a little visual detail): no trail particles on flying projectiles; flying projectile lights cast no shadows. Hits, explosions, sounds and damage are unchanged
+[*]Two frame-rate switches ([b]on by default since 0.4.13[/b], trade a little visual detail; untick them on the F7 Switches page): no trail particles on flying projectiles; flying projectile lights cast no shadows. Hits, explosions, sounds and damage are unchanged
 [/list]
 
 [h2]0.4.11: crowded, cluttered, laggy servers[/h2]
@@ -90,7 +93,7 @@ On a real dedicated server we spawned 60 monsters, 40 humanoid bots, hundreds of
 [*]Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url] with C# enabled in its settings
 [*]Enable this mod (below LuaCs), [b]disable any old Rebound Guard[/b], fully restart the game
 [*]Servers need LuaCs and this mod too; installing it only on clients does not affect the server
-[*]Press F3: you should see [i][ReboundGuard] loaded; version=0.4.12[/i]. Press [b]F7[/b] or type [i]rg[/i] to open the status window
+[*]Press F3: you should see [i][ReboundGuard] loaded; version=0.4.13[/i]. Press [b]F7[/b] or type [i]rg[/i] to open the status window
 [/list]
 
 [h2]Safety[/h2]
