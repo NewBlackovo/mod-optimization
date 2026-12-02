@@ -164,6 +164,30 @@ namespace RGStress
             DebugConsole.NewMessage($"[RGStress] items: queued {crates} crates with {count} items");
         }
 
+        // Flooding: every main-sub hull filled to 50-90 % (uneven levels keep water flowing between
+        // rooms) and `breaches` random hull-wall sections broken (vanilla creates the gaps), so water
+        // keeps pouring in. The scene for "the sub is flooding" load tests.
+        internal static void Flood(int breaches)
+        {
+            var sub = Submarine.MainSub;
+            if (sub == null) return;
+            int hulls = 0;
+            foreach (var hull in Hull.HullList.Where(h => h.Submarine == sub))
+            {
+                hull.WaterVolume = hull.Volume * (0.5f + 0.4f * (float)Rng.NextDouble());
+                hulls++;
+            }
+            var walls = Structure.WallList.Where(w => w.Submarine == sub && w.HasBody && !w.IsPlatform && w.SectionCount > 0).ToList();
+            int broken = 0;
+            for (int i = 0; i < breaches && walls.Count > 0; i++)
+            {
+                var wall = walls[Rng.Next(walls.Count)];
+                wall.SetDamage(Rng.Next(wall.SectionCount), wall.MaxHealth, createExplosionEffect: false);
+                broken++;
+            }
+            DebugConsole.NewMessage($"[RGStress] flood: {hulls} hulls filled to 50-90 %, {broken} wall sections broken, gaps={Gap.GapList.Count}");
+        }
+
         // Loose items (each one an active physics body), scattered over the main sub's hulls:
         // the long-campaign clutter that makes a server's body count explode.
         internal static void Loose(int count)

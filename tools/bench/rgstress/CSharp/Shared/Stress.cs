@@ -187,6 +187,9 @@ namespace RGStress
                     protectAll = true;
                     DebugConsole.NewMessage($"[RGStress] bigserver: {creatures} creatures ({inCount} inside), {loose} loose items queued for ~{itemTarget} items");
                     break;
+                case "flood":
+                    LoadProbe.Flood(args.Length > 1 ? n : 12);
+                    break;
                 case "loose":
                     LoadProbe.Loose(n);
                     break;

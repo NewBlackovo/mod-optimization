@@ -2,7 +2,7 @@
 # Multiplayer load A/B on the real dedicated server with protocol-level fake clients
 # (tools/fakeclients, built to $FAKE). Needs RequireAuthentication="False" and MaxPlayers >= N in
 # the test server's serversettings.xml.
-# Usage: mp.sh OUT_DIR "baseline optimized ..." PLAYERS [MEASURE_S=120] [TRACE=0] [EXTRA_CMD]
+# Usage: mp.sh OUT_DIR "baseline optimized ..." PLAYERS [MEASURE_S=120] [TRACE=0] [EXTRA_CMD; EXTRA_CMD2 ...]
 # Each run: fresh server with profile=<p>; N clients join (200 ms apart) and wait in the lobby;
 # start; clients finalize and walk; optional EXTRA_CMD (e.g. "rgstress monsters 20"); settle
 # 20 s; measure MEASURE_S (metrics CSV windows; TRACE=2: perf on the server); end.
@@ -42,7 +42,10 @@ for profile in $PROFILES; do
   fi
   send "seed $SEED"; sleep 1; send "start"
   wait_for "Round started" 240 || { echo "round did not start"; exit 1; }
-  sleep 5; [ -n "$EXTRA_CMD" ] && send "$EXTRA_CMD"; sleep 20
+  sleep 5
+  # EXTRA_CMD may hold several console commands separated by ";" (sent 5 s apart)
+  if [ -n "$EXTRA_CMD" ]; then IFS=';' read -ra cmds <<< "$EXTRA_CMD"; for c in "${cmds[@]}"; do send "$(echo "$c" | sed 's/^ *//')"; sleep 5; done; fi
+  sleep 20
   mark=$(date +%s); echo "$mark" > "$OUT/$tag.measure_start"
   tracepid=""
   if [ "$TRACE" = 2 ]; then
