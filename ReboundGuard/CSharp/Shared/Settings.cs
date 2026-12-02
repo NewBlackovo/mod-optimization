@@ -23,6 +23,9 @@ namespace ReboundGuard
         // Per-subsystem timers cost ~6% of server simulation time in a measured TSM run, so
         // they are opt-in; the metrics CSV (step percentiles, GC, counters) is always written.
         public static bool DetailedProfiling = false;
+        // Client diagnostic only: also time every Item/Structure/Hull/Character/Limb/light draw call
+        // (thousands per frame; the timing itself costs frame time, so never use it for A/B).
+        public static bool ProfileClientDraws = false;
         public static bool NativeKnownModHotPaths = true;
         public static bool FixExitDisposalOrder = true;
         public static bool OptimizeLuaBridge = true;

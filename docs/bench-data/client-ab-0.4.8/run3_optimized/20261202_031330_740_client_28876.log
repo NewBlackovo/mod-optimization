@@ -1,0 +1,43 @@
+2026-12-02T03:13:30.7482191Z environment: mod=0.4.8; role=client; build=v115-clientprofile-20261202; runtime=8.0.0; processors=16; max_workers=4
+2026-12-02T03:13:30.7587066Z binary: name=Barotrauma; version=1.15.33.2; sha256=1F84417676AFCD4092902AA8E120A6C6306B2BD52812B1F1A85739F262549ACB; debug_flags=IgnoreSymbolStoreSequencePoints
+2026-12-02T03:13:30.7594198Z binary: name=Farseer.NetStandard; version=3.5.0.0; sha256=E9F1465F0C1139578831526001A784BA8D8E566E22D189520CAAC560B27FE5BF; debug_flags=IgnoreSymbolStoreSequencePoints
+2026-12-02T03:13:30.7599479Z binary: name=0Harmony; version=2.16.0.0; sha256=F6447E8D528FDD946CCDF00D7BA758797160444D85AD66BB45FCBD2941A7C3B9; debug_flags=IgnoreSymbolStoreSequencePoints
+2026-12-02T03:13:30.7604067Z method evidence: GameScreen.Update(Double); il_sha256=C0450AF89224720B9158D54CE15A9BA6D0B1BC9B26B69E88471ADBDC0D3A8091
+2026-12-02T03:13:30.7604121Z method evidence: PhysicsBody.Update(); il_sha256=BAAE916BC43D726F0609C16A2BB478F021DA9DB845527D41B0F0896593F4FE9B
+2026-12-02T03:13:30.7604201Z method evidence: StatusEffect.AddNearbyTargets(Vector2,List`1); il_sha256=FAE8F128BECBBCAB69AFAE4CBE19B4093A724FB1CE7943782C99DA7F86CFF2BB
+2026-12-02T03:13:30.7604284Z method evidence: ContactSolver.InitializeVelocityConstraints(); il_sha256=BE4F1BF0B8D0C6A16EEA85A92CFBD124874D732DAC4FD96868DB8A006E4FA87D
+2026-12-02T03:13:30.7604370Z method evidence: ItemContainer.Update(Single,Camera); il_sha256=890FD36C5FFAA4CD7D1021BDCE9B7F8A24730DC5BBD8F31858A9D93F467242CE
+2026-12-02T03:13:30.7604470Z method evidence: ItemContainer.ShouldApplyEffects(ActiveContainedItem); il_sha256=51754262B3F8AD48195EBA2D3C42ECDB2C2A40D029CD9A941CB2288CD757078F
+2026-12-02T03:13:30.7604547Z method evidence: StatusEffect.Apply(ActionType,Single,Entity,IReadOnlyList`1,Nullable`1); il_sha256=A861E2833F74633537859FEB1EC94E64AB88073AE733C1D13E0FDCC7C68008B2
+2026-12-02T03:13:30.7604568Z method evidence: Item.GetTags(); il_sha256=932B853FA45B08DA059CDF01493C4243D51A1309047640425B73FE463E75E97A
+2026-12-02T03:13:30.7604585Z method evidence: PhysicsBody.AddOrRemoveToActiveBodyList(); il_sha256=14A892AA11A367340C256A33B162C1A424351FEC1C0396D798FF2CF839AE71FC
+2026-12-02T03:13:30.7604598Z method evidence: PhysicsBody.Remove(); il_sha256=6FC2B393178F308DBA02700740772766D42BB3CB1A2FE0A49D57647858D615C6
+2026-12-02T03:13:30.7605481Z method evidence: Item.HasTag(Identifier); il_sha256=F9C17CFE37BF7B8CA15ED1E0EFA6D96F1367E122EA9EE800B56105AF24969C11
+2026-12-02T03:13:30.7605580Z method evidence: Item.HasTag(IEnumerable`1); il_sha256=5283118DFB58AB501F46F54511C14830FE01D4A26A53D90A66F52B99DA389DA0
+2026-12-02T03:13:30.7606544Z method evidence: StatusEffect.IsValidTarget(ISerializableEntity); il_sha256=38328257B46D962A8F5E6BC83907959EE24E112F92AEE6F1EA8AEE3B49E46963
+2026-12-02T03:13:30.7606602Z method evidence: StatusEffect.IsValidTarget(ItemComponent); il_sha256=E56338BCC0B3632A78360727D0340B4D6D66D25258CDD4A48ADD31C9229DDE77
+2026-12-02T03:13:30.7606623Z method evidence: StatusEffect.IsValidTarget(Item); il_sha256=316DDD60401526DFCD0EAE2F70B606BA13898D31AD80967B9BB269CF89D715BE
+2026-12-02T03:13:30.7606647Z method evidence: StatusEffect.IsValidTarget(Character); il_sha256=3A7FECDDB9C097E927DFBD10090DBF63912D1F1F852EBA61951C7ADFC4740A19
+2026-12-02T03:13:30.7758954Z client frame measurement installed: GameMain.Update
+2026-12-02T03:13:30.7777883Z client frame measurement installed: GameMain.Draw
+2026-12-02T03:13:30.7796247Z client frame measurement installed: GameScreen.Draw
+2026-12-02T03:13:30.8226584Z exit lifetime fix not installed: disabled, unknown code or conflicting patch (not needed on 1.15 plugin builds)
+2026-12-02T03:13:30.8388148Z generic Lua bridge optimization installed: empty phase guard, cached method metadata, typed return forwarding; callbacks retained
+2026-12-02T03:13:30.8404478Z reference enumeration lifetime fix installed: operation count released on early iterator disposal
+2026-12-02T03:13:30.8410500Z body maintenance: retired: vanilla 1.15.33.2 iterates ActiveBodyList
+2026-12-02T03:13:30.8573530Z container no-op nearby-search guard installed
+2026-12-02T03:13:30.8792893Z native constraint preparation parallel path installed
+2026-12-02T03:13:30.8968823Z nearby item identifier/tag index installed; native distances and target order retained
+2026-12-02T03:13:30.9023200Z collider double-update fix installed: enabled character colliders update once per tick
+2026-12-02T03:13:30.9084206Z Lua event fast paths installed: zero-allocation uncontended reader lock; signal/status-effect/update/gap/affliction events skip lookups without subscribers
+2026-12-02T03:13:30.9107182Z active body index installed: O(1) ActiveBodyList membership
+2026-12-02T03:13:30.9119726Z voltage fast path installed: allocation-free Powered.Voltage
+2026-12-02T03:13:30.9154791Z upgrade sanity fast path installed: per-prefab CanBeApplied/GetMaxLevel/GetRealUpgradeLevel reuse; same loops, same fixes
+2026-12-02T03:13:30.9191065Z cleanable item index installed: occurrence counts beside Item._cleanableItems; list contents and order unchanged
+2026-12-02T03:13:30.9272176Z auto item placer fast path installed: container classification via the union of preferred-container ids; same result, same RNG use
+2026-12-02T03:13:30.9334495Z physics joint timer skip installed: unread Island.JointUpdateTime stopwatch calls removed; physics unchanged
+2026-12-02T03:13:30.9348155Z enum range cache installed: network serializer enum ranges cached per type
+2026-12-02T03:13:30.9365345Z status window installed; hotkey=F7
+2026-12-02T03:13:30.9413091Z ordered parallel velocity solver installed; dependency batches, original arithmetic and per-body order
+2026-12-02T03:13:30.9567623Z loaded; version=0.4.8; build=v115-clientprofile-20261202; game=1.15.33.2; role=client; profile=optimized (<game>\ReboundGuardSettings.txt); metrics_csv=<game>\ReboundGuardReports\20261202_031330_740_client_28876_metrics.csv; simulation monitor=True; client correction patch=True; experimental correction=True; diagnostic_file=<game>\ReboundGuardReports\20261202_031330_740_client_28876.log; diagnostic_error=
+2026-12-02T03:13:30.9567718Z 按 F3 输入 rg 打开中文状态窗口 (status window)；rg text 输出到控制台
