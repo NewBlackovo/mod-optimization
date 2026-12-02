@@ -30,7 +30,7 @@ namespace ReboundGuard
             nameof(Settings.AllocationFreeVoltage), nameof(Settings.IndexMixedNearbyQueries),
             nameof(Settings.ParallelConstraintSolver), nameof(Settings.ApplyExperimentalCorrection),
             nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.IndexPendingEntityEvents), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),
-            nameof(Settings.SkipUnreadPhysicsTimers), nameof(Settings.CacheEnumRanges), nameof(Settings.PoolLimbWearableViews), nameof(Settings.ShortcutPositionIntervals), nameof(Settings.CachePropertyChangeLists),
+            nameof(Settings.SkipUnreadPhysicsTimers), nameof(Settings.CacheEnumRanges), nameof(Settings.PoolLimbWearableViews), nameof(Settings.ShortcutPositionIntervals), nameof(Settings.CachePropertyChangeLists), nameof(Settings.SkipProjectileTrailParticles), nameof(Settings.ProjectileLightsNoShadows),
         };
 
         internal static void Load()

@@ -132,7 +132,7 @@ namespace ReboundGuard
             var layout = new GUILayoutGroup(new RectTransform(new Vector2(0.95f, 0.94f), frame.RectTransform, Anchor.Center)) { Stretch = true, RelativeSpacing = 0.012f };
             TitleBar(layout, 0.06f, "深渊不卡 · 功能开关（点击立即生效）", GUIStyle.SubHeadingFont);
             switchMessage = new GUITextBlock(new RectTransform(new Vector2(1.0f, 0.05f), layout.RectTransform),
-                "勾选=开启。改动立即生效，并保存到 ReboundGuardSettings.txt。标“画质取舍”的是用少量画面细节换帧率的可选项，默认关闭。",
+                "勾选=开启。改动立即生效，并保存到 ReboundGuardSettings.txt。标“画质取舍”的是用少量画面细节换帧率的项目（默认开启，不想要可以取消勾选）。",
                 textColor: ColorOf(Kind.Note), font: GUIStyle.SmallFont, wrap: true) { CanBeFocused = false };
             var box = new GUIListBox(new RectTransform(new Vector2(1.0f, 0.89f), layout.RectTransform));
             foreach (var sw in Switches())

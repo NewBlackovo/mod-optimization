@@ -10,9 +10,9 @@ namespace ReboundGuard
         // be turned on without restarting; each checks its switch at runtime and otherwise runs the original code.
         // profile=baseline turns this off, so a baseline A/B run has no Rebound Guard patches in the game at all.
         public static bool LiveToggles = true;
-        // Client frame-rate trade-offs (NOT equivalent; off by default; F7 "开关" or rg set): see FpsTradeoffs.cs.
-        public static bool SkipProjectileTrailParticles = false;
-        public static bool ProjectileLightsNoShadows = false;
+        // Client frame-rate trade-offs (NOT equivalent; on by default since 0.4.13; F7 "开关" or rg set to turn off): see FpsTradeoffs.cs.
+        public static bool SkipProjectileTrailParticles = true;
+        public static bool ProjectileLightsNoShadows = true;
         internal static bool Wanted(bool flag) => flag || LiveToggles;
         public static bool ApplyExperimentalCorrection = true;
         public static bool Diagnostics = true;

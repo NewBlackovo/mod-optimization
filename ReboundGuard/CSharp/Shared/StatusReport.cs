@@ -185,7 +185,7 @@ namespace ReboundGuard
             bool installed = Installed(feature);
             bool enabled = feature.Setting == null || Setting(feature.Setting);
             if (installed && enabled) return ("[已启用]", feature.Hint, true);
-            if (installed) return ("[已关闭]", feature.Tradeoff ? "可选项，默认关闭：" + feature.Hint : "已在开关里关闭，随时可以再打开（立即生效）", !feature.Tradeoff ? false : true);
+            if (installed) return ("[已关闭]", "已在开关里关闭，随时可以再打开（立即生效）", false);
             if (!enabled) return ("[已关闭]", "设置中已关闭" + (Settings.LiveToggles ? "" : "（profile=baseline：重启后才能打开）"), false);
             return ("[回退原版]", "未通过代码指纹或与其他模组补丁冲突，已安全回退原版逻辑；原因见 F3 日志", false);
         }

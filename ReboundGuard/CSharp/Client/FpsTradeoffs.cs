@@ -8,7 +8,7 @@ using HarmonyLib;
 
 namespace ReboundGuard
 {
-    // Optional frame-rate trade-offs (client only, OFF by default, switchable live in F7 / "rg set").
+    // Frame-rate trade-offs (client only, ON by default since 0.4.13, switchable live in F7 / "rg set").
     // They are NOT equivalent: each removes a visual detail that matters little in a heavy fight.
     // Nothing here touches the simulation, damage, sounds or anything another player sees.
     //
@@ -40,7 +40,7 @@ namespace ReboundGuard
             harmony.Patch(emit, prefix: new HarmonyMethod(typeof(FpsTradeoffs), nameof(BeforeEmit)));
             harmony.Patch(lightUpdate, postfix: new HarmonyMethod(typeof(FpsTradeoffs), nameof(AfterLightUpdate)));
             Installed = true;
-            Plugin.Log("fps trade-offs installed (off unless switched on): projectile trail particles, projectile light shadows");
+            Plugin.Log("fps trade-offs installed: projectile trail particles=" + (Settings.SkipProjectileTrailParticles ? "skipped" : "shown") + ", projectile light shadows=" + (Settings.ProjectileLightsNoShadows ? "off" : "on"));
         }
 
         // StatusEffect's action type ("type" field in 1.15.33, "Type" in other builds).
