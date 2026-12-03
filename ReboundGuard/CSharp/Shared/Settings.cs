@@ -63,6 +63,9 @@ namespace ReboundGuard
         // Server: per-entity index for CreateEvent's duplicate check against the round-long
         // uniqueEvents list (same IsDuplicate tests, list untouched). Verify = run both, count mismatches.
         public static bool IndexUniqueEntityEvents = true;
+        // Monster AI: allocation-free target priority lookup (same predicate and MaxBy rule; see AiTargetPriorityFastPath.cs).
+        public static bool FastAiTargetPriority = true;
+        public static bool VerifyAiTargetPriority = false;
         // Server: CreateEvent's per-event cleanup (RemoveAll over the pending event list) runs again only when
         // its inputs changed, and the duplicate scan of that list uses a per-entity index. Verify = compare.
         public static bool IndexPendingEntityEvents = true;

@@ -155,6 +155,13 @@ namespace RGStress
                     int count = args.Length > 2 && int.TryParse(args[2], out int c2) ? c2 : 10;
                     for (int i = 0; i < count; i++) DebugConsole.ExecuteCommand($"spawn {name} inside");
                     break;
+                case "spawnat":
+                    // rgstress spawnat <species> <count> <inside|outside>  (e.g. TSM "Ship" outside: drops landing pods with soldiers)
+                    string sp = args.Length > 1 ? args[1] : "crawler";
+                    int cnt = args.Length > 2 && int.TryParse(args[2], out int c3) ? c3 : 10;
+                    string where = args.Length > 3 ? args[3] : "outside";
+                    for (int i = 0; i < cnt; i++) DebugConsole.ExecuteCommand($"spawn {sp} {where}");
+                    break;
                 case "outside":
                     string[] big = { "tigerthresher", "crawler", "hammerhead" };
                     for (int i = 0; i < n; i++) DebugConsole.ExecuteCommand($"spawn {big[i % big.Length]} outside");

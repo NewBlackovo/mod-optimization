@@ -84,6 +84,10 @@ namespace ReboundGuard
             "SBC438C3DD534CFEA6EC81FF9592E11240CCA88007EA5D7D950189E77CF499D52", // client
         };
         internal static readonly string[] UpgradeRealLevel = { "S73E459E45D1F07210FC7FF9B9CFD7E9DAD98E09ADBAB284060734E274C70877B" };
+        // Monster AI target priority (CharacterParams.AIParams), identical on 1.15.33.2 and 1.15.34.1, server and client.
+        internal static readonly string[] AiHighestPriorityByCharacter = { "SD306485A12B501F903DFEFDB0163241BC73340C75F7E881A982C874E14E90A77" };
+        internal static readonly string[] AiGetTargetsByCharacter = { "SDF998ED8024004A97A635A6598A17BB0218BF4B5FFBB2AF7345683BAB6026706" };
+        internal static readonly string[] AiHighestPriorityByTags = { "S1C1B3058959FBA021325913372B8A85940E23D8AA4477DB2EB2A80DFB7746834" };
         internal static readonly string[] LimbActiveWearingItems = { "S58D225B710DA1E6EFE5451AB2E698A70824451952D8ED7EBA9A755BB8F29A4F6" }; // 1.15.33.2 client (Windows/Linux): WearingItems.Where(w => w.IsActive)
         internal static readonly string[] ItemPositionUpdateInterval = { "S700A3FAA3F23F1B73CAEB98E1D327E79C2C60466716579F59B8035F0DB32A7F7" }; // 1.15.33.2 server (Windows/Linux)
         internal static readonly string[] ItemPositionUpdateIntervalGetter = { "S46D661BB64CF8FDF5DBD4B2BF3456F3DB5C6269AD896B328B219EA5A2D9F7041" }; // auto-property getter

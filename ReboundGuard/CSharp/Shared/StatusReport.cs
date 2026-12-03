@@ -52,6 +52,7 @@ namespace ReboundGuard
             new Feature("位置同步间隔捷径", "服务器给每个玩家筛选要同步位置的物品时，静止且还没到发送间隔的物品不再逐个计算到玩家的距离（结果必然是跳过）；物品多、人多时省得最多", "PositionIntervalShortcut", "Installed", nameof(Settings.ShortcutPositionIntervals), "server"),
             new Feature("属性事件列表缓存", "物品属性变化事件每次发给玩家（包括网络差时的重发）不再重建整件物品的可编辑属性列表；列表内容与原版逐项相同", "PropertyListCache", "Installed", nameof(Settings.CachePropertyChangeLists), "both"),
             new Feature("输入积压监控", "统计服务器丢弃了多少玩家输入（只观测）", "InputBacklogMonitor", "Installed", null, "server"),
+            new Feature("怪物 AI 目标优先级零分配", "怪物每次评估目标时，按同样的规则挑优先级最高的目标，不再新建 LINQ 迭代器和闭包；怪物多（如登陆舱士兵）时省得最多", "AiTargetPriorityFastPath", "Installed", nameof(Settings.FastAiTargetPriority), "both"),
             new Feature("渲染零分配", "视线阴影每帧不再复制顶点数组、角色关节绘制不再新建委托、肢体染色参数不再反复装箱；画面与原版完全相同，只是少产生垃圾、少 GC", "RenderAllocationFixes", "Installed", nameof(Settings.ReduceRenderAllocations), "client"),
             new Feature("飞行射弹不出拖尾粒子", "飞行中的子弹/弹幕不再喷拖尾、光晕粒子（问君炮塔弹每发每秒 50~300 个，东方 65 种弹幕带拖尾）；命中、爆炸等其他粒子照常", "FpsTradeoffs", "Installed", nameof(Settings.SkipProjectileTrailParticles), "client", tradeoff: true),
             new Feature("飞行射弹光源不投阴影", "照明弹、发光弹幕飞行时的光源不计算阴影（光照仍在），把阴影光源名额留给潜艇自己的灯；落地/停止后恢复原样", "FpsTradeoffs", "Installed", nameof(Settings.ProjectileLightsNoShadows), "client", tradeoff: true),
