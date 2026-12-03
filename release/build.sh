@@ -23,7 +23,7 @@ PY
 )
 STAGE="$ROOT/dist/stage"; rm -rf "$STAGE"; mkdir -p "$STAGE"
 cp -r "$ROOT/ReboundGuard" "$STAGE/Rebound Guard"
-cp "$ROOT/release/工坊简介.txt" "$ROOT/release/Workshop-Description-EN.txt" "$ROOT/release/发布步骤.txt" "$STAGE/"
+cp "$ROOT/release/工坊简介.txt" "$ROOT/release/Workshop-Description-EN.txt" "$ROOT/release/更新日志.txt" "$ROOT/release/Changelog-EN.txt" "$ROOT/release/发布步骤.txt" "$STAGE/"
 cp "$ROOT/tools/bench/compose_screenshots.py" "$STAGE/封面拼版.py"
 OUT="$ROOT/dist/ReboundGuard-$VERSION.zip"; rm -f "$OUT"
 (cd "$STAGE" && python3 -I -c "

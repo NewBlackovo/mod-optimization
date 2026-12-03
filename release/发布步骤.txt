@@ -9,7 +9,8 @@
 3. 选择 "Rebound Guard 0.4.14"：
    - 更新已有的工坊条目：选择对应的已发布条目后点“更新”。游戏会保留订阅者，并自动写入 steamworkshopid 和 expectedhash。
    - 发布为新条目：点“发布”。
-4. 标题、简介和标签照抄 "工坊简介.txt"（中文）；英文版在 "Workshop-Description-EN.txt"，上传方法见下面的“多语言简介”。封面会自动使用文件夹里的 preview.jpg（0.4.4 英文封面，数据全部来自实测）。
+4. 标题、简介和标签照抄 "工坊简介.txt"（中文）；英文版在 "Workshop-Description-EN.txt"，上传方法见下面的“多语言简介”。
+   发布页的“更新说明 / Change Notes”：粘贴 "更新日志.txt"（英文 "Changelog-EN.txt"）里最新一版的那一段。简介只介绍模组本身，不再写版本历史。封面会自动使用文件夹里的 preview.jpg（0.4.4 英文封面，数据全部来自实测）。
 5. 依赖：filelist.xml 已经声明依赖 LuaCsForBarotrauma（2559634234），订阅者会被自动提示安装。
 6. 发布后自测：订阅自己的条目，停用本地副本，完整重启，按 F3 确认出现
    [ReboundGuard] loaded; version=0.4.14
