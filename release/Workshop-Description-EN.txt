@@ -28,7 +28,7 @@ With many players, monsters, items or a heavy fight, a vanilla server gets slowe
 [*][b]LuaCs[/b]: events nobody subscribed to are skipped, allocation-free reader lock; subscribed Lua callbacks still fire
 [*][b]Physics and items[/b]: O(1) active body list, nearby item tag index, skipped no-op container searches, parallel preparation for large physics islands (original order)
 [*][b]Campaign loading[/b]: faster upgrade check, outpost supply placement and cleanable item list
-[*][b]Client[/b]: rubberband correction, double collider update fix, allocation-free limb drawing
+[*][b]Client[/b]: rubberband correction, double collider update fix, allocation-free limb drawing, line-of-sight shadows and other render paths (fewer GC pauses)
 [*][b]Visual trade-offs (client, on by default, one click to turn off)[/b]: no trail particles and no light shadows on flying projectiles. Only your own screen is affected; hits, explosions, sounds and damage are unchanged. These are the only two non-equivalent changes in the mod
 [/list]
 
