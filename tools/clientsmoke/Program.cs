@@ -12,7 +12,7 @@ var mod = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(args
 const BindingFlags All = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 Type T(string n) => mod.GetType("ReboundGuard." + n, true)!;
 object Call(Type t, string m, params object[] a) => t.GetMethod(m, All)!.Invoke(null, a)!;
-void Check(string label, Func<object> f) { try { Console.WriteLine($"{label}: {f()}"); } catch (Exception e) { var x = e is TargetInvocationException t ? t.InnerException! : e; Console.WriteLine($"{label}: EXCEPTION {x.GetType().Name}: {x.Message}"); } }
+void Check(string label, Func<object> f) { try { Console.WriteLine($"{label}: {f()}"); } catch (Exception e) { var x = e is TargetInvocationException t ? t.InnerException! : e; Console.WriteLine($"{label}: EXCEPTION {x.GetType().Name}: {x.Message}" + (x.InnerException != null ? " / inner: " + x.InnerException.GetType().Name + ": " + x.InnerException.Message : "")); } }
 var harmony = AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName("0Harmony"));
 var game = AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName("Barotrauma"));
 var accessTools = harmony.GetType("HarmonyLib.AccessTools")!;
@@ -68,6 +68,17 @@ foreach (var m in game.GetType("Barotrauma.Particles.ParticleEmitter", true)!.Ge
 Check("FpsTradeoffs.FindEmit", () => Call(T("FpsTradeoffs"), "FindEmit")?.ToString() ?? "null");
 Apply("ParticleEmitter.Emit (trail particles)", (MethodBase)Call(T("FpsTradeoffs"), "FindEmit"), "FpsTradeoffs", prefix: "BeforeEmit");
 Apply("LightComponent.Update (projectile light shadows)", Method("Barotrauma.Items.Components.LightComponent", "Update"), "FpsTradeoffs", postfix: "AfterLightUpdate");
+// 0.4.15: render allocation fixes (transpilers applied for real).
+Check("LosTranspiler shape", () => Count(T("RenderAllocationFixes").GetMethod("LosTranspiler", All)!.Invoke(null, new object[] { Instructions(Method("Barotrauma.Lights.LightManager", "UpdateObstructVision")) })!) + " instructions");
+Check("RagdollTranspiler shape", () => Count(T("RenderAllocationFixes").GetMethod("RagdollTranspiler", All)!.Invoke(null, new object[] { Instructions(game.GetType("Barotrauma.Ragdoll", true)!.GetMethods(All | BindingFlags.Instance | BindingFlags.DeclaredOnly).First(m => m.Name == "Draw" && m.GetParameters().Length == 3)) })!) + " instructions");
+Apply("LightManager.UpdateObstructVision (LOS arrays)", Method("Barotrauma.Lights.LightManager", "UpdateObstructVision"), "RenderAllocationFixes", transpiler: "LosTranspiler");
+Apply("Ragdoll.Draw (joint loop)", game.GetType("Barotrauma.Ragdoll", true)!.GetMethods(All | BindingFlags.Instance | BindingFlags.DeclaredOnly).First(m => m.Name == "Draw" && m.GetParameters().Length == 3), "RenderAllocationFixes", transpiler: "RagdollTranspiler");
+Apply("Limb.Draw (tint floats)", game.GetType("Barotrauma.Limb", true)!.GetMethods(All | BindingFlags.Instance | BindingFlags.DeclaredOnly).First(m => m.Name == "Draw" && m.GetParameters().Length == 4), "RenderAllocationFixes", transpiler: "LimbTranspiler");
+Check("RenderAllocationFixes.SetFloat semantics", () => {
+    var d = new Dictionary<string, object>(); var set = T("RenderAllocationFixes").GetMethod("SetFloat", All)!;
+    set.Invoke(null, new object[] { d, "a", 1.5f }); var box1 = d["a"]; set.Invoke(null, new object[] { d, "a", 1.5f }); bool reused = ReferenceEquals(box1, d["a"]);
+    set.Invoke(null, new object[] { d, "a", -0.0f }); set.Invoke(null, new object[] { d, "z", 0.0f }); set.Invoke(null, new object[] { d, "z", -0.0f });
+    return $"reused={reused} a={d["a"]} negzero_bits={BitConverter.SingleToInt32Bits((float)d["z"])}"; });
 // 0.4.10: Limb drawing reads ActiveWearingItems through a pooled lazy view.
 var limbType = game.GetType("Barotrauma.Limb", true)!;
 var wsType = game.GetType("Barotrauma.WearableSprite", true)!;

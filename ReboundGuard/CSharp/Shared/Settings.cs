@@ -13,6 +13,8 @@ namespace ReboundGuard
         // F3 console: false = only the load line, failures/fallbacks and switch changes (reports go to the log file).
         public static bool ConsoleVerbose = false;
         // Client frame-rate trade-offs (NOT equivalent; on by default since 0.4.13; F7 "开关" or rg set to turn off): see FpsTradeoffs.cs.
+        // Client: per-frame rendering garbage removed with identical results (see RenderAllocationFixes.cs).
+        public static bool ReduceRenderAllocations = true;
         public static bool SkipProjectileTrailParticles = true;
         public static bool ProjectileLightsNoShadows = true;
         internal static bool Wanted(bool flag) => flag || LiveToggles;
