@@ -87,6 +87,7 @@ namespace ReboundGuard
                 TryInstall("auto item placer fast path", () => AutoItemPlacerFastPath.Install(harmony));
                 TryInstall("physics joint timer skip", () => IslandTimerFix.Install(harmony));
                 TryInstall("enum range cache", () => EnumRangeCache.Install(harmony));
+                TryInstall("AI target priority fast path", () => AiTargetPriorityFastPath.Install(harmony));
                 TryInstall("property change list cache", () => PropertyListCache.Install(harmony));
                 Safely("status command", StatusReport.InstallCommand);
                 Safely("status window", () => StatusReport.InstallWindow(harmony));
@@ -144,6 +145,7 @@ namespace ReboundGuard
             CleanableItemIndex.Reset();
             IslandTimerFix.Reset();
             EnumRangeCache.Reset();
+            AiTargetPriorityFastPath.Reset();
             AutoItemPlacerFastPath.Reset();
             SubsystemProfiler.Reset();
             Log("unloaded; version=" + ModVersion);
@@ -205,6 +207,7 @@ namespace ReboundGuard
             Log(CleanableItemIndex.Report());
             Log(IslandTimerFix.Report());
             Log(EnumRangeCache.Report());
+            Log(AiTargetPriorityFastPath.Report());
             Log(PropertyListCache.Report());
             Log(AutoItemPlacerFastPath.Report());
             if (ProjectEpCompat.Detected) Log(ProjectEpCompat.Report());

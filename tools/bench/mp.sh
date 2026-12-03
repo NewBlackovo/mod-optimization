@@ -28,13 +28,13 @@ for profile in $PROFILES; do
   stop_server; pkill -f "fakeclients.dll" 2>/dev/null || true
   printf 'profile=%s\n' "$profile" > "$SRV/ReboundGuardSettings.txt"
   [ -n "${EXTRA_SETTINGS:-}" ] && printf '%b\n' "$EXTRA_SETTINGS" >> "$SRV/ReboundGuardSettings.txt"
-  rm -f "$LOG"; nohup "$SERVER_PY" >/dev/null 2>&1 &
+  rm -f "$LOG"; nohup "$SERVER_PY" >/dev/null 2>&1 9>&- &
   wait_for "Server started" 240 || { echo "server did not start"; exit 1; }
   wait_for "ReboundGuard\] loaded" 120 || { echo "mod did not load"; exit 1; }
   wait_for "RGStress\] test harness loaded" 60 || { echo "RGStress missing"; exit 1; }
   fakepid=""
   if [ "$PLAYERS" -gt 0 ]; then
-    total=$(( 60 + PLAYERS / 5 + 20 + ${PRE_SLEEP:-0} + MEASURE + 60 ))
+    total=$(( 60 + PLAYERS / 5 + 20 + ${PRE_SLEEP:-0} + ${POST_SLEEP:-0} + MEASURE + 60 ))
     taskset -c "$LASTCPU" dotnet "$FAKE/fakeclients.dll" 127.0.0.1 27015 "$PLAYERS" "$total" > "$OUT/$tag.fake.log" 2>&1 &
     fakepid=$!
     i=0; until [ "$(grep -c 'has joined the server' "$LOG" 2>/dev/null || true)" -ge "$PLAYERS" ]; do sleep 1; i=$((i+1)); [ $i -ge 120 ] && { echo "only $(grep -c 'has joined the server' "$LOG") of $PLAYERS joined"; break; }; done
@@ -48,6 +48,8 @@ for profile in $PROFILES; do
   # EXTRA_CMD may hold several console commands separated by ";" (sent 5 s apart)
   if [ -n "$EXTRA_CMD" ]; then IFS=';' read -ra cmds <<< "$EXTRA_CMD"; for c in "${cmds[@]}"; do send "$(echo "$c" | sed 's/^ *//')"; sleep 5; done; fi
   sleep 20
+  # POST_SLEEP: extra wait after EXTRA_CMD (scenes that grow over time, e.g. landing pods)
+  [ -n "${POST_SLEEP:-}" ] && sleep "$POST_SLEEP"
   mark=$(date +%s); echo "$mark" > "$OUT/$tag.measure_start"
   tracepid=""
   if [ "$TRACE" = 2 ]; then
@@ -56,10 +58,10 @@ for profile in $PROFILES; do
     tracepid=$!
   fi
   sleep "$MEASURE"; [ "$TRACE" = 2 ] && cp /tmp/perf-"$pid".map "$OUT/$tag.perf.map" 2>/dev/null; [ -n "$tracepid" ] && { wait "$tracepid" || true; }
-  [ -n "${FINAL_CMD:-}" ] && { send "$FINAL_CMD"; sleep 1; }
-  send "rgstress players"; send "rgstress report"; sleep 2; send "end"; sleep 6
-  csv=$(ls -t "$SRV"/ReboundGuardReports/*_metrics.csv | head -1)
-  logf=$(ls -t "$SRV"/ReboundGuardReports/*_server_*.log | grep -v metrics | head -1)
+  [ -n "${FINAL_CMD:-}" ] && { send "$FINAL_CMD" || true; sleep 1; }
+  send "rgstress players" || true; send "rgstress report" || true; sleep 2; send "end" || true; sleep 6
+  csv=$(ls -t "$SRV"/ReboundGuardReports/*_metrics.csv 2>/dev/null | head -1 || true)
+  logf=$(ls -t "$SRV"/ReboundGuardReports/*_server_*.log 2>/dev/null | grep -v metrics | head -1 || true)
   cp "$csv" "$OUT/$tag.csv"; cp "$logf" "$OUT/$tag.log"; cp "$LOG" "$OUT/$tag.console.log"
   [ -n "$fakepid" ] && { kill "$fakepid" 2>/dev/null || true; wait "$fakepid" 2>/dev/null || true; }
   echo "$tag: $(wc -l < "$OUT/$tag.csv") csv lines; ingame players $(grep -c 'ingame=True' "$OUT/$tag.console.log" || true); $(grep 'RGStress\] characters' "$LOG" | tail -1)"
