@@ -1,6 +1,9 @@
 Rebound Guard changelog
 When publishing, paste the newest version into the game's "Change Notes" field; the full history stays here.
 
+[h2]0.4.16: less AI garbage with many monsters[/h2]
+New "allocation-free monster AI target priority" (on by default, F7 switch): when a monster evaluates each target it no longer creates LINQ iterators and closures; the highest-priority target is chosen by the same rule as vanilla. Verified with ~16 million checks in a TSM landing-pod scene (~300 soldiers): 0 mismatches. Works on 1.15.33.2 and 1.15.34.1.
+
 [h2]0.4.15: less rendering garbage on clients[/h2]
 New "allocation-free rendering" (client, on by default, F7 switch): line-of-sight shadows no longer copy two vertex arrays every frame (~4 MB/s measured), ragdoll joint drawing no longer creates a delegate and enumerator per character, human limb tint parameters are no longer boxed every draw. The picture is identical to vanilla; only less garbage and fewer GC pauses.
 
