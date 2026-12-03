@@ -1,0 +1,74 @@
+Rebound Guard changelog
+When publishing, paste the newest version into the game's "Change Notes" field; the full history stays here.
+
+[h2]0.4.14[/h2]
+The F3 console no longer floods: it shows the load line, errors/fallbacks and switch changes only; the 10 s reports still go to the ReboundGuardReports log files (F7 Switches page: "F3 显示详细日志" to show them again).
+
+[h2]0.4.13[/h2]
+Every optimization is now on by default (including the two frame-rate switches below); diagnostics and verification modes stay off.
+
+[h2]0.4.12: heavy fights, bullet hell, body surges[/h2]
+[list]
+[*][b]Projectile storm (two large weapon mods, 12,000 bodies, 8 players): vanilla runs at 0.04x simulation speed, Rebound Guard at 0.21x (5x), network time -95%[/b]
+[*]New pending-event index: vanilla scans the last ~15 s of network events twice for every new event; the cleanup now runs at most once per frame and the duplicate check only looks at the same entity. 0 mismatches against vanilla in verification mode
+[*][b]F7 window: new "Switches" page, one click per feature, applied immediately and saved[/b]. Server console: rg list, rg set <number> on|off
+[*]Two frame-rate switches ([b]on by default since 0.4.13[/b], trade a little visual detail; untick them on the F7 Switches page): no trail particles on flying projectiles; flying projectile lights cast no shadows. Hits, explosions, sounds and damage are unchanged
+[/list]
+
+[h2]0.4.11: crowded, cluttered, laggy servers[/h2]
+[list]
+[*][b]11,000 physics bodies + 8 players: simulation speed 0.89 -> 0.97 (and steadier), network time per frame -13%[/b]. Resting items whose send interval has not elapsed no longer compute their distance to every player (the result is always "skip")
+[*][b]A stuck player whose client never acknowledges events: allocation -37%, GC pause -37%, network time -23%[/b]. Re-sent property events no longer rebuild the item's property list
+[*]Both checked against vanilla in verification mode: 0 mismatches
+[/list]
+
+[h2]0.4.10[/h2]
+Client: limb drawing no longer allocates 5-6 LINQ iterators per limb per draw (same results as vanilla); the round-start upgrade check speed-up now also works on Linux clients.
+
+[h2]0.4.8 / 0.4.9[/h2]
+Same optimizations as 0.4.7, plus client profiling and render diagnostics (DetailedProfiling=true breaks down lights, particles, map drawing, GUI and sound) to find client frame-rate bottlenecks.
+
+[h2]0.4.7: real multiplayer tests[/h2]
+Protocol-level fake clients now connect to a real server, so crowded servers can be measured (vanilla and Rebound Guard alternated, 2 runs each):
+[list]
+[*][b]55 husks + 4 players: vanilla slows to 0.94x simulation speed, Rebound Guard stays at 1.00x; network update time -67%, allocation -64%[/b]
+[*]32 players: allocation -28%, GC pause -23%, network time unchanged
+[*]Fix: with many players the old position-queue index was slightly slower than vanilla; short queues now use the plain queue
+[*]New: cached network enum ranges, unread physics joint timers skipped (results identical to vanilla)
+[*]The F7 window now shows the server's network update time
+[/list]
+[i]Note: when you host from the game, server and client share one PC. The client's cost of rendering many monsters is mostly not optimized by this mod, so the felt gain is smaller than on a dedicated server.[/i]
+
+[h2]0.4.6: ProjectEP compatibility[/h2]
+Works together with ProjectEP (PEP): every Rebound Guard feature loads on the PEP server (tested on the PEP Linux build). Rebound Guard patches none of the methods PEP's water parallelism depends on, so it never turns that off. When PEP is detected, the F7 window shows whether PEP's hull/gap water batches are blocked by patches and by whose (measured: LuaCs's own patch keeps PEP's gap batch off). Detection only: nothing in PEP or other mods is changed.
+
+[h2]0.4.5: faster campaign loading[/h2]
+The longer a campaign runs and the more items the submarine carries, the longer round start and level transitions take. Measured on a real server (8,000 extra items plus monsters, NPCs and afflictions; vanilla and Rebound Guard alternated, 2 runs each):
+[list]
+[*][b]Loading a campaign save: 23.8 → 17.9 s (-25%)[/b]
+[*][b]New campaign start: 10.5 → 8.0 s (-24%)[/b]
+[*][b]Leaving an outpost until the crew spawns on the sub: 21.7 → 18.1 s (-17%)[/b]
+[*]Docking until spawning at the station: 25.7 → 23.6 s (-8%, varies with the random map)
+[/list]
+The round-start submarine upgrade check drops from ~3.5 s to ~0.2 s (server and clients), and the station supply placement's container classification from ~1.5 s to ~0.16 s. Results are identical to vanilla: 7.78 million upgrade checks and 1,616 placement decisions compared in verification mode, 0 mismatches. Also fixed: LuaCs occasionally loads the plugin twice, and the failing second instance removed the first one's patches, silently disabling the mod.
+
+[h2]0.4.4: real-server stress tests[/h2]
+On a real dedicated server we spawned 60 monsters, 40 humanoid bots, hundreds of afflictions, 40 projectiles per second, and a mixed fight, then alternated vanilla and Rebound Guard runs (same seed, desktop-sized GC):
+[list]
+[*][b]Lag spikes (10-second windows containing a frame ≥100 ms): 3 → 0 across all stress tests[/b]
+[*][b]Managed memory allocation: -26% on average[/b] (monsters -37%, bots -42%, afflictions -44%)
+[*][b]Projectiles: -13% average tick, -20% P95[/b], worst frame 138 → 75 ms
+[*][b]8-minute projectile round: -36% average tick, -48% P95[/b]. Vanilla keeps getting slower (10 → ~24 ms per tick); Rebound Guard stays at 8-11 ms
+[*][b]Humanoid bots: -6% average tick, -10% P99[/b], GC pause -48%
+[*][b]Large-cache server (cloud Xeon, default GC, 60 monsters): worst frame 771 → 253 ms, GC pause -54%[/b]; the trade-off is ~4 ms higher P99 (one long freeze becomes many short collections)
+[/list]
+[i]Honest note: with many monsters, afflictions or a mixed fight, the average CPU time per tick is basically unchanged (±1%). That time is vanilla physics and AI; the gains there are less allocation, fewer GC pauses and lower spikes. The test machine is a server CPU with slower single-thread speed than a desktop, so absolute milliseconds are on the high side. The full report, raw data and test scripts are public on GitHub.[/i]
+
+[h2]New in 0.4.4[/h2]
+[list]
+[*][b]Network event dedup index (server)[/b]: for every new network event (spawn, removal, projectile...), vanilla compares it with every unique event of the whole round, so long rounds get slower and slower. Events are now indexed per entity; the result is identical to vanilla (0 mismatches in a real-server side-by-side check).
+[*][b]GC pacing[/b]: on large-cache CPUs (cloud servers, EPYC/Xeon, X3D) vanilla freezes the whole server for 0.6-0.9 s every few dozen seconds. Rebound Guard splits that into small collections of a few dozen milliseconds. It never triggers on normal desktop CPUs and changes no game logic.
+[*][b]Standalone status window[/b]: press [b]F7[/b] to cycle compact overlay → full report → hidden, no console needed, drag it by the title bar. Shows tick times, allocation, GC, this machine's gen0 budget, every feature's state and its counters.
+[*]Contained-item effects that cannot fire this tick no longer rebuild their target list
+[*][b]Fix:[/b] older versions broke the compilation of other C# mods loaded after this one (for example the C# part of T.S.M MISSIONS)
+[/list]
