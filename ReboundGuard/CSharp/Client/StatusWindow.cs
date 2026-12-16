@@ -22,6 +22,7 @@ namespace ReboundGuard
         private static readonly List<GUITextBlock> compactLines = new List<GUITextBlock>();
         private static Point compactOffset, fullOffset;
         private static double lastRefresh;
+        private static readonly List<(Kind kind, GUITextBlock block)> reportRows = new List<(Kind, GUITextBlock)>();
         private static Keys hotkey = Keys.F7;
 
         static partial void InstallWindowImpl(Harmony harmony)
@@ -42,7 +43,7 @@ namespace ReboundGuard
         private static void Show(View next)
         {
             Remember();
-            frame = null; list = null; compactLines.Clear();
+            frame = null; list = null; reportRows.Clear(); compactLines.Clear();
             view = next;
             try
             {
@@ -52,7 +53,7 @@ namespace ReboundGuard
             }
             catch (Exception error)
             {
-                frame = null; list = null; view = View.Hidden;
+                frame = null; list = null; reportRows.Clear(); view = View.Hidden;
                 Plugin.Log("status window failed: " + error.GetType().Name + ": " + error.Message);
                 Print();
             }
@@ -117,7 +118,28 @@ namespace ReboundGuard
             });
             var layout = new GUILayoutGroup(new RectTransform(new Vector2(0.95f, 0.94f), frame.RectTransform, Anchor.Center)) { Stretch = true, RelativeSpacing = 0.012f };
             TitleBar(layout, 0.06f, "深渊不卡 Rebound Guard · 运行状态 Status", GUIStyle.SubHeadingFont);
-            list = new GUIListBox(new RectTransform(new Vector2(1.0f, 0.94f), layout.RectTransform));
+            if (Settings.CaptureProfiler)
+            {
+                var actions = new GUILayoutGroup(new RectTransform(new Vector2(1f, 0.065f), layout.RectTransform), isHorizontal: true)
+                    { Stretch = true, RelativeSpacing = 0.012f };
+                void ActionButton(string title, params string[] args)
+                {
+                    new GUIButton(new RectTransform(new Vector2(0.24f, 1f), actions.RectTransform), title, style: "GUIButtonSmall")
+                    {
+                        OnClicked = (button, data) =>
+                        {
+                            DebugConsole.NewMessage(CaptureProfiler.Command(args), Color.LightSkyBlue);
+                            Refresh();
+                            return true;
+                        }
+                    };
+                }
+                ActionButton("录制 10s", "capture", "start", "10");
+                ActionButton("尖峰 ≥40ms", "capture", "spike", "40");
+                ActionButton("标记 Mark", "capture", "mark");
+                ActionButton("停止 Stop", "capture", "stop");
+            }
+            list = new GUIListBox(new RectTransform(new Vector2(1.0f, Settings.CaptureProfiler ? 0.875f : 0.94f), layout.RectTransform));
             Refresh();
         }
 
@@ -132,7 +154,7 @@ namespace ReboundGuard
             var layout = new GUILayoutGroup(new RectTransform(new Vector2(0.95f, 0.94f), frame.RectTransform, Anchor.Center)) { Stretch = true, RelativeSpacing = 0.012f };
             TitleBar(layout, 0.06f, "深渊不卡 · 功能开关（点击立即生效）", GUIStyle.SubHeadingFont);
             switchMessage = new GUITextBlock(new RectTransform(new Vector2(1.0f, 0.05f), layout.RectTransform),
-                "勾选=开启。改动立即生效，并保存到 ReboundGuardSettings.txt。标“画质取舍”的是用少量画面细节换帧率的项目（默认开启，不想要可以取消勾选）。",
+                "勾选=开启。改动立即生效，并保存到 ReboundGuardSettings.txt。标“画质取舍”的是用少量画面细节换帧率的项目（默认关闭，启用会改变视觉效果）。",
                 textColor: ColorOf(Kind.Note), font: GUIStyle.SmallFont, wrap: true) { CanBeFocused = false };
             var box = new GUIListBox(new RectTransform(new Vector2(1.0f, 0.89f), layout.RectTransform));
             foreach (var sw in Switches())
@@ -183,9 +205,29 @@ namespace ReboundGuard
             }
             if (list == null) return;
             float scroll = list.BarScroll;
-            list.Content.ClearChildren();
-            foreach (Line line in Build())
+            var fullLines = Build();
+            bool rebuild = fullLines.Count != reportRows.Count;
+            for (int i = 0; !rebuild && i < fullLines.Count; i++) rebuild = fullLines[i].Kind != reportRows[i].kind;
+            if (rebuild)
             {
+                list.Content.ClearChildren();
+                reportRows.Clear();
+            }
+            bool resize = rebuild;
+            for (int i = 0; i < fullLines.Count; i++)
+            {
+                Line line = fullLines[i];
+                if (!rebuild)
+                {
+                    var existing = reportRows[i].block;
+                    if (existing.Text.ToString() == line.Text) continue;
+                    existing.Text = line.Text;
+                    int height = (int)Math.Ceiling(existing.TextSize.Y) + (line.Kind == Kind.Header ? 14 : 6);
+                    if (height == existing.RectTransform.MinSize.Y) continue;
+                    existing.RectTransform.MinSize = new Point(0, height);
+                    resize = true;
+                    continue;
+                }
                 GUIFont font = line.Kind switch
                 {
                     Kind.Title => GUIStyle.LargeFont,
@@ -195,8 +237,10 @@ namespace ReboundGuard
                 };
                 var block = new GUITextBlock(new RectTransform(new Vector2(1.0f, 0.0f), list.Content.RectTransform),
                     line.Text, textColor: ColorOf(line.Kind), font: font, wrap: true) { CanBeFocused = false };
+                reportRows.Add((line.Kind, block));
                 block.RectTransform.MinSize = new Point(0, (int)Math.Ceiling(block.TextSize.Y) + (line.Kind == Kind.Header ? 14 : 6));
             }
+            if (!resize) return;
             list.RecalculateChildren();
             list.BarScroll = scroll;
         }
@@ -215,7 +259,7 @@ namespace ReboundGuard
                 if (view != View.Switches && Timing.TotalTime - lastRefresh > 1.0) Refresh();
                 frame.AddToGUIUpdateList();
             }
-            catch (Exception error) { frame = null; list = null; view = View.Hidden; Plugin.Log("status window closed after error: " + error.GetType().Name); }
+            catch (Exception error) { frame = null; list = null; reportRows.Clear(); view = View.Hidden; Plugin.Log("status window closed after error: " + error.GetType().Name); }
         }
     }
 }

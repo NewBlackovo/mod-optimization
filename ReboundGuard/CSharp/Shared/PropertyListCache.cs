@@ -24,7 +24,7 @@ namespace ReboundGuard
     // cache. The cached list was built by the original method and is used only by that read-only code
     // (audited IL: get_Count and the None() lookup). It is valid while the item's component list and the
     // SerializableProperties dictionary of the item and of each component are the same objects with the
-    // same internal _version (any Add/Remove/set bumps it); attributes come from reflection and never
+    // same count, version and ordered property references (Remove, Clear and overwrite may not bump _version); attributes come from reflection and never
     // change. Otherwise the original method rebuilds it. Conditional (ignoreConditions: false) calls and
     // any other patch on the list builders go to the original every time. Fingerprint-gated.
     public static class PropertyListCache
@@ -44,6 +44,7 @@ namespace ReboundGuard
             internal List<ItemComponent> components; internal int componentsVersion;
             internal Dictionary<Identifier, SerializableProperty>[] dicts; internal int[] versions;
             internal List<(object obj, SerializableProperty property)> inGame, editable;
+            internal SerializableProperty[][] ordered;
         }
 
         internal static void Install(Harmony harmony)
@@ -91,7 +92,15 @@ namespace ReboundGuard
             if (!ignoreConditions || !Settings.CachePropertyChangeLists || Foreign()) { bypasses++; return OriginalInGame(item, ignoreConditions); }
             Entry entry = Current(item);
             if (entry.inGame == null) { entry.inGame = OriginalInGame(item, true); builds++; }
-            else { hits++; if (Settings.VerifyPropertyListCache && !Same(entry.inGame, OriginalInGame(item, true))) mismatches++; }
+            else
+            {
+                hits++;
+                if (Settings.VerifyPropertyListCache)
+                {
+                    var native = OriginalInGame(item, true);
+                    if (!Same(entry.inGame, native)) { mismatches++; cache.Remove(item); return native; }
+                }
+            }
             return entry.inGame;
         }
 
@@ -100,7 +109,15 @@ namespace ReboundGuard
             if (!Settings.CachePropertyChangeLists || Foreign()) { bypasses++; return item.GetProperties<Editable>(); }
             Entry entry = Current(item);
             if (entry.editable == null) { entry.editable = item.GetProperties<Editable>(); builds++; }
-            else { hits++; if (Settings.VerifyPropertyListCache && !Same(entry.editable, item.GetProperties<Editable>())) mismatches++; }
+            else
+            {
+                hits++;
+                if (Settings.VerifyPropertyListCache)
+                {
+                    var native = item.GetProperties<Editable>();
+                    if (!Same(entry.editable, native)) { mismatches++; cache.Remove(item); return native; }
+                }
+            }
             return entry.editable;
         }
 
@@ -115,6 +132,9 @@ namespace ReboundGuard
             entry.versions = new int[count];
             entry.dicts[0] = item.SerializableProperties; entry.versions[0] = Version(item.SerializableProperties);
             for (int i = 1; i < count; i++) { var d = components[i - 1].SerializableProperties; entry.dicts[i] = d; entry.versions[i] = Version(d); }
+            entry.ordered = new SerializableProperty[count][];
+            for (int i = 0; i < count; i++)
+                entry.ordered[i] = entry.dicts[i]?.Values.ToArray();
             cache.AddOrUpdate(item, entry);
             return entry;
         }
@@ -132,6 +152,8 @@ namespace ReboundGuard
                 var d = components[i - 1].SerializableProperties;
                 if (!ReferenceEquals(d, entry.dicts[i]) || Version(d) != entry.versions[i]) return false;
             }
+            for (int i = 0; i < count; i++)
+                if (!PropertyOrder.Matches(entry.dicts[i], entry.ordered[i])) return false;
             return true;
         }
 

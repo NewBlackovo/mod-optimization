@@ -40,13 +40,26 @@ namespace ReboundGuard
 
         internal static string Report()
         {
-            MetricsCsv.Record("gc_paced", windowPaced);
-            MetricsCsv.Record("gc_paced_max_ms", windowMaxMs);
             string text = "gc pacing: threshold_mb=" + Settings.GcPacingMegabytes + "; paced_window=" + windowPaced +
                 "; paced_total=" + paced + "; avg_ms=" + (paced > 0 ? pacedMs / paced : 0).ToString("F1") +
                 "; max_ms=" + pacedMaxMs.ToString("F1") + "; gen0_budget_mb~=" + Gen0BudgetMb();
-            windowPaced = 0; windowMaxMs = 0;
+            RecordWindow();
             return text;
+        }
+
+        internal static void RecordWindow()
+        {
+            MetricsCsv.Record("gc_paced", windowPaced);
+            MetricsCsv.Record("gc_paced_max_ms", windowMaxMs);
+            windowPaced = 0;
+            windowMaxMs = 0;
+        }
+
+        internal static void Reset()
+        {
+            lastGen0 = -1;
+            baseline = paced = windowPaced = 0;
+            pacedMs = pacedMaxMs = windowMaxMs = 0;
         }
 
         internal static long Gen0BudgetMb()

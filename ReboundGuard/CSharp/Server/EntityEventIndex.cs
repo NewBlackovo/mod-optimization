@@ -33,6 +33,7 @@ namespace ReboundGuard
         private sealed class Bucket
         {
             internal readonly HashSet<object> ByReference = new HashSet<object>(ReferenceEqualityComparer.Instance);
+            internal HashSet<object> Stable;
             internal bool HasNullData;
             internal readonly List<ServerEntityEvent> ValueEquality = new List<ServerEntityEvent>();
         }
@@ -40,9 +41,9 @@ namespace ReboundGuard
         {
             internal readonly Dictionary<Entity, Bucket> ByEntity = new Dictionary<Entity, Bucket>(ReferenceEqualityComparer.Instance);
             internal readonly Bucket NoEntity = new Bucket();
-            internal int Count;
+            internal int Count, Version;
             internal ServerEntityEvent Last;
-            internal void Clear() { ByEntity.Clear(); NoEntity.ByReference.Clear(); NoEntity.HasNullData = false; NoEntity.ValueEquality.Clear(); Count = 0; Last = null; }
+            internal void Clear() { ByEntity.Clear(); NoEntity.ByReference.Clear(); NoEntity.HasNullData = false; NoEntity.ValueEquality.Clear(); NoEntity.Stable = null; Count = 0; Last = null; }
             internal Bucket Get(Entity entity, bool create)
             {
                 if (entity is null) return NoEntity;
@@ -56,6 +57,11 @@ namespace ReboundGuard
                 object data = ev.Data;
                 if (data is null) bucket.HasNullData = true;
                 else if (UsesReferenceEquality(data.GetType())) bucket.ByReference.Add(data);
+                else if (bucket.ValueEquality.Count >= StableEventData.LinearLimit && StableEventData.Eligible(data))
+                {
+                    if (bucket.Stable == null) bucket.Stable = new HashSet<object>(StableEventData.Comparer);
+                    bucket.Stable.Add(data);
+                }
                 else bucket.ValueEquality.Add(ev);
             }
         }
@@ -77,11 +83,18 @@ namespace ReboundGuard
         private static int maxUnique;
         private static string reason = "not installed";
 
+        private static AccessTools.FieldRef<List<ServerEntityEvent>, int> listVersion;
+        internal static bool KnownDuplicateRule() =>
+            IsDuplicate != null && !PatchSafety.HasForeignPatch(IsDuplicate) &&
+            SemanticFingerprint.Of(IsDuplicate) == "S27CE98DE92193998723CFD3BD2698619517AEC66337D97BDC4D0B67B238776F2";
+
         internal static void Install(Harmony harmony)
         {
             if (!Settings.Wanted(Settings.IndexUniqueEntityEvents) || !GameVersions.AllowsShapeValidatedPatches(GameVersions.Current)) { reason = "disabled"; return; }
             MethodInfo target = AccessTools.Method(typeof(ServerEntityEventManager), "CreateEvent");
             if (target == null || PatchSafety.HasForeignPatch(target)) { reason = "original fallback: unknown or patched CreateEvent"; Plugin.Log("unique entity event index not installed: " + reason); return; }
+            if (!KnownDuplicateRule()) { reason = "unknown or patched IsDuplicate"; return; }
+            listVersion = AccessTools.FieldRefAccess<List<ServerEntityEvent>, int>("_version");
             harmony.Patch(target, transpiler: new HarmonyMethod(typeof(EntityEventIndex), nameof(Transpiler)));
             Installed = true; reason = "installed";
             Plugin.Log("unique entity event index installed: per-entity buckets for CreateEvent's duplicate check; list, order and ids unchanged");
@@ -142,7 +155,8 @@ namespace ReboundGuard
                 object data = newEvent.Data;
                 // e.Data reference-equality type: Equals(e.Data, data) <=> same instance (data non-null),
                 // e.Data null: Equals(null, data) <=> data null.
-                found = data is null ? bucket.HasNullData : bucket.ByReference.Contains(data);
+                found = data is null ? bucket.HasNullData : bucket.ByReference.Contains(data) ||
+                    (bucket.Stable != null && StableEventData.Eligible(data) && bucket.Stable.Contains(data));
                 for (int i = 0; !found && i < bucket.ValueEquality.Count; i++)
                 {
                     candidates++;
@@ -155,11 +169,17 @@ namespace ReboundGuard
 
         private static void Sync(Index index, List<ServerEntityEvent> list)
         {
-            if (list.Count < index.Count || (index.Count > 0 && !ReferenceEquals(list[index.Count - 1], index.Last)))
+            // Between normal lookups the game appends at most one history item.
+            // A setter, a remove/add pair or edits during a disabled period require a rebuild.
+            int version = listVersion(list);
+            int growth = list.Count - index.Count;
+            bool ordinary = (growth == 0 || growth == 1) && unchecked(version - index.Version) == growth;
+            if (index.Count > 0 && (!ordinary || !ReferenceEquals(list[index.Count - 1], index.Last)))
             {
                 index.Clear(); rebuilds++;
             }
             for (int i = index.Count; i < list.Count; i++) index.Add(list[i]);
+            index.Version = version;
             index.Count = list.Count;
             index.Last = list.Count > 0 ? list[list.Count - 1] : null;
         }
@@ -172,12 +192,12 @@ namespace ReboundGuard
             {
                 if (!weak.TryGetTarget(out var list) || !Indexes.TryGetValue(list, out var index)) continue;
                 foreach (var pair in index.ByEntity)
-                    if (bucket == null || pair.Value.ByReference.Count + pair.Value.ValueEquality.Count > bucket.ByReference.Count + bucket.ValueEquality.Count) { bucket = pair.Value; owner = pair.Key; }
+                    if (bucket == null || pair.Value.ByReference.Count + pair.Value.ValueEquality.Count + (pair.Value.Stable?.Count ?? 0) > bucket.ByReference.Count + bucket.ValueEquality.Count + (bucket.Stable?.Count ?? 0)) { bucket = pair.Value; owner = pair.Key; }
             }
             if (bucket == null) return "none";
             var types = new Dictionary<string, int>();
             foreach (var ev in bucket.ValueEquality) { string t = ev.Data?.GetType().Name ?? "null"; types[t] = types.GetValueOrDefault(t) + 1; }
-            return owner.GetType().Name + "#" + owner.ID + " by_reference=" + bucket.ByReference.Count + " value_equality=" + bucket.ValueEquality.Count +
+            return owner.GetType().Name + "#" + owner.ID + " by_reference=" + bucket.ByReference.Count + " stable=" + (bucket.Stable?.Count ?? 0) + " value_equality=" + bucket.ValueEquality.Count +
                 " [" + string.Join(",", types.OrderByDescending(p => p.Value).Take(3).Select(p => p.Key + "=" + p.Value)) + "]";
         }
         private static readonly List<WeakReference<List<ServerEntityEvent>>> LiveIndexes = new List<WeakReference<List<ServerEntityEvent>>>();

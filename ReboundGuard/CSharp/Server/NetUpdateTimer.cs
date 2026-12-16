@@ -23,7 +23,9 @@ namespace ReboundGuard
         public static void After(long __state)
         {
             if (Barotrauma.GameMain.GameSession == null) return;
-            MetricsCsv.ObserveNet((Stopwatch.GetTimestamp() - __state) * 1000.0 / Stopwatch.Frequency);
+            double ms = (Stopwatch.GetTimestamp() - __state) * 1000.0 / Stopwatch.Frequency;
+            MetricsCsv.ObserveNet(ms);
+            CaptureProfiler.Network(ms);
         }
     }
 }

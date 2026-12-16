@@ -15,11 +15,13 @@ namespace ReboundGuard
     {
         // Coarse entry points only. Every invocation avoids fixed-period alias.
         private sealed class Metric { internal long Ticks, Maximum, Count, StepTicks, WorstStepTicks, Allocated; }
-        private struct Stamp { internal long Ticks, Allocated; }
+        private struct Stamp { internal long Ticks, Allocated; internal CaptureTree Tree; }
         private static readonly Dictionary<MethodBase,Metric> Metrics = new Dictionary<MethodBase,Metric>();
         [ThreadStatic] private static bool inStep;
         internal static void Install(Harmony harmony)
         {
+            if (Settings.TraceCalls && Settings.CaptureProfiler)
+                Add(harmony, AccessTools.DeclaredMethod(typeof(GameScreen), "Update", new[] { typeof(double) }));
             foreach (var pair in new[] { Tuple.Create(typeof(Character),"UpdateAll"), Tuple.Create(typeof(Character),"UpdateAnimAll"),
                 Tuple.Create(typeof(StatusEffect),"UpdateAll"),Tuple.Create(typeof(MapEntity),"UpdateAll"),Tuple.Create(typeof(Ragdoll),"UpdateAll"),
                 Tuple.Create(typeof(Powered),"UpdatePower") })
@@ -40,16 +42,22 @@ namespace ReboundGuard
             Metrics[method]=new Metric();
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(SubsystemProfiler),nameof(Before)),finalizer:new HarmonyMethod(typeof(SubsystemProfiler),nameof(After)));
         }
-        private static void Before(out Stamp __state)
+        private static void Before(MethodBase __originalMethod, out Stamp __state)
         {
             __state = default;
             if (!Settings.Diagnostics || !Settings.DetailedProfiling) return;
+            var tree = CaptureProfiler.Tree;
+            if (tree != null && tree.Enter(__originalMethod)) __state.Tree = tree;
             __state.Allocated = GC.GetAllocatedBytesForCurrentThread(); __state.Ticks = Stopwatch.GetTimestamp();
         }
-        private static void After(MethodBase __originalMethod,Stamp __state)
+        private static void After(MethodBase __originalMethod,Stamp __state, Exception __exception)
         {
             if(__state.Ticks==0) return;
-            Record(__originalMethod,Stopwatch.GetTimestamp()-__state.Ticks, GC.GetAllocatedBytesForCurrentThread()-__state.Allocated);
+            long elapsed = Stopwatch.GetTimestamp() - __state.Ticks;
+            long bytes = GC.GetAllocatedBytesForCurrentThread() - __state.Allocated;
+            if (__state.Tree != null && ReferenceEquals(__state.Tree, CaptureProfiler.Tree))
+                __state.Tree.Leave(elapsed, bytes, __exception != null);
+            Record(__originalMethod, elapsed, bytes);
         }
         internal static void Record(MethodBase method,long elapsed,long allocated)
         {

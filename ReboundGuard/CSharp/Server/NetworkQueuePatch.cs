@@ -17,12 +17,15 @@ namespace ReboundGuard
             TryInstall("server input backlog monitor", () => InputBacklogMonitor.Install(patcher));
             TryInstall("unique entity event index", () => EntityEventIndex.Install(patcher));
             TryInstall("pending entity event index", () => PendingEventIndex.Install(patcher));
+            TryInstall("event selection", () => EventSelection.Install(patcher));
+            TryInstall("history capacity", () => JoinSafety.Install(patcher,true));
+            TryInstall("stalled join isolation", () => JoinSafety.Install(patcher,false));
             TryInstall("server network update timer", () => NetUpdateTimer.Install(patcher));
             TryInstall("position interval shortcut", () => PositionIntervalShortcut.Install(patcher));
             if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)}));
         }
-        static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); Log(PendingEventIndex.Report()); Log(PositionIntervalShortcut.Report()); }
-        static partial void ResetServerCaches() { NetworkQueuePatch.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); PositionIntervalShortcut.Reset(); }
+        static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); Log(PendingEventIndex.Report()); Log(PositionIntervalShortcut.Report()); Log(EventSelection.Report()); }
+        static partial void ResetServerCaches() { NetworkQueuePatch.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); PositionIntervalShortcut.Reset(); EventSelection.Reset(); JoinSafety.Reset(); }
     }
 
     public static class NetworkQueuePatch

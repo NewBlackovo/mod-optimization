@@ -34,11 +34,12 @@ namespace ReboundGuard
                 foreach (string name in new[] { "sharedTargets", "hullTargets", "gapTargets" })
                 {
                     FieldInfo field = compat.GetField(name, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
-                    if (field?.GetValue(null) is MethodBase[] targets) list.Add((name.Replace("Targets", ""), targets));
+                    if (!(field?.GetValue(null) is MethodBase[] targets) || targets.Length == 0) return true;
+                    list.Add((name.Replace("Targets", ""), targets));
                 }
                 groups = list.ToArray();
             }
-            catch (Exception error) { Plugin.Log("ProjectEP detection failed: " + error.GetType().Name + ": " + error.Message); compat = null; }
+            catch (Exception error) { Plugin.Log("ProjectEP compatibility layout unavailable: " + error.GetType().Name + ": " + error.Message); }
             return compat != null;
         }
 
@@ -58,9 +59,10 @@ namespace ReboundGuard
         }
 
         // ProjectEP's water batch: hull batch needs hull+shared unpatched, gap batch needs gap+shared.
-        internal static (bool hull, bool gap, List<string> blockers) State()
+        internal static (bool? hull, bool? gap, List<string> blockers) State()
         {
             var shared = new List<string>(); var hull = new List<string>(); var gap = new List<string>();
+            if (groups == null) return (null, null, new List<string>());
             foreach (var (group, targets) in groups)
             {
                 List<string> b = Blockers(targets);
@@ -74,6 +76,11 @@ namespace ReboundGuard
         internal static void CheckOwnPatches()
         {
             if (!Load()) return;
+            if (groups == null)
+            {
+                Plugin.Log("ProjectEP detected: water-batch compatibility unknown (unsupported target layout)");
+                return;
+            }
             var own = groups.SelectMany(g => g.targets).Where(t => t != null)
                 .Where(t => Harmony.GetPatchInfo(t)?.Owners.Contains(Plugin.HarmonyId) == true).Select(Name).ToList();
             Plugin.Log(own.Count == 0
@@ -89,9 +96,12 @@ namespace ReboundGuard
             if (!Load()) return null;
             if (summary != null && (DateTime.UtcNow - summaryUtc).TotalSeconds < 5) return summary;
             var (hull, gap, blockers) = State();
-            summary = "检测到 ProjectEP：舱室水体并行" + (hull ? "未被补丁阻止" : "被补丁阻止") + "，缝隙并行" + (gap ? "未被补丁阻止" : "被补丁阻止") +
-                "（是否真正并行还取决于它自己的工作量门槛，普通潜艇一般达不到）" +
-                (blockers.Count == 0 ? "" : "。阻止它的补丁：" + string.Join("；", blockers)) + "。深渊不卡本身没有修改这些方法。";
+            summary = hull == null
+                ? "检测到 ProjectEP。此版本的水体补丁检查结构无法识别，并行兼容状态未知。"
+                : "检测到 ProjectEP。舱室水体并行" + (hull == true ? "未被补丁阻止" : "被补丁阻止") +
+                    "，缝隙并行" + (gap == true ? "未被补丁阻止" : "被补丁阻止") +
+                    "。是否实际并行还取决于 ProjectEP 的工作量门槛。" +
+                    (blockers.Count == 0 ? "" : " 检出的冲突补丁：" + string.Join("、", blockers));
             summaryUtc = DateTime.UtcNow;
             return summary;
         }
@@ -100,6 +110,7 @@ namespace ReboundGuard
         {
             if (!Load()) return "ProjectEP: not detected";
             var (hull, gap, blockers) = State();
+            if (hull == null) return "ProjectEP: detected; water_batch_compatibility=unknown; reason=unsupported_target_layout";
             return "ProjectEP: detected; hull_batch_allowed=" + hull + "; gap_batch_allowed=" + gap +
                 "; patched_targets=" + (blockers.Count == 0 ? "none" : string.Join("; ", blockers));
         }

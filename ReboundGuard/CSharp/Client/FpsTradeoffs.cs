@@ -8,7 +8,7 @@ using HarmonyLib;
 
 namespace ReboundGuard
 {
-    // Frame-rate trade-offs (client only, ON by default since 0.4.13, switchable live in F7 / "rg set").
+    // Frame-rate trade-offs (client only, off by default, switchable live in F7 / "rg set").
     // They are NOT equivalent: each removes a visual detail that matters little in a heavy fight.
     // Nothing here touches the simulation, damage, sounds or anything another player sees.
     //
@@ -71,11 +71,16 @@ namespace ReboundGuard
 
         private static bool Flying(Item item) => item.GetComponent<Projectile>() is Projectile p && p.IsActive;
 
-        private static void BeforeApply(StatusEffect __instance, Entity entity)
+        private static void BeforeApply(StatusEffect __instance, Entity entity, out bool? __state)
         {
+            __state = suppressEmit;
             suppressEmit = Settings.SkipProjectileTrailParticles && entity is Item item && EffectType(__instance) == ActionType.OnActive && Flying(item);
         }
-        private static Exception AfterApply(Exception __exception) { suppressEmit = false; return __exception; }
+        private static void AfterApply(bool? __state)
+        {
+            // Another prefix can skip ours, leaving no scope to restore.
+            if (__state.HasValue) suppressEmit = __state.Value;
+        }
 
         private static bool BeforeEmit()
         {

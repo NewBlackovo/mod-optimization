@@ -12,18 +12,28 @@ namespace ReboundGuard
         public static bool LiveToggles = true;
         // F3 console: false = only the load line, failures/fallbacks and switch changes (reports go to the log file).
         public static bool ConsoleVerbose = false;
-        // Client frame-rate trade-offs (NOT equivalent; on by default since 0.4.13; F7 "开关" or rg set to turn off): see FpsTradeoffs.cs.
+        // Client frame-rate trade-offs (NOT equivalent; off by default; F7 "开关" or rg set to turn off): see FpsTradeoffs.cs.
         // Client: per-frame rendering garbage removed with identical results (see RenderAllocationFixes.cs).
         public static bool ReduceRenderAllocations = true;
-        public static bool SkipProjectileTrailParticles = true;
-        public static bool ProjectileLightsNoShadows = true;
+        public static bool LabShadowBatches = true; // Only audited, dense client candidate lists.
+        public static bool SkipProjectileTrailParticles = false;
+        public static bool ProjectileLightsNoShadows = false;
         internal static bool Wanted(bool flag) => flag || LiveToggles;
         public static bool ApplyExperimentalCorrection = true;
+        // Diagnostics keeps the rolling timing/GC summary. Feature reports and per-step
+        // GC attribution are opt-in. DetailedProfiling also enables the full report.
         public static bool Diagnostics = true;
+        public static bool DetailedDiagnostics = false;
+        public static bool CaptureProfiler = false;
+        public static bool OutpostDiagnostics = false;
+        public static bool OutpostDetailedDiagnostics = false;
+        public static bool OutpostLuaSignalDiagnostics = false;
+        internal static bool FullDiagnostics => Diagnostics && (DetailedDiagnostics || DetailedProfiling);
         public static bool SaveDiagnostics = true;
         public static bool OptimizePositionQueue = true;
         public static bool SkipIrrelevantContainerSearches = true;
         public static bool UseNearbyItemIndex = true;
+        public static bool AdaptiveNearbyQueries = true;
         public static bool BackgroundNearbyIndexBuild = true;
         public static bool IncrementalNearbyListMaintenance = true;
         public static int MinimumItemsForNearbyIndex = 256;
@@ -49,6 +59,8 @@ namespace ReboundGuard
         // LuaCs 1.15 event plumbing: zero-allocation uncontended reader lock and skipping
         // signal/status-effect/update/gap/affliction event lookups that have no subscriber.
         public static bool OptimizeLuaEvents = true;
+        public static bool LabSignalDispatch = true;
+        public static bool LabWearableConditions = true;
         // O(1) PhysicsBody.ActiveBodyList membership instead of List.Contains/Remove scans.
         public static bool IndexActiveBodyList = true;
         // Powered.Voltage without LINQ iterator allocations (bit-identical result).
@@ -70,6 +82,17 @@ namespace ReboundGuard
         // its inputs changed, and the duplicate scan of that list uses a per-entity index. Verify = compare.
         public static bool IndexPendingEntityEvents = true;
         public static bool VerifyPendingEventIndex = false;
+        public static bool LabEventIndex = true;
+        public static bool LabValueBuckets = true;
+        public static bool GuardHistoryCapacity = false;
+        public static bool GuardStalledJoin = false;
+        public static bool LabHistoryCursor = true;
+        public static bool LabEventCopy = true;
+        public static bool NetworkIntegrity = true;
+        public static bool LabEventShadow = false;
+        public static bool TraceCalls = false;
+        public static bool TraceItems = false;
+        public static string TraceItemPrefab = "";
         // Campaign round start: reuse per-prefab results inside UpgradeManager.SanityCheckUpgrades
         // (same loops and fixes). Verify = also call the original CanBeApplied, count mismatches.
         public static bool FastUpgradeSanityCheck = true;
@@ -95,7 +118,7 @@ namespace ReboundGuard
         public static bool VerifyAutoItemPlacerFastPath = false;
         // Collect gen0 after this many MB allocated without a collection (0 = off). Only fires on
         // CPUs whose cache makes .NET pick a huge gen0 budget (see GcPacing.cs).
-        public static int GcPacingMegabytes = 32;
+        public static int GcPacingMegabytes = 0;
         public static bool VerifyEntityEventIndex = false;
         public static int MinimumConstraintsForParallel = 2048;
         public static int MinimumConstraintBatchWidth = 128;

@@ -1,4 +1,4 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="Rebound Guard 0.4.11" modversion="0.4.16" corepackage="False" steamworkshopid="3848036735" gameversion="1.15.33.2">
+<contentpackage name="Runtime Accelerator" modversion="0.5.10" corepackage="False" steamworkshopid="3848036735" gameversion="1.15.38.1" AccentColor="{R:147 G:112 B:219 A:255}">
   <Dependency identifier="luacs" names="LuaCsForBarotrauma" ids="2559634234" SteamAppIds="" isoptional="False" order="Below" />
 </contentpackage>

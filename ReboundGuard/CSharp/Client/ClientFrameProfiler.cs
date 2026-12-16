@@ -11,7 +11,7 @@ namespace ReboundGuard
     {
         private static FrameHealth health = new FrameHealth();
         private static bool Active => Settings.Diagnostics && Settings.DetailedProfiling &&
-            GameMain.NetworkMember != null && GameMain.GameSession != null && ReferenceEquals(Screen.Selected, GameMain.GameScreen) &&
+            GameMain.GameSession != null && ReferenceEquals(Screen.Selected, GameMain.GameScreen) &&
             GameMain.Instance != null && !GameMain.Instance.LoadingScreenOpen && !GameMain.Instance.Paused && GameMain.WindowActive;
         internal static void Install(Harmony harmony)
         {

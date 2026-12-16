@@ -19,7 +19,7 @@ namespace ReboundGuard
     {
         private sealed class Node
         {
-            internal int Order;
+            internal int Order, Slot;
             internal Item Item;
             internal Identifier[] Keys;
             internal HashSet<Identifier> Tags;
@@ -27,13 +27,14 @@ namespace ReboundGuard
             internal ImmutableHashSet<Identifier> PrefabTags;
             internal int TagsVersion, TagsCount;
             internal long Seen;
-            internal bool ForceRefresh;
+
         }
         private struct Snapshot
         {
             internal Item Item; internal ItemPrefab Prefab; internal Identifier Identifier;
             internal ImmutableHashSet<Identifier> PrefabTags; internal HashSet<Identifier> Tags;
             internal int Version, Count;
+            internal Identifier[] TagValues;
         }
         private sealed class Bucket
         {
@@ -86,6 +87,10 @@ namespace ReboundGuard
         private static int nextOrder;
         private static long generation, structureGeneration, queries, scannedCandidates, avoidedCandidates, rebuilds, tagUpdates, denseFallbacks, spatialFallbacks;
         private static long candidateRebuilds, candidateReuses;
+        private static readonly OrderedSlots slots = new OrderedSlots();
+        private static long bitmapUnions, coldQueries, earlyDense;
+        private static int requestsThisStep;
+        private static bool adaptiveSupported;
         private static long tailAppends, middleRemovals, unchangedSequences, prefixItemsChecked, staleBuildsAdopted;
         private static bool installed, valid;
         [ThreadStatic] private static bool safeInSimulation;
@@ -138,6 +143,7 @@ namespace ReboundGuard
                 reason = "not installed: unsupported binary"; Plugin.Log("nearby item index not installed: unaudited " + GameVersions.Role + " binary " + GameVersions.Current);
                 return;
             }
+            adaptiveSupported = GameVersions.Current == new Version(1,15,38,1);
             var protect = new List<MethodBase> { Original, AccessTools.Method(typeof(Item), "GetTags"),
                 AccessTools.PropertyGetter(typeof(Item), "Prefab"), AccessTools.PropertyGetter(typeof(ItemPrefab), "Tags"),
                 AccessTools.Method(typeof(StatusEffect), "HasTargetType") };
@@ -171,6 +177,7 @@ namespace ReboundGuard
         }
         internal static void BeginSimulation()
         {
+            requestsThisStep = 0;
             safeInSimulation = installed && Settings.UseNearbyItemIndex;
             safetyChecked = safetyAllowed = false;
         }
@@ -213,7 +220,7 @@ namespace ReboundGuard
                     { listVersion = version; valid = false; reason = "original fallback: unsupported initial snapshot"; return false; }
                     HashSet<Identifier> tags = Tags(item);
                     snapshot[i] = new Snapshot { Item = item, Prefab = item.Prefab, Identifier = item.Prefab.Identifier, PrefabTags = item.Prefab.Tags,
-                        Tags = tags, Version = TagsVersion(tags), Count = tags.Count };
+                        Tags = tags, Version = TagsVersion(tags), Count = tags.Count, TagValues = tags.ToArray() };
                 }
                 initialBuild = ModWorkScope.Run(token => BuildSnapshot(snapshot, version, token));
                 backgroundBuilds++; reason = "building in background; native queries active";
@@ -248,19 +255,14 @@ namespace ReboundGuard
                 if ((i & 255) == 0) token.ThrowIfCancellationRequested();
                 Snapshot source = snapshot[i];
                 var node = new Node { Item = source.Item, Prefab = source.Prefab, PrefabTags = source.PrefabTags, Tags = source.Tags,
-                    TagsVersion = source.Version, TagsCount = source.Count, Order = i };
+                    TagsVersion = source.Version, TagsCount = source.Count, Order = i, Slot = i };
                 if (!state.Nodes.TryAdd(source.Item, node)) { state.Valid = false; break; }
                 keys.Clear();
-                try
-                {
-                    keys.Add(source.Identifier);
-                    foreach (Identifier key in source.PrefabTags) keys.Add(key);
-                    foreach (Identifier key in source.Tags) keys.Add(key);
-                    node.ForceRefresh = TagsVersion(source.Tags) != source.Version || source.Tags.Count != source.Count;
-                }
-                catch (InvalidOperationException) { node.ForceRefresh = true; }
-                catch (IndexOutOfRangeException) { node.ForceRefresh = true; }
-                if (node.ForceRefresh) keys.Clear();
+                // No reads of the live set on the worker. RefreshTags reconciles
+                // subsequent writes on the main thread before the first query.
+                keys.Add(source.Identifier);
+                foreach (Identifier key in source.PrefabTags) keys.Add(key);
+                foreach (Identifier key in source.TagValues) keys.Add(key);
                 node.Keys = keys.ToArray(); state.Ordered.Add(node);
                 foreach (Identifier key in node.Keys)
                 {
@@ -302,7 +304,7 @@ namespace ReboundGuard
                         bucket.Items.Add(item);
                     }
                 }
-                node.Order = i; node.Seen = seen; NextNodes.Add(node);
+                node.Order = node.Slot = i; node.Seen = seen; NextNodes.Add(node);
             }
             if (valid)
             {
@@ -394,13 +396,17 @@ namespace ReboundGuard
                     }
                     int write = 0;
                     for (int read = 0; read < OrderedNodes.Count; read++)
-                        if (OrderedNodes[read].Seen != removed) OrderedNodes[write++] = OrderedNodes[read];
+                        if (OrderedNodes[read].Seen != removed)
+                        {
+                            OrderedNodes[read].Slot = write;
+                            OrderedNodes[write++] = OrderedNodes[read];
+                        }
                     OrderedNodes.RemoveRange(write, OrderedNodes.Count - write);
                     middleRemovals += RemovedNodes.Count;
                 }
                 foreach (Node node in NextNodes)
                 {
-                    node.Order = nextOrder++;
+                    node.Slot = OrderedNodes.Count; node.Order = nextOrder++;
                     Nodes.Add(node.Item, node); OrderedNodes.Add(node);
                     foreach (Identifier key in node.Keys)
                     {
@@ -417,7 +423,7 @@ namespace ReboundGuard
         private static bool HasChanged(Node node)
         {
             HashSet<Identifier> current = Tags(node.Item);
-            return node.ForceRefresh || !ReferenceEquals(node.Tags, current) || current == null || node.TagsVersion != TagsVersion(current) || node.TagsCount != current.Count || !ReferenceEquals(node.PrefabTags, node.Prefab.Tags);
+            return !ReferenceEquals(node.Tags, current) || current == null || node.TagsVersion != TagsVersion(current) || node.TagsCount != current.Count || !ReferenceEquals(node.PrefabTags, node.Prefab.Tags);
         }
         private static void RefreshTags()
         {
@@ -453,7 +459,7 @@ namespace ReboundGuard
                 if (!CollectKeys(item)) { valid = false; reason = "original fallback: unsupported changed item"; return; }
                 node.Tags = current; node.TagsVersion = TagsVersion(current); node.TagsCount = current.Count;
                 node.PrefabTags = node.Prefab.Tags;
-                node.ForceRefresh = false;
+
                 if (ScratchKeys.SetEquals(node.Keys)) return;
                 long revision = ++generation;
                 foreach (Identifier key in node.Keys)
@@ -498,6 +504,11 @@ namespace ReboundGuard
             if (identifiers == null || !ReferenceEquals(identifiers.KeyComparer, EqualityComparer<Identifier>.Default) || identifiers.Contains("item"))
             { identifierFallbacks++; return items; }
             if (items.Count < Settings.MinimumItemsForNearbyIndex) { smallFallbacks++; return items; }
+            bool adaptive = Settings.AdaptiveNearbyQueries && adaptiveSupported;
+            // A one-off request must not pay for a cold world index. Pending
+            // builds still need to be collected even on a quiet step.
+            if (adaptive && Nodes.Count == 0 && initialBuild == null && ++requestsThisStep < 3)
+            { coldQueries++; return items; }
             if (!EnsureSafety()) return items;
             queries++;
             if (!DenseEnoughToIndex(items, worldPosition, effect.Range)) { spatialFallbacks++; return items; }
@@ -522,7 +533,43 @@ namespace ReboundGuard
             {
                 candidate.Generation = -1;
                 candidate.Items.Clear(); ScratchItems.Clear();
-                if (identifiers.Count == 1)
+                if (adaptive && items.Count <= OrderedSlots.Limit)
+                {
+                    long visits = 0;
+                    int limit = (items.Count * 3 + 3) / 4;
+                    foreach (Identifier id in identifiers)
+                    {
+                        if (!Buckets.TryGetValue(id, out var group)) continue;
+                        visits += group.Items.Count;
+                        // One large bucket alone proves a dense union. An
+                        // excessive traversal estimate is also safe to bypass.
+                        if (group.Items.Count >= limit || visits > items.Count * 2L)
+                            return Dense(candidate, items);
+                    }
+                    if (identifiers.Count == 1)
+                    {
+                        foreach (Identifier id in identifiers)
+                            if (Buckets.TryGetValue(id, out var group)) candidate.Items.AddRange(group.Items);
+                    }
+                    else
+                    {
+                        slots.Begin(items.Count);
+                        foreach (Identifier id in identifiers)
+                        {
+                            if (!Buckets.TryGetValue(id, out var group)) continue;
+                            foreach (Item member in group.Items)
+                            {
+                                int slot = Nodes[member].Slot;
+                                if ((uint)slot >= (uint)items.Count || !ReferenceEquals(items[slot], member)) return items;
+                                slots.Add(slot);
+                            }
+                            if (slots.Count >= limit) return Dense(candidate, items);
+                        }
+                        slots.Copy(items, candidate.Items);
+                        bitmapUnions++;
+                    }
+                }
+                else if (identifiers.Count == 1)
                 {
                     // One bucket is already ordered and duplicate-free: no set, no sort.
                     foreach (Identifier identifier in identifiers)
@@ -550,6 +597,15 @@ namespace ReboundGuard
             avoidedCandidates += items.Count - candidate.Items.Count;
             return candidate.Items;
         }
+        private static List<Item> Dense(Candidate c, List<Item> items)
+        {
+            c.DenseGeneration = generation;
+            c.DenseListVersion = Version(items);
+            earlyDense++;
+            denseFallbacks++;
+            return items;
+        }
+
         // 1.15 adds StatusEffect.OnlySameHull ("onlysharedhull"), filtered inside the
         // native AddNearbyTargets. This prefix replaces that body, so such effects must
         // stay on the native path. Null on builds without the field (1.13).
@@ -606,6 +662,8 @@ namespace ReboundGuard
         }
         private static bool WithinRange(StatusEffect effect, Item item, Vector2 position)
         {
+            if (Settings.AdaptiveNearbyQueries && adaptiveSupported)
+                return WithinRange(effect, item.WorldPosition, position);
             float x = Math.Abs(item.WorldPosition.X - position.X);
             if (x > effect.Range) return false;
             float y = Math.Abs(item.WorldPosition.Y - position.Y);
@@ -618,6 +676,8 @@ namespace ReboundGuard
             string text = "nearby item index: " + reason + "; installed=" + installed + "; enabled=" + Settings.UseNearbyItemIndex + "; queries=" + queries + "; candidates=" + scannedCandidates +
                 "; avoided_item_visits=" + avoidedCandidates + "; rebuilds=" + rebuilds + "; tag_updates=" + tagUpdates;
             text += "; parallel_tag_audits=" + parallelAudits + "; background_builds=" + backgroundBuilds + "; dense_fallbacks=" + denseFallbacks + "; spatial_fallbacks=" + spatialFallbacks;
+            text += "; adaptive=" + (Settings.AdaptiveNearbyQueries && adaptiveSupported) + "; bitmap_unions=" + bitmapUnions + "; cold_native=" + coldQueries + "; early_dense=" + earlyDense;
+            bitmapUnions = earlyDense = coldQueries = 0;
             text += "; candidate_rebuilds=" + candidateRebuilds + "; candidate_reuses=" + candidateReuses;
             text += "; tail_appends=" + tailAppends + "; merge_removals=" + middleRemovals + "; stale_builds_adopted=" + staleBuildsAdopted + "; unchanged_sequences=" + unchangedSequences + "; prefix_items_checked=" + prefixItemsChecked;
             text += "; same_hull_queries=" + sameHullQueries + "; mixed_queries=" + mixedQueries; sameHullQueries = mixedQueries = 0;
@@ -632,6 +692,7 @@ namespace ReboundGuard
         }
         internal static void ResetCache()
         {
+            bitmapUnions = earlyDense = coldQueries = requestsThisStep = 0;
             valid = safeInSimulation = false; listVersion = -1; initialBuild = null;
             safetyChecked = safetyAllowed = false;
             reason = installed ? "installed; awaiting applicable query" : "not installed";

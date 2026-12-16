@@ -58,6 +58,7 @@ namespace ReboundGuard
             new Feature("飞行射弹光源不投阴影", "照明弹、发光弹幕飞行时的光源不计算阴影（光照仍在），把阴影光源名额留给潜艇自己的灯；落地/停止后恢复原样", "FpsTradeoffs", "Installed", nameof(Settings.ProjectileLightsNoShadows), "client", tradeoff: true),
             new Feature("F3 显示详细日志", "每 10 秒的统计报告和每个功能的安装信息也显示在 F3 控制台（默认只写进 ReboundGuardReports 日志文件，F3 只显示加载、出错和开关变化）", "Plugin", "ConsoleAvailable", nameof(Settings.ConsoleVerbose), "both", display: true),
             new Feature("回弹投影修正", "本地角色被服务器拉回时保留之后的移动，减轻回弹", "Plugin", "ClientPatchInstalled", nameof(Settings.ApplyExperimentalCorrection), "client"),
+            new Feature("自适应范围查询", "依赖附近物品标签索引。多标签按物品顺序去重，低频或高命中时走原版查询", "NearbyItemIndex", "installed", nameof(Settings.AdaptiveNearbyQueries), "both"),
         };
 
         internal static List<Line> Build()
@@ -79,6 +80,7 @@ namespace ReboundGuard
             }
 
             Add("性能（最近 10 秒）", Kind.Header);
+            Add(Settings.FullDiagnostics ? "诊断模式：完整" : Settings.Diagnostics ? "诊断模式：轻量" : "诊断已关闭", Kind.Note);
             if (last.Count == 0)
             {
                 Add("还没有数据：联机对局开始后每 10 秒统计一次（单人模式和菜单里不统计）。", Kind.Note);
@@ -91,11 +93,21 @@ namespace ReboundGuard
                     Add($"网络收发（服务端 GameServer.Update，不含在上面的 tick 里）：平均 {N(last, "avg_net_ms")} ms · P99 {N(last, "p99_net_ms")} ms · 最慢 {N(last, "max_net_ms")} ms · 每秒合计 {N(last, "net_ms_per_s", "0")} ms");
                 Add($"内存分配 {N(last, "alloc_mb_per_s")} MB/s · GC 次数 Gen0/1/2 = {N(last, "gc_gen0", "0")}/{N(last, "gc_gen1", "0")}/{N(last, "gc_gen2", "0")} · GC 暂停 {N(last, "gc_pause_ms", "0")} ms · 进程内存 {N(last, "working_set_mb", "0")} MB");
                 Add($"场景规模：物品 {N(last, "items", "0")} · 角色 {N(last, "characters", "0")} · 舱室 {N(last, "hulls", "0")} · 缝隙 {N(last, "gaps", "0")} · 物理刚体 {N(last, "physics_bodies", "0")}");
+                if (!server && last.ContainsKey("correction_local_targets"))
+                    Add($"本地位置校正目标 {N(last, "correction_local_targets", "0")} 次 · 调整 {N(last, "correction_adjusted", "0")} 次 · 最大目标跳跃 {N(last, "correction_local_max_target_sim")} 模拟单位（未测屏幕实际位移）");
                 if (MetricsCsv.Windows > 0) Add($"已统计 {MetricsCsv.Windows} 个窗口，最近一次在 {Ago(MetricsCsv.LastWindowUtc)} 前。", Kind.Note);
             }
 
-            Add($"GC：Gen0 预算约 {GcPacing.Gen0BudgetMb()} MB" + (GcPacing.Gen0BudgetMb() > 64 ? "（大缓存 CPU，原版会出现长时间 GC 冻结；节奏回收" + (Settings.GcPacingMegabytes > 0 ? $"已开启，已执行 {GcPacing.Paced} 次，平均 {GcPacing.AverageMs:F1} ms）" : "已关闭）") : "（普通 PC 水平，节奏回收不会触发）"), Kind.Note);
+            Add(Settings.GcPacingMegabytes > 0
+                ? $"GC 节奏回收：阈值 {Settings.GcPacingMegabytes} MiB · 已执行 {GcPacing.Paced} 次 · 平均暂停 {GcPacing.AverageMs:F1} ms"
+                : "GC 节奏回收：关闭（沿用 .NET 的自动回收策略）", Kind.Note);
             if (ProjectEpCompat.Summary() is string pep) Add(pep, Kind.Note);
+            if (Settings.OutpostDiagnostics && OutpostDiagnostics.Summary is string outpost) Add(outpost, Kind.Note);
+            if (Settings.CaptureProfiler)
+            {
+                Add(CaptureProfiler.Status, Kind.Note);
+                if (CaptureProfiler.LastSummary is string summary) Add("上次采样 / Last · " + summary, Kind.Note);
+            }
             Add("优化成果（最近 10 秒 / 本次运行累计）", Kind.Header);
             Gain(lines, last, totals, "lua_signal_events_skipped", "跳过的无订阅信号事件", "每次省掉字符串拼接、闭包和两次锁");
             Gain(lines, last, totals, "lua_signal_events_forwarded", "照常转发给 Lua 的信号事件", "有人订阅的照常触发");
@@ -109,13 +121,13 @@ namespace ReboundGuard
             Gain(lines, last, totals, "collider_duplicate_updates_skipped", "跳过的碰撞体重复更新", "1.15 原版 bug，跳过后修正更平滑");
             Gain(lines, last, totals, "voltage_fast_reads", "零分配电压读取", "原版每次分配 LINQ 迭代器");
             Gain(lines, last, totals, "active_body_ops", "O(1) 活动刚体表操作", "原版每次整表扫描");
-            Gain(lines, last, totals, "position_queue_checks", "位置同步队列 O(1) 查重", "服务器给每个玩家排队发位置");
+            Gain(lines, last, totals, "position_queue_indexed_checks", "位置同步队列 O(1) 查重", "服务器给每个玩家排队发位置");
             Gain(lines, last, totals, "gc_paced", "GC 节奏回收", "大缓存 CPU 上把近 1 秒的 GC 冻结拆成十几毫秒的小回收");
             Gain(lines, last, totals, "event_index_lookups", "网络事件去重走索引", "原版每次扫描本局全部唯一事件");
             Gain(lines, last, totals, "constraint_parallel_calls", "接触约束并行准备", "大规模碰撞时触发");
             Gain(lines, last, totals, "ordered_solver_parallel_calls", "速度约束有序并行求解", "大物理岛时触发");
             Gain(lines, last, totals, "correction_adjusted", "回弹投影修正", "本地角色被拉回时保留后续移动");
-            if (lines[lines.Count - 1].Kind == Kind.Header) Add("暂无计数：进入联机对局后开始累计。", Kind.Note);
+            if (lines[lines.Count - 1].Kind == Kind.Header) Add(Settings.FullDiagnostics ? "暂无计数：进入联机对局后开始累计。" : "要查看逐功能计数，在配置文件中开启 DetailedDiagnostics 后重启。", Kind.Note);
 
             Add("功能状态", Kind.Header);
             foreach (Feature feature in Features)
@@ -191,7 +203,9 @@ namespace ReboundGuard
             if (installed && enabled) return ("[已启用]", feature.Hint, true);
             if (installed) return ("[已关闭]", "已在开关里关闭，随时可以再打开（立即生效）", false);
             if (!enabled) return ("[已关闭]", "设置中已关闭" + (Settings.LiveToggles ? "" : "（profile=baseline：重启后才能打开）"), false);
-            return ("[回退原版]", "未通过代码指纹或与其他模组补丁冲突，已安全回退原版逻辑；原因见 F3 日志", false);
+            if (feature.Setting == nameof(Settings.OptimizeLuaEvents) && LuaEventFastPath.FallbackReason is string reason)
+                return ("[回退原版]", reason, false);
+            return ("[回退原版]", "当前运行未安装此功能，启动日志有详细原因", false);
         }
 
         // Switches this process can change: (name, setting, installed, on, tradeoff, hint). Server-only ones on a server, client-only on a client.
@@ -218,8 +232,9 @@ namespace ReboundGuard
             Feature feature = Array.Find(Features, f => string.Equals(f.Setting, setting, StringComparison.OrdinalIgnoreCase));
             if (feature == null) return "没有这个开关: " + setting;
             if (!SettingsOverrides.SetAndSave(feature.Setting, on ? "true" : "false", out string error)) return "失败: " + error;
-            string note = on && !Installed(feature) ? "（已保存；该功能本次启动未安装——profile=baseline 或指纹不符——重启后生效）" : "（已立即生效并保存）";
-            return feature.Name + (on ? " 已开启" : " 已关闭") + note + (error != null ? " " + error : "");
+            if (on && !Installed(feature))
+                return feature.Name + " 当前未生效。启用请求" + (error == null ? "已保存，重启时重新检查。" : "未保存：" + error);
+            return feature.Name + (on ? " 已开启" : " 已关闭") + (error == null ? "（已保存）" : " " + error);
         }
 
         private static bool Installed(Feature feature)
@@ -252,12 +267,30 @@ namespace ReboundGuard
 
         // Console command: "rg" toggles the client window (server: prints), "rg text" prints.
         private static DebugConsole.Command command;
+        static partial void NetworkReport(ref string text);
         internal static void InstallCommand()
         {
             if (command != null) return;
             command = new DebugConsole.Command("rg|reboundguard", "rg: 深渊不卡 Rebound Guard 状态窗口 / status (rg text: 输出到控制台; rg list: 开关列表; rg set <编号或名称> on|off: 实时开关)", args =>
             {
                 string sub = args.Length > 0 ? args[0].ToLowerInvariant() : "";
+                if (sub == "network")
+                {
+                    string text = "请在专服控制台执行 rg network / server console only";
+                    NetworkReport(ref text);
+                    DebugConsole.NewMessage(text, Microsoft.Xna.Framework.Color.LightSkyBlue);
+                    return;
+                }
+                if (sub == "capture")
+                {
+                    DebugConsole.NewMessage(CaptureProfiler.Command(args), Microsoft.Xna.Framework.Color.LightSkyBlue);
+                    return;
+                }
+                if (sub == "outpost")
+                {
+                    DebugConsole.NewMessage(OutpostDiagnostics.Command(args), Microsoft.Xna.Framework.Color.LightSkyBlue);
+                    return;
+                }
                 if (sub == "list") { PrintSwitches(); return; }
                 if (sub == "set")
                 {

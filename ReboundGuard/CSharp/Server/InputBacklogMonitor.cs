@@ -23,6 +23,7 @@ namespace ReboundGuard
         private static void AfterRead(Character __instance)
         {
             maxQueued=Math.Max(maxQueued,__instance.memInput.Count);
+            CaptureProfiler.Input(__instance.memInput.Count, 0);
         }
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
@@ -43,6 +44,7 @@ namespace ReboundGuard
             trimEvents++;discardedInputs+=count;
             // Observe the original operation exactly; do not change drop policy.
             queue.RemoveRange(start,count);
+            CaptureProfiler.Input(queue.Count + count, count);
         }
         internal static string Report()
         {

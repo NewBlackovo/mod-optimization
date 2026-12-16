@@ -22,14 +22,16 @@ namespace ReboundGuard
         private static readonly string[] Optimizations =
         {
             nameof(Settings.OptimizePositionQueue), nameof(Settings.SkipIrrelevantContainerSearches),
-            nameof(Settings.UseNearbyItemIndex), nameof(Settings.ParallelBodyMaintenance),
+            nameof(Settings.UseNearbyItemIndex), nameof(Settings.AdaptiveNearbyQueries), nameof(Settings.ParallelBodyMaintenance),
             nameof(Settings.ParallelConstraintPreparation), nameof(Settings.NativeKnownModHotPaths),
             nameof(Settings.FixExitDisposalOrder), nameof(Settings.OptimizeLuaBridge),
             nameof(Settings.FixReferenceEnumerationLifetime), nameof(Settings.FixDoubleColliderUpdate),
-            nameof(Settings.OptimizeLuaEvents), nameof(Settings.IndexActiveBodyList),
+            nameof(Settings.OptimizeLuaEvents), nameof(Settings.LabShadowBatches), nameof(Settings.LabSignalDispatch), nameof(Settings.LabWearableConditions), nameof(Settings.IndexActiveBodyList),
             nameof(Settings.AllocationFreeVoltage), nameof(Settings.IndexMixedNearbyQueries),
             nameof(Settings.ParallelConstraintSolver), nameof(Settings.ApplyExperimentalCorrection),
-            nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.IndexPendingEntityEvents), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),
+            nameof(Settings.LabValueBuckets), nameof(Settings.GuardHistoryCapacity), nameof(Settings.GuardStalledJoin),
+            nameof(Settings.LabHistoryCursor), nameof(Settings.LabEventCopy),
+            nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.IndexPendingEntityEvents), nameof(Settings.LabEventIndex), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),
             nameof(Settings.SkipUnreadPhysicsTimers), nameof(Settings.CacheEnumRanges), nameof(Settings.PoolLimbWearableViews), nameof(Settings.ShortcutPositionIntervals), nameof(Settings.CachePropertyChangeLists), nameof(Settings.SkipProjectileTrailParticles), nameof(Settings.ProjectileLightsNoShadows), nameof(Settings.ReduceRenderAllocations), nameof(Settings.FastAiTargetPriority),
         };
 
@@ -81,7 +83,13 @@ namespace ReboundGuard
                 string path = settingsPath ?? Path.Combine(AppContext.BaseDirectory, "ReboundGuardSettings.txt");
                 var lines = File.Exists(path) ? new System.Collections.Generic.List<string>(File.ReadAllLines(path)) : new System.Collections.Generic.List<string>();
                 string text = name + "=" + Convert.ToString(field.GetValue(null), CultureInfo.InvariantCulture).ToLowerInvariant();
-                int at = lines.FindIndex(l => l.Trim().StartsWith(name + "=", StringComparison.OrdinalIgnoreCase));
+                // Load applies exact field names in file order. Replace the effective
+                // (last) entry even when the user put spaces before the equals sign.
+                int at = lines.FindLastIndex(line =>
+                {
+                    int split = line.IndexOf('=');
+                    return split > 0 && line.Substring(0, split).Trim() == name;
+                });
                 if (at >= 0) lines[at] = text; else lines.Add(text);
                 File.WriteAllLines(path, lines);
             }

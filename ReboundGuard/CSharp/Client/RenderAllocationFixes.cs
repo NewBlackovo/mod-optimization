@@ -53,6 +53,11 @@ namespace ReboundGuard
                 catch (Exception e) { Plugin.Log("render allocation fix not installed (" + name + "): " + e.GetType().Name + ": " + e.Message); }
             }
             Try("line-of-sight vertices", los, nameof(LosTranspiler));
+            if (los != null && parts.Count > 0)
+            {
+                try { ShadowBatch.Install(harmony,los); }
+                catch (Exception ex) { Plugin.Log("shadow batch disabled: " + ex.Message); }
+            }
             Try("ragdoll joints", ragdollDraw, nameof(RagdollTranspiler));
             Try("limb tint parameters", limbDraw, nameof(LimbTranspiler));
             Installed = parts.Count > 0;
@@ -176,8 +181,8 @@ namespace ReboundGuard
             string text = "render allocation fixes: installed=" + Installed + "; los_arrays_reused=" + losArrays + "; joint_loops=" + jointLoops +
                 "; tint_floats_reused=" + floatsReused + "; tint_floats_written=" + floatsWritten;
             losArrays = jointLoops = floatsReused = floatsWritten = 0;
-            return text;
+            return ShadowBatch.Installed ? text + ShadowBatch.Window() : text;
         }
-        internal static void Reset() { Installed = false; losArrays = jointLoops = floatsReused = floatsWritten = 0; }
+        internal static void Reset() { ShadowBatch.Reset(); Installed = false; losArrays = jointLoops = floatsReused = floatsWritten = 0; }
     }
 }

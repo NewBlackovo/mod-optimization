@@ -36,6 +36,9 @@ namespace ReboundGuard
     public static class PendingEventIndex
     {
         internal static bool Installed;
+        private static AccessTools.FieldRef<List<ServerEntityEvent>, int> listVersion;
+        private static bool rankEnabled;
+        private static long direct, shadowChecks, rejected, invalidations;
         private static string reason = "not installed";
         private static FieldInfo eventsField, lastSentToAllField, serverField, closureThis, closureInGame;
         private static AccessTools.FieldRef<ServerEntityEventManager, ushort> LastSentToAll;
@@ -56,11 +59,13 @@ namespace ReboundGuard
         {
             internal readonly Dictionary<object, Sub> byInstance = new Dictionary<object, Sub>(ReferenceEqualityComparer.Instance);
             internal readonly Sub nullData = new Sub(), valueEquality = new Sub();
+            internal Dictionary<object, Sub> stable;
             internal int live;
         }
         private sealed class State
         {
             // RemoveAll cache
+            internal int version; internal bool observed;
             internal bool cacheValid; internal ushort lastSentToAll; internal bool inGame; internal double totalTime; internal float removalTime;
             internal int checkedCount; internal ServerEntityEvent checkedFirst, checkedLast;
             // index of the list: mirror of its order (with the run each event went to) + per-entity buckets
@@ -84,6 +89,10 @@ namespace ReboundGuard
             Server = AccessTools.FieldRefAccess<ServerEntityEventManager, GameServer>(serverField);
             try
             {
+                if (!EntityEventIndex.KnownDuplicateRule()) { reason = "unknown or patched IsDuplicate"; return; }
+                if (PatchSafety.HasForeignPatch(target)) { reason = "foreign CreateEvent patch"; return; }
+                listVersion = AccessTools.FieldRefAccess<List<ServerEntityEvent>, int>("_version");
+                rankEnabled = Settings.LabEventIndex && GameVersions.Current == new Version(1,15,38,1);
                 harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PendingEventIndex), nameof(Transpiler)));
                 Installed = true; reason = "installed";
                 Plugin.Log("pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids");
@@ -142,6 +151,21 @@ namespace ReboundGuard
             return code;
         }
 
+        // Count and endpoints alone cannot see an interior replacement. Accept
+        // mutations from Append/RemoveAll only. Other writers invalidate both views.
+        private static void Observe(State s, List<ServerEntityEvent> events)
+        {
+            int current = listVersion(events);
+            if (s.observed && current != s.version)
+            {
+                invalidations++;
+                Clear(s);
+                s.cacheValid = false;
+            }
+            s.version = current;
+            s.observed = true;
+        }
+
         // Same effect and return value as events.RemoveAll(predicate).
         public static int RemoveAll(List<ServerEntityEvent> events, Predicate<ServerEntityEvent> predicate)
         {
@@ -152,6 +176,7 @@ namespace ReboundGuard
             float removalTime = Server(manager).ServerSettings.EventRemovalTime;
             double now = Timing.TotalTime;
             State s = states.GetValue(events, _ => new State());
+            Observe(s, events);
             if (s.cacheValid && s.lastSentToAll == lastSent && s.inGame == inGame && s.totalTime == now && s.removalTime == removalTime &&
                 events.Count >= s.checkedCount && (s.checkedCount == 0 || (ReferenceEquals(events[0], s.checkedFirst) && ReferenceEquals(events[s.checkedCount - 1], s.checkedLast))))
             {
@@ -167,6 +192,11 @@ namespace ReboundGuard
             }
             removeAllRun++;
             int removed = events.RemoveAll(predicate);
+            s.version = listVersion(events);
+            // Prefix removal preserves the rank interval. Sync validates the
+            // retained count before accepting it. Drop a non-prefix cut.
+            if (removed != 0 && events.Count != 0 && s.mirror.Count > 0 &&
+                ReferenceEquals(events[0], s.mirror.Peek().ev)) Clear(s);
             Remember(s, events, lastSent, inGame, now, removalTime);
             return removed;
         }
@@ -183,6 +213,7 @@ namespace ReboundGuard
             if (!Settings.IndexPendingEntityEvents) return events.Count;
             lookups++;
             State s = states.GetValue(events, _ => new State());
+            Observe(s, events);
             Sync(s, events);
             ServerEntityEvent best = null; long bestSeq = -1;
             if (s.byEntity.TryGetValue((object)newEvent.Entity ?? NullEntity, out Bucket bucket))
@@ -192,16 +223,38 @@ namespace ReboundGuard
                 else
                 {
                     if (bucket.byInstance.TryGetValue(data, out Sub same)) Newest(same, newEvent, ref best, ref bestSeq);
+                    if (bucket.stable != null && StableEventData.Eligible(data) && bucket.stable.TryGetValue(data, out Sub equal))
+                        Newest(equal, newEvent, ref best, ref bestSeq);
                     Newest(bucket.valueEquality, newEvent, ref best, ref bestSeq);
                 }
             }
             int result = 0;
-            if (best != null) { for (int i = events.Count - 1; i >= 0; i--) if (ReferenceEquals(events[i], best)) { result = i + 1; break; } found++; }
+            if (best != null)
+            {
+                found++;
+                int rank = rankEnabled ? EventRank.Locate(events, best, bestSeq, s.seq) : -1;
+                if (rank > 0 && !Settings.LabEventShadow) { direct++; result = rank; }
+                else
+                {
+                    for (int i = events.Count - 1; i >= 0; i--)
+                        if (ReferenceEquals(events[i], best)) { result = i + 1; break; }
+                    if (rankEnabled)
+                    {
+                        shadowChecks++;
+                        if (rank != result)
+                        {
+                            rejected++; rankEnabled = false;
+                            Clear(s); s.cacheValid = false;
+                            return events.Count;
+                        }
+                    }
+                }
+            }
             if (Settings.VerifyPendingEventIndex)
             {
                 int expected = 0;
                 for (int i = events.Count - 1; i >= 0; i--) if (events[i].IsDuplicate(newEvent) && !events[i].Sent) { expected = i + 1; break; }
-                if (expected != result) { mismatches++; return events.Count; }
+                if (expected != result) { mismatches++; rankEnabled = false; Clear(s); s.cacheValid = false; return events.Count; }
             }
             return result;
         }
@@ -220,8 +273,10 @@ namespace ReboundGuard
         // Same as events.Add(e), keeping the index in step.
         public static void Append(List<ServerEntityEvent> events, ServerEntityEvent e)
         {
+            if (!Settings.IndexPendingEntityEvents || !states.TryGetValue(events, out State s)) { events.Add(e); return; }
+            Observe(s, events);
             events.Add(e);
-            if (!Settings.IndexPendingEntityEvents || !states.TryGetValue(events, out State s)) return;
+            s.version = listVersion(events);
             if (s.mirror.Count == events.Count - 1 && (s.mirror.Count == 0 || (ReferenceEquals(events[0], s.mirror.Peek().ev) && ReferenceEquals(events[events.Count - 2], s.last))))
                 AddToIndex(s, e);
         }
@@ -237,6 +292,12 @@ namespace ReboundGuard
                 instance = data;
                 if (!bucket.byInstance.TryGetValue(data, out sub)) bucket.byInstance[data] = sub = new Sub();
             }
+            else if ((bucket.stable != null || bucket.valueEquality.Live >= StableEventData.LinearLimit) && StableEventData.Eligible(data))
+            {
+                instance = data;
+                if (bucket.stable == null) bucket.stable = new Dictionary<object, Sub>(StableEventData.Comparer);
+                if (!bucket.stable.TryGetValue(data, out sub)) bucket.stable[data] = sub = new Sub();
+            }
             else sub = bucket.valueEquality;
             sub.items.Add((s.seq++, e));
             bucket.live++;
@@ -244,7 +305,7 @@ namespace ReboundGuard
             s.last = e;
         }
 
-        private static void Clear(State s) { s.byEntity.Clear(); s.mirror.Clear(); s.last = null; rebuilds++; }
+        private static void Clear(State s) { s.byEntity.Clear(); s.mirror.Clear(); s.last = null; s.seq = 0; rebuilds++; }
 
         private static void Sync(State s, List<ServerEntityEvent> events)
         {
@@ -259,7 +320,15 @@ namespace ReboundGuard
                     var (ev, bucket, sub, instance) = s.mirror.Dequeue();
                     if (sub.Live == 0 || !ReferenceEquals(sub.items[sub.head].ev, ev)) { Clear(s); break; }
                     sub.PopHead();
-                    if (instance != null && sub.Live == 0) bucket.byInstance.Remove(instance);
+                    if (instance != null && sub.Live == 0)
+                    {
+                        if (StableEventData.Eligible(instance))
+                        {
+                            bucket.stable.Remove(instance);
+                            if (bucket.stable.Count == 0) bucket.stable = null;
+                        }
+                        else bucket.byInstance.Remove(instance);
+                    }
                     if (--bucket.live == 0) s.byEntity.Remove((object)ev.Entity ?? NullEntity);
                 }
             }
@@ -274,12 +343,16 @@ namespace ReboundGuard
         {
             MetricsCsv.Record("pending_event_cleanups_skipped", removeAllSkipped);
             MetricsCsv.Record("pending_event_lookups", lookups);
+            MetricsCsv.Record("event_rank_direct", direct);
+            MetricsCsv.Record("event_rank_shadow", shadowChecks);
+            MetricsCsv.Record("event_rank_rejected", rejected);
             string text = "pending entity event index: " + reason + "; cleanups_run=" + removeAllRun + "; cleanups_skipped=" + removeAllSkipped +
                 "; appended_checked=" + appendedChecked + "; lookups=" + lookups + "; candidates=" + candidates + "; duplicates=" + found + "; rebuilds=" + rebuilds +
+                "; rank_enabled=" + rankEnabled + "; direct=" + direct + "; shadow=" + shadowChecks + "; rejected=" + rejected + "; external_edits=" + invalidations +
                 (Settings.VerifyPendingEventIndex ? "; verify_mismatches=" + mismatches : "");
             removeAllRun = removeAllSkipped = appendedChecked = lookups = found = rebuilds = candidates = 0;
             return text;
         }
-        internal static void Reset() { Installed = false; removeAllRun = removeAllSkipped = appendedChecked = lookups = found = rebuilds = mismatches = 0; }
+        internal static void Reset() { states.Clear(); rankEnabled = false; direct = shadowChecks = rejected = invalidations = 0; Installed = false; removeAllRun = removeAllSkipped = appendedChecked = lookups = found = rebuilds = mismatches = 0; }
     }
 }

@@ -47,6 +47,22 @@ namespace ReboundGuard
             "E1C1BB5D804439EF3281957128D4F8DAF57E3A8312B7EB345CF04C285A451D6D", "6099B2C072CD172124FA3FC4EF264BD27CD93128897D93D1040A0B3D5E028EC1",
             "FF6C39298978C8D34FC174F3177AB6E43ECC51FF9D5765E14169D8198A603482", "F2F7131EA893EE03E74E353FD60CD4650B55721BE50D46D00FBB7A925940E5A6",
             "17E5C845AFCCD05AC8F70F978C4F57B4E6D9320A41EA9CA8E448EBAE8E8B2560", "DDE593C467467D006EFDEC469FF7FCEFF2B8F309B4BE1E3F82F38335FB5880C7",
+            // LuaCs 1.0.124 client. Verified identical IL across Steam platform builds.
+            "0B9B7FDF7FB82F039EDD67DC7BD26BB39A38942BA07C3A9F7532B375AEC6CA40", "9DA6B61421BFE9F999D31FD4794D76751F854652A86AA80168C2FFB929449499",
+            "1810C6005D5433A22AAD07C033CF39E51BDC15CEC803407534418EE8A4B3F535", "5A246CD34E5CC975B6AF1A5E04A346BF5084F71D0517D6696BCE53982FB5250C",
+            "E64B4F7F0C23FE5828DD7C715958C55BBD3971B13F05F5EC5154427EA729FA2B", "9D161803D98ADA64D447115D1C779F8D20A9A644DA68C0BE7A0E5BC90A85799F",
+            "6E091C7112F4138CC27E4E6586C00E5F83440C3E16AB7190ECBBE2BFEC26BB86", "EB3B50AA364D5B4928ACFEB04FA451FE11781E0D3FE610D682396D2BCFD8515F",
+            "ED5F20C5E77BA9B9FA7120CC54E51D26EE3E509F3D6DC40ABE93576DB2288071", "9971A7A5A06CEBBBFE39ACF60539992310C5F3F7660F89588967ADD7BD1CC4C9",
+            "5FB8EFB3919D18D2B321D38D0E584076681F3EDDEA15A4DAE790FCBC97BAC5FC", "23663DD40E1F615A4C09DB0B48EFD6AAA5A85549DD2A384B35042437DAB55D96",
+            "889DA15C35A692DBF9399717CD306D3C7B77A6671DE1CACB69E29675472B7B4E", "5A596B6DFC84C40582E14485DD1202E875ECBA64D8E9B68C9475B98A8020D562",
+            // LuaCs 1.0.124 server. Verified identical IL across Steam platform builds.
+            "2674EF218E1EAD0943AE6491EBB19A958AD80C790C10AD6CE06ED2204853BD39", "829B1F1F13B1952744BF0572B2D2E9FD9C5A05609F5E78CE21D3377F96D4CDF7",
+            "FD06A3B6F0BEBE83A3A79C7855982D78E662E08FDC7136095144FE2DEB228369", "349DFA27DC512353B66B90042B9283BCC9E1C50563F5B082F16245E23A54A84D",
+            "133FD77898636B5670BFF6738DCE9CF51CD4A3DC54BE2F132B70D41B9193EC22", "4C5FF5B2DBF9C15B423B9D2AF7065AD933FCB6949E75F8C943CD84E7D5092A36",
+            "082E897FFBCB9763A227A2E18CF171490A0900C2BEE871D1882855E194776854", "02B000116D2ABA018398FAFA93FE6149E0A28F45EED8AC6C4FDCCBCA8D0286EC",
+            "7B5727469D2D7FB29852843E8FE591B0BD2D9F247641E8F2A7FD15BEC81906EC", "61908D2682AF7EB241B471F112278D4669CD3832A7BE6D5DE3D0672F6B909E31",
+            "DBBE30C10FC6B7D4E4AF70589FCDBB9A72AD2FFBD1C051556FE2C4ABC9D2DFAA", "6C67294BAF3061753BCDC3F15C6F3B0B52BAF0B6169217F3345340F2AC9A2FAB",
+            "E0ED6434961C0E290D86C30E4AB5AEFD3BC581C8EB9FCF0B8EB4D495164C3D61", "F768A9270391FEC85A146C61AE7EB6D84000CF9B98C35B030D93477C5CEF8A2E",
         };
 
         private sealed class ReaderGrant : IDisposable
@@ -71,6 +87,7 @@ namespace ReboundGuard
         private static readonly Dictionary<Identifier, object> ApplySpeciesKeys = new Dictionary<Identifier, object>();
 
         private static bool installed;
+        internal static string FallbackReason { get; private set; }
         private static long lockFast, lockContended, signalsSkipped, signalsForwarded, applySkipped, applyForwarded, updatesSkipped, gapsSkipped, afflictionsSkipped;
 
         internal static void Install(Harmony harmony)
@@ -92,8 +109,25 @@ namespace ReboundGuard
                 if (method.Name == "Call" || method.Name == "PublishEvent") audited.Add(method);
             foreach (MethodBase method in audited)
             {
-                if (method == null || !Fingerprints.Matches(method, Audited) || PatchSafety.HasForeignPatch(method))
-                { Plugin.Log("Lua event fast paths not installed: unaudited LuaCs code " + (method == null ? "(missing)" : method.DeclaringType?.Name + "." + method.Name + " " + Fingerprints.Of(method))); return; }
+                if (method == null)
+                {
+                    FallbackReason = "缺少预期的 LuaCs 方法";
+                    Plugin.Log("Lua event fast paths not installed: expected LuaCs method missing");
+                    return;
+                }
+                string target = method.DeclaringType?.Name + "." + method.Name;
+                if (!Fingerprints.Matches(method, Audited))
+                {
+                    FallbackReason = "此 LuaCs 版本的代码尚未验证：" + target;
+                    Plugin.Log("Lua event fast paths not installed: unaudited LuaCs code " + target + " " + Fingerprints.Of(method));
+                    return;
+                }
+                if (PatchSafety.HasForeignPatch(method))
+                {
+                    FallbackReason = "目标方法有其他补丁：" + target;
+                    Plugin.Log("Lua event fast paths not installed: external patch on " + target);
+                    return;
+                }
             }
             Plugin.TryInstall("Lua event fast paths", () =>
             {
@@ -184,7 +218,54 @@ namespace ReboundGuard
             foreach (CircuitBoxConnection connection in source.CircuitBoxConnections) Forward(service, signal, connection.Connection);
             return false;
         }
+        // One cache per calling thread. A slot stores only immutable metadata,
+        // never a prefab, a listener, event arguments, or a mutable game object.
+        // A collision simply rebuilds that slot. Subscriber lookup stays live.
+        private struct SignalName
+        {
+            internal string Identifier, Name;
+            internal object Key;
+        }
+        [ThreadStatic] private static SignalName[] signalNames;
+        private static long nameHits, nameMisses;
+        private static SignalName ResolveSignalName(ItemPrefab prefab)
+        {
+            string id = prefab.Identifier.ToString();
+            var table = signalNames ?? (signalNames = new SignalName[256]);
+            ref SignalName entry = ref table[RuntimeHelpers.GetHashCode(prefab) & 255];
+            if (entry.Key != null && string.Equals(entry.Identifier, id, StringComparison.Ordinal))
+            {
+                nameHits++;
+                return entry;
+            }
+            string name = "signalReceived." + id;
+            nameMisses++;
+            return entry = new SignalName { Identifier = id, Name = name, Key = new EventService.TypeStringKey(name) };
+        }
+
         private static void Forward(EventService service, Signal signal, Connection recipient)
+        {
+            if (!Settings.LabSignalDispatch)
+            {
+                ForwardBaseline(service, signal, recipient);
+                return;
+            }
+            bool typed = HasTyped(service, SignalKey);
+            if (typed) PublishTypedSignal(service, signal, recipient);
+            // Typed callbacks may change the recipient or register legacy hooks.
+            // Resolve after dispatch and take a local copy for reentrant calls.
+            SignalName metadata = ResolveSignalName(recipient.Item.Prefab);
+            bool legacy = HasLegacy(service, metadata.Key);
+            if (legacy) service.Call(metadata.Name, signal, recipient);
+            if (typed || legacy) signalsForwarded++; else signalsSkipped++;
+        }
+
+        // Isolate the captured variables so a legacy-only signal never creates
+        // a display class. Do not pool arguments that can escape into Lua.
+        private static void PublishTypedSignal(EventService service, Signal signal, Connection recipient)
+            => service.PublishEvent<IEventSignalReceived>(x => x.OnSignalReceived(signal, recipient));
+
+        private static void ForwardBaseline(EventService service, Signal signal, Connection recipient)
         {
             bool any = false;
             if (HasTyped(service, SignalKey)) { service.PublishEvent<IEventSignalReceived>(x => x.OnSignalReceived(signal, recipient)); any = true; }
@@ -253,9 +334,11 @@ namespace ReboundGuard
             string text = "Lua event fast paths: installed=" + installed + "; fast_reader_locks=" + fast + "; native_reader_locks=" + native +
                 "; signal_events_skipped=" + signalsSkipped + "; signal_events_forwarded=" + signalsForwarded + "; apply_hooks_skipped=" + applySkipped +
                 "; apply_hooks_forwarded=" + applyForwarded + "; update_events_skipped=" + updatesSkipped + "; gap_events_skipped=" + gapsSkipped + "; affliction_events_skipped=" + afflictionsSkipped;
+            text += "; signal_name_hits=" + nameHits + "; signal_name_misses=" + nameMisses;
+            nameHits = nameMisses = 0;
             signalsSkipped = signalsForwarded = applySkipped = applyForwarded = updatesSkipped = gapsSkipped = afflictionsSkipped = 0;
             return text;
         }
-        internal static void Reset() { installed = false; lastGrant = null; ApplySpeciesKeys.Clear(); ApplyItemKeys.Clear(); SignalHookKeys.Clear(); EmptyChecks.Clear(); }
+        internal static void Reset() { installed = false; signalNames = null; nameHits = nameMisses = 0; FallbackReason = null; lastGrant = null; ApplySpeciesKeys.Clear(); ApplyItemKeys.Clear(); SignalHookKeys.Clear(); EmptyChecks.Clear(); }
     }
 }

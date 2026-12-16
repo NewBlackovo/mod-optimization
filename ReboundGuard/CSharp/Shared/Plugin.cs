@@ -21,9 +21,9 @@ namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
-        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0416";
-        internal const string ModVersion = "0.4.16";
-        internal const string BuildLabel = "v115-aitargets-20261203";
+        internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
+        internal const string ModVersion = "0.5.10";
+        internal const string BuildLabel = "v115-rc-0510-1";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -60,10 +60,11 @@ namespace ReboundGuard
                 CrashEvidence.Start();
                 NativeModHotPaths.Start();
                 ResetServerCaches();
+                GcPacing.Reset();
                 ResetWindow();
                 SubsystemProfiler.Reset();
                 BinaryEvidence.Report();
-                if (Settings.Diagnostics)
+                if (Settings.Diagnostics || Settings.GcPacingMegabytes > 0)
                 {
                     harmony.Patch(AccessTools.Method(typeof(GameScreen), "Update", new[] { typeof(double) }),
                         prefix: new HarmonyMethod(typeof(Plugin), nameof(BeforeStep)),
@@ -80,6 +81,7 @@ namespace ReboundGuard
                 NearbyItemIndex.Install(harmony);
                 ColliderUpdateFix.Install(harmony);
                 LuaEventFastPath.Install(harmony);
+                TryInstall("wearable conditions", () => WearableConditions.Install(harmony));
                 ActiveBodyIndex.Install(harmony);
                 VoltageFastPath.Install(harmony);
                 TryInstall("upgrade sanity fast path", () => UpgradeSanityFastPath.Install(harmony));
@@ -93,10 +95,16 @@ namespace ReboundGuard
                 Safely("status window", () => StatusReport.InstallWindow(harmony));
                 ConstraintSolverResearch.Install(harmony);
                 Safely("ProjectEP check", ProjectEpCompat.CheckOwnPatches);
+                if (Settings.CaptureProfiler) Safely("capture profiler", () => CaptureProfiler.Install(harmony));
+                ItemSamples.Installed = false;
+                if (Settings.CaptureProfiler && Settings.TraceItems) Safely("item samples", () => ItemSamples.Install(harmony));
+                if (Settings.OutpostDiagnostics) Safely("outpost observer", OutpostDiagnostics.Install);
                 if (Settings.DetailedProfiling) { SubsystemProfiler.Install(harmony); }
                 Log("loaded; version=" + ModVersion + "; build=" + BuildLabel + "; game=" + GameVersions.Current + "; role=" + GameVersions.Role +
                     "; profile=" + SettingsOverrides.Profile + " (" + SettingsOverrides.Source + "); metrics_csv=" + MetricsCsv.CurrentPath +
                     "; simulation monitor=" + Settings.Diagnostics +
+                    "; full diagnostics=" + Settings.FullDiagnostics +
+                    "; gc pacing threshold_mib=" + Settings.GcPacingMegabytes +
                     "; client correction patch=" + ClientPatchInstalled +
                     "; experimental correction=" + Settings.ApplyExperimentalCorrection +
                     "; diagnostic_file=" + DiagnosticLog.CurrentPath + "; diagnostic_error=" + DiagnosticLog.Failure);
@@ -105,6 +113,8 @@ namespace ReboundGuard
             catch (Exception exception)
             {
                 harmony.UnpatchSelf();
+                if (Settings.CaptureProfiler) CaptureProfiler.EndOnUnload();
+                if (Settings.OutpostDiagnostics) Safely("outpost observer", OutpostDiagnostics.Stop);
                 ClientPatchInstalled = false;
                 Log("initialization failed; patches removed: " + exception.Message);
                 BodyMaintenance.Reset(); ContainerEffectFastPath.Reset(); NearbyItemIndex.Reset(); ParallelConstraintPreparation.Reset(); ColliderUpdateFix.Reset();
@@ -119,7 +129,12 @@ namespace ReboundGuard
         static partial void InstallClientPatch(Harmony patcher);
         static partial void InstallServerPatch(Harmony patcher);
         public void PreInitPatching() { }
-        public void OnLoadCompleted() { if (!duplicate) BodyMaintenance.RefreshSafety(); }
+        public void OnLoadCompleted()
+        {
+            if (duplicate) return;
+            BodyMaintenance.RefreshSafety();
+            if (Settings.OutpostDiagnostics) Safely("outpost observer DLC", OutpostDiagnostics.AttachDlc);
+        }
         public void Dispose()
         {
             if (duplicate) { return; }   // never touch the active instance's patches
@@ -128,7 +143,9 @@ namespace ReboundGuard
             // patches installed in a process that is unloading this assembly.
             Safely("native hot paths", () => NativeModHotPaths.Stop(true));
             Safely("Lua bridge", LuaBridgeOptimizer.Stop);
+            if (Settings.OutpostDiagnostics) Safely("outpost observer", OutpostDiagnostics.Stop);
             Safely("harmony", () => harmony?.UnpatchSelf());
+            if (Settings.CaptureProfiler) Safely("capture profiler", CaptureProfiler.EndOnUnload);
             Safely("background work", () => ModWorkScope.Shutdown());
             Safely("status command", StatusReport.RemoveCommand);
             ResetServerCaches();
@@ -139,6 +156,7 @@ namespace ReboundGuard
             ParallelConstraintPreparation.Reset();
             ColliderUpdateFix.Reset();
             LuaEventFastPath.Reset();
+            WearableConditions.Reset();
             ActiveBodyIndex.Reset();
             VoltageFastPath.Reset();
             UpgradeSanityFastPath.Reset();
@@ -154,46 +172,82 @@ namespace ReboundGuard
             ResetWindow();
         }
 
+        // Local step metrics are opt-in. Keep the normal network-only monitor unchanged.
+        private static readonly bool ClientRuntime = !GameVersions.IsServer;
+        private static bool InMeasuredSession => GameMain.GameSession != null &&
+            (GameMain.NetworkMember != null || (ClientRuntime && Settings.DetailedProfiling));
+
         private static void BeforeStep(out long __state)
         {
-            // Exclude menu/content compilation from the first simulation window.
-            if (!activeWindow && GameMain.NetworkMember != null && GameMain.GameSession != null) StepHealth.Reset();
-            ObserveClientStep();
-            if (Settings.DetailedProfiling) SubsystemProfiler.BeginStep();
-            stepGcStart = StepHealth.CollectionTotal();
+            __state = 0;
+            if (!Settings.Diagnostics || !InMeasuredSession) return;
+            if (!activeWindow)
+            {
+                MetricsCsv.BeginWindow();
+                if (Settings.FullDiagnostics) StepHealth.Reset();
+            }
+            if (Settings.DetailedProfiling)
+            {
+                ObserveClientStep();
+                SubsystemProfiler.BeginStep();
+            }
+            if (Settings.FullDiagnostics) stepGcStart = StepHealth.CollectionTotal();
             __state = Stopwatch.GetTimestamp();
         }
+
         private static void FinishStep(Exception __exception)
         {
-            SubsystemProfiler.EndStep();
+            if (Settings.DetailedProfiling) SubsystemProfiler.EndStep();
             if (__exception != null) CrashEvidence.Record("GameScreen.Update exception (not suppressed)", __exception);
         }
+
         private static void AfterStep(double deltaTime, long __state)
         {
-            try { GcPacing.Tick(); }   // before "now": its pause counts in this step
-            catch (Exception error) { Settings.GcPacingMegabytes = 0; Log("gc pacing disabled after error: " + error.GetType().Name); }
-            if (GameMain.NetworkMember == null || GameMain.GameSession == null)
+            if (Settings.GcPacingMegabytes > 0)
             {
-                ResetWindow();
+                // Keep pacing independent of telemetry. When measuring, include its pause.
+                try { GcPacing.Tick(); }
+                catch (Exception error) { Settings.GcPacingMegabytes = 0; Log("gc pacing disabled after error: " + error.GetType().Name); }
+            }
+            if (!InMeasuredSession)
+            {
+                if (activeWindow) ResetWindow();
                 return;
             }
+            if (__state == 0) return;
             long now = Stopwatch.GetTimestamp();
-            if (!activeWindow) { windowStart = __state; activeWindow = true; }
+            if (!activeWindow)
+            {
+                windowStart = __state;
+                activeWindow = true;
+            }
             double elapsedMs = (now - __state) * 1000.0 / Stopwatch.Frequency;
-            StepHealth.Observe(elapsedMs, __state, now, stepGcStart);
+            if (Settings.FullDiagnostics) StepHealth.Observe(elapsedMs, __state, now, stepGcStart);
             MetricsCsv.ObserveStep(elapsedMs);
             steps++;
             simulated += deltaTime;
             workMs += elapsedMs;
             worstMs = Math.Max(worstMs, elapsedMs);
             double wall = (now - windowStart) / (double)Stopwatch.Frequency;
-            if (wall < 10.0) { return; }
+            if (wall < 10.0) return;
             Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "simulation window={0:F1}s updates/s={1:F1} sim/wall={2:F2} avg_update_ms={3:F2} max_update_ms={4:F2}; " +
                 "large_corrections={5} adjusted={6} max_original_jump={7:F2} max_adjusted_jump={8:F2} sim_units; correction_enabled={9}",
                 wall, steps / wall, simulated / wall, workMs / steps, worstMs,
                 LargeCorrections, AdjustedCorrections, WorstOriginalJump, WorstAdjustedJump,
                 Settings.ApplyExperimentalCorrection && ClientPatchInstalled));
+            MetricsCsv.Record("correction_large", LargeCorrections);
+            MetricsCsv.Record("correction_adjusted", AdjustedCorrections);
+            if (!GameVersions.IsServer && ClientPatchInstalled) CorrectionTelemetry.RecordWindow();
+            if (Settings.FullDiagnostics) ReportDiagnosticWindow(now);
+            else GcPacing.RecordWindow();
+            if (DiagnosticLog.Failure != null) DebugConsole.NewMessage("[ReboundGuard] report file error: " + DiagnosticLog.Failure);
+            MetricsCsv.EndWindow(wall, simulated);
+            ResetWindow(false);
+        }
+
+        private static void ReportDiagnosticWindow(long now)
+        {
             Log("body maintenance: " + BodyMaintenance.Report());
             Log(ContainerEffectFastPath.Report());
             Log(GcPacing.Report());
@@ -201,6 +255,7 @@ namespace ReboundGuard
             Log(NearbyItemIndex.Report());
             Log(ColliderUpdateFix.Report());
             Log(LuaEventFastPath.Report());
+            if (WearableConditions.Installed) Log(WearableConditions.Report());
             Log(ActiveBodyIndex.Report());
             Log(VoltageFastPath.Report());
             Log(UpgradeSanityFastPath.Report());
@@ -214,16 +269,12 @@ namespace ReboundGuard
             Log(StepHealth.Report(now));
             ReportClientFrames();
             Log(CrashEvidence.MemoryReport());
-            MetricsCsv.Record("correction_large", LargeCorrections); MetricsCsv.Record("correction_adjusted", AdjustedCorrections);
             Log(CorrectionTelemetry.Report());
             Log(NativeModHotPaths.Report());
             Log(LuaBridgeOptimizer.Report());
             if (Settings.ParallelConstraintSolver) Log(ConstraintSolverResearch.Report());
             if (Settings.DetailedProfiling) { Log(SubsystemProfiler.WorstStepReport()); Log(SubsystemProfiler.Report()); }
             ReportServer();
-            if (DiagnosticLog.Failure != null) DebugConsole.NewMessage("[ReboundGuard] report file error: " + DiagnosticLog.Failure);
-            MetricsCsv.EndWindow(wall, simulated);
-            ResetWindow(false);
         }
 
         static partial void ReportServer();
@@ -235,7 +286,7 @@ namespace ReboundGuard
         {
             windowStart = Stopwatch.GetTimestamp();
             activeWindow = !inactive;
-            StepHealth.Reset(inactive);
+            if (Settings.FullDiagnostics) StepHealth.Reset(inactive);
             if (inactive) MetricsCsv.BeginWindow();
             CorrectionTelemetry.Reset();
             steps = LargeCorrections = AdjustedCorrections = 0;
