@@ -164,7 +164,7 @@ namespace ReboundGuard
             try
             {
                 lock (Gate) Timers[method] = new Timer(metric);
-                observer.Patch(method, prefix: new HarmonyMethod(typeof(OutpostDiagnostics), nameof(Start)),
+                observer.Patch(method, prefix: SubsystemProfiler.TimerPrefix(method, typeof(OutpostDiagnostics), nameof(Start)),
                     finalizer: new HarmonyMethod(typeof(OutpostDiagnostics), finalizer));
                 Plugin.Log("outpost observer target installed: " + metric);
                 return true;

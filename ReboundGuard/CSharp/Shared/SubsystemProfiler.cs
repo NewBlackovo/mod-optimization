@@ -40,7 +40,20 @@ namespace ReboundGuard
         {
             if(method==null || Metrics.ContainsKey(method))return;
             Metrics[method]=new Metric();
-            harmony.Patch(method,prefix:new HarmonyMethod(typeof(SubsystemProfiler),nameof(Before)),finalizer:new HarmonyMethod(typeof(SubsystemProfiler),nameof(After)));
+            harmony.Patch(method,
+                prefix: TimerPrefix(method, typeof(SubsystemProfiler), nameof(Before)),
+                finalizer: new HarmonyMethod(typeof(SubsystemProfiler), nameof(After)));
+        }
+
+        // LuaCs can perform the entire update in a normal-priority prefix. Start
+        // both timers before that work. Ordering "before" a specific owner can
+        // instead move that owner behind unrelated gameplay patches in HarmonyX.
+        internal static HarmonyMethod TimerPrefix(MethodBase target, Type observer, string name)
+        {
+            var prefix = new HarmonyMethod(observer, name);
+            if (target.Name == "UpdateAll" && (target.DeclaringType == typeof(Character) || target.DeclaringType == typeof(MapEntity)))
+                prefix.priority = Priority.First;
+            return prefix;
         }
         private static void Before(MethodBase __originalMethod, out Stamp __state)
         {
