@@ -42,6 +42,7 @@ namespace ReboundGuard
             internal readonly Dictionary<Entity, Bucket> ByEntity = new Dictionary<Entity, Bucket>(ReferenceEqualityComparer.Instance);
             internal readonly Bucket NoEntity = new Bucket();
             internal int Count, Version;
+            internal long Revision;
             internal ServerEntityEvent Last;
             internal void Clear() { ByEntity.Clear(); NoEntity.ByReference.Clear(); NoEntity.HasNullData = false; NoEntity.ValueEquality.Clear(); NoEntity.Stable = null; Count = 0; Last = null; }
             internal Bucket Get(Entity entity, bool create)
@@ -55,7 +56,7 @@ namespace ReboundGuard
             {
                 Bucket bucket = Get(ev.Entity, true);
                 object data = ev.Data;
-                if (data is null) bucket.HasNullData = true;
+                if (data is null) { EventDataRevision.TrackNull(ev); bucket.HasNullData = true; }
                 else if (UsesReferenceEquality(data.GetType())) bucket.ByReference.Add(data);
                 else if (bucket.ValueEquality.Count >= StableEventData.LinearLimit && StableEventData.Eligible(data))
                 {
@@ -94,6 +95,7 @@ namespace ReboundGuard
             MethodInfo target = AccessTools.Method(typeof(ServerEntityEventManager), "CreateEvent");
             if (target == null || PatchSafety.HasForeignPatch(target)) { reason = "original fallback: unknown or patched CreateEvent"; Plugin.Log("unique entity event index not installed: " + reason); return; }
             if (!KnownDuplicateRule()) { reason = "unknown or patched IsDuplicate"; return; }
+            EventDataRevision.Install(harmony);
             listVersion = AccessTools.FieldRefAccess<List<ServerEntityEvent>, int>("_version");
             harmony.Patch(target, transpiler: new HarmonyMethod(typeof(EntityEventIndex), nameof(Transpiler)));
             Installed = true; reason = "installed";
@@ -172,13 +174,15 @@ namespace ReboundGuard
             // Between normal lookups the game appends at most one history item.
             // A setter, a remove/add pair or edits during a disabled period require a rebuild.
             int version = listVersion(list);
+            long revision = EventDataRevision.Current;
             int growth = list.Count - index.Count;
-            bool ordinary = (growth == 0 || growth == 1) && unchecked(version - index.Version) == growth;
+            bool ordinary = index.Revision == revision && (growth == 0 || growth == 1) && unchecked(version - index.Version) == growth;
             if (index.Count > 0 && (!ordinary || !ReferenceEquals(list[index.Count - 1], index.Last)))
             {
                 index.Clear(); rebuilds++;
             }
             for (int i = index.Count; i < list.Count; i++) index.Add(list[i]);
+            index.Revision = revision;
             index.Version = version;
             index.Count = list.Count;
             index.Last = list.Count > 0 ? list[list.Count - 1] : null;

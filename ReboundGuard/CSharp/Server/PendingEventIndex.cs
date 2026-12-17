@@ -42,6 +42,8 @@ namespace ReboundGuard
         private static long prefixHits, prefixSaved, prefixFallback, prefixVerified, windowMismatches;
         private static long direct, shadowChecks, rejected, invalidations;
         private static string reason = "not installed";
+        private static AccessTools.FieldRef<object, ServerEntityEventManager> readManager;
+        private static AccessTools.FieldRef<object, bool> readInGame;
         private static FieldInfo eventsField, lastSentToAllField, serverField, closureThis, closureInGame;
         private static AccessTools.FieldRef<ServerEntityEventManager, ushort> LastSentToAll;
         private static AccessTools.FieldRef<ServerEntityEventManager, GameServer> Server;
@@ -67,14 +69,15 @@ namespace ReboundGuard
         private sealed class State
         {
             // RemoveAll cache
-            internal int version; internal bool observed;
+            internal int version; internal bool observed; internal long revision;
             internal bool ordered = true;
             internal double lastStamp = double.NegativeInfinity;
+            internal readonly Queue<double> stamps = prefixEnabled ? new Queue<double>() : null;
             internal bool cacheValid; internal ushort lastSentToAll; internal bool inGame; internal double totalTime; internal float removalTime;
             internal int checkedCount; internal ServerEntityEvent checkedFirst, checkedLast;
             // index of the list: mirror of its order (with the run each event went to) + per-entity buckets
             internal readonly Dictionary<object, Bucket> byEntity = new Dictionary<object, Bucket>(ReferenceEqualityComparer.Instance);
-            internal readonly Queue<(ServerEntityEvent ev, Bucket bucket, Sub sub, object instance, double stamp)> mirror = new Queue<(ServerEntityEvent, Bucket, Sub, object, double)>();
+            internal readonly Queue<(ServerEntityEvent ev, Bucket bucket, Sub sub, object instance)> mirror = new Queue<(ServerEntityEvent, Bucket, Sub, object)>();
             internal ServerEntityEvent last; internal long seq;
         }
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<List<ServerEntityEvent>, State> states = new System.Runtime.CompilerServices.ConditionalWeakTable<List<ServerEntityEvent>, State>();
@@ -95,6 +98,7 @@ namespace ReboundGuard
             {
                 if (!EntityEventIndex.KnownDuplicateRule()) { reason = "unknown or patched IsDuplicate"; return; }
                 if (PatchSafety.HasForeignPatch(target)) { reason = "foreign CreateEvent patch"; return; }
+                EventDataRevision.Install(harmony);
                 listVersion = AccessTools.FieldRefAccess<List<ServerEntityEvent>, int>("_version");
                 bool known40 = GameVersions.Current == new Version(1,15,40,0) &&
                     SemanticFingerprint.Of(target) == "SB8E45DA064E69C6FBEB46D831005A1AC1716394269BC643902292AF378C84137";
@@ -139,6 +143,17 @@ namespace ReboundGuard
             if (r < 4 || !IsEventsList(code[r - 4]) || code[r - 2].opcode != OpCodes.Ldftn || !(code[r - 2].operand is MethodInfo lambda) || code[r - 1].opcode != OpCodes.Newobj)
                 throw new InvalidOperationException("unknown RemoveAll shape");
             if (!AuditLambda(lambda)) throw new InvalidOperationException("unknown RemoveAll predicate");
+            // Avoid boxing the closure boolean and reflection on every cleanup.
+            try
+            {
+                readManager = AccessTools.FieldRefAccess<object, ServerEntityEventManager>(closureThis);
+                readInGame = AccessTools.FieldRefAccess<object, bool>(closureInGame);
+            }
+            catch (Exception)
+            {
+                readManager = null;
+                readInGame = null;
+            }
             if (prefixEnabled)
             {
                 var getter = AccessTools.PropertyGetter(typeof(ServerEntityEvent), nameof(ServerEntityEvent.CreateTime));
@@ -173,12 +188,14 @@ namespace ReboundGuard
         private static void Observe(State s, List<ServerEntityEvent> events)
         {
             int current = listVersion(events);
-            if (s.observed && current != s.version)
+            long revision = EventDataRevision.Current;
+            if (s.observed && (current != s.version || revision != s.revision))
             {
                 invalidations++;
                 Clear(s);
                 s.cacheValid = false;
             }
+            s.revision = revision;
             s.version = current;
             s.observed = true;
         }
@@ -187,8 +204,8 @@ namespace ReboundGuard
         public static int RemoveAll(List<ServerEntityEvent> events, Predicate<ServerEntityEvent> predicate)
         {
             if (!Settings.IndexPendingEntityEvents || predicate.Target == null) { removeAllRun++; return events.RemoveAll(predicate); }
-            var manager = (ServerEntityEventManager)closureThis.GetValue(predicate.Target);
-            bool inGame = (bool)closureInGame.GetValue(predicate.Target);
+            var manager = readManager != null ? readManager(predicate.Target) : (ServerEntityEventManager)closureThis.GetValue(predicate.Target);
+            bool inGame = readInGame != null ? readInGame(predicate.Target) : (bool)closureInGame.GetValue(predicate.Target);
             ushort lastSent = LastSentToAll(manager);
             float removalTime = Server(manager).ServerSettings.EventRemovalTime;
             double now = Timing.TotalTime;
@@ -212,7 +229,7 @@ namespace ReboundGuard
                 }
             }
             int removed = -1;
-            if (prefixEnabled && events.Count >= 128 && s.ordered && s.mirror.Count == events.Count &&
+            if (prefixEnabled && events.Count >= 128 && s.ordered && s.stamps?.Count == events.Count && s.mirror.Count == events.Count &&
                 !cleanupWatch.Foreign())
             {
                 removed = RemoveExpiredPrefix(s, events, predicate, now - removalTime);
@@ -237,10 +254,10 @@ namespace ReboundGuard
             Predicate<ServerEntityEvent> predicate, double cutoff)
         {
             int count = 0;
-            foreach (var entry in s.mirror)
+            foreach (double stamp in s.stamps)
             {
-                if (entry.stamp >= cutoff) break;
-                if (!predicate(entry.ev)) return -1;
+                if (stamp >= cutoff) break;
+                if (!predicate(events[count])) return -1;
                 count++;
             }
             if (Settings.VerifyPendingEventIndex)
@@ -344,7 +361,7 @@ namespace ReboundGuard
             object key = (object)e.Entity ?? NullEntity;
             if (!s.byEntity.TryGetValue(key, out Bucket bucket)) s.byEntity[key] = bucket = new Bucket();
             object data = e.Data; Sub sub; object instance = null;
-            if (data is null) sub = bucket.nullData;
+            if (data is null) { EventDataRevision.TrackNull(e); sub = bucket.nullData; }
             else if (EntityEventIndex.UsesReferenceEquality(data.GetType()))
             {
                 instance = data;
@@ -359,14 +376,18 @@ namespace ReboundGuard
             else sub = bucket.valueEquality;
             sub.items.Add((s.seq++, e));
             bucket.live++;
-            double stamp = prefixEnabled ? e.CreateTime : 0;
-            if (!(stamp >= s.lastStamp)) s.ordered = false;
-            s.lastStamp = stamp;
-            s.mirror.Enqueue((e, bucket, sub, instance, stamp));
+            if (s.stamps != null)
+            {
+                double stamp = e.CreateTime;
+                if (!(stamp >= s.lastStamp)) s.ordered = false;
+                s.lastStamp = stamp;
+                s.stamps.Enqueue(stamp);
+            }
+            s.mirror.Enqueue((e, bucket, sub, instance));
             s.last = e;
         }
 
-        private static void Clear(State s) { s.byEntity.Clear(); s.mirror.Clear(); s.last = null; s.seq = 0; s.ordered = true; s.lastStamp = double.NegativeInfinity; rebuilds++; }
+        private static void Clear(State s) { s.byEntity.Clear(); s.mirror.Clear(); s.stamps?.Clear(); s.last = null; s.seq = 0; s.ordered = true; s.lastStamp = double.NegativeInfinity; rebuilds++; }
 
         private static void Sync(State s, List<ServerEntityEvent> events)
         {
@@ -378,7 +399,8 @@ namespace ReboundGuard
                 ServerEntityEvent first = n > 0 ? events[0] : null;
                 while (s.mirror.Count > 0 && !ReferenceEquals(s.mirror.Peek().ev, first))
                 {
-                    var (ev, bucket, sub, instance, _) = s.mirror.Dequeue();
+                    var (ev, bucket, sub, instance) = s.mirror.Dequeue();
+                    s.stamps?.Dequeue();
                     if (sub.Live == 0 || !ReferenceEquals(sub.items[sub.head].ev, ev)) { Clear(s); break; }
                     sub.PopHead();
                     if (instance != null && sub.Live == 0)

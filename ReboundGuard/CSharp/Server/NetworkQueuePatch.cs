@@ -25,7 +25,7 @@ namespace ReboundGuard
             if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)}));
         }
         static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); Log(PendingEventIndex.Report()); Log(PositionIntervalShortcut.Report()); Log(EventSelection.Report()); }
-        static partial void ResetServerCaches() { NetworkQueuePatch.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); PositionIntervalShortcut.Reset(); EventSelection.Reset(); JoinSafety.Reset(); }
+        static partial void ResetServerCaches() { NetworkQueuePatch.Reset(); EventDataRevision.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); PositionIntervalShortcut.Reset(); EventSelection.Reset(); JoinSafety.Reset(); }
     }
 
     public static class NetworkQueuePatch

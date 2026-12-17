@@ -1,0 +1,218 @@
+// Offline: compile against the publicized reference and execute the real server DLL.
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
+using Barotrauma;
+using Barotrauma.Networking;
+using HarmonyLib;
+using E = Barotrauma.Networking.ServerEntityEvent;
+using Manager = Barotrauma.Networking.ServerEntityEventManager;
+using Data = Barotrauma.Networking.NetEntityEvent.IData;
+[assembly: IgnoresAccessChecksTo("DedicatedServer")]
+[assembly: IgnoresAccessChecksTo("BarotraumaCore")]
+
+static class Program
+{
+    static void Main(string[] args)
+    {
+        var dirs = args.Skip(1).Select(Path.GetFullPath).ToArray();
+        AssemblyLoadContext.Default.Resolving += (ctx,name) =>
+        {
+            foreach(var d in dirs)
+            {
+                string p = Path.Combine(d,name.Name+".dll");
+                if(File.Exists(p)) return ctx.LoadFromAssemblyPath(p);
+            }
+            return null;
+        };
+        Run(AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(args[0])));
+    }
+
+    const BindingFlags All = BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+    static T Blank<T>() => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
+    static void Check(bool result, string label)
+    {
+        if (!result) throw new Exception(label);
+    }
+
+    sealed class Identity : Data {}
+    sealed class Mutable : Data
+    {
+        public int Value;
+        public override bool Equals(object obj) => obj is Mutable m && m.Value == Value;
+        public override int GetHashCode() => throw new Exception("custom hash is not stable");
+    }
+
+    static void Run(Assembly mod)
+    {
+        Type T(string n) => mod.GetType("ReboundGuard." + n,true);
+        FieldInfo F(string t,string f) => T(t).GetField(f,All);
+        void Set(string t,string f,object v) => F(t,f).SetValue(null,v);
+        object Call(string t,string f,params object[] v) => T(t).GetMethod(f,All).Invoke(null,v);
+        D Method<D>(string t,string m) where D:Delegate => T(t).GetMethod(m,All).CreateDelegate<D>();
+        var h = new Harmony((string)F("Plugin","HarmonyId").GetValue(null));
+        Console.WriteLine($"game={typeof(E).Assembly.GetName().Version} mod={F("Plugin","ModVersion").GetValue(null)}");
+        var owner=Blank<Item>();
+        E Make(Data d=null,int id=1,Item item=null)
+        {
+            var e = new E(item ?? owner,unchecked((ushort)id),default);
+            if(d!=null)e.SetData(d);
+            return e;
+        }
+        var server=Blank<GameServer>();
+        server.ServerSettings=Blank<ServerSettings>();
+        server.ServerSettings.TickRate=20;
+        server.ServerSettings.EventRemovalTime=15;
+        var manager = new Manager(server);
+        var client=Blank<Client>();
+        typeof(Client).GetField("EntityEventLastSent",All).SetValue(client,new Dictionary<ushort,double>());
+        var select=typeof(Manager).GetMethod("GetEventsToSync",All);
+        List<NetEntityEvent> Select() => (List<NetEntityEvent>)select.Invoke(manager,new object[]{client});
+        client.NeedsMidRoundSync=true;
+        client.UnreceivedEntityEventCount=32768;
+        for(int i=1;i<=32769;i++) manager.UniqueEvents.Add(Make(null,i));
+        client.EntityEventLastSent[1] = -1;
+        client.EntityEventLastSent[32768] = -1;
+        client.EntityEventLastSent[65535] = -1;
+        int vanilla=Select().Count;
+        if (F("Settings","LabPendingPrefix")!=null) Set("Settings","LabPendingPrefix",true);
+        foreach(string name in new[]{"EntityEventIndex","PendingEventIndex","EventSelection"}) Call(name,"Install",h);
+        Check((bool)F("EntityEventIndex","Installed").GetValue(null) && (bool)F("PendingEventIndex","Installed").GetValue(null),"indexes not installed");
+        var selected=Select();
+        Console.WriteLine($"vanilla={vanilla} selected={selected.Count} "+Call("EventSelection","Report"));
+        Check(vanilla==0 && selected.Count==32768 && selected.SequenceEqual(manager.UniqueEvents.Take(32768)),"frozen one-based history");
+        client.LastRecvEntityEventID=32766;
+        client.EntityEventLastSent[32767]=double.MaxValue;
+        Check(Select().Single()==manager.UniqueEvents[32767],"retransmission filter");
+        client.EntityEventLastSent[65535] = -1;
+        client.NeedsMidRoundSync=false;
+        foreach(int id in new[]{65534,65535,0,1}) manager.Events.Add(Make(null,id));
+        client.LastRecvEntityEventID=65534;
+        Check(Select().SequenceEqual(manager.Events.Skip(1)),"live wrap");
+        Check(!(bool)Call("JoinSafety","Overflow",65535,false,false) && (bool)Call("JoinSafety","Overflow",65536,false,false)
+            && !(bool)Call("JoinSafety","Overflow",65536,false,true),"admission policy");
+        Console.WriteLine($"history=32769 frozen=32768 vanilla={vanilla} selected={selected.Count} retry/live wrap/admission OK");
+        var unique=Method<Func<List<E>,E,bool>>("EntityEventIndex","ContainsDuplicate");
+        var lookup=Method<Func<List<E>,E,int>>("PendingEventIndex","LoopCount");
+        var append=Method<Action<List<E>,E>>("PendingEventIndex","Append");
+        var remove=Method<Func<List<E>,Predicate<E>,int>>("PendingEventIndex","RemoveAll");
+        foreach (var original in new Data[]{null,new Identity(),new Hull.BackgroundSectionsEventData(1)})
+        {
+            var value=new Identity();
+            var events=new List<E>{Make(original)};
+            var probe=Make(value);
+            Check(!unique(events,probe)&&lookup(events,probe)==0,"initial");
+            typeof(E).GetMethod("SetData",All).Invoke(events[0],new object[]{value});
+            bool u=unique(events,probe);
+            int pos=lookup(events,probe);
+            Console.WriteLine($"SetData original={original?.GetType().Name??"null"} actual={events[0].IsDuplicate(probe)} unique={u} pending={pos}");
+            if (mod.GetType("ReboundGuard.EventDataRevision")!=null) Check(u && pos==1,"SetData invalidation");
+        }
+        var live = new List<E>();
+        var random = new Random(117);
+        var other=Blank<Item>();
+        var a=new Mutable();var b=new Mutable();
+        var data=new Data[]{null,new Identity(),new Identity(),a,b};
+        E RandomEvent() => Make(random.Next(3)==0 ? new Hull.BackgroundSectionsEventData(random.Next(50)) : data[random.Next(data.Length)],
+            random.Next(65536),random.Next(5)==0?other:owner);
+        for(int i=0;i<20000;i++)
+        {
+            if(i%3000==0)live.Clear();
+            if(live.Count>500)live.RemoveRange(0,200);
+            if(live.Count>4)
+            {
+                int j=random.Next(1,live.Count-1);
+                switch(random.Next(9))
+                {
+                    case 0:live[j]=RandomEvent();break;
+                    case 1:live[j].Sent=!live[j].Sent;break;
+                    case 2:live.RemoveAt(j);live.Add(RandomEvent());break;
+                    case 3:a.Value=random.Next(3);b.Value=random.Next(3);break;
+                    case 4:live.Reverse(j-1,3);break;
+                }
+            }
+            var query=RandomEvent();
+            bool u=live.Any(e=>e.IsDuplicate(query));
+            int p=live.FindLastIndex(e=>e.IsDuplicate(query)&&!e.Sent)+1;
+            Check(unique(live,query)==u && lookup(live,query)==p,"index "+i);
+            append(live,RandomEvent());
+        }
+        Console.WriteLine("seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)");
+        var closure=Activator.CreateInstance(typeof(Manager).GetNestedType("<>c__DisplayClass16_0",All),true);
+        closure.GetType().GetField("<>4__this",All).SetValue(closure,manager);
+        var inGame=closure.GetType().GetField("inGameClientsPresent",All);
+        var predicate=closure.GetType().GetMethod("<CreateEvent>b__1",All).CreateDelegate<Predicate<E>>(closure);
+        var create=typeof(E).GetField("createTime",All);
+        var water=typeof(Manager).GetField("lastSentToAll",All);
+        var q=Make(new Identity());
+        for(int cycle=0;cycle<300;cycle++)
+        {
+            int size=random.Next(125,1250);
+            Timing.TotalTime=100;
+            water.SetValue(manager,(ushort)random.Next(65536));
+            inGame.SetValue(closure,cycle%3==0);
+            var test=new List<E>();
+            int start=65500+random.Next(500);
+            for(int i=0;i<size;i++)
+            {
+                E e=Make(null,start+i);
+                create.SetValue(e,75.0+20.0*i/size);
+                test.Add(e);
+            }
+            if(cycle%5==0)test[0].ResetCreateTime();
+            lookup(test,q);
+            if(cycle%7==0)test[20].ResetCreateTime();
+            if(cycle%11==0)test[50]=Make(null,7);
+            var expected=new List<E>(test);
+            int count=expected.RemoveAll(predicate);
+            Check(remove(test,predicate)==count && test.SequenceEqual(expected),"expiry "+cycle);
+            Check(lookup(test,q)==0,"sync after cleanup");
+        }
+        Console.WriteLine("300 native closure cleanup differentials OK (holes, reset, interior edits, wrap)");
+        Console.WriteLine(Call("PendingEventIndex","Report"));
+        if (F("PendingEventIndex","prefixEnabled")!=null)
+        {
+            Check((bool)F("PendingEventIndex","prefixEnabled").GetValue(null),"prefix not installed");
+            inGame.SetValue(closure,false);
+            Console.WriteLine("mode,n,round,operations,elapsed_ms,allocated_bytes");
+            foreach(int size in new[]{32,1024,11684})
+            {
+                Set("PendingEventIndex","prefixEnabled",true);
+                var events=new List<E>();
+                Timing.TotalTime=100;
+                for(int i=0;i<size;i++)events.Add(Make(null,i));
+                lookup(events,q);
+                int iters=10000000/size;
+                double time=100;
+                for(int pass=-2;pass<12;pass++)
+                {
+                    bool fast=(pass&3)==1 || (pass&3)==2;
+                    Set("PendingEventIndex","prefixEnabled",fast);
+                    long hits=(long)F("PendingEventIndex","prefixHits").GetValue(null);
+                    long bytes=GC.GetAllocatedBytesForCurrentThread();
+                    long start=Stopwatch.GetTimestamp();
+                    for(int j=0;j<iters;j++)
+                    {
+                        Timing.TotalTime=time+=0.000001;
+                        if(remove(events,predicate)!=0) throw new Exception("unexpected expiry");
+                    }
+                    double ms=Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                    long allocated=GC.GetAllocatedBytesForCurrentThread()-bytes;
+                    long delta=(long)F("PendingEventIndex","prefixHits").GetValue(null)-hits;
+                    Check(delta==(fast&&size>=128 ? iters : 0),"wrong benchmark path");
+                    if(pass>=0)Console.WriteLine(FormattableString.Invariant($"{(fast?"prefix":"scan")},{size},{pass},{iters},{ms:F5},{allocated}"));
+                }
+            }
+        }
+        h.UnpatchSelf();
+    }
+}
+namespace System.Runtime.CompilerServices
+{
+    [AttributeUsage(AttributeTargets.Assembly,AllowMultiple=true)]
+    internal sealed class IgnoresAccessChecksToAttribute(string assemblyName): Attribute
+    {
+        public string AssemblyName {get;}=assemblyName;
+    }
+}
