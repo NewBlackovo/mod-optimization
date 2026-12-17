@@ -20,7 +20,7 @@ namespace ReboundGuard
                 AccessTools.PropertyGetter(typeof(WearableSprite), "IsActiveConditionals"),
                 AccessTools.PropertyGetter(typeof(WearableSprite), "WearableComponent"),
                 AccessTools.PropertyGetter(typeof(Barotrauma.Items.Components.ItemComponent), "Item"));
-            if (GameVersions.Current != new Version(1,15,38,1) || update == null ||
+            if ((GameVersions.Current != new Version(1,15,38,1) && GameVersions.Current != new Version(1,15,40,0)) || update == null ||
                 SemanticFingerprint.Of(update) != Audited || checks.Foreign())
             {
                 Plugin.Log("wearable conditions: native fallback (version, fingerprint or patch)");

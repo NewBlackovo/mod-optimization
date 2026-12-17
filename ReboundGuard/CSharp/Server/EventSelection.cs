@@ -33,7 +33,8 @@ namespace ReboundGuard
             Reset();
             if (!Settings.LabHistoryCursor && !Settings.LabEventCopy && !Settings.NetworkIntegrity) return;
             state = "unknown selector or conflict";
-            if (!Matches("GetEventsToSync","S9B66946D99824349B1D6577556302FA610C702A3E2965F24053A36F6EDED33F2")) return;
+            if (!Matches("GetEventsToSync","S9B66946D99824349B1D6577556302FA610C702A3E2965F24053A36F6EDED33F2") &&
+                (GameVersions.Current != new Version(1, 15, 40, 0) || !Matches("GetEventsToSync","S6BF24DBEE2C8DB7006DFD260BECDE74CF4D0CD66B8FF72FFFA60EAE645AADF08"))) return;
             cursor = Settings.LabHistoryCursor &&
                 Matches("CreateEvent","SB8E45DA064E69C6FBEB46D831005A1AC1716394269BC643902292AF378C84137") &&
                 Matches("InitClientMidRoundSync","SDE3CD0288B7175E82C6B61D86FCBD1AED226645C38ADEC477A6613B975F61337");

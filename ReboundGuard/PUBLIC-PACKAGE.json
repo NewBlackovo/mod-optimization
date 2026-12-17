@@ -3,10 +3,10 @@
   "project": "reboundguard-experimental-040",
   "app_id": 602960,
   "file_id": "3848036735",
-  "mod_version": "0.5.10",
-  "build": "v115-rc-0510-1",
-  "validation_status": "rc-offline-and-host",
-  "note": "Release candidate for LuaCs 1.0.124. Use only one copy.",
+  "mod_version": "0.5.11",
+  "build": "v11540-rc-0511-1",
+  "validation_status": "windows_client_server_compile_and_offline_patch_smoke",
+  "note": "Compatibility update for Barotrauma 1.15.40.0 and LuaCs 1.0.125. No new performance claims; experimental guards remain unchanged.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -66,7 +66,7 @@
     },
     {
       "path": "CSharp/Server/EventSelection.cs",
-      "sha256": "3CB24FAB95DBB6A4AED07DA258DBFBA037492E90CD7FA38B98DAF1EAE9F8B8E7"
+      "sha256": "BC9D643BBE0092C70BF76AE5A0BDB04CBC72F6FDA0E25D896F4E6FEA32BBC8ED"
     },
     {
       "path": "CSharp/Server/InputBacklogMonitor.cs",
@@ -178,7 +178,7 @@
     },
     {
       "path": "CSharp/Shared/Fingerprints.cs",
-      "sha256": "F7607C9B7CD49FB384399E663317103FCD240217F58A977B494698DD6876E32A"
+      "sha256": "6B8C9A28324D8356954CE8E2945FB8A893359A5A6240667F0A7F3F962E0BF0D5"
     },
     {
       "path": "CSharp/Shared/FrameHealth.cs",
@@ -210,7 +210,7 @@
     },
     {
       "path": "CSharp/Shared/LuaEventFastPath.cs",
-      "sha256": "0C67D46B415ADD795A1D4406046D5434BC2F178E80D081D42F1FD2B6FE373BD6"
+      "sha256": "AF7543EDBAFEF173E4F802273E44664844BC3BFEF2814C2968E9F7B99973FB0B"
     },
     {
       "path": "CSharp/Shared/MetricsCsv.cs",
@@ -230,11 +230,11 @@
     },
     {
       "path": "CSharp/Shared/NearbyBatch.cs",
-      "sha256": "2D352860EC42F8655A6EC8505DAF88039E1296D8C64610FFF16F092E4FE5353C"
+      "sha256": "2053F1E040013AF4D2FB42E9AF1FF0FAB2FBFAA77CB7A54D876467920FE43F28"
     },
     {
       "path": "CSharp/Shared/NearbyItemIndex.cs",
-      "sha256": "473189E512FE85F1D081EDB6AC4A96332C85808DBD63D46C87FA5AB482FBEC5D"
+      "sha256": "A6A97ED20240CF3D7660550FB364791ADD42E35DA0141D14D1F49954DB9825BA"
     },
     {
       "path": "CSharp/Shared/OrderedConstraintSchedule.cs",
@@ -258,7 +258,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "F70892D860F4757E38CEA9BFF716C775D9A11460A18A5600EFEFB6E5F1F149A2"
+      "sha256": "1CCDF90DD03CA4737607CBCFD950076F8356E4FF6143947B031391D8D4B84C77"
     },
     {
       "path": "CSharp/Shared/ProjectEpCompat.cs",
@@ -310,11 +310,11 @@
     },
     {
       "path": "CSharp/Shared/WearableConditions.cs",
-      "sha256": "7821E0CA910D86289002BDF1F25BCFB830B50083E0CFFC803C09CC13614743A0"
+      "sha256": "95A465B130819BA3FA350D99359ACBBE2039B3F95061CEB3DC1E95FE22F52714"
     },
     {
       "path": "filelist.xml",
-      "sha256": "516E6A4566AB7BEBCA10591BC7DBE6BA1A7B506EB4698AE2A49A4EDB3D18FB3B"
+      "sha256": "C439A50260796F371C329683C6D7387F6B4CE87CD2E642C8AA96DDC97ED04527"
     },
     {
       "path": "Optional/compat/TSM-accessoriesbuff.lua",
@@ -334,7 +334,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "98A5430B89EA00556D32F8FAC839240E13AFC2C1E57115A8D527BEE03C15EB41"
+      "sha256": "04555BDE18445478E713581C5B21110CD47ECFFC42C0473A91F8D1F5AF8929F5"
     }
   ]
 }

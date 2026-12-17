@@ -1,4 +1,4 @@
-# Runtime Accelerator 0.5.10 RC1，详见根目录验证说明
+# Runtime Accelerator 0.5.11 · 1.15.40.0 / LuaCs 1.0.125 兼容更新
 
 性能采样与哨站专项默认关闭。使用方法见压缩包根目录的《性能采样》。
 
