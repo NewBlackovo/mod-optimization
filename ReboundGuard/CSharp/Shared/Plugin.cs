@@ -40,20 +40,29 @@ namespace ReboundGuard
         // silently disable the mod. The process-wide marker (AppDomain data, shared even by two
         // separately compiled copies of this assembly) keeps exactly one active instance.
         private const string ActiveInstanceKey = "ReboundGuard.ActiveInstance";
-        private bool duplicate;
+        private bool attempted, loaded;
+        private bool OwnsInstance => ReferenceEquals(AppDomain.CurrentDomain.GetData(ActiveInstanceKey), this);
 
         public void Initialize()
         {
-            if (AppDomain.CurrentDomain.GetData(ActiveInstanceKey) is object active && !ReferenceEquals(active, this))
+            // LuaCs lifecycle callbacks run on the game thread. Keep the cross-assembly
+            // reservation atomic and never hold its lock across calls into the game.
+            bool duplicate;
+            lock (AppDomain.CurrentDomain)
             {
-                duplicate = true;
+                if (attempted) return;
+                attempted = true;
+                duplicate = AppDomain.CurrentDomain.GetData(ActiveInstanceKey) != null;
+                if (!duplicate) AppDomain.CurrentDomain.SetData(ActiveInstanceKey, this);
+            }
+            if (duplicate)
+            {
                 Console.WriteLine("[ReboundGuard] duplicate plugin instance ignored; the first instance stays active");
                 return;
             }
-            AppDomain.CurrentDomain.SetData(ActiveInstanceKey, this);
-            harmony = new Harmony(HarmonyId);
             try
             {
+                harmony = new Harmony(HarmonyId);
                 DiagnosticLog.Start();
                 SettingsOverrides.Load();
                 MetricsCsv.Start();
@@ -109,20 +118,11 @@ namespace ReboundGuard
                     "; experimental correction=" + Settings.ApplyExperimentalCorrection +
                     "; diagnostic_file=" + DiagnosticLog.CurrentPath + "; diagnostic_error=" + DiagnosticLog.Failure);
                 Log(GameVersions.IsServer ? "控制台输入 rg 查看中文运行状态 (status report)" : "按 F3 输入 rg 打开中文状态窗口 (status window)；rg text 输出到控制台");
+                loaded = true;
             }
             catch (Exception exception)
             {
-                harmony.UnpatchSelf();
-                if (Settings.CaptureProfiler) CaptureProfiler.EndOnUnload();
-                if (Settings.OutpostDiagnostics) Safely("outpost observer", OutpostDiagnostics.Stop);
-                ClientPatchInstalled = false;
-                Log("initialization failed; patches removed: " + exception.Message);
-                BodyMaintenance.Reset(); ContainerEffectFastPath.Reset(); NearbyItemIndex.Reset(); ParallelConstraintPreparation.Reset(); ColliderUpdateFix.Reset();
-                ResetServerCaches();
-                SubsystemProfiler.Reset();
-                NativeModHotPaths.Stop(true); CrashEvidence.Stop();
-                LuaBridgeOptimizer.Stop();
-                DiagnosticLog.Stop();
+                Cleanup("initialization failed; rolling back: " + exception.GetType().Name + ": " + exception.Message);
             }
         }
 
@@ -131,14 +131,38 @@ namespace ReboundGuard
         public void PreInitPatching() { }
         public void OnLoadCompleted()
         {
-            if (duplicate) return;
+            if (!loaded || !OwnsInstance) return;
             BodyMaintenance.RefreshSafety();
             if (Settings.OutpostDiagnostics) Safely("outpost observer DLC", OutpostDiagnostics.AttachDlc);
         }
         public void Dispose()
         {
-            if (duplicate) { return; }   // never touch the active instance's patches
-            if (ReferenceEquals(AppDomain.CurrentDomain.GetData(ActiveInstanceKey), this)) AppDomain.CurrentDomain.SetData(ActiveInstanceKey, null);
+            if (!loaded || !OwnsInstance) return;
+            loaded = false;
+            Cleanup("unloaded; version=" + ModVersion);
+        }
+
+        private void Cleanup(string message)
+        {
+            // A late Dispose or OnLoadCompleted on a failed instance must never
+            // unpatch a replacement. Reserve the owner until cleanup has finished.
+            try
+            {
+                Safely("lifecycle log", () => Log(message));
+                ReleaseResources();
+            }
+            finally
+            {
+                harmony = null;
+                lock (AppDomain.CurrentDomain)
+                {
+                    if (OwnsInstance) AppDomain.CurrentDomain.SetData(ActiveInstanceKey, null);
+                }
+            }
+        }
+
+        private void ReleaseResources()
+        {
             // Each step is independent: a failure in one must not leave our Harmony
             // patches installed in a process that is unloading this assembly.
             Safely("native hot paths", () => NativeModHotPaths.Stop(true));
@@ -148,28 +172,28 @@ namespace ReboundGuard
             if (Settings.CaptureProfiler) Safely("capture profiler", CaptureProfiler.EndOnUnload);
             Safely("background work", () => ModWorkScope.Shutdown());
             Safely("status command", StatusReport.RemoveCommand);
-            ResetServerCaches();
+            Safely("crash handler", CrashEvidence.Stop);
+            Safely("server caches", () => ResetServerCaches());
             ClientPatchInstalled = false;
-            BodyMaintenance.Reset();
-            ContainerEffectFastPath.Reset();
-            NearbyItemIndex.Reset();
-            ParallelConstraintPreparation.Reset();
-            ColliderUpdateFix.Reset();
-            LuaEventFastPath.Reset();
-            WearableConditions.Reset();
-            ActiveBodyIndex.Reset();
-            VoltageFastPath.Reset();
-            UpgradeSanityFastPath.Reset();
-            CleanableItemIndex.Reset();
-            IslandTimerFix.Reset();
-            EnumRangeCache.Reset();
-            AiTargetPriorityFastPath.Reset();
-            AutoItemPlacerFastPath.Reset();
-            SubsystemProfiler.Reset();
-            Log("unloaded; version=" + ModVersion);
-            DiagnosticLog.Stop();
-            CrashEvidence.Stop();
-            ResetWindow();
+            Safely("body maintenance", BodyMaintenance.Reset);
+            Safely("container effects", ContainerEffectFastPath.Reset);
+            Safely("nearby items", NearbyItemIndex.Reset);
+            Safely("constraint preparation", ParallelConstraintPreparation.Reset);
+            Safely("collider update", ColliderUpdateFix.Reset);
+            Safely("Lua events", LuaEventFastPath.Reset);
+            Safely("wearables", WearableConditions.Reset);
+            Safely("active bodies", ActiveBodyIndex.Reset);
+            Safely("voltage", VoltageFastPath.Reset);
+            Safely("upgrade sanity", UpgradeSanityFastPath.Reset);
+            Safely("cleanable items", CleanableItemIndex.Reset);
+            Safely("island timer", IslandTimerFix.Reset);
+            Safely("enum ranges", EnumRangeCache.Reset);
+            Safely("AI priority", AiTargetPriorityFastPath.Reset);
+            Safely("item placement", AutoItemPlacerFastPath.Reset);
+            Safely("property lists", PropertyListCache.Reset);
+            Safely("subsystem profiler", SubsystemProfiler.Reset);
+            Safely("metrics window", () => ResetWindow());
+            Safely("diagnostic log", DiagnosticLog.Stop);
         }
 
         // Local step metrics are opt-in. Keep the normal network-only monitor unchanged.
@@ -296,7 +320,12 @@ namespace ReboundGuard
         internal static void Safely(string step, Action action)
         {
             try { action(); }
-            catch (Exception error) { Log("dispose step failed (" + step + "): " + error.GetType().Name + ": " + error.Message); }
+            catch (Exception error)
+            {
+                string message = "step failed (" + step + "): " + error.GetType().Name + ": " + error.Message;
+                try { Log(message); }
+                catch { DiagnosticLog.Append(message); } // DebugConsole can itself be unavailable during teardown.
+            }
         }
 
         // For features enabled on a new game build: an unknown IL shape disables only
