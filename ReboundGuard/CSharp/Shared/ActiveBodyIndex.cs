@@ -14,8 +14,8 @@ namespace ReboundGuard
     // each, and 1.15 toggles bodies more often (off-screen ragdolls are disabled aggressively).
     // A body -> index map with swap-removal makes membership O(1). Iteration order changes,
     // but vanilla only iterates the list for per-body local work (PhysicsBody.Update,
-    // SetPrevTransform). Every operation validates the map against the list and rebuilds it
-    // if anything else mutated the list.
+    // SetPrevTransform). Check the list version even on misses. An external replacement
+    // through the underlying List can introduce a new body without changing Count.
     internal static class ActiveBodyIndex
     {
         private static readonly string[] Audited =
@@ -28,6 +28,9 @@ namespace ReboundGuard
         private static readonly AccessTools.FieldRef<List<PhysicsBody>> ActiveList = AccessTools.StaticFieldRefAccess<List<PhysicsBody>>(AccessTools.Field(typeof(PhysicsBody), "activeBodyList"));
         private static readonly AccessTools.FieldRef<PhysicsBody, bool> IsEnabled = AccessTools.FieldRefAccess<PhysicsBody, bool>("isEnabled");
         private static readonly Dictionary<PhysicsBody, int> Positions = new Dictionary<PhysicsBody, int>(ReferenceEqualityComparer.Instance);
+        private static AccessTools.FieldRef<List<PhysicsBody>, int> listVersion;
+        private static List<PhysicsBody> indexedList;
+        private static int indexedVersion;
         private static bool installed;
         private static long operations, rebuilds;
 
@@ -39,9 +42,11 @@ namespace ReboundGuard
             { Plugin.Log("active body index not installed: unaudited PhysicsBody code (" + GameVersions.Role + ")"); return; }
             Plugin.TryInstall("active body index", () =>
             {
+                // Resolve this before either patch. Unknown runtimes keep vanilla membership.
+                listVersion = AccessTools.FieldRefAccess<List<PhysicsBody>, int>("_version");
                 harmony.Patch(update, prefix: new HarmonyMethod(typeof(ActiveBodyIndex), nameof(BeforeAddOrRemove)));
                 harmony.Patch(remove, transpiler: new HarmonyMethod(typeof(ActiveBodyIndex), nameof(RemoveTranspiler)));
-                Positions.Clear(); installed = true;
+                Reset(); installed = true;
                 Plugin.Log("active body index installed: O(1) ActiveBodyList membership");
             });
         }
@@ -76,17 +81,18 @@ namespace ReboundGuard
         private static void Add(PhysicsBody body)
         {
             List<PhysicsBody> list = ActiveList();
-            if (!Settings.IndexActiveBodyList) { Positions.Clear(); if (!list.Contains(body)) list.Add(body); return; } // live off: vanilla; index rebuilt when back on
+            if (!Settings.IndexActiveBodyList) { Invalidate(); if (!list.Contains(body)) list.Add(body); return; }
             operations++;
             if (!Sync(list, body)) { if (!list.Contains(body)) list.Add(body); return; }
             if (Positions.ContainsKey(body)) return;
             Positions[body] = list.Count; list.Add(body);
+            indexedVersion = listVersion(list);
         }
 
         internal static void RemoveFromList(PhysicsBody body)
         {
             List<PhysicsBody> list = ActiveList();
-            if (!Settings.IndexActiveBodyList) { Positions.Clear(); list.Remove(body); return; }
+            if (!Settings.IndexActiveBodyList) { Invalidate(); list.Remove(body); return; }
             operations++;
             if (!Sync(list, body)) { list.Remove(body); return; }
             if (!Positions.TryGetValue(body, out int index)) return; // not a member: vanilla Remove is a no-op
@@ -94,15 +100,23 @@ namespace ReboundGuard
             PhysicsBody moved = list[last];
             list[index] = moved; Positions[moved] = index;
             list.RemoveAt(last); Positions.Remove(body);
+            indexedVersion = listVersion(list);
         }
 
-        // Makes Positions mirror the list (as far as this body and the count can tell);
-        // false when the list cannot be indexed (duplicates).
+        // A fallback List.Add/Remove also advances the version, so duplicate lists
+        // can return to indexed operation as soon as they become representable.
         private static bool Sync(List<PhysicsBody> list, PhysicsBody body)
         {
-            if (degraded) { Rebuild(list); if (degraded) return false; }
-            bool stale = Positions.TryGetValue(body, out int index) ? !Valid(list, body, index) : Positions.Count != list.Count;
-            if (stale) Rebuild(list);
+            int version = listVersion(list);
+            bool changed = !ReferenceEquals(indexedList, list) || indexedVersion != version;
+            if (!changed && !degraded)
+                changed = Positions.Count != list.Count || (Positions.TryGetValue(body, out int index) && !Valid(list, body, index));
+            if (changed)
+            {
+                Rebuild(list);
+                indexedList = list;
+                indexedVersion = version;
+            }
             return !degraded;
         }
 
@@ -114,7 +128,7 @@ namespace ReboundGuard
             Positions.Clear(); degraded = false;
             for (int i = 0; i < list.Count; i++)
             {
-                if (!Positions.TryAdd(list[i], i)) { Positions.Clear(); degraded = true; return; }
+                if (list[i] is null || !Positions.TryAdd(list[i], i)) { Positions.Clear(); degraded = true; return; }
             }
         }
 
@@ -125,6 +139,7 @@ namespace ReboundGuard
             operations = rebuilds = 0;
             return text;
         }
-        internal static void Reset() { installed = false; degraded = false; Positions.Clear(); operations = rebuilds = 0; }
+        private static void Invalidate() { indexedList = null; degraded = false; Positions.Clear(); }
+        internal static void Reset() { installed = false; Invalidate(); operations = rebuilds = 0; }
     }
 }
