@@ -1,0 +1,46 @@
+CLIENT: success=True; errors=0; trees=65; refs=200
+game=Barotrauma 1.15.40.0
+ContainerEffectFastPath.SupportedCodeMatches: True
+ParallelConstraintPreparation.SupportedCodeMatches: True
+ConstraintSolverResearch.SupportedCodeMatches: True
+NearbyItemIndex.SupportedCodeMatches: True
+ActiveBodyIndex fingerprints: True/True
+VoltageFastPath fingerprint: True
+ColliderUpdateFix.Transpiler(GameScreen.Update): 466 instructions
+ContainerEffectFastPath.Transpiler(ItemContainer.Update): 322 instructions
+CorrectionPatch.TranspileCorrection(Ragdoll.UpdateNetPlayerPositionProjSpecific): 1017 instructions
+UpgradeSanityFastPath fingerprints: True/True/True/True/True/True
+CleanableItemIndex.CheckTranspiler(Item.CheckCleanable): 34 instructions
+CleanableItemIndex.RemoveTranspiler(Item.RemoveFromLists): 44 instructions
+Harmony.Patch Ragdoll correction: ok
+Harmony.Patch GameScreen.Update collider fix: ok
+Harmony.Patch ItemContainer.Update: ok
+Harmony.Patch StatusEffect.AddNearbyTargets: ok
+Harmony.Patch PhysicsBody.Remove: ok
+Harmony.Patch UpgradeManager.SanityCheckUpgrades: ok
+Harmony.Patch Item.CheckCleanable: ok
+Harmony.Patch Item.RemoveFromLists: ok
+Harmony.Patch DebugConsole.AddToGUIUpdateList (status window): ok
+FpsTradeoffs.BindEffectType: True
+Harmony.Patch StatusEffect.ApplyProjSpecific (trail particles): ok
+Emit overload: Single deltaTime, Vector2 position, Hull hullGuess, Single angle, Single particleRotation, Single velocityMultiplier, Single sizeMultiplier, Single amountMultiplier, Nullable`1 colorMultiplier, ParticlePrefab overrideParticle, Boolean mirrorAngle, Tuple`2 tracerPoints, Vector2 baseVelocity
+Emit overload: Vector2 position, Hull hullGuess, Single angle, Single particleRotation, Single velocityMultiplier, Single sizeMultiplier, Nullable`1 colorMultiplier, ParticlePrefab overrideParticle, Boolean mirrorAngle, Tuple`2 tracerPoints, Vector2 baseVelocity
+FpsTradeoffs.FindEmit: Void Emit(Single, Microsoft.Xna.Framework.Vector2, Barotrauma.Hull, Single, Single, Single, Single, Single, System.Nullable`1[Microsoft.Xna.Framework.Color], Barotrauma.Particles.ParticlePrefab, Boolean, System.Tuple`2[Microsoft.Xna.Framework.Vector2,Microsoft.Xna.Framework.Vector2], Microsoft.Xna.Framework.Vector2)
+Harmony.Patch ParticleEmitter.Emit (trail particles): ok
+Harmony.Patch LightComponent.Update (projectile light shadows): ok
+LosTranspiler shape: 433 instructions
+RagdollTranspiler shape: 237 instructions
+Harmony.Patch LightManager.UpdateObstructVision (LOS arrays): ok
+Harmony.Patch Ragdoll.Draw (joint loop): ok
+Harmony.Patch Limb.Draw (tint floats): ok
+RenderAllocationFixes.SetFloat semantics: reused=True a=-0 negzero_bits=-2147483648
+LimbWearablesFastPath getter fingerprint: True
+LimbWearablesFastPath.Transpiler(Draw): 1390 instructions
+Harmony.Patch Limb.Draw: ok
+LimbWearablesFastPath.Transpiler(DrawWearable): 103 instructions
+Harmony.Patch Limb.DrawWearable: ok
+LimbWearablesFastPath.Transpiler(<Draw>g__ShouldHideLimb|121_0): 54 instructions
+Harmony.Patch Limb.<Draw>g__ShouldHideLimb|121_0: ok
+LimbWearablesFastPath differential test: cases=54924 mismatches=0 views_created=4000
+ClientEventReceive: empty entity; segments=2065 entries=262299 phaseChecks=ok
+ClientEventReceive: delayed history last=102 mid=True done=True; after live 103 last=99 mid=False done=True

@@ -211,9 +211,9 @@ namespace ReboundGuard
             string result = "unique entity event index: " + reason + "; lookups=" + lookups + "; candidates=" + candidates +
                 "; avoided_scans=" + Math.Max(0, (long)maxUnique * lookups - candidates) + "(upper bound); max_unique=" + maxUnique +
                 "; rebuilds=" + rebuilds + "; largest_bucket=" + Largest() + (Settings.VerifyEntityEventIndex ? "; verify_mismatches=" + mismatches : "");
-            lookups = candidates = 0;
+            lookups = candidates = mismatches = 0;
             return result;
         }
-        internal static void Reset() { lookups = candidates = rebuilds = mismatches = 0; maxUnique = 0; }
+        internal static void Reset() { Indexes.Clear(); LiveIndexes.Clear(); referenceEquality.Clear(); Installed = false; lookups = candidates = rebuilds = mismatches = 0; maxUnique = 0; }
     }
 }

@@ -83,6 +83,7 @@ namespace ReboundGuard
         public static bool IndexPendingEntityEvents = true;
         public static bool VerifyPendingEventIndex = false;
         public static bool LabEventIndex = true;
+        public static bool LabPendingPrefix = false; // 1.15.40.0, opt in before server startup
         public static bool LabValueBuckets = true;
         public static bool GuardLateHistory = false; // Client-only experiment, restart required.
         public static bool GuardHistoryCapacity = false;

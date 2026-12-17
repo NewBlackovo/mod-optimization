@@ -37,7 +37,9 @@ namespace ReboundGuard
     {
         internal static bool Installed;
         private static AccessTools.FieldRef<List<ServerEntityEvent>, int> listVersion;
-        private static bool rankEnabled;
+        private static bool rankEnabled, prefixEnabled;
+        private static PatchSafety.Watch cleanupWatch;
+        private static long prefixHits, prefixSaved, prefixFallback, prefixVerified, windowMismatches;
         private static long direct, shadowChecks, rejected, invalidations;
         private static string reason = "not installed";
         private static FieldInfo eventsField, lastSentToAllField, serverField, closureThis, closureInGame;
@@ -66,11 +68,13 @@ namespace ReboundGuard
         {
             // RemoveAll cache
             internal int version; internal bool observed;
+            internal bool ordered = true;
+            internal double lastStamp = double.NegativeInfinity;
             internal bool cacheValid; internal ushort lastSentToAll; internal bool inGame; internal double totalTime; internal float removalTime;
             internal int checkedCount; internal ServerEntityEvent checkedFirst, checkedLast;
             // index of the list: mirror of its order (with the run each event went to) + per-entity buckets
             internal readonly Dictionary<object, Bucket> byEntity = new Dictionary<object, Bucket>(ReferenceEqualityComparer.Instance);
-            internal readonly Queue<(ServerEntityEvent ev, Bucket bucket, Sub sub, object instance)> mirror = new Queue<(ServerEntityEvent, Bucket, Sub, object)>();
+            internal readonly Queue<(ServerEntityEvent ev, Bucket bucket, Sub sub, object instance, double stamp)> mirror = new Queue<(ServerEntityEvent, Bucket, Sub, object, double)>();
             internal ServerEntityEvent last; internal long seq;
         }
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<List<ServerEntityEvent>, State> states = new System.Runtime.CompilerServices.ConditionalWeakTable<List<ServerEntityEvent>, State>();
@@ -92,7 +96,10 @@ namespace ReboundGuard
                 if (!EntityEventIndex.KnownDuplicateRule()) { reason = "unknown or patched IsDuplicate"; return; }
                 if (PatchSafety.HasForeignPatch(target)) { reason = "foreign CreateEvent patch"; return; }
                 listVersion = AccessTools.FieldRefAccess<List<ServerEntityEvent>, int>("_version");
-                rankEnabled = Settings.LabEventIndex && GameVersions.Current == new Version(1,15,38,1);
+                bool known40 = GameVersions.Current == new Version(1,15,40,0) &&
+                    SemanticFingerprint.Of(target) == "SB8E45DA064E69C6FBEB46D831005A1AC1716394269BC643902292AF378C84137";
+                rankEnabled = Settings.LabEventIndex && (GameVersions.Current == new Version(1,15,38,1) || known40);
+                prefixEnabled = known40 && Settings.LabPendingPrefix;
                 harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PendingEventIndex), nameof(Transpiler)));
                 Installed = true; reason = "installed";
                 Plugin.Log("pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids");
@@ -132,6 +139,16 @@ namespace ReboundGuard
             if (r < 4 || !IsEventsList(code[r - 4]) || code[r - 2].opcode != OpCodes.Ldftn || !(code[r - 2].operand is MethodInfo lambda) || code[r - 1].opcode != OpCodes.Newobj)
                 throw new InvalidOperationException("unknown RemoveAll shape");
             if (!AuditLambda(lambda)) throw new InvalidOperationException("unknown RemoveAll predicate");
+            if (prefixEnabled)
+            {
+                var getter = AccessTools.PropertyGetter(typeof(ServerEntityEvent), nameof(ServerEntityEvent.CreateTime));
+                var reset = AccessTools.Method(typeof(ServerEntityEvent), nameof(ServerEntityEvent.ResetCreateTime));
+                cleanupWatch = new PatchSafety.Watch(lambda, getter, reset);
+                prefixEnabled = SemanticFingerprint.Of(lambda) == "SA4450C28FFDE019029C427B18BA597ADEFD82D94DBFD6A06B3305A796E3036C4" &&
+                    SemanticFingerprint.Of(getter) == "SF1C85F06CC53655BDADA7ED4D11C283C6612B12CC31D9E1E88D96429ECC14DC3" &&
+                    SemanticFingerprint.Of(reset) == "SF7439DDB39C972226DD4E4DC1A3591753DE349AB7ACE8FA7BD48A031B7FE0ACD" &&
+                    !cleanupWatch.Foreign();
+            }
             code[r].opcode = OpCodes.Call; code[r].operand = AccessTools.Method(typeof(PendingEventIndex), nameof(RemoveAll));
 
             // the loop: ldarg.0; ldfld events; callvirt get_Count; ldc.i4.1; sub; stloc i   (first Count read on events after RemoveAll)
@@ -177,21 +194,31 @@ namespace ReboundGuard
             double now = Timing.TotalTime;
             State s = states.GetValue(events, _ => new State());
             Observe(s, events);
+            if (now < s.totalTime || now < s.lastStamp) { s.cacheValid = false; s.ordered = false; }
             if (s.cacheValid && s.lastSentToAll == lastSent && s.inGame == inGame && s.totalTime == now && s.removalTime == removalTime &&
                 events.Count >= s.checkedCount && (s.checkedCount == 0 || (ReferenceEquals(events[0], s.checkedFirst) && ReferenceEquals(events[s.checkedCount - 1], s.checkedLast))))
             {
                 bool any = false;
                 for (int i = s.checkedCount; i < events.Count; i++) { appendedChecked++; if (predicate(events[i])) { any = true; break; } }
+                if (!any && Settings.VerifyPendingEventIndex && events.Exists(predicate))
+                {
+                    mismatches++; windowMismatches++; any = true;
+                }
                 if (!any)
                 {
                     removeAllSkipped++;
                     Remember(s, events, lastSent, inGame, now, removalTime);
-                    if (Settings.VerifyPendingEventIndex && events.Any(e => predicate(e))) mismatches++;
                     return 0;
                 }
             }
-            removeAllRun++;
-            int removed = events.RemoveAll(predicate);
+            int removed = -1;
+            if (prefixEnabled && events.Count >= 128 && s.ordered && s.mirror.Count == events.Count &&
+                !cleanupWatch.Foreign())
+            {
+                removed = RemoveExpiredPrefix(s, events, predicate, now - removalTime);
+                if (removed < 0) prefixFallback++;
+            }
+            if (removed < 0) { removeAllRun++; removed = events.RemoveAll(predicate); }
             s.version = listVersion(events);
             // Prefix removal preserves the rank interval. Sync validates the
             // retained count before accepting it. Drop a non-prefix cut.
@@ -199,6 +226,37 @@ namespace ReboundGuard
                 ReferenceEquals(events[0], s.mirror.Peek().ev)) Clear(s);
             Remember(s, events, lastSent, inGame, now, removalTime);
             return removed;
+        }
+
+        // Stamps are lower bounds, not the live creation times. The only native
+        // reset moves a timestamp forward. An ordered suffix whose first stamp
+        // is >= cutoff therefore fails the strict age test, regardless of ACK,
+        // wrap or in-game clients. Do not predict whether an old event matches:
+        // run the actual predicate. A hole sends the untouched list to RemoveAll.
+        private static int RemoveExpiredPrefix(State s, List<ServerEntityEvent> events,
+            Predicate<ServerEntityEvent> predicate, double cutoff)
+        {
+            int count = 0;
+            foreach (var entry in s.mirror)
+            {
+                if (entry.stamp >= cutoff) break;
+                if (!predicate(entry.ev)) return -1;
+                count++;
+            }
+            if (Settings.VerifyPendingEventIndex)
+            {
+                prefixVerified++;
+                for (int i = count; i < events.Count; i++)
+                    if (predicate(events[i]))
+                    {
+                        mismatches++; windowMismatches++; prefixEnabled = false;
+                        return -1;
+                    }
+            }
+            prefixHits++;
+            prefixSaved += events.Count - count;
+            if (count > 0) events.RemoveRange(0, count);
+            return count;
         }
 
         private static void Remember(State s, List<ServerEntityEvent> events, ushort lastSent, bool inGame, double now, float removalTime)
@@ -254,7 +312,7 @@ namespace ReboundGuard
             {
                 int expected = 0;
                 for (int i = events.Count - 1; i >= 0; i--) if (events[i].IsDuplicate(newEvent) && !events[i].Sent) { expected = i + 1; break; }
-                if (expected != result) { mismatches++; rankEnabled = false; Clear(s); s.cacheValid = false; return events.Count; }
+                if (expected != result) { mismatches++; windowMismatches++; rankEnabled = false; Clear(s); s.cacheValid = false; return events.Count; }
             }
             return result;
         }
@@ -301,11 +359,14 @@ namespace ReboundGuard
             else sub = bucket.valueEquality;
             sub.items.Add((s.seq++, e));
             bucket.live++;
-            s.mirror.Enqueue((e, bucket, sub, instance));
+            double stamp = prefixEnabled ? e.CreateTime : 0;
+            if (!(stamp >= s.lastStamp)) s.ordered = false;
+            s.lastStamp = stamp;
+            s.mirror.Enqueue((e, bucket, sub, instance, stamp));
             s.last = e;
         }
 
-        private static void Clear(State s) { s.byEntity.Clear(); s.mirror.Clear(); s.last = null; s.seq = 0; rebuilds++; }
+        private static void Clear(State s) { s.byEntity.Clear(); s.mirror.Clear(); s.last = null; s.seq = 0; s.ordered = true; s.lastStamp = double.NegativeInfinity; rebuilds++; }
 
         private static void Sync(State s, List<ServerEntityEvent> events)
         {
@@ -317,7 +378,7 @@ namespace ReboundGuard
                 ServerEntityEvent first = n > 0 ? events[0] : null;
                 while (s.mirror.Count > 0 && !ReferenceEquals(s.mirror.Peek().ev, first))
                 {
-                    var (ev, bucket, sub, instance) = s.mirror.Dequeue();
+                    var (ev, bucket, sub, instance, _) = s.mirror.Dequeue();
                     if (sub.Live == 0 || !ReferenceEquals(sub.items[sub.head].ev, ev)) { Clear(s); break; }
                     sub.PopHead();
                     if (instance != null && sub.Live == 0)
@@ -343,16 +404,26 @@ namespace ReboundGuard
         {
             MetricsCsv.Record("pending_event_cleanups_skipped", removeAllSkipped);
             MetricsCsv.Record("pending_event_lookups", lookups);
+            MetricsCsv.Record("pending_event_candidates", candidates);
+            MetricsCsv.Record("pending_event_duplicates", found);
+            MetricsCsv.Record("pending_event_full_scans", removeAllRun);
+            MetricsCsv.Record("pending_prefix_hits", prefixHits);
+            MetricsCsv.Record("pending_prefix_saved", prefixSaved);
+            MetricsCsv.Record("pending_prefix_fallback", prefixFallback);
+            MetricsCsv.Record("pending_prefix_verified", prefixVerified);
+            if (Settings.VerifyPendingEventIndex) MetricsCsv.Record("pending_event_mismatches", windowMismatches);
             MetricsCsv.Record("event_rank_direct", direct);
             MetricsCsv.Record("event_rank_shadow", shadowChecks);
             MetricsCsv.Record("event_rank_rejected", rejected);
             string text = "pending entity event index: " + reason + "; cleanups_run=" + removeAllRun + "; cleanups_skipped=" + removeAllSkipped +
                 "; appended_checked=" + appendedChecked + "; lookups=" + lookups + "; candidates=" + candidates + "; duplicates=" + found + "; rebuilds=" + rebuilds +
+                "; prefix_enabled=" + prefixEnabled + "; prefix_hits=" + prefixHits + "; skipped_tail=" + prefixSaved +
                 "; rank_enabled=" + rankEnabled + "; direct=" + direct + "; shadow=" + shadowChecks + "; rejected=" + rejected + "; external_edits=" + invalidations +
                 (Settings.VerifyPendingEventIndex ? "; verify_mismatches=" + mismatches : "");
+            direct = shadowChecks = rejected = prefixHits = prefixSaved = prefixFallback = prefixVerified = windowMismatches = 0;
             removeAllRun = removeAllSkipped = appendedChecked = lookups = found = rebuilds = candidates = 0;
             return text;
         }
-        internal static void Reset() { states.Clear(); rankEnabled = false; direct = shadowChecks = rejected = invalidations = 0; Installed = false; removeAllRun = removeAllSkipped = appendedChecked = lookups = found = rebuilds = mismatches = 0; }
+        internal static void Reset() { states.Clear(); rankEnabled = prefixEnabled = false; cleanupWatch = null; prefixHits = prefixSaved = prefixFallback = prefixVerified = windowMismatches = 0; direct = shadowChecks = rejected = invalidations = 0; Installed = false; removeAllRun = removeAllSkipped = appendedChecked = lookups = found = rebuilds = mismatches = 0; }
     }
 }

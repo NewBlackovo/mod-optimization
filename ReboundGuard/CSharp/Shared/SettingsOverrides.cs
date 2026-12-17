@@ -31,7 +31,7 @@ namespace ReboundGuard
             nameof(Settings.ParallelConstraintSolver), nameof(Settings.ApplyExperimentalCorrection),
             nameof(Settings.LabValueBuckets), nameof(Settings.GuardLateHistory), nameof(Settings.GuardHistoryCapacity), nameof(Settings.GuardStalledJoin),
             nameof(Settings.LabHistoryCursor), nameof(Settings.LabEventCopy),
-            nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.IndexPendingEntityEvents), nameof(Settings.LabEventIndex), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),
+            nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.IndexPendingEntityEvents), nameof(Settings.LabEventIndex), nameof(Settings.LabPendingPrefix), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),
             nameof(Settings.SkipUnreadPhysicsTimers), nameof(Settings.CacheEnumRanges), nameof(Settings.PoolLimbWearableViews), nameof(Settings.ShortcutPositionIntervals), nameof(Settings.CachePropertyChangeLists), nameof(Settings.SkipProjectileTrailParticles), nameof(Settings.ProjectileLightsNoShadows), nameof(Settings.ReduceRenderAllocations), nameof(Settings.FastAiTargetPriority),
         };
 
