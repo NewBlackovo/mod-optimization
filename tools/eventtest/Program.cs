@@ -205,6 +205,41 @@ static class Program
                 }
             }
         }
+        // Read-only lookup cost, one owner, reference keys as in a spawner.
+        // Every fourth lookup misses. Alternate measurement order after warmup.
+        if (F("PendingEventIndex","prefixEnabled")!=null) foreach (int size in new[]{32,1024,11684})
+        {
+            Set("PendingEventIndex","prefixEnabled",true);
+            var items = Enumerable.Range(0,size).Select(i=>Make(new Identity(),i)).ToList();
+            var probes = Enumerable.Range(0,256).Select(i=>Make(i%4==0 ? new Identity() : items[(i*157)%size].Data)).ToArray();
+            lookup(items,q);
+            unique(items,q);
+            int linear(E probe)
+            {
+                for (int j=items.Count-1;j>=0;j--)
+                    if (items[j].IsDuplicate(probe) && !items[j].Sent) return j+1;
+                return 0;
+            }
+            int iterations = Math.Max(512,4000000/size);
+            int checksum = 0;
+            for(int pass=-2;pass<12;pass++)
+            {
+                bool indexed=(pass&3)==1 || (pass&3)==2;
+                int sum=0;
+                long bytes=GC.GetAllocatedBytesForCurrentThread();
+                long start=Stopwatch.GetTimestamp();
+                for(int i=0;i<iterations;i++)
+                {
+                    var probe=probes[i&255];
+                    sum+=indexed ? lookup(items,probe) : linear(probe);
+                }
+                double ms=Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                long allocated=GC.GetAllocatedBytesForCurrentThread()-bytes;
+                if(pass==-2)checksum=sum;
+                Check(sum==checksum,"pending lookup checksum");
+                if(pass>=0)Console.WriteLine(FormattableString.Invariant($"{(indexed?"pending":"linear")},{size},{pass},{iterations},{ms:F5},{allocated}"));
+            }
+        }
         h.UnpatchSelf();
     }
 }
