@@ -1,3 +1,48 @@
+# Windows 1.15.40.0 研发工具
+
+在仓库根目录使用 PowerShell 7、SDK 8 和 Python 3。将 $game 指向原版安装副本，$lua 指向 LuaCs 1.0.125 包根目录。$scratch 是测试输出目录，$newLab 是尚不存在的隔离目录。工具引用本机 DLL，不随仓库分发。不要把测试配置放入实际服务器。
+
+```powershell
+./tools/verify-server.ps1 -GameDir $game -LuaCsDir $lua -Scratch $scratch
+./tools/verify-client.ps1 -GameDir $game -LuaCsDir $lua -Scratch $scratch
+python -I release/dev_package.py dist
+```
+
+可用 -ModDir 指定其他模组根目录，-DotNet 指定 SDK 入口。源码改动后先审查差异再用 --refresh 刷新清单。压缩包内源代码统一 LF，preview.jpg 保留二进制。LuaCs 按端编译，compilecheck 的 DLL 只供回归工具使用。
+
+## 专服回环复测
+
+```powershell
+python -I tools/bench/loopback/prepare.py $game $lua $newLab
+$env:RA_LAB_ROOT = $newLab
+$settings = Join-Path $newLab 'lab/ReboundGuardSettings.txt'
+@('profile=optimized','DetailedDiagnostics=true','LabPositionEarlyOut=true') | Set-Content $settings
+python -I tools/bench/loopback/run.py Pair1 8 105 "rgstress loose 4500" "rgstress positionpairs 960"
+python -I tools/bench/loopback/run.py Pair2 8 105 "rgstress loose 600" "rgstress positionpairs 960"
+python -I tools/bench/loopback/export.py $newLab "$newLab/share" Pair1 Pair2
+python -I tools/bench/position_pairs.py "$newLab/share/Pair1-pairs.csv" "$newLab/share/Pair2-pairs.csv"
+```
+
+使用私有副本和测试进程钩子，Lidgren 绑定 127.0.0.1，端口 42751、42752。检查控制台的 loopback only。场景输出目录必须为未使用的名字。每次仅启动一个测试服。早期按窗方案将持续时间改为 120，最后一条命令分别为 rgstress positionab VVABBABAAB 与 rgstress positionab VVBAABABBA，导出为 Pos1 和 Pos2 后用 python -I tools/bench/position_summary.py "$newLab/share" 复算。切勿把两种切换模式放入同一局。
+
+```powershell
+@('profile=optimized','DetailedDiagnostics=true','LabPendingPrefix=true','VerifyEntityEventIndex=true','VerifyPendingEventIndex=true') | Set-Content $settings
+$env:RA_REJOIN='1'
+python -I tools/bench/loopback/run.py Join1 3 110 "rgstress bigserver 5 2150" "rgstress fire 24"
+Remove-Item Env:RA_REJOIN
+
+@('profile=optimized','DetailedDiagnostics=true','LabPendingPrefix=true') | Set-Content $settings
+$env:RA_CROSS_HALF='1'
+python -I tools/bench/loopback/run.py Half1 3 220 "rgstress historytarget 31500" "rgstress fire 155"
+Add-Content $settings 'LabHistoryCursor=false'
+python -I tools/bench/loopback/run.py HalfNoCursor 3 220 "rgstress historytarget 31500" "rgstress fire 155"
+Remove-Item Env:RA_CROSS_HALF
+python -I tools/bench/loopback/export.py $newLab "$newLab/share" Half1 HalfNoCursor
+python -I tools/bench/history_check.py "$newLab/share"
+```
+
+最后一组为故障对照。若观察者未进入实时状态，驱动按失败返回，保留日志。检查 visit0.txt 的 frozen、history、live 以及专服风险记录中的 ack、selected 和 water。模拟暂停仅影响该进程的历史确认回报，使用收到的真实连续 ID。不可将超时、拒绝或在大厅计为成功加入。export.py 的过滤只供本机合成测试，公开前仍需检查。
+
 # 适配检查工具
 
 游戏大版本更新后，用这几样工具确认 Rebound Guard（或其它 LuaCs C# 模组）在新版上的状态，不用启动游戏。

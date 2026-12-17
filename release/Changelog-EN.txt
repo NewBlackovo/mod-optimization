@@ -1,3 +1,6 @@
+0.5.12 dev3 · Unreleased development preview
+Fix stale event lookups after SetData, active body list replacements, failed-load cleanup, and profiling coverage. Restore direct event rank on the audited server build. Pending expiry, position early exit, and late history replay protection are opt-in experiments. Campaign and graphical multiplayer validation remain open.
+
 Rebound Guard changelog
 When publishing, paste the newest version into the game's "Change Notes" field; the full history stays here.
 

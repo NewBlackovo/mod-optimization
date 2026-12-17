@@ -1,10 +1,14 @@
-# mod-optimization
+# Runtime Accelerator · 0.5.12 dev3
 
 潜渊症（Barotrauma）及其 LuaCs 和 C# 插件环境的服务端、客户端运行优化。
 
+本分支从本机核验的 0.5.11 接续。目标为 Windows 1.15.40.0 + LuaCs 1.0.125。开发包供隔离测试，尚未进行完整战役、图形客户端与多 MOD 回归。
+
+先读 [研发状态](PROJECT_STATUS.md)、[短期交接](HANDOFF.md) 和 [本轮实测](docs/RA-0.5.12.md)。[工具说明](tools/README.md) 提供编译、回归和专服复测命令。用 `python -I release/dev_package.py dist` 生成带 SHA-256 清单的 LuaCs 本地包。
+
 | 目录 | 内容 |
 | --- | --- |
-| `ReboundGuard/` | Runtime Accelerator 0.5.10 RC1（原 Rebound Guard / 深渊不卡，Steam 工坊 3848036735）的发布版源码。 |
+| `ReboundGuard/` | Runtime Accelerator 开发源码（原 Rebound Guard / 深渊不卡，工坊标识 3848036735）。 |
 | `docs/ReboundGuard-1.15适配分析.md` | 各优化点的原理、预期收益，1.15 适配改动和验证记录 |
 | `docs/ReboundGuard-0.4.2实测报告.md` | 真服 A/B 实测、LuaCs 事件管线热点，以及七项建议的落实情况（原始数据在 `docs/bench-data/`） |
 | `docs/ReboundGuard-0.4.4压力测试报告.md` | 大量生物、人形 AI、病症、射弹、混合场景的实机压力 A/B，高 ping 的说明，以及测过但不做的项目（原始数据在 `docs/bench-data/stress-0.4.4/`） |
