@@ -28,9 +28,10 @@ for tag in sys.argv[3:]:
     for cp in [run / "bots.txt", *run.glob("visit*.txt")]:
         clients = read(cp)
         checked = clients
-        # Deliberate negative control: the driver requests server exit on
-        # non-progress. Preserve the final shutdown sample in the export.
-        if (tag=="LongBase2" and cp.name=="bots.txt" and server[-1]=="exit" and
+        # Preserve the scheduled shutdown in the export. The driver checks
+        # live clients before sending end/exit, or exits on failed progress.
+        if (tag in ("LongBase2","LongRC") and cp.name=="bots.txt" and "exit" in server and
+                (tag=="LongBase2" or "end" in server[:server.index("exit")]) and
                 "disconnects=3 last_error=Lab03: ServerShutdown" in clients[-1]):
             checked = clients[:-1]
         if not any("last_error=none" in line for line in checked) or any(
@@ -48,19 +49,27 @@ for tag in sys.argv[3:]:
         "[RGStress] history target reached", "[RGStress] position ", "[RGStress] paired ", "[RGStress] characters=", "[RGStress] bodies=",
         "WARNING: event count very high", "WARNING: Entity events have been created during level generation",
         "Error loading item -", "WARNING: Running slowly", "WARNING: Received a REQUEST_STARTGAMEFINALIZE"))])
+    if tag in ("LongBase2","LongRC"):
+        save(tag+"-teardown.txt",server[server.index("exit")-int(tag=="LongRC"):])
     pairs = [s[7:] for s in server if s.startswith("[pairs]")]
     probe = [s[7:] for s in server if s.startswith("[probe]")]
     if probe:
         save(tag+"-probe.csv", ["window,total,early,zero,missing,future,elapsed,invalid,zero_missing,infinite_result,no_body,inventory"] + probe)
     if pairs:
         save(tag+"-pairs.csv", pairs)
+    if tag.startswith(("Long","Churn")):
+        (log,) = run.glob("*.log")
+        build = [s.split(" (",1)[0] for s in read(log) if " loaded; version=" in s]
+        if len(build)!=1 or not re.search(r"build=v\d+-(?:dev|rc)-\d+-\d+; game=1\.15\.40\.0; role=server;",build[0]):
+            raise ValueError("Unexpected build metadata")
+        save(tag+"-build.txt",build)
     if tag in ("Join1", "V1") or tag.startswith(("Half", "Long")):
         (log,) = run.glob("*.log")
         save(tag+"-network.txt", [s for s in read(log) if any(term in s for term in (
             "pending entity event index: installed;", "unique entity event index: installed;",
             "NetworkIntegrity cursor=", "last risk t=")) or (s.startswith("t=") and ("slot=3 " in s or "slot=4 " in s))])
 
-    if tag.startswith("Churn"):
+    if tag.startswith("Churn") or tag=="LongEdge":
         (log,) = run.glob("*.log")
         save(tag+"-lifecycle.txt", [s for s in read(log) if any(term in s for term in (
             " ItemLifecycle ", " step health:", " worst step subsystem ms:", " subsystem timings (every invocation;"))])

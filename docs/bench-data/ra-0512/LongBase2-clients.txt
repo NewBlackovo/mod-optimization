@@ -1,0 +1,13 @@
+[fake] t=10s connected=3 lobby=3 ingame=0 recv_kb=18 sent_kb=13 msgs_in=459 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=20s connected=3 lobby=0 ingame=0 recv_kb=30 sent_kb=32 msgs_in=909 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=30s connected=3 lobby=0 ingame=3 recv_kb=88 sent_kb=47 msgs_in=1485 events=2328 live=3 history=0 disconnects=0 last_error=none
+[fake] t=40s connected=3 lobby=0 ingame=3 recv_kb=257 sent_kb=62 msgs_in=2343 events=9375 live=3 history=0 disconnects=0 last_error=none
+[fake] t=50s connected=3 lobby=0 ingame=3 recv_kb=696 sent_kb=76 msgs_in=3723 events=31746 live=3 history=0 disconnects=0 last_error=none
+[fake] t=60s connected=3 lobby=0 ingame=3 recv_kb=1132 sent_kb=90 msgs_in=5097 events=54159 live=3 history=0 disconnects=0 last_error=none
+[fake] t=70s connected=3 lobby=0 ingame=3 recv_kb=1570 sent_kb=104 msgs_in=6459 events=76629 live=3 history=0 disconnects=0 last_error=none
+[fake] t=80s connected=3 lobby=0 ingame=3 recv_kb=1994 sent_kb=119 msgs_in=7809 events=98502 live=3 history=0 disconnects=0 last_error=none
+[fake] t=90s connected=3 lobby=0 ingame=3 recv_kb=2240 sent_kb=133 msgs_in=8895 events=109947 live=3 history=0 disconnects=0 last_error=none
+[fake] t=100s connected=3 lobby=0 ingame=3 recv_kb=2298 sent_kb=147 msgs_in=9684 events=110934 live=3 history=0 disconnects=0 last_error=none
+[fake] t=110s connected=3 lobby=0 ingame=3 recv_kb=2355 sent_kb=161 msgs_in=10464 events=111921 live=3 history=0 disconnects=0 last_error=none
+[fake] t=120s connected=3 lobby=0 ingame=3 recv_kb=2413 sent_kb=176 msgs_in=11259 events=112929 live=3 history=0 disconnects=0 last_error=none
+[fake] t=130s connected=0 lobby=0 ingame=0 recv_kb=2467 sent_kb=190 msgs_in=11994 events=113862 live=0 history=0 disconnects=3 last_error=Lab03: ServerShutdown}Separator[

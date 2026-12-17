@@ -140,3 +140,44 @@ dotnet .ref/bin/smoketest/smoketest.dll "$TMPDIR/ReboundGuardCheck_SERVER.dll" .
 | `rgstress/` 的 `LoadProbe` | 加载阶段计时（`[RGTime]`，带单调时钟时间，可以和 perf 对齐），命令有 `rgstress items/cycle/mark/forceplayers` |
 | `load_summary.py` | 按加载段汇总：总耗时、各阶段、高频调用累计、未计时部分 |
 | `perfcallers.py` | `perf script` 导出里某个函数的直接调用者和被调用者 |
+
+
+## 0.5.12 RC1 长历史与旧服逐窗复盘
+
+在源码或数据包根目录可独立复算，不需要游戏文件。round_spikes.py 单独依赖用户提供的原始私有压缩包。
+
+```powershell
+python -I tools/bench/long_history_check.py
+python -I tools/bench/rc_report.py report.html
+python -I tools/bench/round_spikes.py $privateZip $newNumericDir
+```
+
+复验四路已保存的记录时，先设置 `$env:RA_HISTORY_REPLAY=(Resolve-Path docs/bench-data/ra-0512).Path`，再运行上方 verify-client.ps1。结束后 `Remove-Item Env:RA_HISTORY_REPLAY`。这部分仅回放分段次序和编号。
+
+独立专服复验沿用本文开头的 $game、$lua 和全新 $newLab。$package 指向解压后包含 filelist.xml 的目录。用新的 PowerShell 会话，确保没有遗留 RA_PAIR、RA_CROSS_HALF、RA_REJOIN 等环境变量。负载生成使用测试工具，禁止在玩家服务器执行。
+
+```powershell
+python -I tools/bench/loopback/prepare.py $game $lua $newLab $package
+$env:RA_LAB_ROOT=$newLab
+$settings=Join-Path $newLab 'lab/ReboundGuardSettings.txt'
+'DetailedDiagnostics=true' | Set-Content $settings
+$env:RA_LONG_HISTORY='1'
+$env:RA_VISIT_DROP='3'
+$env:RA_VISIT_SECONDS='54'
+python -I tools/bench/loopback/run.py LongRC 3 240 "rgstress historytarget 36500" "rgstress fire 190"
+python -I tools/bench/loopback/export.py $newLab "$newLab/share" LongRC
+Remove-Item Env:RA_LONG_HISTORY,Env:RA_VISIT_DROP,Env:RA_VISIT_SECONDS
+```
+
+历史测试在命中目标后降为每秒 6 发，实际冻结量略高于目标。RA_VISIT_DROP 为首个观察者故意忽略的历史段序号，0 表示不丢弃。RA_PAIR=1 在首个观察者开始收历史后再加入一名不丢段的观察者。末次实时 ACK 会受采样时间影响，须比较连续性和切换阶段。LongBase2 与 LongRC 归档中恰有末次 ServerShutdown，离线检查器对两者验证原始关闭记录。新运行未必遇到相同的关服采样时刻，勿用新测试结果覆盖历史证据。
+
+| 归档 | 服务端 | 目标条数 | 观察秒数 | 忽略段号 | 并发 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| LongBase2 | dev4 | 35,000 | 40 秒末采样，预期驱动判停滞 | 0 | 1 |
+| Long35 | dev5 早期 | 35,000 | 54 | 0 | 1 |
+| Long58Drop | dev5 早期 | 58,000 | 84 | 3 | 1 |
+| LongPair | dev5 | 62,500 | 82 | 4 | 2 |
+| LongEdge | dev5 | 64,950 | 73 | 3 | 1 |
+| LongRC | RC1 | 36,500 | 54 | 3 | 1 |
+
+开发版场景额外使用 LabPendingPrefix=true。dev5 还需 LabLongHistory=true。LongEdge 另开 DetailedProfiling 和 ProfileItemLifecycle。重跑 Churn1 时清除上述 RA_LONG_HISTORY 等运行变量，启用这两项诊断，执行 `python -I tools/bench/loopback/run.py Churn1 4 46 "rgstress loose 1200" "rgstress fire 90"`。完整解释见 [长历史验收](../docs/long-history-0512.md)。

@@ -145,7 +145,8 @@ internal static class ClientEventReceive
             var files=Directory.GetFiles(folder,"LongPair-visit*.csv");
             Array.Sort(files,StringComparer.Ordinal);
             if (files.Length!=2) throw new InvalidDataException("Expected two concurrent observers");
-            foreach (string file in files)
+            var extra=new[]{"LongEdge-visit0.csv","LongRC-visit0.csv"}.Select(f=>Path.Combine(folder,f)).Where(File.Exists);
+            foreach (string file in files.Concat(extra))
             {
                 Clear();
                 string header=File.ReadLines(Path.ChangeExtension(file,".txt")).Single(s=>s.StartsWith("[history] frozen="));
