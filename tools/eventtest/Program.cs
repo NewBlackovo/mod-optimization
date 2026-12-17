@@ -240,6 +240,48 @@ static class Program
                 if(pass>=0)Console.WriteLine(FormattableString.Invariant($"{(indexed?"pending":"linear")},{size},{pass},{iterations},{ms:F5},{allocated}"));
             }
         }
+        if (F("Settings","LabPositionEarlyOut") != null)
+        {
+            Set("Settings","LabPositionEarlyOut",true);
+            Call("PositionIntervalShortcut","Install",h);
+            Check((bool)F("PositionIntervalShortcut","branchInstalled").GetValue(null),"branch not installed");
+            var times = typeof(Client).GetField("PositionUpdateLastSent",All);
+            var interval = typeof(Item).GetField("<PositionUpdateInterval>k__BackingField",All);
+            var sent = new Dictionary<Entity,float>();
+            times.SetValue(client,sent);
+            var body = typeof(Item).GetField("body",All);
+            body.SetValue(owner,Blank<Barotrauma.PhysicsBody>());
+            float recent = (float)Lidgren.Network.NetTime.Now - 1f;
+            void Bound(string name,float basis,float? stamp,bool expected)
+            {
+                interval.SetValue(owner,basis);
+                if(stamp.HasValue) sent[owner]=stamp.Value;
+                else sent.Remove(owner);
+                object[] args={owner,client,0f};
+                bool skip=(bool)Call("PositionIntervalShortcut","Evaluate",args);
+                Check(skip==expected && sent.ContainsKey(owner)==stamp.HasValue, "branch "+name);
+                float value=(float)args[2];
+                if(!skip && name!="toggle" && name!="comparer")
+                    Check(value.Equals(owner.GetPositionUpdateInterval(client)),"original interval "+name);
+                else Check(float.IsPositiveInfinity(value),"sentinel "+name);
+            }
+            Bound("recent",30,recent,true);
+            Bound("missing",30,null,false);
+            Bound("future",30,recent+60,false);
+            Bound("old",30,recent-60,false);
+            Bound("zero",0,recent,false);
+            Bound("negative",-1,recent,false);
+            Bound("nan",float.NaN,recent,false);
+            Bound("nan timestamp",30,float.NaN,false);
+            Bound("infinite",float.PositiveInfinity,recent,false);
+            Set("Settings","LabPositionEarlyOut",false);
+            Bound("toggle",30,recent,false);
+            Set("Settings","LabPositionEarlyOut",true);
+            sent=new Dictionary<Entity,float>(ReferenceEqualityComparer.Instance);
+            times.SetValue(client,sent);
+            Bound("comparer",30,recent,false);
+            Console.WriteLine("position early branch: 11 controls OK (default dictionary, timers, NaN, infinity, switch, custom comparer)");
+        }
         h.UnpatchSelf();
     }
 }

@@ -83,3 +83,4 @@ if (result.Success && args.Length > 0)
     File.WriteAllBytes(outPath, output.ToArray());
     Console.WriteLine("emitted " + outPath);
 }
+return result.Success ? 0 : 1;

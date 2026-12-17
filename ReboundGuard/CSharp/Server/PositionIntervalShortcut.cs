@@ -35,7 +35,9 @@ namespace ReboundGuard
         internal static bool Installed;
         private static MethodInfo itemInterval, intervalGetter;
         private static long shortcuts, computed, mismatches;
-        private static PatchSafety.Watch watch;
+        private static PatchSafety.Watch watch, branchWatch;
+        private static bool branchInstalled;
+        private static long earlyExits, checkedExits;
 
         internal static void Install(Harmony harmony)
         {
@@ -49,6 +51,12 @@ namespace ReboundGuard
                 PatchSafety.HasForeignPatch(itemInterval) || PatchSafety.HasForeignPatch(intervalGetter) ? "other patch on the interval methods" : null;
             if (problem != null) { Plugin.Log("position interval shortcut not installed: " + problem); return; }
             watch = new PatchSafety.Watch(itemInterval, intervalGetter);
+            var clock = AccessTools.PropertyGetter(typeof(NetTime), nameof(NetTime.Now));
+            if (Settings.LabPositionEarlyOut && GameVersions.Current == new Version(1,15,40,0) &&
+                SemanticFingerprint.Of(target) == "S1C217BFAA4CE6092942C3DC24CF010A9A291DA136980FF21F495DB9A168336E8" &&
+                SemanticFingerprint.Of(clock) == "S2CD1662B1A3BE887B9C12890356A3E3FB70447C2CC85A635C532ED747748F4B4" &&
+                !PatchSafety.HasForeignPatch(target) && !PatchSafety.HasForeignPatch(clock))
+                branchWatch = new PatchSafety.Watch(target, clock);
             harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PositionIntervalShortcut), nameof(Transpiler)));
             Installed = true;
             Plugin.Log("position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions");
@@ -68,40 +76,102 @@ namespace ReboundGuard
             int slot = Slot(code[site + 1]);
             int reads = code.Count(c => c.IsLdloc() && Slot(c) == slot);
             if (slot < 0 || reads != 1) throw new InvalidOperationException("Unknown ClientWriteIngame IL (interval local read " + reads + " times)");
+            branchInstalled = branchWatch != null && CanBranch(code, site, slot);
+            if (branchInstalled)
+            {
+                // Keep all original instructions after the store: only proven skips
+                // branch to the same MoveNext as the existing comparison.
+                object local = code[site+1].operand;
+                object next = code[site+24].operand;
+                code[site].opcode = OpCodes.Ldloca;
+                code[site].operand = local;
+                code[site+1].opcode = OpCodes.Call;
+                code[site+1].operand = AccessTools.Method(typeof(PositionIntervalShortcut), nameof(Evaluate));
+                code.Insert(site+2, new CodeInstruction(OpCodes.Brtrue, next));
+                return code;
+            }
             code[site].opcode = OpCodes.Call;
             code[site].operand = AccessTools.Method(typeof(PositionIntervalShortcut), nameof(Interval));
             return code;
+        }
+
+        private static bool CanBranch(List<CodeInstruction> code, int i, int slot)
+        {
+            if (slot != 12 || i+25 >= code.Count || !(code[i+1].operand is LocalBuilder) ||
+                code[i+1].labels.Count != 0 || code[i+1].blocks.Count != 0 ||
+                code[i+2].opcode != OpCodes.Ldarg_1 ||
+                !code[i+3].LoadsField(AccessTools.Field(typeof(Client), nameof(Client.PositionUpdateLastSent))) ||
+                !code[i+6].Calls(AccessTools.Method(typeof(Dictionary<Entity,float>), "TryGetValue")) ||
+                code[i+7].opcode != OpCodes.Pop || code[i+23].opcode != OpCodes.Sub ||
+                (code[i+24].opcode != OpCodes.Bgt_S && code[i+24].opcode != OpCodes.Bgt) ||
+                !(code[i+24].operand is System.Reflection.Emit.Label next)) return false;
+            var clock = AccessTools.PropertyGetter(typeof(NetTime), nameof(NetTime.Now));
+            if (!code[i+10].Calls(clock) || !code[i+20].Calls(clock)) return false;
+            int label = code.FindIndex(c => c.labels.Contains(next));
+            return label > i+24 && label+1 < code.Count &&
+                code[label+1].Calls(AccessTools.Method(typeof(List<Item>.Enumerator), "MoveNext"));
         }
 
         // Stack: item, client -> the interval the original would use, or PositiveInfinity when the
         // original comparison is certain to skip the item.
         public static float Interval(Item item, Client c)
         {
+            Evaluate(item, c, out float interval);
+            return interval;
+        }
+
+        // A successful bound already implies lastSent <= now. NetTime on this
+        // build is monotonic. With a pure dictionary lookup, the future-stamp
+        // removal is unreachable and the previous +Infinity result always skips.
+        // Never infer a skip from +Infinity alone: vanilla also returns it.
+        public static bool Evaluate(Item item, Client c, out float interval)
+        {
             if (!Settings.ShortcutPositionIntervals || watch == null || watch.Foreign())
-                return item.GetPositionUpdateInterval(c);
+            {
+                interval = item.GetPositionUpdateInterval(c);
+                return false;
+            }
             float baseInterval = item.PositionUpdateInterval;
             if (!float.IsPositiveInfinity(baseInterval) && baseInterval >= 0f && c.PositionUpdateLastSent.TryGetValue(item, out float lastSent))
             {
                 double now = NetTime.Now;
                 if (lastSent <= now && lastSent > now - baseInterval)
                 {
+                    if (Settings.VerifyPositionIntervalShortcut)
+                    {
+                        checkedExits++;
+                        interval = item.GetPositionUpdateInterval(c);
+                        if (!(lastSent > now - interval)) { mismatches++; return false; }
+                    }
                     shortcuts++;
-                    if (Settings.VerifyPositionIntervalShortcut && !(lastSent > now - item.GetPositionUpdateInterval(c))) mismatches++;
-                    return float.PositiveInfinity;
+                    interval = float.PositiveInfinity;
+                    if (branchInstalled && Settings.LabPositionEarlyOut && !branchWatch.Foreign() &&
+                        ReferenceEquals(c.PositionUpdateLastSent.Comparer, EqualityComparer<Entity>.Default))
+                    {
+                        earlyExits++;
+                        return true;
+                    }
+                    return false;
                 }
             }
             computed++;
-            return item.GetPositionUpdateInterval(c);
+            interval = item.GetPositionUpdateInterval(c);
+            return false;
         }
 
         internal static string Report()
         {
             MetricsCsv.Record("position_interval_shortcuts", shortcuts);
-            string text = "position interval shortcut: installed=" + Installed + "; shortcuts=" + shortcuts + "; computed=" + computed +
+            MetricsCsv.Record("position_interval_computed", computed);
+            MetricsCsv.Record("position_early_exits", earlyExits);
+            MetricsCsv.Record("position_early_enabled", branchInstalled && Settings.LabPositionEarlyOut ? 1 : 0);
+            MetricsCsv.Record("position_bound_checked", checkedExits);
+            MetricsCsv.Record("position_bound_mismatches", mismatches);
+            string text = "position interval shortcut: installed=" + Installed + "; branch=" + branchInstalled + "; early_exits=" + earlyExits + "; shortcuts=" + shortcuts + "; computed=" + computed +
                 (Settings.VerifyPositionIntervalShortcut ? "; verify_mismatches=" + mismatches : "");
-            shortcuts = computed = 0;
+            shortcuts = computed = mismatches = earlyExits = checkedExits = 0;
             return text;
         }
-        internal static void Reset() { Installed = false; shortcuts = computed = mismatches = 0; }
+        internal static void Reset() { Installed = branchInstalled = false; watch = branchWatch = null; shortcuts = computed = mismatches = earlyExits = checkedExits = 0; }
     }
 }

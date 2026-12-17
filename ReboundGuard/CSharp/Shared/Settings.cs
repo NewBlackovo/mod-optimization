@@ -112,11 +112,12 @@ namespace ReboundGuard
         // Server: skip Item.GetPositionUpdateInterval in the per-client item loop when the item's base
         // interval has not elapsed (the skip decision is certain). Verify = also compute and compare.
         public static bool ShortcutPositionIntervals = true;
+        public static bool LabPositionEarlyOut = false; // start enabled to install the 1.15.40.0 branch
+        public static bool VerifyPositionIntervalShortcut = false;
         // Per-item editable-property lists inside Item.WritePropertyChange (one write per event, per
         // recipient, per re-send). Verify = also build the original list and compare element by element.
         public static bool CachePropertyChangeLists = true;
         public static bool VerifyPropertyListCache = false;
-        public static bool VerifyPositionIntervalShortcut = false;
         public static bool VerifyAutoItemPlacerFastPath = false;
         // Collect gen0 after this many MB allocated without a collection (0 = off). Only fires on
         // CPUs whose cache makes .NET pick a huge gen0 budget (see GcPacing.cs).

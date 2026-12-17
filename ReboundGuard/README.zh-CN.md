@@ -1,6 +1,11 @@
-# Runtime Accelerator 0.5.11 · 1.15.40.0 / LuaCs 1.0.125 兼容更新
+# Runtime Accelerator 0.5.12 dev3 · 开发测试版
 
-性能采样与哨站专项默认关闭。使用方法见压缩包根目录的《性能采样》。
+目标环境为 Windows 版潜渊症 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。解压后将含 filelist.xml 的整个目录放入隔离副本的 LocalMods，按 LuaCs 要求允许 C#。一次只启用一个 RA。启动日志中核对 `v11540-dev-0512-3`。本包仅用于测试，未在工坊发布。
+
+- 默认修复事件数据替换后索引失效、活动刚体列表同长度替换、加载失败后的残留，以及两处诊断计时漏算。在已核验的专服上恢复事件位置直接计算。
+- 在测试副本根目录的 `ReboundGuardSettings.txt` 按需加入单独一行并重启。服务端 `LabPendingPrefix=true` 试验过期清理，`LabPositionEarlyOut=true` 试验跳过重复的位置查询。客户端 `GuardLateHistory=true` 拦截符合严格条件的末段历史重放。三项默认均关闭，建议一次只开一项。
+- 服务端用 `DetailedDiagnostics=true` 配合 `VerifyEntityEventIndex=true`、`VerifyPendingEventIndex=true` 或 `VerifyPositionIntervalShortcut=true` 查验。对拍有开销，测速时关闭。查看 ReboundGuardReports 的日志与 metrics.csv。报告分享前检查玩家信息和本机路径。
+- 回退时退出游戏和专服，取消勾选本测试包，恢复原版模组与配置备份。不要混用两份 RA 或对新 TSM 强行应用 Optional 补丁。未完成真实战役长局、图形客户端和复杂混装回归，暂不推荐替换正式服。
 
 # 深渊不卡 | Rebound Guard 0.4.17
 

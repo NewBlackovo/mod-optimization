@@ -25,6 +25,9 @@ namespace RGStress
             // Empty test servers end the round after ~120 s ("crew down" over zero clients).
             harmony.Patch(AccessTools.Method(typeof(Barotrauma.Networking.GameServer), "Update", new[] { typeof(float) }),
                 postfix: new HarmonyMethod(typeof(StressPlugin), nameof(KeepRound)));
+            harmony.Patch(AccessTools.Method(typeof(Barotrauma.Networking.GameServer), "Update", new[] { typeof(float) }),
+                prefix: new HarmonyMethod(typeof(PositionPairs), nameof(PositionPairs.Before)) { priority = Priority.Last },
+                postfix: new HarmonyMethod(typeof(PositionPairs), nameof(PositionPairs.After)) { priority = Priority.First });
             // No clients on a test server: vanilla disables every AI character farther than
             // DisableDistance from all players. Pretend a player is next to everyone so the AI
             // runs as it does in a populated round ("rgstress near off" restores vanilla).
@@ -122,6 +125,7 @@ namespace RGStress
 
         private static void KeepRound(Barotrauma.Networking.GameServer __instance, float deltaTime)
         {
+            PositionExperiment.Tick();
             LoadProbe.Tick();
             Pace();
             if (GameMain.GameSession?.IsRunning == true) Fire(deltaTime);
@@ -145,6 +149,12 @@ namespace RGStress
             int n = args.Length > 1 && int.TryParse(args[1], out int v) ? v : 10;
             switch (what)
             {
+                case "positionpairs":
+                    PositionPairs.Begin(n);
+                    break;
+                case "positionab":
+                    PositionExperiment.Begin(args[1]);
+                    break;
                 case "monsters":
                     string[] species = { "crawler", "mudraptor", "husk", "crawler", "mudraptor_veteran" };
                     for (int i = 0; i < n; i++) DebugConsole.ExecuteCommand($"spawn {species[i % species.Length]} inside");
