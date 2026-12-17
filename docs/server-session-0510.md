@@ -2,6 +2,8 @@
 
 本次数据能确认两个事件索引在大服上实际执行，也能把一轮已占领哨站与离站后的航线分开。没有同场景开关对照、客户端视角或逐事件回放，无法据此计算 RA 整机增益、确认掉线原因或解释人物骨骼异常。
 
+运行 `python -I tools/bench/session_view.py report.html` 可从仓库内的匿名数据生成离线逐轮报告。
+
 ## 数据来源和复算
 
 用户提供一份私有 `ReboundGuardReports.zip`，含同一进程的日志、metrics 和 outpost。以下仅保留汇总。日志自报专服 1.15.38.1，RA `v115-rc-0510-1`，optimized，.NET 8.0.0，可见逻辑处理器 2。按源码快照 `149470b` 解释字段。专服 DLL 日志 SHA-256 为 `29CF73DED5ECDF3B2F1A45A2B84F82065EE57839064003E308A90D097C4CD64F`。包列表包含 LuaCs 1.0.124、TSM 1.1.341、Performance Fix 1.0.15、Home & Harbor Expansion 1.29.3.1。混装记录无法证明补丁相互兼容。CPU 型号、实际配额、GC 模式和稳定在线人数未知。

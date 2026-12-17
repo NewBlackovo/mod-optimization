@@ -43,6 +43,24 @@ python -I tools/bench/history_check.py "$newLab/share"
 
 最后一组为故障对照。若观察者未进入实时状态，驱动按失败返回，保留日志。检查 visit0.txt 的 frozen、history、live 以及专服风险记录中的 ack、selected 和 water。模拟暂停仅影响该进程的历史确认回报，使用收到的真实连续 ID。不可将超时、拒绝或在大厅计为成功加入。export.py 的过滤只供本机合成测试，公开前仍需检查。
 
+## 位置同步未命中实验
+
+```powershell
+@('profile=optimized','DetailedDiagnostics=true','LabPositionEarlyOut=true') | Set-Content $settings
+python -I tools/bench/loopback/run.py Probe1 8 66 "rgstress fire 155" "rgstress positionprobe"
+Add-Content $settings 'LabPositionUnrecorded=true'
+python -I tools/bench/loopback/run.py Missing1 8 98 "rgstress fire 155" "rgstress missingpairs 960"
+python -I tools/bench/loopback/run.py Missing2 8 98 "rgstress fire 155" "rgstress missingpairs 960"
+Add-Content $settings 'VerifyPositionIntervalShortcut=true'
+python -I tools/bench/loopback/run.py Verify4 8 34 "rgstress fire 155"
+python -I tools/bench/loopback/export.py $newLab "$newLab/share" Probe1 Missing1 Missing2 Verify4
+python -I tools/bench/position_pairs.py "$newLab/share/Missing1-pairs.csv" "$newLab/share/Missing2-pairs.csv"
+python -I tools/bench/check_0512.py
+python -I tools/bench/session_view.py "$newLab/share/RA-LongSession-Report.html"
+```
+
+Probe1 使用测试补丁观察实际调用，增加一次字典查询，禁止拿来比较耗时。Probe1 的 early、zero、missing、future、elapsed、invalid 互斥，zero_missing 是 zero 子集。infinite_result、no_body 和 inventory 是未提前跳过时的交叉统计。Missing1 按相邻网络更新切换附加分支，Verify4 使用原始比较谓词校验。最后一个命令只渲染仓库中脱敏的 17 轮历史数据。
+
 # 适配检查工具
 
 游戏大版本更新后，用这几样工具确认 Rebound Guard（或其它 LuaCs C# 模组）在新版上的状态，不用启动游戏。

@@ -1,10 +1,10 @@
-# Runtime Accelerator · 0.5.12 dev3
+# Runtime Accelerator · 0.5.12 dev4
 
 潜渊症（Barotrauma）及其 LuaCs 和 C# 插件环境的服务端、客户端运行优化。
 
 本分支从本机核验的 0.5.11 接续。目标为 Windows 1.15.40.0 + LuaCs 1.0.125。开发包供隔离测试，尚未进行完整战役、图形客户端与多 MOD 回归。
 
-先读 [研发状态](PROJECT_STATUS.md)、[短期交接](HANDOFF.md) 和 [本轮实测](docs/RA-0.5.12.md)。[工具说明](tools/README.md) 提供编译、回归和专服复测命令。用 `python -I release/dev_package.py dist` 生成带 SHA-256 清单的 LuaCs 本地包。
+先读 [研发状态](PROJECT_STATUS.md)、[短期交接](HANDOFF.md) 和 [本轮实测](docs/RA-0.5.12.md)。[工具说明](tools/README.md) 提供编译、回归和专服复测命令。用 `python -I release/dev_package.py dist` 生成带 SHA-256 清单的 LuaCs 本地包。用 `python -I tools/bench/check_0512.py` 离线复算本轮关键结论。
 
 | 目录 | 内容 |
 | --- | --- |

@@ -49,6 +49,9 @@ def audit(path):
         times = sorted(costs[k])
         print(k, "calls", len(times), "visited", sum(amount[k]), "bound", hits[k],
               f"mean_ms={mean(times):.5f} median_ms={median(times):.5f} p99_ms={times[math.ceil(.99*len(times))-1]:.5f}")
+        if missing:
+            print(k, f"p95_ms={times[math.ceil(.95*len(times))-1]:.5f}",
+                  "over5", sum(x > 5 for x in times), "over16.667", sum(x > 16.667 for x in times))
     print(f"mean delta={100*(mean(costs['B'])/mean(costs['A'])-1):+.2f}%")
     print(f"blocks={len(blocks)} B faster={sum(x<0 for x in blocks)} mean_delta_ms={mean(blocks):+.5f} median_delta_ms={median(blocks):+.5f}")
     # Descriptive sensitivity to time variation. Keep adjacent groups together.

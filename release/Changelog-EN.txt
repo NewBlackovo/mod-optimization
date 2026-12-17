@@ -1,3 +1,6 @@
+0.5.12 dev4 · Unreleased development preview
+Add LabPositionUnrecorded as an opt-in extension of LabPositionEarlyOut. When the native interval is positive infinity and the timestamp lookup misses, skip two clock reads. Existing timestamps retain the original checks and cleanup.
+
 0.5.12 dev3 · Unreleased development preview
 Fix stale event lookups after SetData, active body list replacements, failed-load cleanup, and profiling coverage. Restore direct event rank on the audited server build. Pending expiry, position early exit, and late history replay protection are opt-in experiments. Campaign and graphical multiplayer validation remain open.
 
