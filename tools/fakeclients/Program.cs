@@ -60,6 +60,7 @@ static class Program
             Thread.Sleep(5);
         }
         foreach (var b in bots) b.Stop();
+        Thread.Sleep(150); // let Lidgren flush its local disconnect notification
         Console.WriteLine("[fake] done");
         return 0;
     }
@@ -92,6 +93,9 @@ sealed class FakeClient
         return lastAcked;
     }
     ushort lastAcked;
+    // Only for a separate process joining an ongoing sandbox on 1.15.40.0.
+    static readonly bool JoinOngoing = Environment.GetEnvironmentVariable("FAKE_JOIN_ONGOING") == "1";
+    DateTime requestAt = DateTime.MaxValue;
     bool gameStarted, finalized; DateTime nextSend = DateTime.MinValue, finalizeAt = DateTime.MaxValue;
     DateTime walkFlip = DateTime.UtcNow; bool walkRight;
 
@@ -160,6 +164,19 @@ sealed class FakeClient
             finalizeAt = DateTime.UtcNow.AddSeconds(2); // the real client re-requests every 2 s
         }
         if (finalized) SendIngame(); else SendLobby();
+        if (JoinOngoing && version == "1.15.40.0" && !gameStarted && DateTime.UtcNow >= requestAt)
+        {
+            requestAt = DateTime.MaxValue;
+            IWriteMessage join = new WriteOnlyMessage();
+            join.WriteByte((byte)ClientPacketHeader.RESPONSE_STARTGAME);
+            join.WriteBoolean(true);  // ready
+            join.WriteBoolean(false); // AFK
+            join.WriteBoolean(true);  // spectator, no gameplay writes
+            join.WriteBoolean(false); // no campaign character discarded
+            join.WriteBoolean(false); // no character data
+            join.WritePadBits();
+            Send(join, DeliveryMethod.Reliable);
+        }
     }
 
     void HandleData(NetIncomingMessage lidgrenMsg)
@@ -185,7 +202,7 @@ sealed class FakeClient
             }
             return;
         }
-        if (!initDone) { initDone = true; State = "lobby"; }
+        if (!initDone) { initDone = true; State = "lobby"; requestAt = DateTime.UtcNow.AddSeconds(2); }
         var packet = INetSerializableStruct.Read<PeerPacketMessage>(inc);
         IReadMessage msg = packet.GetReadMessage(headers.PacketHeader.IsCompressed(), null);
         var header = (ServerPacketHeader)msg.ReadByte();
