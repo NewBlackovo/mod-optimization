@@ -174,6 +174,7 @@ namespace ReboundGuard
             Safely("status command", StatusReport.RemoveCommand);
             Safely("crash handler", CrashEvidence.Stop);
             Safely("server caches", () => ResetServerCaches());
+            Safely("client network", () => ResetClientNetwork());
             ClientPatchInstalled = false;
             Safely("body maintenance", BodyMaintenance.Reset);
             Safely("container effects", ContainerEffectFastPath.Reset);
@@ -305,6 +306,7 @@ namespace ReboundGuard
         static partial void ObserveClientStep();
         static partial void ReportClientFrames();
         static partial void ResetServerCaches();
+        static partial void ResetClientNetwork();
 
         private static void ResetWindow(bool inactive = true)
         {

@@ -1,3 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup Condition="'$(GameDir)' != ''">
+    <Reference Include="System.Collections.Immutable" HintPath="$(GameDir)/System.Collections.Immutable.dll" Private="true" />
+    <Reference Include="System.Reflection.Metadata" HintPath="$(GameDir)/System.Reflection.Metadata.dll" Private="true" />
+  </ItemGroup>
 </Project>

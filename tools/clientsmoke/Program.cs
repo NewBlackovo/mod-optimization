@@ -1,10 +1,11 @@
 // Client-side smoke test against LuaCs's publicized client assembly (full IL): fingerprint
-// gates, transpiler shape checks and real Harmony patch application. Nothing is executed.
+// gates, transpiler checks and actual Harmony patch application. Optional
+// RG_TEST_CLIENT_EVENTS=1 runs the offline event receiver on the retail DLL.
 using System.Reflection; using System.Runtime.Loader;
 var dirs = args.Skip(1).ToArray();
 AssemblyLoadContext.Default.Resolving += (ctx, name) =>
 {
-    if (name.Name.StartsWith("System.") || name.Name.StartsWith("Microsoft.")) return ctx.LoadFromAssemblyName(new AssemblyName(name.Name));
+    if (name.Name.StartsWith("System.") || name.Name.StartsWith("Microsoft.")) return null;
     foreach (var d in dirs) { var p = Path.Combine(d, name.Name + ".dll"); if (File.Exists(p)) return ctx.LoadFromAssemblyPath(p); }
     return null;
 };
@@ -143,3 +144,4 @@ Check("LimbWearablesFastPath differential test", () =>
     }
     return "cases=" + cases + " mismatches=" + mismatches + " views_created=" + lw.GetField("views_created", All)!.GetValue(null);
 });
+if (Environment.GetEnvironmentVariable("RG_TEST_CLIENT_EVENTS") == "1") ClientEventReceive.Run(game,mod,harmonyType);

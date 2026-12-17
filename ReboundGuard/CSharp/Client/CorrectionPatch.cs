@@ -12,8 +12,11 @@ namespace ReboundGuard
 {
     public partial class Plugin
     {
+        static partial void ResetClientNetwork() => LateHistoryGuard.Reset();
+
         static partial void InstallClientPatch(Harmony patcher)
         {
+            TryInstall("late history guard", () => LateHistoryGuard.Install(patcher));
             ClientFrameProfiler.Install(patcher);
             ExitLifetimePatch.Install(patcher);
             TryInstall("limb wearable view pooling", () => LimbWearablesFastPath.Install(patcher));

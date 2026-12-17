@@ -84,6 +84,7 @@ namespace ReboundGuard
         public static bool VerifyPendingEventIndex = false;
         public static bool LabEventIndex = true;
         public static bool LabValueBuckets = true;
+        public static bool GuardLateHistory = false; // Client-only experiment, restart required.
         public static bool GuardHistoryCapacity = false;
         public static bool GuardStalledJoin = false;
         public static bool LabHistoryCursor = true;
