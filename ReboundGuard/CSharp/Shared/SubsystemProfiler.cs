@@ -11,7 +11,7 @@ using HarmonyLib;
 
 namespace ReboundGuard
 {
-    internal static class SubsystemProfiler
+    internal static partial class SubsystemProfiler
     {
         // Coarse entry points only. Every invocation avoids fixed-period alias.
         private sealed class Metric { internal long Ticks, Maximum, Count, StepTicks, WorstStepTicks, Allocated; }
@@ -84,10 +84,17 @@ namespace ReboundGuard
                 if(observed==previous) break;
                 previous=observed;
             }
-            if(inStep) metric.StepTicks+=elapsed;
+            if(inStep)
+            {
+                metric.StepTicks+=elapsed;
+                ObserveLifecycleMethod(method,elapsed,allocated);
+            }
         }
-        internal static void BeginStep() { foreach(Metric metric in Metrics.Values) metric.StepTicks=0; inStep=true; }
-        internal static void EndStep() { inStep=false; }
+        static partial void ObserveLifecycleMethod(MethodBase method, long elapsed, long allocated);
+        static partial void BeginLifecycle();
+        static partial void EndLifecycle();
+        internal static void BeginStep() { foreach(Metric metric in Metrics.Values) metric.StepTicks=0; inStep=true; BeginLifecycle(); }
+        internal static void EndStep() { inStep=false; EndLifecycle(); }
         internal static void CaptureWorstStep() { foreach(Metric metric in Metrics.Values) metric.WorstStepTicks=metric.StepTicks; }
         internal static string WorstStepReport() => "worst step subsystem ms: "+string.Join("; ",Metrics.Select(pair=>pair.Key.DeclaringType.Name+"."+pair.Key.Name+"="+Milliseconds(pair.Value.WorstStepTicks)));
         private static string Milliseconds(long ticks) => (ticks*1000.0/Stopwatch.Frequency).ToString("F3",CultureInfo.InvariantCulture);

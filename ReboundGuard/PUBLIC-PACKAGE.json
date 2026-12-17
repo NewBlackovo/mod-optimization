@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "0.5.12",
-  "build": "v11540-dev-0512-4",
+  "build": "v11540-dev-0512-5",
   "validation_status": "development_windows_offline_and_dedicated_loopback",
-  "note": "Development snapshot for 1.15.40.0 / LuaCs 1.0.125. Pending expiry, early position exits, missing-stamp check and late history replay guard are opt-in. No Workshop release or full campaign validation.",
+  "note": "Windows 1.15.40.0 / LuaCs 1.0.125 development build. Long-history attempt scheduling and item lifecycle diagnostics are opt-in. First join above 65535 is unresolved. No Workshop release or full campaign validation.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -74,15 +74,23 @@
     },
     {
       "path": "CSharp/Server/EventSelection.cs",
-      "sha256": "BC9D643BBE0092C70BF76AE5A0BDB04CBC72F6FDA0E25D896F4E6FEA32BBC8ED"
+      "sha256": "4A39AC43B8C2EE4F5413F7FD7014771E1750F75405B90E954F52D09250B0BE2A"
     },
     {
       "path": "CSharp/Server/InputBacklogMonitor.cs",
       "sha256": "8FDC4467EF731D4127E670341DF099E0382E2C45C4939232D33B60BB337A7ECC"
     },
     {
+      "path": "CSharp/Server/ItemLifecycleProbe.cs",
+      "sha256": "BED553128F694AA0D6A1B46DEF522A786D712D80F10BCE4ABC8FF825678D83EE"
+    },
+    {
       "path": "CSharp/Server/JoinSafety.cs",
       "sha256": "92E4E86B62EBAC77CCE7D337D33878D94481F1FB236B4E5618E6394E3FBE85C1"
+    },
+    {
+      "path": "CSharp/Server/LongHistory.cs",
+      "sha256": "AD2A6C2AAB7BC3526097DADD8ACE02DBC1C09783A7DC855B178FED4059754E02"
     },
     {
       "path": "CSharp/Server/NetUpdateTimer.cs",
@@ -90,7 +98,7 @@
     },
     {
       "path": "CSharp/Server/NetworkQueuePatch.cs",
-      "sha256": "C075DFEC5E0BF3A6C603615BB9FECA6E233254883B4F0069D723338F5C99DB3D"
+      "sha256": "9A955239C822BF0DED35AE72E1C100B19FE41F28B375C60E9DC81BAB9713BB06"
     },
     {
       "path": "CSharp/Server/OutpostDiagnosticsServer.cs",
@@ -266,7 +274,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "12D78EE52A30946D16C9D70CF1152A690D92A93CE502FCF8E93BBD22C1233EB0"
+      "sha256": "4D2343FF2C495BF0EA93BBB00D5F2C8D8A5B6774EA0B5E73FF163F3D51D0558A"
     },
     {
       "path": "CSharp/Shared/ProjectEpCompat.cs",
@@ -290,11 +298,11 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "1FD1BF8F3134ED93D0D387340A0FF3A44391A56B86087A99AE51A674CCDD550E"
+      "sha256": "6AD66D42B53662AE6CA6FB8E907257CFAB94F83D19CF0B6D100AC74F818325E3"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "DFCC52AB011314FBF544E2D69B18E04D1C3B12DA0AEF7F16A34FA48D2622C4E9"
+      "sha256": "015EB43EFEC1E0BE2069FEFA338F78941A00FA5C954510E8DB3A64C60E442AF2"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
@@ -306,7 +314,7 @@
     },
     {
       "path": "CSharp/Shared/SubsystemProfiler.cs",
-      "sha256": "4557FD4DE8EA68B834C400C3DB64BFDC0DE4C4F15A5A9C210B1A46A5569D7380"
+      "sha256": "2E9CEEF6911183B08344DA915B179D4A615BA114DB80C97D5FC6CCCB5DDDC77F"
     },
     {
       "path": "CSharp/Shared/UpgradeSanityFastPath.cs",
@@ -342,7 +350,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "618A0A230170C33CBDB75E3E7358FFDA5EE13441B7BFD3FDABB3A2471F31C474"
+      "sha256": "38DAE02D1B7DEB6AA05155ACF947EF78D2C6EA659D5C054455E9FED4C7162F4B"
     }
   ]
 }

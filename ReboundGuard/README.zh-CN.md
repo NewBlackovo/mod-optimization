@@ -1,9 +1,11 @@
-# Runtime Accelerator 0.5.12 dev4 · 开发测试版
+# Runtime Accelerator 0.5.12 dev5 · 开发测试版
 
-目标环境为 Windows 版潜渊症 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。解压后将含 filelist.xml 的整个目录放入隔离副本的 LocalMods，按 LuaCs 要求允许 C#。一次只启用一个 RA。启动日志中核对 `v11540-dev-0512-4`。本包仅用于测试，未在工坊发布。
+目标环境为 Windows 版潜渊症 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。解压后将含 filelist.xml 的整个目录放入隔离副本的 LocalMods，按 LuaCs 要求允许 C#。一次只启用一个 RA。启动日志中核对 `v11540-dev-0512-5`。本包仅用于测试，未在工坊发布。
 
 - 默认修复事件数据替换后索引失效、活动刚体列表同长度替换、加载失败后的残留，以及两处诊断计时漏算。在已核验的专服上恢复事件位置直接计算。
 - 在测试副本根目录的 `ReboundGuardSettings.txt` 按需加入单独一行并重启。服务端 `LabPendingPrefix=true` 试验过期清理，`LabPositionEarlyOut=true` 试验跳过重复的位置查询。客户端 `GuardLateHistory=true` 拦截符合严格条件的末段历史重放。新实验默认均关闭，建议一次只测试一类变化。
+- dev5 专服长局实验需在隔离服配置单独一行 `LabLongHistory=true`，保留默认 `LabHistoryCursor=true`，重启后配合 `DetailedDiagnostics=true` 核对 NetworkIntegrity 中的 `longHistory=True`、`sweeps`、`nativeProgress` 和客户端实际接收进度。只处理冻结时为 32,769 至 65,535 条的历史，仍由原版确认。冻结前已经超过 65,535 条的入局未解决，不要改超时或强清事件。
+- dev5 专服慢步诊断需分两行设置 `DetailedProfiling=true` 和 `ProfileItemLifecycle=true` 再重启。ItemLifecycle 按调用数、毫秒、当前线程分配字节记录。队列与构造等耗时嵌套，不要相加。仅短时诊断，关掉新增选项并重启即可撤销钩子。
 - dev4 另提供服务端附加选项 `LabPositionUnrecorded=true`。它依赖 `LabPositionEarlyOut=true`，需同时打开并重启。对原方法返回正无穷且原版查询不到上次发送记录的物品，省去两次读钟。
 - 服务端用 `DetailedDiagnostics=true` 配合 `VerifyEntityEventIndex=true`、`VerifyPendingEventIndex=true` 或 `VerifyPositionIntervalShortcut=true` 查验。对拍有开销，测速时关闭。查看 ReboundGuardReports 的日志与 metrics.csv。报告分享前检查玩家信息和本机路径。
 - 回退时退出游戏和专服，取消勾选本测试包，恢复原版模组与配置备份。不要混用两份 RA 或对新 TSM 强行应用 Optional 补丁。未完成真实战役长局、图形客户端和复杂混装回归，暂不推荐替换正式服。

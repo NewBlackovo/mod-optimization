@@ -138,6 +138,36 @@ internal static class ClientEventReceive
             dispatch.Invoke(client, new[] { msg });
         }
 
+        // Replay the observed segment order through the real client dispatcher.
+        // Only the ID envelope is retained. Replace contents with empty events.
+        if (Environment.GetEnvironmentVariable("RA_HISTORY_REPLAY") is string folder && folder.Length>0)
+        {
+            var files=Directory.GetFiles(folder,"LongPair-visit*.csv");
+            Array.Sort(files,StringComparer.Ordinal);
+            if (files.Length!=2) throw new InvalidDataException("Expected two concurrent observers");
+            foreach (string file in files)
+            {
+                Clear();
+                string header=File.ReadLines(Path.ChangeExtension(file,".txt")).Single(s=>s.StartsWith("[history] frozen="));
+                int frozen=int.Parse(header.Split("frozen=")[1].Split(' ')[0]);
+                int first=int.Parse(header.Split("firstLive=")[1].Split(' ')[0]);
+                int segments=0, drops=0;
+                foreach(string line in File.ReadLines(file).Skip(1))
+                {
+                    int[] row=line.Split(',').Select(int.Parse).ToArray();
+                    if (row.Length!=5 || IsDone() || (row[0]!=0 && row[0]!=frozen))
+                        throw new InvalidDataException("Unexpected replay phase");
+                    segments++;
+                    if (row[3]==0) Deliver(segments/100f,row[1],row[2],row[0],first);
+                    else drops++;
+                    Check(row[4],row[0]!=0,row[0]==0);
+                }
+                if (!IsDone() || InHistory()) throw new InvalidDataException("No live transition");
+                Console.WriteLine($"ClientEventReceive: {Path.GetFileName(file)} frozen={frozen} firstLive={first} segments={segments} drops={drops} liveLast={Last()} dispatcher=ok");
+            }
+            Clear();
+        }
+
         // Observation only. The delayed history update was constructed with
         // an older timestamp. Log the actual reader result, without assuming
         // that a real transport reproduces this particular delivery order.

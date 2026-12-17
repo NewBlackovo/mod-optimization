@@ -38,6 +38,11 @@ namespace ReboundGuard
             cursor = Settings.LabHistoryCursor &&
                 Matches("CreateEvent","SB8E45DA064E69C6FBEB46D831005A1AC1716394269BC643902292AF378C84137") &&
                 Matches("InitClientMidRoundSync","SDE3CD0288B7175E82C6B61D86FCBD1AED226645C38ADEC477A6613B975F61337");
+            if (cursor && Settings.LabLongHistory)
+            {
+                try { LongHistory.Prepare(h); }
+                catch (Exception ex) { LongHistory.Reset(); Plugin.Log("long history inactive: "+ex.GetType().Name); }
+            }
             copy = Settings.LabEventCopy;
             selectorWatch = new PatchSafety.Watch(AccessTools.Method(Manager,"GetEventsToSync"));
             historyWatch = new PatchSafety.Watch(AccessTools.Method(Manager,"CreateEvent"),AccessTools.Method(Manager,"InitClientMidRoundSync"));
@@ -78,6 +83,19 @@ namespace ReboundGuard
             }
             if ((cursor && starts != 1) || (copy && ranges != 2))
                 throw new InvalidOperationException("Unexpected event selector shape");
+            if (cursor && LongHistory.Enabled)
+            {
+                int i=code.FindIndex(1,c => c.opcode==OpCodes.Stloc_3);
+                if (i>0 && code[i-1].opcode==OpCodes.Ldloc_2 && code[i].labels.Count==0 &&
+                    code[i].blocks.Count==0 && code.FindIndex(i+1,c=>c.opcode==OpCodes.Stloc_3)>i)
+                {
+                    code.InsertRange(i,new[]{
+                        new CodeInstruction(OpCodes.Ldloc_1), new CodeInstruction(OpCodes.Ldarg_1),
+                        new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(LongHistory),nameof(LongHistory.FirstAttempt)))
+                    });
+                }
+                else LongHistory.Reset();
+            }
             return code;
         }
 
@@ -86,10 +104,11 @@ namespace ReboundGuard
             int n = list.Count;
             if (!client.NeedsMidRoundSync || n < 256) return n;
             int end = client.UnreceivedEntityEventCount, ack = client.LastRecvEntityEventID;
-            // History IDs are one-based, unlike live IDs. Keep end-1 within
-            // the original ACK validator's half-window. Never unwrap a truncated count.
-            if (selectorWatch.Foreign() || historyWatch.Foreign() || end == 0 || end > 32768 || n > ushort.MaxValue || end > n || ack >= end ||
-                list[0]?.ID != 1 || list[n-1]?.ID != n || list[end-1]?.ID != end ||
+            // History IDs are one-based, unlike live IDs. Larger frozen sets
+            // require the separately guarded attempt sweep. Never unwrap a truncated count.
+            if (selectorWatch.Foreign() || historyWatch.Foreign() || end == 0 || (end > 32768 && !LongHistory.Enabled) || end > n || ack >= end ||
+                list[0]?.ID != 1 || list[n-1]?.ID != unchecked((ushort)n) || list[end-1]?.ID != end ||
+                (n > ushort.MaxValue && !LongHistory.AcceptGrowth(list,client)) ||
                 (ack != 0 && list[ack-1]?.ID != ack) || list[ack]?.ID != ack+1)
             {
                 fallback++;
@@ -167,6 +186,7 @@ namespace ReboundGuard
 
         public static void Reset()
         {
+            LongHistory.Reset();
             Array.Clear(tracks,0,tracks.Length); Array.Clear(ring,0,ring.Length);
             next=used=0; lastRisk=null; observerFailed=false;
             hits=rescued=fallback=copies=0;
@@ -175,6 +195,7 @@ namespace ReboundGuard
         public static string Report()
         {
             string result=$"NetworkIntegrity {state} starts={hits} halfCrossings={rescued} fallback={fallback} copies={copies} observerFailed={observerFailed}";
+            if (Settings.LabLongHistory) result+=LongHistory.Report();
             if (lastRisk!=null) result+="\nlast risk "+lastRisk;
             for (int i=used;i>0;i--) result+="\n"+ring[(next+ring.Length-i)%ring.Length];
             return result;

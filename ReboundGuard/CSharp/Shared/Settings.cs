@@ -45,6 +45,7 @@ namespace ReboundGuard
         // Per-subsystem timers cost ~6% of server simulation time in a measured TSM run, so
         // they are opt-in; the metrics CSV (step percentiles, GC, counters) is always written.
         public static bool DetailedProfiling = false;
+        public static bool ProfileItemLifecycle = false; // server only, requires DetailedProfiling
         // Client diagnostic only: also time every Item/Structure/Hull/Character/Limb/light draw call
         // (thousands per frame; the timing itself costs frame time, so never use it for A/B).
         public static bool ProfileClientDraws = false;
@@ -89,6 +90,7 @@ namespace ReboundGuard
         public static bool GuardHistoryCapacity = false;
         public static bool GuardStalledJoin = false;
         public static bool LabHistoryCursor = true;
+        public static bool LabLongHistory = false; // 1.15.40 only, requires LabHistoryCursor
         public static bool LabEventCopy = true;
         public static bool NetworkIntegrity = true;
         public static bool LabEventShadow = false;

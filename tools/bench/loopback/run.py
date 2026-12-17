@@ -20,7 +20,7 @@ out.mkdir()
 previous = set((lab / "ReboundGuardReports").glob("*"))
 env = dict(os.environ, BARO_DIR=str(lab), LOCALAPPDATA=str(lab / "local"),
            APPDATA=str(lab / "roaming"), USERPROFILE=str(lab / "user"))
-for name in ("REBOUNDGUARD_SETTINGS", "REBOUNDGUARD_PROFILE", "FAKE_JOIN_ONGOING", "FAKE_HISTORY_PAUSE_MS", "FAKE_ACK_LAG_MS", "FAKE_STUCK_CLIENTS"):
+for name in ("REBOUNDGUARD_SETTINGS", "REBOUNDGUARD_PROFILE", "FAKE_JOIN_ONGOING", "FAKE_HISTORY_PAUSE_MS", "FAKE_HISTORY_DROP", "FAKE_TRACE_HISTORY", "FAKE_ACK_LAG_MS", "FAKE_STUCK_CLIENTS"):
     env.pop(name, None)
 
 
@@ -83,7 +83,25 @@ try:
     for cmd in commands:
         send(cmd)
         time.sleep(3)
-    if os.getenv("RA_CROSS_HALF") == "1":
+    if os.getenv("RA_LONG_HISTORY") == "1":
+        wait_for("[RGStress] history target reached", 180)
+        send("rgstress fire 6")
+        seconds = int(os.getenv("RA_VISIT_SECONDS","54"))
+        visitors = []
+        for i in range(2 if os.getenv("RA_PAIR")=="1" else 1):
+            name = f"visit{i}.txt"
+            visitor = clients(1, seconds, f"Visitor{i}", name, FAKE_JOIN_ONGOING="1",
+                              FAKE_HISTORY_PAUSE_MS=os.getenv("RA_VISIT_PAUSE","0") if i==0 else "0",
+                              FAKE_HISTORY_DROP=os.getenv("RA_VISIT_DROP","0") if i==0 else "0",
+                              FAKE_TRACE_HISTORY="1")
+            visitors.append((visitor, name))
+            if i==0 and os.getenv("RA_PAIR")=="1":
+                wait_for("[history] frozen=", 25, name)
+        for visitor, name in visitors:
+            if visitor.wait(timeout=seconds+12):
+                raise RuntimeError("Long history visitor failed")
+            check(name, 1)
+    elif os.getenv("RA_CROSS_HALF") == "1":
         wait_for("[RGStress] history target reached", 140)
         visitor = clients(1, 82, "Visitor", "visit0.txt", FAKE_JOIN_ONGOING="1", FAKE_HISTORY_PAUSE_MS="8000")
         wait_for("[history] frozen=", 25, "visit0.txt")

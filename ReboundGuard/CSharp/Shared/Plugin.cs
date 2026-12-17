@@ -23,7 +23,7 @@ namespace ReboundGuard
     {
         internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
         internal const string ModVersion = "0.5.12";
-        internal const string BuildLabel = "v11540-dev-0512-4";
+        internal const string BuildLabel = "v11540-dev-0512-5";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -248,6 +248,7 @@ namespace ReboundGuard
             }
             double elapsedMs = (now - __state) * 1000.0 / Stopwatch.Frequency;
             if (Settings.FullDiagnostics) StepHealth.Observe(elapsedMs, __state, now, stepGcStart);
+            if (Settings.DetailedProfiling) SaveLifecycleStep(steps+1, elapsedMs, stepGcStart);
             MetricsCsv.ObserveStep(elapsedMs);
             steps++;
             simulated += deltaTime;
@@ -302,6 +303,7 @@ namespace ReboundGuard
             ReportServer();
         }
 
+        static partial void SaveLifecycleStep(int index, double elapsed, long gcStart);
         static partial void ReportServer();
         static partial void ObserveClientStep();
         static partial void ReportClientFrames();

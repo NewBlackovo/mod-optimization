@@ -77,6 +77,8 @@ static class Program
         client.EntityEventLastSent[65535] = -1;
         int vanilla=Select().Count;
         if (F("Settings","LabPendingPrefix")!=null) Set("Settings","LabPendingPrefix",true);
+        bool extended = F("Settings","LabLongHistory")!=null;
+        if (extended) Set("Settings","LabLongHistory",true);
         foreach(string name in new[]{"EntityEventIndex","PendingEventIndex","EventSelection"}) Call(name,"Install",h);
         Check((bool)F("EntityEventIndex","Installed").GetValue(null) && (bool)F("PendingEventIndex","Installed").GetValue(null),"indexes not installed");
         var selected=Select();
@@ -107,6 +109,90 @@ static class Program
                 if(accepted){count++; if(first==0)first=received;}
             }
             Console.WriteLine($"partial-history frozen={end} previous=0 first-positive-valid={first} rejected-positive={end-1-count}");
+        }
+        if (extended)
+        {
+            var first=Method<Func<int,List<E>,Client,int>>("LongHistory","FirstAttempt");
+            client.NeedsMidRoundSync=true;
+            client.EntityEventLastSent.Clear();
+            client.LastRecvEntityEventID=0;
+            client.FirstNewEventID=60003;
+            client.MidRoundSyncTimeOut=124.25;
+            var history=manager.UniqueEvents;
+            for(int i=history.Count+1;i<=65535;i++)history.Add(Make(null,i));
+            // Warm-up only: the native filter treats missing send times as
+            // zero and uses two network ticks as retry delay.
+            Thread.Sleep(125);
+            foreach(int end in new[]{32769,32770,33000,35000,48000,60000,65534,65535})
+            {
+                client.UnreceivedEntityEventCount=(ushort)end;
+                client.LastRecvEntityEventID=0;
+                var sent=client.EntityEventLastSent;
+                sent.Clear();
+                var events=Select();
+                Check(events.SequenceEqual(history.Take(end)),"long selector "+end);
+                int threshold=end-32768;
+                int progress=Math.Min(100,threshold-1);
+                for(int i=1;i<=progress;i++)sent[(ushort)i]=Lidgren.Network.NetTime.Now;
+                Check(first(0,history,client)==progress,"contiguous sent progress");
+                if (end==35000)
+                {
+                    sent[102]=Lidgren.Network.NetTime.Now;
+                    Check(first(0,history,client)==100,"must not jump a hole");
+                    Thread.Sleep(140);
+                    Check(Select()[0]==history[100],"expired retry still permits progress beyond prefix");
+                    var otherClient=Blank<Client>();
+                    typeof(Client).GetField("EntityEventLastSent",All).SetValue(otherClient,new Dictionary<ushort,double>());
+                    otherClient.NeedsMidRoundSync=true; otherClient.UnreceivedEntityEventCount=(ushort)end;
+                    Check(first(0,history,otherClient)==0,"observer isolation");
+                    sent.Clear();
+                    Check(first(0,history,client)==0,"cleared write stamps reset the frontier");
+                    sent[1]=double.NaN;
+                    Check(first(0,history,client)==0,"non-finite write timestamp");
+                    for(int i=1;i<=100;i++)sent[(ushort)i]=Lidgren.Network.NetTime.Now;
+                    Check(first(0,history,client)==100,"retry after invalid stamps");
+                    var keep=history[100];
+                    history[100]=Make(null,222);
+                    Check(first(0,history,client)==0,"reject nonsequential boundary");
+                    history[100]=keep;
+                    sent.Clear();
+                    Check(first(0,history,client)==0,"fresh sweep");
+                }
+                for(int i=1;i<=threshold;i++)sent[(ushort)i]=Lidgren.Network.NetTime.Now;
+                Check(first(0,history,client)==0,"revisit on loss");
+                Check(client.LastRecvEntityEventID==0 && client.MidRoundSyncTimeOut==124.25 &&
+                      client.UnreceivedEntityEventCount==end && client.FirstNewEventID==60003 &&
+                      client.NeedsMidRoundSync && sent.Count==threshold,"no ACK/phase/time edits");
+                Check(isValid((ushort)threshold,0,(ushort)(end-1)),"native threshold");
+                client.LastRecvEntityEventID=(ushort)threshold;
+                sent.Clear();
+                Check(Select().SequenceEqual(history.Skip(threshold).Take(end-threshold)),"normal progress "+end);
+            }
+            Call("LongHistory","Freeze",manager,client);
+            history.Add(Make(null,0));
+            client.LastRecvEntityEventID=0;
+            Check(Select().SequenceEqual(history.Take(65535)),"continue proven 65535 after append");
+            client.LastRecvEntityEventID=40000;
+            Check(Select().SequenceEqual(history.Skip(40000).Take(25535)),"continue from real cursor after append");
+            client.FirstNewEventID++;
+            Check(!(bool)Call("LongHistory","KnownPrefix",history,client),"live boundary changed");
+            client.FirstNewEventID--;
+            var originalEnd=history[65534];
+            history[65534]=Make(null,65535);
+            Check(!(bool)Call("LongHistory","KnownPrefix",history,client),"frozen tail replaced");
+            history[65534]=originalEnd;
+            Call("LongHistory","Freeze",manager,client);
+            Check(!(bool)Call("LongHistory","KnownPrefix",history,client),"cannot anchor an overflowed join");
+            Console.WriteLine("long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK");
+            client.LastRecvEntityEventID=0;
+            Check(first(0,history,client)==0,"capacity");
+            history.RemoveAt(history.Count-1);
+            Set("Settings","LabLongHistory",false);
+            Check(Select().Count==0,"opt out");
+            Set("Settings","LabLongHistory",true);
+            Console.WriteLine("long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK");
+            Console.WriteLine(Call("LongHistory","Report"));
+            client.NeedsMidRoundSync=false;
         }
         var unique=Method<Func<List<E>,E,bool>>("EntityEventIndex","ContainsDuplicate");
         var lookup=Method<Func<List<E>,E,int>>("PendingEventIndex","LoopCount");

@@ -85,6 +85,10 @@ sealed class FakeClient
     // reporting progress already received. Do not invent or advance an ID.
     static readonly int InitialPauseMs = int.TryParse(Environment.GetEnvironmentVariable("FAKE_HISTORY_PAUSE_MS"), out int pause) ? pause : 0;
     long firstHistoryAt;
+    // Test-only: discard exactly the Nth initial segment on the receiver.
+    static readonly int DropSegment = int.TryParse(Environment.GetEnvironmentVariable("FAKE_HISTORY_DROP"), out int drop) ? drop : 0;
+    static readonly bool TraceHistory = Environment.GetEnvironmentVariable("FAKE_TRACE_HISTORY") == "1";
+    int initialSegments, expectedHistory, historyMilestone;
     ushort AckedEventId()
     {
         if (index < StuckClients) return 0;
@@ -224,7 +228,7 @@ sealed class FakeClient
             case ServerPacketHeader.UPDATE_LOBBY: ReadLobby(msg); break;
             case ServerPacketHeader.UPDATE_INGAME: ReadIngame(msg); break;
             case ServerPacketHeader.STARTGAME:
-                gameStarted = true; finalized = false; State = "loading"; eventId = 0; firstHistoryAt = 0; ackHistory.Clear(); lastAcked = 0; firstNewId = null; syncDone = false; // the client clears its event state per round
+                gameStarted = true; finalized = false; State = "loading"; eventId = 0; firstHistoryAt = 0; initialSegments = expectedHistory = historyMilestone = HistoryAccepted = 0; ackHistory.Clear(); lastAcked = 0; firstNewId = null; syncDone = false; // the client clears its event state per round
                 finalizeAt = DateTime.UtcNow.AddSeconds(1 + index * 0.05); // "loading" time
                 break;
             case ServerPacketHeader.STARTGAMEFINALIZE:
@@ -268,6 +272,7 @@ sealed class FakeClient
     // an event is accepted only if it is the next consecutive id. Event data is skipped, not parsed.
     void ReadEvents(ServerNetSegment type, IReadMessage msg)
     {
+        bool trace = TraceHistory && JoinOngoing && !syncDone;
         if (type == ServerNetSegment.EntityEventInitial)
         {
             ushort frozen = msg.ReadUInt16();
@@ -275,17 +280,29 @@ sealed class FakeClient
             if (JoinOngoing && firstHistoryAt == 0)
             {
                 firstHistoryAt = Environment.TickCount64;
+                expectedHistory = frozen;
                 Console.WriteLine($"[history] frozen={frozen} firstLive={firstNewId} pauseMs={InitialPauseMs}");
             }
         }
         else
         {
-            if (firstNewId is ushort first) { eventId = (ushort)(first - 1); firstNewId = null; }
+            if (firstNewId is ushort first)
+            {
+                if (JoinOngoing)
+                {
+                    Console.WriteLine($"[history] transition received={HistoryAccepted} expected={expectedHistory} firstLive={first} elapsedMs={Environment.TickCount64-firstHistoryAt}");
+                    if (HistoryAccepted != expectedHistory || eventId != expectedHistory)
+                        throw new InvalidDataException("incomplete frozen history");
+                }
+                eventId = (ushort)(first - 1); firstNewId = null;
+            }
             syncDone = true;
         }
         msg.ReadPadBits();
         ushort firstEventId = msg.ReadUInt16();
         int count = msg.ReadByte();
+        bool discard = JoinOngoing && type == ServerNetSegment.EntityEventInitial && ++initialSegments == DropSegment;
+        if (discard) Console.WriteLine($"[history] dropSegment={DropSegment} start={firstEventId} count={count}");
         for (int i = 0; i < count; i++)
         {
             ushort thisId = (ushort)(firstEventId + i);
@@ -294,7 +311,15 @@ sealed class FakeClient
             int length = checked((int)msg.ReadVariableUInt32());
             if (length > (msg.LengthBits - msg.BitPosition) / 8) throw new InvalidDataException("truncated event");
             msg.BitPosition += length * 8;
-            if (thisId == (ushort)(eventId + 1)) { eventId++; EventsAccepted++; if (!syncDone) HistoryAccepted++; }
+            if (!discard && thisId == (ushort)(eventId + 1)) { eventId++; EventsAccepted++; if (!syncDone) HistoryAccepted++; }
+        }
+        if (trace)
+            Console.WriteLine($"[segment]{(syncDone?0:expectedHistory)},{firstEventId},{count},{(discard?1:0)},{eventId}");
+        if (JoinOngoing && !syncDone && HistoryAccepted > historyMilestone &&
+            (HistoryAccepted == expectedHistory || historyMilestone == 0 || HistoryAccepted/4096 > historyMilestone/4096))
+        {
+            historyMilestone=HistoryAccepted;
+            Console.WriteLine($"[history] consecutive={HistoryAccepted} segments={initialSegments} elapsedMs={Environment.TickCount64-firstHistoryAt}");
         }
     }
 

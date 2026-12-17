@@ -27,10 +27,22 @@ for tag in sys.argv[3:]:
     save(tag+".csv", read(metrics))
     for cp in [run / "bots.txt", *run.glob("visit*.txt")]:
         clients = read(cp)
-        if not any("last_error=none" in line for line in clients) or any(
-                "last_error=" in line and "disconnects=0 last_error=none" not in line for line in clients):
+        checked = clients
+        # Deliberate negative control: the driver requests server exit on
+        # non-progress. Preserve the final shutdown sample in the export.
+        if (tag=="LongBase2" and cp.name=="bots.txt" and server[-1]=="exit" and
+                "disconnects=3 last_error=Lab03: ServerShutdown" in clients[-1]):
+            checked = clients[:-1]
+        if not any("last_error=none" in line for line in checked) or any(
+                "last_error=" in line and "disconnects=0 last_error=none" not in line for line in checked):
             raise ValueError("Client check failed, keep failed-run logs separately")
-        save(tag+"-"+("clients.txt" if cp.name == "bots.txt" else cp.name), clients)
+        segments = [s[9:] for s in clients if s.startswith("[segment]")]
+        if segments:
+            if not all(re.fullmatch(r"\d+,\d+,\d+,[01],\d+", s) for s in segments):
+                raise ValueError("unexpected trace field")
+            save(tag+"-"+cp.stem+".csv", ["frozen,start,count,discard,last"]+segments)
+        save(tag+"-"+("clients.txt" if cp.name == "bots.txt" else cp.name),
+             [s for s in clients if not s.startswith("[segment]")])
     save(tag+"-scene.txt", [s for s in server if s.startswith((
         "Selected sub:", "[RGStress] bigserver:", "[RGStress] loose:", "[RGStress] fire:",
         "[RGStress] history target reached", "[RGStress] position ", "[RGStress] paired ", "[RGStress] characters=", "[RGStress] bodies=",
@@ -42,8 +54,13 @@ for tag in sys.argv[3:]:
         save(tag+"-probe.csv", ["window,total,early,zero,missing,future,elapsed,invalid,zero_missing,infinite_result,no_body,inventory"] + probe)
     if pairs:
         save(tag+"-pairs.csv", pairs)
-    if tag in ("Join1", "V1") or tag.startswith("Half"):
+    if tag in ("Join1", "V1") or tag.startswith(("Half", "Long")):
         (log,) = run.glob("*.log")
         save(tag+"-network.txt", [s for s in read(log) if any(term in s for term in (
             "pending entity event index: installed;", "unique entity event index: installed;",
             "NetworkIntegrity cursor=", "last risk t=")) or (s.startswith("t=") and ("slot=3 " in s or "slot=4 " in s))])
+
+    if tag.startswith("Churn"):
+        (log,) = run.glob("*.log")
+        save(tag+"-lifecycle.txt", [s for s in read(log) if any(term in s for term in (
+            " ItemLifecycle ", " step health:", " worst step subsystem ms:", " subsystem timings (every invocation;"))])
