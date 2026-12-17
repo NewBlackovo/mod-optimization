@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony" HintPath="$(GameDir)/0Harmony.dll" Private="false"/>
+    <Reference Include="Lidgren.NetStandard" HintPath="$(GameDir)/Lidgren.NetStandard.dll" Private="false"/>
+  </ItemGroup>
+</Project>

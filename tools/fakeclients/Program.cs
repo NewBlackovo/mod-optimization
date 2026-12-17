@@ -55,7 +55,7 @@ static class Program
                 Console.WriteLine($"[fake] t={(lastReport - start).TotalSeconds:F0}s " +
                     $"connected={bots.Count(b => b.Connected)} lobby={bots.Count(b => b.State == "lobby")} ingame={bots.Count(b => b.State == "ingame")} " +
                     $"recv_kb={bots.Sum(b => b.BytesIn) / 1024} sent_kb={bots.Sum(b => b.BytesOut) / 1024} " +
-                    $"msgs_in={bots.Sum(b => b.MessagesIn)} events={bots.Sum(b => b.EventsAccepted)} disconnects={bots.Sum(b => b.Disconnects)} last_error={bots.Select(b => b.LastError).LastOrDefault(e => e != null) ?? "none"}");
+                    $"msgs_in={bots.Sum(b => b.MessagesIn)} events={bots.Sum(b => b.EventsAccepted)} live={bots.Count(b => b.Live)} history={bots.Sum(b => b.HistoryAccepted)} disconnects={bots.Sum(b => b.Disconnects)} last_error={bots.Select(b => b.LastError).LastOrDefault(e => e != null) ?? "none"}");
             }
             Thread.Sleep(5);
         }
@@ -201,7 +201,7 @@ sealed class FakeClient
             case ServerPacketHeader.UPDATE_LOBBY: ReadLobby(msg); break;
             case ServerPacketHeader.UPDATE_INGAME: ReadIngame(msg); break;
             case ServerPacketHeader.STARTGAME:
-                gameStarted = true; finalized = false; State = "loading"; eventId = 0; ackHistory.Clear(); lastAcked = 0; firstNewId = null; // the client clears its event state per round
+                gameStarted = true; finalized = false; State = "loading"; eventId = 0; ackHistory.Clear(); lastAcked = 0; firstNewId = null; syncDone = false; // the client clears its event state per round
                 finalizeAt = DateTime.UtcNow.AddSeconds(1 + index * 0.05); // "loading" time
                 break;
             case ServerPacketHeader.STARTGAMEFINALIZE:
@@ -237,13 +237,20 @@ sealed class FakeClient
     }
 
     ushort? firstNewId;
+    bool syncDone;
+    public bool Live => syncDone && State == "ingame";
+    public int HistoryAccepted { get; private set; }
 
     // Same id bookkeeping as ClientEntityEventManager.Read: events arrive as (first id, count, events);
     // an event is accepted only if it is the next consecutive id. Event data is skipped, not parsed.
     void ReadEvents(ServerNetSegment type, IReadMessage msg)
     {
         if (type == ServerNetSegment.EntityEventInitial) { msg.ReadUInt16(); firstNewId = msg.ReadUInt16(); }
-        else if (firstNewId is ushort first) { eventId = (ushort)(first - 1); firstNewId = null; }
+        else
+        {
+            if (firstNewId is ushort first) { eventId = (ushort)(first - 1); firstNewId = null; }
+            syncDone = true;
+        }
         msg.ReadPadBits();
         ushort firstEventId = msg.ReadUInt16();
         int count = msg.ReadByte();
@@ -252,9 +259,10 @@ sealed class FakeClient
             ushort thisId = (ushort)(firstEventId + i);
             msg.ReadUInt16(); // entity id
             msg.ReadUInt32(); // plugin content package hash
-            int length = (int)msg.ReadVariableUInt32();
+            int length = checked((int)msg.ReadVariableUInt32());
+            if (length > (msg.LengthBits - msg.BitPosition) / 8) throw new InvalidDataException("truncated event");
             msg.BitPosition += length * 8;
-            if (thisId == (ushort)(eventId + 1)) { eventId++; EventsAccepted++; }
+            if (thisId == (ushort)(eventId + 1)) { eventId++; EventsAccepted++; if (!syncDone) HistoryAccepted++; }
         }
     }
 
@@ -263,6 +271,8 @@ sealed class FakeClient
     void ReadIngame(IReadMessage msg)
     {
         msg.ReadSingle(); msg.ReadSingle(); // send time, end round timer
+        // 1.15.40.0 writes GameSession.RoundDuration before the segment table.
+        if (version == "1.15.40.0") msg.ReadSingle();
         ReadSegments(msg, true);
     }
 
@@ -290,7 +300,7 @@ sealed class FakeClient
     {
         IWriteMessage outmsg = new WriteOnlyMessage();
         outmsg.WriteByte((byte)ClientPacketHeader.UPDATE_INGAME);
-        outmsg.WriteBoolean(true); // midround syncing done (joined at round start)
+        outmsg.WriteBoolean(syncDone); // client enters the live phase on the first non-initial event segment
         outmsg.WritePadBits();
         using (var table = SegmentTableWriter<ClientNetSegment>.StartWriting(outmsg))
         {
@@ -299,7 +309,7 @@ sealed class FakeClient
             outmsg.WriteUInt16(AckedEventId());
             outmsg.WriteUInt16(clientListId);
             outmsg.WriteUInt16(0); // no campaign save
-            if (walk)
+            if (walk && syncDone)
             {
                 // A 60 fps client sends its 3 newest inputs per 20 Hz update (it keeps up to 60).
                 if ((DateTime.UtcNow - walkFlip).TotalSeconds > 3 + index % 3) { walkFlip = DateTime.UtcNow; walkRight = !walkRight; }
