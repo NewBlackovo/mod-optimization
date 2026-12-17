@@ -40,9 +40,9 @@ def build(out, refresh):
     if (version, label, version, meta["file_id"]) != (meta["mod_version"], meta["build"],
                                                        xml.get("modversion"), xml.get("steamworkshopid")):
         raise ValueError("Plugin, filelist and package metadata disagree")
-    revision = re.fullmatch(r"v\d+-dev-\d+-(\d+)", label)
+    revision = re.fullmatch(r"v\d+-(dev|rc)-\d+-(\d+)", label)
     if not revision:
-        raise ValueError("Expected a development build")
+        raise ValueError("Expected a development build or release candidate")
     meta["files"] = [{"path": k, "sha256": sha256(v).hexdigest().upper()} for k, v in files.items()]
     data = (json.dumps(meta, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     if refresh:
@@ -50,7 +50,7 @@ def build(out, refresh):
     elif (source / manifest).read_bytes().replace(b"\r\n", b"\n") != data:
         raise ValueError("Manifest stale. Inspect changes before using --refresh")
     files[manifest] = data
-    tag = version + "-dev" + revision[1]
+    tag = version + "-" + revision[1] + revision[2]
     root = "Runtime Accelerator " + tag + "/"
     out.mkdir(exist_ok=True, parents=True)
     archive = out / ("RuntimeAccelerator-" + tag + ".zip")

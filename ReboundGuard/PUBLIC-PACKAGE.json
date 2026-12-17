@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "0.5.12",
-  "build": "v11540-dev-0512-5",
-  "validation_status": "development_windows_offline_and_dedicated_loopback",
-  "note": "Windows 1.15.40.0 / LuaCs 1.0.125 development build. Long-history attempt scheduling and item lifecycle diagnostics are opt-in. First join above 65535 is unresolved. No Workshop release or full campaign validation.",
+  "build": "v11540-rc-0512-1",
+  "validation_status": "release_candidate_windows_dedicated_loopback_and_client_dll",
+  "note": "Windows 1.15.40.0 / LuaCs 1.0.125. Guarded long-history scheduling enabled on verified dedicated server builds. Item lifecycle diagnostics opt-in. New joins after count overflow remain unresolved. No Workshop release or full campaign validation.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -274,7 +274,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "4D2343FF2C495BF0EA93BBB00D5F2C8D8A5B6774EA0B5E73FF163F3D51D0558A"
+      "sha256": "A271F110221B90BF5AF3075595A844EA8D59783F5B9BF2B6EF86E86C39144438"
     },
     {
       "path": "CSharp/Shared/ProjectEpCompat.cs",
@@ -298,7 +298,7 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "6AD66D42B53662AE6CA6FB8E907257CFAB94F83D19CF0B6D100AC74F818325E3"
+      "sha256": "896DCA3669BEB17BDC425CF5EA83C9E736BD153697A7CDB8F706DD41F00F39C1"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
@@ -350,7 +350,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "38DAE02D1B7DEB6AA05155ACF947EF78D2C6EA659D5C054455E9FED4C7162F4B"
+      "sha256": "1853953D91C324E548FBAE12AA3148C454F163964A399D579583B1BC6E5678D7"
     }
   ]
 }
