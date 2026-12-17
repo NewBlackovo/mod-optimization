@@ -5,4 +5,8 @@
     <Reference Include="Microsoft.CodeAnalysis.CSharp"><HintPath>$(LuaCsDir)/Microsoft.CodeAnalysis.CSharp.dll</HintPath></Reference>
     <Reference Include="Basic.Reference.Assemblies.Net80"><HintPath>$(LuaCsDir)/Basic.Reference.Assemblies.Net80.dll</HintPath></Reference>
   </ItemGroup>
+  <ItemGroup Condition="'$(GameDir)' != ''">
+    <Reference Include="System.Collections.Immutable" HintPath="$(GameDir)/System.Collections.Immutable.dll" Private="true" />
+    <Reference Include="System.Reflection.Metadata" HintPath="$(GameDir)/System.Reflection.Metadata.dll" Private="true" />
+  </ItemGroup>
 </Project>

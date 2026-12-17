@@ -16,4 +16,7 @@
     <Reference Include="Lidgren.NetStandard"><HintPath>$(GameDir)/Lidgren.NetStandard.dll</HintPath><Private>true</Private></Reference>
     <Reference Include="XNATypes"><HintPath>$(GameDir)/XNATypes.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
+  <ItemGroup Condition="Exists('$(GameDir)/System.Collections.Immutable.dll')">
+    <Reference Include="System.Collections.Immutable" HintPath="$(GameDir)/System.Collections.Immutable.dll" Private="true" />
+  </ItemGroup>
 </Project>

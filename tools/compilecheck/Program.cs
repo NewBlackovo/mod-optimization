@@ -50,6 +50,8 @@ foreach (string dir in args.Skip(2))
     foreach (string dll in Directory.GetFiles(dir, "*.dll"))
     {
         string name = Path.GetFileNameWithoutExtension(dll);
+        // Steam ships both roles in one folder. Adding both makes shared types ambiguous.
+        if (name == (role == "SERVER" ? "Barotrauma" : "DedicatedServer") || name == "ICSharpCode.Decompiler") continue;
         if ((name.StartsWith("System.") && name is not "System.Collections.Immutable" and not "System.Reflection.Metadata") || name.StartsWith("Microsoft.") || name is "mscorlib" or "netstandard" or "WindowsBase" || name.StartsWith("api-ms")) continue;
         if (!seen.Add(name)) continue;
         try { System.Reflection.Metadata.MetadataReader _ = null; using var s = File.OpenRead(dll); using var pe = new System.Reflection.PortableExecutable.PEReader(s); if (!pe.HasMetadata) continue; }
