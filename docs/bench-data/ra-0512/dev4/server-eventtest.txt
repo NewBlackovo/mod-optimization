@@ -1,0 +1,96 @@
+game=1.15.40.0 mod=0.5.12
+vanilla=0 selected=32768 NetworkIntegrity cursor=True copy=True observe=True starts=1 halfCrossings=1 fallback=0 copies=1 observerFailed=False
+last risk t=2219 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+t=2219 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+partial-history frozen=1 previous=0 first-positive-valid=0 rejected-positive=0
+partial-history frozen=32766 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32767 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32768 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32769 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32770 previous=0 first-positive-valid=2 rejected-positive=1
+partial-history frozen=33000 previous=0 first-positive-valid=232 rejected-positive=231
+partial-history frozen=35000 previous=0 first-positive-valid=2232 rejected-positive=2231
+partial-history frozen=65534 previous=0 first-positive-valid=32766 rejected-positive=32765
+partial-history frozen=65535 previous=0 first-positive-valid=32767 rejected-positive=32766
+SetData original=null actual=True unique=True pending=1
+SetData original=Identity actual=True unique=True pending=1
+SetData original=BackgroundSectionsEventData actual=True unique=True pending=1
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+300 native closure cleanup differentials OK (holes, reset, interior edits, wrap)
+pending entity event index: installed; cleanups_run=148; cleanups_skipped=0; appended_checked=0; lookups=20606; candidates=252213; duplicates=18128; rebuilds=6837; prefix_enabled=True; prefix_hits=152; skipped_tail=50638; rank_enabled=True; direct=18128; shadow=0; rejected=0; external_edits=6763
+mode,n,round,operations,elapsed_ms,allocated_bytes
+scan,32,0,312500,34.68820,0
+prefix,32,1,312500,30.53540,0
+prefix,32,2,312500,36.08880,0
+scan,32,3,312500,33.63750,0
+scan,32,4,312500,39.84480,0
+prefix,32,5,312500,36.01200,0
+prefix,32,6,312500,36.80000,0
+scan,32,7,312500,38.24650,0
+scan,32,8,312500,37.92280,0
+prefix,32,9,312500,38.13070,0
+prefix,32,10,312500,38.07630,0
+scan,32,11,312500,30.40220,0
+scan,1024,0,9765,21.55640,0
+prefix,1024,1,9765,0.83580,0
+prefix,1024,2,9765,0.89340,0
+scan,1024,3,9765,22.28440,0
+scan,1024,4,9765,20.83840,0
+prefix,1024,5,9765,0.54480,0
+prefix,1024,6,9765,0.54030,0
+scan,1024,7,9765,26.21470,0
+scan,1024,8,9765,26.37050,0
+prefix,1024,9,9765,0.54900,0
+prefix,1024,10,9765,0.55030,0
+scan,1024,11,9765,26.56240,0
+scan,11684,0,855,25.38450,0
+prefix,11684,1,855,0.05010,0
+prefix,11684,2,855,0.05010,0
+scan,11684,3,855,24.06750,0
+scan,11684,4,855,24.21250,0
+prefix,11684,5,855,0.04800,0
+prefix,11684,6,855,0.04610,0
+scan,11684,7,855,24.92490,0
+scan,11684,8,855,24.77360,0
+prefix,11684,9,855,0.04870,0
+prefix,11684,10,855,0.04820,0
+scan,11684,11,855,24.51810,0
+linear,32,0,125000,22.20420,0
+pending,32,1,125000,7.81360,0
+pending,32,2,125000,7.82930,0
+linear,32,3,125000,21.75170,0
+linear,32,4,125000,21.26800,0
+pending,32,5,125000,7.89200,0
+pending,32,6,125000,7.75840,0
+linear,32,7,125000,21.84780,0
+linear,32,8,125000,21.64580,0
+pending,32,9,125000,7.65840,0
+pending,32,10,125000,7.62190,0
+linear,32,11,125000,20.50890,0
+linear,1024,0,3906,20.38850,0
+pending,1024,1,3906,0.32580,0
+pending,1024,2,3906,0.27610,0
+linear,1024,3,3906,21.47010,0
+linear,1024,4,3906,21.20880,0
+pending,1024,5,3906,0.33090,0
+pending,1024,6,3906,0.27650,0
+linear,1024,7,3906,21.00270,0
+linear,1024,8,3906,17.14700,96
+pending,1024,9,3906,0.27400,0
+pending,1024,10,3906,0.16050,0
+linear,1024,11,3906,5.08210,0
+linear,11684,0,512,8.58310,0
+pending,11684,1,512,0.17220,0
+pending,11684,2,512,0.02740,0
+linear,11684,3,512,9.45510,0
+linear,11684,4,512,9.44380,0
+pending,11684,5,512,0.11710,0
+pending,11684,6,512,0.03210,0
+linear,11684,7,512,9.82380,0
+linear,11684,8,512,8.84150,0
+pending,11684,9,512,0.10700,0
+pending,11684,10,512,0.02740,0
+linear,11684,11,512,10.10260,0
+unrecorded position: 13 controls OK
+position early branch: 11 controls OK (default dictionary, timers, NaN, infinity, switch, custom comparer)

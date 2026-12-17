@@ -258,8 +258,20 @@ static class Program
         if (F("Settings","LabPositionEarlyOut") != null)
         {
             Set("Settings","LabPositionEarlyOut",true);
+            if(F("Settings","LabPositionUnrecorded") != null) Set("Settings","LabPositionUnrecorded",true);
             Call("PositionIntervalShortcut","Install",h);
             Check((bool)F("PositionIntervalShortcut","branchInstalled").GetValue(null),"branch not installed");
+            if(F("Settings","LabPositionUnrecorded") != null)
+            {
+                var missing = Method<Func<bool,float,bool>>("PositionIntervalShortcut","SkipUnrecorded");
+                foreach(bool found in new[]{false,true})
+                foreach(float value in new[]{float.NaN,float.NegativeInfinity,-1f,0f,float.MaxValue,float.PositiveInfinity})
+                    Check(missing(found,value)==(!found && float.IsPositiveInfinity(value)),"missing stamp");
+                Set("Settings","LabPositionUnrecorded",false);
+                Check(!missing(false,float.PositiveInfinity),"disabled stamp branch");
+                Set("Settings","LabPositionUnrecorded",true);
+                Console.WriteLine("unrecorded position: 13 controls OK");
+            }
             var times = typeof(Client).GetField("PositionUpdateLastSent",All);
             var interval = typeof(Item).GetField("<PositionUpdateInterval>k__BackingField",All);
             var sent = new Dictionary<Entity,float>();

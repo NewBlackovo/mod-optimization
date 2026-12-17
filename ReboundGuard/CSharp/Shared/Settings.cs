@@ -113,6 +113,7 @@ namespace ReboundGuard
         // interval has not elapsed (the skip decision is certain). Verify = also compute and compare.
         public static bool ShortcutPositionIntervals = true;
         public static bool LabPositionEarlyOut = false; // start enabled to install the 1.15.40.0 branch
+        public static bool LabPositionUnrecorded = false; // requires LabPositionEarlyOut at startup
         public static bool VerifyPositionIntervalShortcut = false;
         // Per-item editable-property lists inside Item.WritePropertyChange (one write per event, per
         // recipient, per re-send). Verify = also build the original list and compare element by element.

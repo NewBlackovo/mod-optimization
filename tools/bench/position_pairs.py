@@ -15,6 +15,8 @@ def audit(path):
     costs = {"A": [], "B": []}
     amount = {"A": [], "B": []}
     hits = {"A": 0, "B": 0}
+    missing = "unrecorded" in rows[0]
+    exits_by_mode = {"A": 0, "B": 0}
     blocks = []
     for start in range(0, len(rows), 4):
         group = rows[start:start+4]
@@ -23,8 +25,15 @@ def audit(path):
         batch = {"A": 0., "B": 0.}
         for r in group:
             k = r["mode"]
-            n, m, exits = (int(r[key]) for key in ("hits", "computed", "early"))
-            if min(n, m) < 0 or n+m == 0 or exits != (n if k == "B" else 0):
+            n, m, exits = (int(r[key]) for key in ("hits", "computed", "unrecorded" if missing else "early"))
+            if k == "A":
+                bad = exits != 0
+            elif missing:
+                bad = not 0 <= exits <= m
+            else:
+                bad = exits != n
+            exits_by_mode[k] += exits
+            if min(n, m) < 0 or n+m == 0 or bad:
                 raise ValueError("Counter reset or branch not active")
             ms = int(r["ticks"]) * 1000 / int(r["frequency"])
             costs[k].append(ms)
@@ -32,7 +41,9 @@ def audit(path):
             hits[k] += n
             batch[k] += ms / 2
         blocks.append(batch["B"]-batch["A"])
-    if not hits["B"]:
+    if missing:
+        print("unrecorded exits", exits_by_mode)
+    if not exits_by_mode["B"]:
         raise ValueError("Unexercised path")
     for k in "AB":
         times = sorted(costs[k])

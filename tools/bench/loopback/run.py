@@ -107,7 +107,7 @@ try:
     if main.poll() is not None:
         raise RuntimeError("Clients exited prematurely")
     check("bots.txt", n)
-    if any(cmd.startswith("rgstress positionpairs ") for cmd in commands):
+    if any(cmd.startswith(("rgstress positionpairs ", "rgstress missingpairs ")) for cmd in commands):
         wait_for("[RGStress] paired complete", 10)
     send("rgstress players")
     send("rgstress report")

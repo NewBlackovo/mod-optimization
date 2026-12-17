@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "0.5.12",
-  "build": "v11540-dev-0512-3",
+  "build": "v11540-dev-0512-4",
   "validation_status": "development_windows_offline_and_dedicated_loopback",
-  "note": "Development snapshot for 1.15.40.0 / LuaCs 1.0.125. Prefix expiry, early position exit and late history guard are opt-in. No Workshop release or full campaign validation.",
+  "note": "Development snapshot for 1.15.40.0 / LuaCs 1.0.125. Pending expiry, early position exits, missing-stamp check and late history replay guard are opt-in. No Workshop release or full campaign validation.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -102,7 +102,7 @@
     },
     {
       "path": "CSharp/Server/PositionIntervalShortcut.cs",
-      "sha256": "A499C80A294A41FF0D07D9E9D05B1B72976AA2AED0904A45C36EF9CAD7DF7353"
+      "sha256": "8A406C48D074979CA1323F3058E6611065B2B8125F0CCE3C8171FDBF335737C0"
     },
     {
       "path": "CSharp/Server/StableEventData.cs",
@@ -266,7 +266,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "1602629BBC92B82453E0E392C629578B4716CD675CFF37A353593B0B848EECCC"
+      "sha256": "12D78EE52A30946D16C9D70CF1152A690D92A93CE502FCF8E93BBD22C1233EB0"
     },
     {
       "path": "CSharp/Shared/ProjectEpCompat.cs",
@@ -290,11 +290,11 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "0E67F64A10C2EE5BF9018C2F705AADEE14B7E72F08E3EDF22BBEE11B63A4F286"
+      "sha256": "1FD1BF8F3134ED93D0D387340A0FF3A44391A56B86087A99AE51A674CCDD550E"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "FBD16FDFBF008093CD4A13D2CA8D64AB8085AB20B5CE0A3D3137633F345A8F46"
+      "sha256": "DFCC52AB011314FBF544E2D69B18E04D1C3B12DA0AEF7F16A34FA48D2622C4E9"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
@@ -342,7 +342,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "E8F3FC612E0E3CEF4940C45489CA30B48E29578E00AC958892CE41410D59B7AA"
+      "sha256": "618A0A230170C33CBDB75E3E7358FFDA5EE13441B7BFD3FDABB3A2471F31C474"
     }
   ]
 }

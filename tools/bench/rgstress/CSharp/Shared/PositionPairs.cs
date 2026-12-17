@@ -47,6 +47,17 @@ namespace RGStress
             DebugConsole.NewMessage("[RGStress] paired start count=" + count + " warmup_s=16 seed=512");
         }
 
+        internal static void BeginMissing(int count)
+        {
+            Begin(count);
+            var settings = enabled.DeclaringType;
+            enabled = settings.GetField("LabPositionUnrecorded");
+            original = (bool)enabled.GetValue(null);
+            if (!original) throw new InvalidOperationException("Start with LabPositionUnrecorded=true");
+            exits = shortcuts.DeclaringType.GetField("unrecorded",BindingFlags.Static | BindingFlags.NonPublic);
+            DebugConsole.NewMessage("[RGStress] paired unrecorded");
+        }
+
         private static long started;
         public static void Before()
         {
@@ -72,7 +83,7 @@ namespace RGStress
             if (index != samples.Length) return;
             enabled.SetValue(null,original);
             // Deferred output. No per-tick logging in the measured block.
-            Console.WriteLine("[pairs]mode,ticks,hits,computed,early,frequency");
+            Console.WriteLine("[pairs]mode,ticks,hits,computed," + (exits.Name=="unrecorded" ? "unrecorded" : "early") + ",frequency");
             foreach (var s in samples)
                 Console.WriteLine("[pairs]" + (s.Enabled ? "B" : "A") + "," + s.Elapsed + "," + s.Shortcuts + "," + s.Computed + "," + s.Early + "," + Stopwatch.Frequency);
             DebugConsole.NewMessage("[RGStress] paired complete count=" + index);

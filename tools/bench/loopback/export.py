@@ -37,6 +37,9 @@ for tag in sys.argv[3:]:
         "WARNING: event count very high", "WARNING: Entity events have been created during level generation",
         "Error loading item -", "WARNING: Running slowly", "WARNING: Received a REQUEST_STARTGAMEFINALIZE"))])
     pairs = [s[7:] for s in server if s.startswith("[pairs]")]
+    probe = [s[7:] for s in server if s.startswith("[probe]")]
+    if probe:
+        save(tag+"-probe.csv", ["window,total,early,zero,missing,future,elapsed,invalid,zero_missing,infinite_result,no_body,inventory"] + probe)
     if pairs:
         save(tag+"-pairs.csv", pairs)
     if tag in ("Join1", "V1") or tag.startswith("Half"):

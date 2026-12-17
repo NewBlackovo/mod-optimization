@@ -41,7 +41,7 @@ namespace RGStress
         }
         public void OnLoadCompleted() { }
         public void PreInitPatching() { }
-        public void Dispose() { harmony?.UnpatchSelf(); if (command != null) DebugConsole.Commands.Remove(command); }
+        public void Dispose() { PositionProbe.Dispose(); harmony?.UnpatchSelf(); if (command != null) DebugConsole.Commands.Remove(command); }
 
         private static readonly AccessTools.FieldRef<Barotrauma.Networking.GameServer, float> EndTimer =
             AccessTools.FieldRefAccess<Barotrauma.Networking.GameServer, float>("<EndRoundTimer>k__BackingField");
@@ -127,6 +127,7 @@ namespace RGStress
         private static void KeepRound(Barotrauma.Networking.GameServer __instance, float deltaTime)
         {
             PositionExperiment.Tick();
+            PositionProbe.Tick();
             LoadProbe.Tick();
             Pace();
             if (historyTarget > 0 && __instance.EntityEventManager.UniqueEvents.Count >= historyTarget)
@@ -156,8 +157,14 @@ namespace RGStress
             int n = args.Length > 1 && int.TryParse(args[1], out int v) ? v : 10;
             switch (what)
             {
+                case "positionprobe":
+                    PositionProbe.Begin();
+                    break;
                 case "historytarget":
                     historyTarget = n;
+                    break;
+                case "missingpairs":
+                    PositionPairs.BeginMissing(n);
                     break;
                 case "positionpairs":
                     PositionPairs.Begin(n);

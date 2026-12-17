@@ -37,7 +37,7 @@ namespace ReboundGuard
         private static long shortcuts, computed, mismatches;
         private static PatchSafety.Watch watch, branchWatch;
         private static bool branchInstalled;
-        private static long earlyExits, checkedExits;
+        private static long earlyExits, checkedExits, unrecorded, unrecordedChecked;
 
         internal static void Install(Harmony harmony)
         {
@@ -87,6 +87,15 @@ namespace ReboundGuard
                 code[site].operand = local;
                 code[site+1].opcode = OpCodes.Call;
                 code[site+1].operand = AccessTools.Method(typeof(PositionIntervalShortcut), nameof(Evaluate));
+                if (Settings.LabPositionUnrecorded && code[site+7].labels.Count == 0 && code[site+7].blocks.Count == 0)
+                {
+                    // Vanilla pops the result of its own TryGetValue. Consume it
+                    // here, after the original interval call and dictionary read.
+                    code[site+7] = new CodeInstruction(OpCodes.Ldloc, local);
+                    code.Insert(site+8, new CodeInstruction(OpCodes.Call,
+                        AccessTools.Method(typeof(PositionIntervalShortcut), nameof(SkipUnrecorded))));
+                    code.Insert(site+9, new CodeInstruction(OpCodes.Brtrue, next));
+                }
                 code.Insert(site+2, new CodeInstruction(OpCodes.Brtrue, next));
                 return code;
             }
@@ -159,19 +168,37 @@ namespace ReboundGuard
             return false;
         }
 
+        // TryGetValue=false sets lastSent to zero. On the audited monotonic
+        // clock zero is never in the future, and 0 > now - Infinity. A real
+        // stamp, including NaN or a future record, always keeps vanilla IL.
+        public static bool SkipUnrecorded(bool found, float interval)
+        {
+            if (found || !float.IsPositiveInfinity(interval) || !Settings.LabPositionUnrecorded ||
+                !Settings.LabPositionEarlyOut || !branchInstalled || branchWatch.Foreign()) return false;
+            if (Settings.VerifyPositionIntervalShortcut)
+            {
+                unrecordedChecked++;
+                if (!(0d <= NetTime.Now && 0d > NetTime.Now - interval)) { mismatches++; return false; }
+            }
+            unrecorded++;
+            return true;
+        }
+
         internal static string Report()
         {
             MetricsCsv.Record("position_interval_shortcuts", shortcuts);
             MetricsCsv.Record("position_interval_computed", computed);
             MetricsCsv.Record("position_early_exits", earlyExits);
+            MetricsCsv.Record("position_unrecorded", unrecorded);
+            MetricsCsv.Record("position_unrecorded_verified", unrecordedChecked);
             MetricsCsv.Record("position_early_enabled", branchInstalled && Settings.LabPositionEarlyOut ? 1 : 0);
             MetricsCsv.Record("position_bound_checked", checkedExits);
             MetricsCsv.Record("position_bound_mismatches", mismatches);
-            string text = "position interval shortcut: installed=" + Installed + "; branch=" + branchInstalled + "; early_exits=" + earlyExits + "; shortcuts=" + shortcuts + "; computed=" + computed +
+            string text = "position interval shortcut: installed=" + Installed + "; branch=" + branchInstalled + "; unrecorded=" + unrecorded + "; early_exits=" + earlyExits + "; shortcuts=" + shortcuts + "; computed=" + computed +
                 (Settings.VerifyPositionIntervalShortcut ? "; verify_mismatches=" + mismatches : "");
-            shortcuts = computed = mismatches = earlyExits = checkedExits = 0;
+            shortcuts = computed = mismatches = earlyExits = checkedExits = unrecorded = unrecordedChecked = 0;
             return text;
         }
-        internal static void Reset() { Installed = branchInstalled = false; watch = branchWatch = null; shortcuts = computed = mismatches = earlyExits = checkedExits = 0; }
+        internal static void Reset() { Installed = branchInstalled = false; watch = branchWatch = null; shortcuts = computed = mismatches = earlyExits = checkedExits = unrecorded = unrecordedChecked = 0; }
     }
 }
