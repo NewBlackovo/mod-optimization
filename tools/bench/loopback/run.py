@@ -1,57 +1,133 @@
-import subprocess as sp,os,time,sys,re,shutil
+"""Run a private, disposable native dedicated server and local protocol clients."""
+import os
+import re
+import shutil
+import subprocess as sp
+import sys
+import time
 from pathlib import Path
-w=Path(os.environ['RA_LAB_ROOT']).resolve()
-lab=w/'lab'
-tag=sys.argv[1]; out=w/tag;out.mkdir()
-n=int(sys.argv[2]);dur=int(sys.argv[3])
-if not 1<=n<=10 or not (lab/'.ra-isolated-lab').is_file(): raise ValueError('prepare a private lab first')
-env=dict(os.environ,BARO_DIR=str(lab),LOCALAPPDATA=str(lab/'local'),APPDATA=str(lab/'roaming'),USERPROFILE=str(lab/'user'))
-def proc(args,fn,extra={}):
- return sp.Popen(list(map(str,args)),cwd=lab,stdin=sp.PIPE,stdout=open(out/fn,'wb'),stderr=sp.STDOUT,env=dict(env,**extra),creationflags=sp.CREATE_NO_WINDOW)
-s=proc([lab/'DedicatedServer.exe','-name','RALab','-port','42751','-queryport','42752','-public','false','-enableupnp','false','-simpleio'],'server.txt',dict(DOTNET_STARTUP_HOOKS=str(w/'bin/loopback/loopback.dll')))
+
+root = Path(os.environ["RA_LAB_ROOT"]).resolve()
+lab = root / "lab"
+tag, n, duration = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+commands = sys.argv[4:]
+if not re.fullmatch(r"[a-zA-Z0-9_-]+", tag) or not (1 <= n <= 10 and duration > 0):
+    raise ValueError("Expected a new test name, 1..10 clients and positive duration")
+if not (lab / ".ra-isolated-lab").is_file() or not (root / "bin/loopback/loopback.dll").is_file():
+    raise ValueError("Prepare a private lab first")
+out = root / tag
+out.mkdir()
+previous = set((lab / "ReboundGuardReports").glob("*"))
+env = dict(os.environ, BARO_DIR=str(lab), LOCALAPPDATA=str(lab / "local"),
+           APPDATA=str(lab / "roaming"), USERPROFILE=str(lab / "user"))
+for name in ("REBOUNDGUARD_SETTINGS", "REBOUNDGUARD_PROFILE", "FAKE_JOIN_ONGOING", "FAKE_HISTORY_PAUSE_MS", "FAKE_ACK_LAG_MS", "FAKE_STUCK_CLIENTS"):
+    env.pop(name, None)
+
+
+def proc(args, filename, **extra):
+    with (out / filename).open("wb") as log:
+        return sp.Popen(list(map(str, args)), cwd=lab, stdin=sp.PIPE, stdout=log,
+                        stderr=sp.STDOUT, env=dict(env, **extra), creationflags=sp.CREATE_NO_WINDOW)
+
+
+def read(name):
+    return (out / name).read_text(encoding="utf-8", errors="replace")
+
+
 def send(cmd):
- print('>',cmd,flush=True);s.stdin.write((cmd+'\n').encode());s.stdin.flush()
-def wait(text,seconds,c=1):
- for _ in range(2*seconds):
-  if s.poll() is not None:raise Exception(s.returncode)
-  if (out/'server.txt').read_bytes().lower().count(text.lower().encode())>=c:return
-  time.sleep(.5)
- raise Exception('timeout '+text)
-bots=[]
+    print(">", cmd, flush=True)
+    server.stdin.write((cmd+"\n").encode())
+    server.stdin.flush()
+
+
+def wait_for(text, seconds, name="server.txt"):
+    for _ in range(2*seconds):
+        if server.poll() is not None:
+            raise RuntimeError(f"Server stopped with code {server.returncode}")
+        if text.lower() in read(name).lower():
+            return
+        time.sleep(.5)
+    raise TimeoutError(text)
+
+
+def clients(count, seconds, nickname, filename, **settings):
+    process = proc(["dotnet", root / "bin/fakeclients/fakeclients.dll", "127.0.0.1",
+                    "42751", count, seconds, nickname, "0"], filename, **settings)
+    bots.append(process)
+    return process
+
+
+def check(name, count):
+    samples = [s for s in read(name).splitlines() if " last_error=" in s]
+    if (not samples or f" live={count} " not in samples[-1] or
+            any("disconnects=0 last_error=none" not in s for s in samples)):
+        raise RuntimeError("Client progress or connection check failed: " + name)
+
+
+bots = []
+server = proc([lab / "DedicatedServer.exe", "-name", "RALab", "-port", "42751",
+               "-queryport", "42752", "-public", "false", "-enableupnp", "false", "-simpleio"],
+              "server.txt", DOTNET_STARTUP_HOOKS=str(root / "bin/loopback/loopback.dll"))
 try:
- wait('[lab] loopback only',75)
- wait('LuaCs running state',90)
- wait('test harness loaded',45)
- if n:
-  bots.append(proc(['dotnet',w/'bin/fakeclients/fakeclients.dll','127.0.0.1','42751',n,dur+100,'Lab','0'],'bots.txt'))
-  time.sleep(12)
-  if ('lobby='+str(n)+' ') not in (out/'bots.txt').read_text(): raise Exception('lobby failed')
- send('seed rgstress');time.sleep(.8);send('start')
- for i in range(100):
-  if ('ingame='+str(n)+' ') in (out/'bots.txt').read_text():break
-  if s.poll() is not None:raise Exception(s.returncode)
-  time.sleep(1)
- else:raise Exception('no round')
- time.sleep(3)
- for cmd in sys.argv[4:]:
-  send(cmd);time.sleep(3)
- if os.getenv('RA_REJOIN')=='1':
-  time.sleep(23)
-  for i in range(2):
-   late=proc(['dotnet',w/'bin/fakeclients/fakeclients.dll','127.0.0.1','42751',1,34,'Visitor','0'],'visit%d.txt'%i,dict(FAKE_JOIN_ONGOING='1'))
-   bots.append(late)
-   late.wait(timeout=43)
-   if late.returncode: raise Exception('late client error')
-   time.sleep(3)
- else:
-  time.sleep(dur)
- send('rgstress players');send('rgstress report');time.sleep(2)
- send('end');time.sleep(4)
+    wait_for("[lab] loopback only", 75)
+    wait_for("LuaCs running state", 90)
+    wait_for("test harness loaded", 45)
+    main = clients(n, max(duration, 110)+100, "Lab", "bots.txt")
+    time.sleep(12)
+    wait_for(f"lobby={n} ", 10, "bots.txt")
+    send("seed rgstress")
+    time.sleep(.8)
+    send("start")
+    wait_for(f"ingame={n} ", 100, "bots.txt")
+    time.sleep(3)
+    for cmd in commands:
+        send(cmd)
+        time.sleep(3)
+    if os.getenv("RA_CROSS_HALF") == "1":
+        wait_for("[RGStress] history target reached", 140)
+        visitor = clients(1, 82, "Visitor", "visit0.txt", FAKE_JOIN_ONGOING="1", FAKE_HISTORY_PAUSE_MS="8000")
+        wait_for("[history] frozen=", 25, "visit0.txt")
+        send("rgstress fire 150")
+        time.sleep(5)
+        send("rgstress fire 6")
+        if visitor.wait(timeout=90):
+            raise RuntimeError("History client error")
+        check("visit0.txt", 1)
+    elif os.getenv("RA_REJOIN") == "1":
+        time.sleep(23)
+        for i in range(2):
+            name = f"visit{i}.txt"
+            visitor = clients(1, 34, "Visitor", name, FAKE_JOIN_ONGOING="1")
+            if visitor.wait(timeout=43):
+                raise RuntimeError("Late client error")
+            check(name, 1)
+            time.sleep(3)
+    else:
+        time.sleep(duration)
+    if main.poll() is not None:
+        raise RuntimeError("Clients exited prematurely")
+    check("bots.txt", n)
+    if any(cmd.startswith("rgstress positionpairs ") for cmd in commands):
+        wait_for("[RGStress] paired complete", 10)
+    send("rgstress players")
+    send("rgstress report")
+    time.sleep(2)
+    send("end")
+    time.sleep(4)
 finally:
- if s.poll() is None:
-  try:send('exit');s.wait(timeout=8)
-  except:s.kill();s.wait()
- for b in bots:
-  if b.poll() is None:b.kill();b.wait()
- for f in (lab/'ReboundGuardReports').glob('*'):
-  if f.stat().st_mtime>=(out/'server.txt').stat().st_ctime-1:shutil.copy2(f,out)
+    if server.poll() is None:
+        try:
+            send("exit")
+            server.wait(timeout=8)
+        except (OSError, sp.TimeoutExpired):
+            server.kill()
+            server.wait()
+    for process in bots:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+    for file in set((lab / "ReboundGuardReports").glob("*")) - previous:
+        if file.is_file():
+            shutil.copy2(file, out)
+if not any(out.glob("*_metrics.csv")):
+    raise RuntimeError("No measurements captured")

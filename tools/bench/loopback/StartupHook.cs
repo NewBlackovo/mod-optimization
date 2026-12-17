@@ -29,4 +29,3 @@ public static class StartupHook
         }) { IsBackground=true }.Start();
     }
 }
-

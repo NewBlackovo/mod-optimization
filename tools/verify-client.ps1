@@ -62,4 +62,3 @@ finally {
     Pop-Location
     foreach ($key in $envNames) { [Environment]::SetEnvironmentVariable($key,$oldEnv[$key]) }
 }
-

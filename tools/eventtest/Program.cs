@@ -93,6 +93,21 @@ static class Program
         Check(!(bool)Call("JoinSafety","Overflow",65535,false,false) && (bool)Call("JoinSafety","Overflow",65536,false,false)
             && !(bool)Call("JoinSafety","Overflow",65536,false,true),"admission policy");
         Console.WriteLine($"history=32769 frozen=32768 vanilla={vanilla} selected={selected.Count} retry/live wrap/admission OK");
+        // In the partial-history arm ClientReadIngame calls the native
+        // IsValidId(received, previous, frozen-1). Completion uses a different arm.
+        // Never infer that making the selector return items suffices for progress.
+        var isValid = typeof(NetIdUtils).GetMethod("IsValidId",All).CreateDelegate<Func<ushort,ushort,ushort,bool>>();
+        foreach(int end in new[]{1,32766,32767,32768,32769,32770,33000,35000,65534,65535})
+        {
+            int first = 0, count = 0;
+            for (int received=1; received<end; received++)
+            {
+                bool accepted=isValid((ushort)received,0,(ushort)(end-1));
+                Check(accepted == (end-1-received<=32767),"partial history validation "+end+"/"+received);
+                if(accepted){count++; if(first==0)first=received;}
+            }
+            Console.WriteLine($"partial-history frozen={end} previous=0 first-positive-valid={first} rejected-positive={end-1-count}");
+        }
         var unique=Method<Func<List<E>,E,bool>>("EntityEventIndex","ContainsDuplicate");
         var lookup=Method<Func<List<E>,E,int>>("PendingEventIndex","LoopCount");
         var append=Method<Action<List<E>,E>>("PendingEventIndex","Append");

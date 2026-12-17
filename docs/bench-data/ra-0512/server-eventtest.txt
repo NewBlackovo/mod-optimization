@@ -1,0 +1,84 @@
+game=1.15.40.0 mod=0.5.12
+vanilla=0 selected=32768 NetworkIntegrity cursor=True copy=True observe=True starts=1 halfCrossings=1 fallback=0 copies=1 observerFailed=False
+last risk t=4960 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+t=4960 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+SetData original=null actual=True unique=True pending=1
+SetData original=Identity actual=True unique=True pending=1
+SetData original=BackgroundSectionsEventData actual=True unique=True pending=1
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+300 native closure cleanup differentials OK (holes, reset, interior edits, wrap)
+pending entity event index: installed; cleanups_run=148; cleanups_skipped=0; appended_checked=0; lookups=20606; candidates=252213; duplicates=18128; rebuilds=6837; prefix_enabled=True; prefix_hits=152; skipped_tail=50638; rank_enabled=True; direct=18128; shadow=0; rejected=0; external_edits=6763
+mode,n,round,operations,elapsed_ms,allocated_bytes
+scan,32,0,312500,44.65630,0
+prefix,32,1,312500,58.27260,0
+prefix,32,2,312500,51.73100,0
+scan,32,3,312500,49.29330,0
+scan,32,4,312500,49.20670,0
+prefix,32,5,312500,52.33270,0
+prefix,32,6,312500,51.26490,0
+scan,32,7,312500,54.93050,0
+scan,32,8,312500,52.86020,0
+prefix,32,9,312500,52.36110,0
+prefix,32,10,312500,52.22140,0
+scan,32,11,312500,50.01390,0
+scan,1024,0,9765,39.53620,0
+prefix,1024,1,9765,1.60410,0
+prefix,1024,2,9765,0.62970,0
+scan,1024,3,9765,32.46730,0
+scan,1024,4,9765,37.49840,0
+prefix,1024,5,9765,0.97270,0
+prefix,1024,6,9765,0.97620,0
+scan,1024,7,9765,36.33640,0
+scan,1024,8,9765,33.73760,0
+prefix,1024,9,9765,0.57720,0
+prefix,1024,10,9765,0.58860,0
+scan,1024,11,9765,31.72770,0
+scan,11684,0,855,38.90190,0
+prefix,11684,1,855,0.06850,0
+prefix,11684,2,855,0.06590,0
+scan,11684,3,855,55.28390,0
+scan,11684,4,855,39.65740,0
+prefix,11684,5,855,0.06510,0
+prefix,11684,6,855,0.06730,0
+scan,11684,7,855,35.98100,0
+scan,11684,8,855,30.53050,0
+prefix,11684,9,855,0.05030,0
+prefix,11684,10,855,0.05820,0
+scan,11684,11,855,41.54380,0
+linear,32,0,125000,35.09730,0
+pending,32,1,125000,7.63800,0
+pending,32,2,125000,7.67200,0
+linear,32,3,125000,22.03140,0
+linear,32,4,125000,30.54360,0
+pending,32,5,125000,11.35470,0
+pending,32,6,125000,11.53030,0
+linear,32,7,125000,31.16280,0
+linear,32,8,125000,31.42180,0
+pending,32,9,125000,7.93770,0
+pending,32,10,125000,12.38470,0
+linear,32,11,125000,32.87830,0
+linear,1024,0,3906,8.65370,0
+pending,1024,1,3906,0.34980,0
+pending,1024,2,3906,0.27340,0
+linear,1024,3,3906,9.79950,0
+linear,1024,4,3906,8.93090,0
+pending,1024,5,3906,0.35630,0
+pending,1024,6,3906,0.26270,0
+linear,1024,7,3906,8.88910,0
+linear,1024,8,3906,9.21390,0
+pending,1024,9,3906,0.38430,0
+pending,1024,10,3906,1.18890,0
+linear,1024,11,3906,12.44950,0
+linear,11684,0,512,19.69750,0
+pending,11684,1,512,0.20040,0
+pending,11684,2,512,0.06150,0
+linear,11684,3,512,14.78830,0
+linear,11684,4,512,18.76060,0
+pending,11684,5,512,0.23460,0
+pending,11684,6,512,0.05450,0
+linear,11684,7,512,25.52060,0
+linear,11684,8,512,21.35010,0
+pending,11684,9,512,0.24270,0
+pending,11684,10,512,0.08640,0
+linear,11684,11,512,16.67730,0

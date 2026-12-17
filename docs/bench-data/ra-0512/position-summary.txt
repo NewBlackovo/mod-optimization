@@ -1,0 +1,32 @@
+Pos1 VVABBABAAB
+carry-over in window 10 early exits 33867
+net_ms_per_s A=140.73450 B=139.97817 delta=-0.54%
+avg_net_ms A=2.34357 B=2.33148 delta=-0.52%
+p99_net_ms A=11.93760 B=12.21840 delta=+2.35%
+avg_update_ms A=5.78242 B=5.85252 delta=+1.21%
+p99_update_ms A=8.46160 B=8.64398 delta=+2.16%
+sim_per_wall A=1.00087 B=1.00070 delta=-0.02%
+V windows=2 checked=9005534 errors=0 early=9005534 shortcuts=9005534
+A windows=4 checked=0 errors=0 early=33867 shortcuts=17650097
+B windows=4 checked=0 errors=0 early=13050617 shortcuts=13075699
+Pos2 VVBAABABBA
+carry-over in window 9 early exits 27014
+net_ms_per_s A=170.35490 B=121.36262 delta=-28.76%
+avg_net_ms A=2.83977 B=2.01938 delta=-28.89%
+p99_net_ms A=15.96152 B=11.68398 delta=-26.80%
+avg_update_ms A=6.15587 B=6.04555 delta=-1.79%
+p99_update_ms A=9.24217 B=9.70450 delta=+5.00%
+sim_per_wall A=0.99975 B=1.00165 delta=+0.19%
+V windows=2 checked=9891792 errors=0 early=9891792 shortcuts=9891792
+A windows=4 checked=0 errors=0 early=27014 shortcuts=12253934
+B windows=4 checked=0 errors=0 early=17812803 shortcuts=17812803
+Pooled windows (descriptive)
+net_ms_per_s A=155.54470 B=130.67040 delta=-15.99%
+avg_net_ms A=2.59167 B=2.17543 delta=-16.06%
+p99_net_ms A=13.94956 B=11.95119 delta=-14.33%
+avg_update_ms A=5.96915 B=5.94904 delta=-0.34%
+p99_update_ms A=8.85189 B=9.17424 delta=+3.64%
+sim_per_wall A=1.00031 B=1.00117 delta=+0.09%
+V windows=4 checked=18897326 errors=0 early=18897326 shortcuts=18897326
+A windows=8 checked=0 errors=0 early=60881 shortcuts=29904031
+B windows=8 checked=0 errors=0 early=30863420 shortcuts=30888502

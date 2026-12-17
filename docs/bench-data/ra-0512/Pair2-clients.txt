@@ -1,0 +1,15 @@
+[fake] t=10s connected=8 lobby=8 ingame=0 recv_kb=44 sent_kb=27 msgs_in=984 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=20s connected=8 lobby=0 ingame=0 recv_kb=81 sent_kb=77 msgs_in=2256 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=30s connected=8 lobby=0 ingame=8 recv_kb=304 sent_kb=116 msgs_in=4135 events=7800 live=8 history=0 disconnects=0 last_error=none
+[fake] t=40s connected=8 lobby=0 ingame=8 recv_kb=592 sent_kb=154 msgs_in=6023 events=14296 live=8 history=0 disconnects=0 last_error=none
+[fake] t=50s connected=8 lobby=0 ingame=8 recv_kb=698 sent_kb=192 msgs_in=7695 events=15504 live=8 history=0 disconnects=0 last_error=none
+[fake] t=60s connected=8 lobby=0 ingame=8 recv_kb=804 sent_kb=231 msgs_in=9415 events=16744 live=8 history=0 disconnects=0 last_error=none
+[fake] t=70s connected=8 lobby=0 ingame=8 recv_kb=956 sent_kb=269 msgs_in=11159 events=17944 live=8 history=0 disconnects=0 last_error=none
+[fake] t=80s connected=8 lobby=0 ingame=8 recv_kb=1060 sent_kb=307 msgs_in=12871 events=19000 live=8 history=0 disconnects=0 last_error=none
+[fake] t=90s connected=8 lobby=0 ingame=8 recv_kb=1164 sent_kb=345 msgs_in=14599 events=20088 live=8 history=0 disconnects=0 last_error=none
+[fake] t=100s connected=8 lobby=0 ingame=8 recv_kb=1337 sent_kb=384 msgs_in=16319 events=21152 live=8 history=0 disconnects=0 last_error=none
+[fake] t=110s connected=8 lobby=0 ingame=8 recv_kb=1444 sent_kb=422 msgs_in=18047 events=22224 live=8 history=0 disconnects=0 last_error=none
+[fake] t=120s connected=8 lobby=0 ingame=8 recv_kb=1548 sent_kb=460 msgs_in=19791 events=23312 live=8 history=0 disconnects=0 last_error=none
+[fake] t=130s connected=8 lobby=0 ingame=8 recv_kb=1698 sent_kb=498 msgs_in=21527 events=24376 live=8 history=0 disconnects=0 last_error=none
+[fake] t=140s connected=8 lobby=0 ingame=8 recv_kb=1801 sent_kb=537 msgs_in=23223 events=25464 live=8 history=0 disconnects=0 last_error=none
+[fake] t=150s connected=8 lobby=8 ingame=0 recv_kb=1887 sent_kb=579 msgs_in=24728 events=26448 live=0 history=0 disconnects=0 last_error=none

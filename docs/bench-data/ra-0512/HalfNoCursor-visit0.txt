@@ -1,0 +1,10 @@
+[history] frozen=31529 firstLive=33027 pauseMs=8000
+[fake] t=10s connected=1 lobby=0 ingame=1 recv_kb=59 sent_kb=4 msgs_in=310 events=238 live=0 history=238 disconnects=0 last_error=none
+[fake] t=20s connected=1 lobby=0 ingame=1 recv_kb=65 sent_kb=9 msgs_in=487 events=238 live=0 history=238 disconnects=0 last_error=none
+[fake] t=30s connected=1 lobby=0 ingame=1 recv_kb=71 sent_kb=14 msgs_in=662 events=238 live=0 history=238 disconnects=0 last_error=none
+[fake] t=40s connected=1 lobby=0 ingame=1 recv_kb=77 sent_kb=19 msgs_in=838 events=238 live=0 history=238 disconnects=0 last_error=none
+[fake] t=50s connected=1 lobby=0 ingame=1 recv_kb=83 sent_kb=24 msgs_in=1025 events=238 live=0 history=238 disconnects=0 last_error=none
+[fake] t=60s connected=1 lobby=0 ingame=1 recv_kb=90 sent_kb=29 msgs_in=1209 events=238 live=0 history=238 disconnects=0 last_error=none
+[fake] t=70s connected=1 lobby=0 ingame=1 recv_kb=96 sent_kb=34 msgs_in=1400 events=238 live=0 history=238 disconnects=0 last_error=none
+[fake] t=80s connected=1 lobby=0 ingame=1 recv_kb=103 sent_kb=40 msgs_in=1590 events=238 live=0 history=238 disconnects=0 last_error=none
+[fake] done

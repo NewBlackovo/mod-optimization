@@ -68,6 +68,8 @@ def log_windows(log):
             windows[-1]["worst"] = dict(re.findall(r"([\w.]+)=([\d.]+)", msg))
         elif msg.startswith("pending entity event index: installed;"):
             windows[-1]["pending"] = fields(msg)
+        elif msg.startswith("position interval shortcut: installed;") or msg.startswith("position interval shortcut: installed="):
+            windows[-1]["interval"] = fields(msg)
         elif msg.startswith("NetworkIntegrity cursor="):
             windows[-1]["selection"] = fields(msg)
         elif msg.startswith("server input backlog: "):
@@ -111,6 +113,10 @@ def annotate(log, metrics, outpost):
                  map_alloc_mib=float(w["alloc"]["MapEntity.UpdateAll"]),
                  pending_candidates=int(pending["candidates"]), duplicates=int(pending["duplicates"]),
                  cleanups_run=int(pending["cleanups_run"]), trims=w["trim"])
+        if "interval" in w:
+            require(int(w["interval"]["shortcuts"]) == int(m["position_interval_shortcuts"]),
+                    "position counters disagree")
+            m["position_interval_computed"] = int(w["interval"]["computed"])
         for k in ("station_items", "station_workstations", "resident_population"):
             value = context.get(k, "")
             m[k] = int(value) if level == "Outpost" and value.isdigit() else None
@@ -194,6 +200,28 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     write(args.output/"rounds.csv", rounds)
     write(args.output/"network.csv", [counters])
+    # No timestamps, IDs, or identifying fields. Windows spanning a load
+    # stay separate even when the station context persists after departure.
+    play = [m for m in metrics if m["phase"] == "play"]
+    peaks = [m for m in play if float(m["max_net_ms"]) > 50 or float(m["max_update_ms"]) > 50
+             or float(m["p99_update_ms"]) > 16.667 or m["gap_ms"] > 100]
+    keys = ("ordinal", "round", "level", "steps", "over16", "over50", "max_update_ms", "p99_update_ms",
+            "world_worst_ms", "map_worst_ms", "map_alloc_mib", "max_net_ms", "gap_ms", "gc_pause_ms",
+            "unique", "live", "pending_candidates", "position_interval_shortcuts")
+    if peaks:
+        samples = []
+        for m in peaks:
+            sample = {k: float(m[k]) for k in keys if k != "level"}
+            sample["level"] = m["level"]
+            for k in ("ordinal", "round", "steps", "over16", "over50", "unique", "live",
+                      "pending_candidates", "position_interval_shortcuts"):
+                sample[k] = int(m[k])
+            samples.append(sample)
+        write(args.output/"play-peaks.csv", samples)
+    if play and all("position_interval_computed" in m for m in play):
+        hits = sum(int(m["position_interval_shortcuts"]) for m in play)
+        work = sum(m["position_interval_computed"] for m in play)
+        print("position play:", hits, "shortcuts", work, "computed", hits/sum(float(m["wall_s"]) for m in play), "shortcuts/s")
     print("metrics windows:", len(metrics), "outpost windows:",
           sum(r["metric"] == "simulation.step" for r in outpost),
           "timer faults:", sum(int(r["faults"]) for r in outpost))

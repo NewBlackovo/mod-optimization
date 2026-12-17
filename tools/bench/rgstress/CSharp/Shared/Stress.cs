@@ -53,6 +53,7 @@ namespace RGStress
         // spawn queue inside random main-sub hulls and launched with Projectile.Shoot (the same
         // call RangedWeapon uses) in random directions. At most 400 fired items stay alive.
         private static float fireRate, fireAcc;
+        private static int historyTarget;
         private static int fireCap = 400;          // "rgstress firecap N": at most N fired items alive (oldest removed)
         private static string fireZone = "in";     // "rgstress firezone in|out|mix": inside main-sub hulls, open water around it, or both
         private static string[] fireIds = { "spear", "riflebullet" };
@@ -128,6 +129,12 @@ namespace RGStress
             PositionExperiment.Tick();
             LoadProbe.Tick();
             Pace();
+            if (historyTarget > 0 && __instance.EntityEventManager.UniqueEvents.Count >= historyTarget)
+            {
+                DebugConsole.NewMessage("[RGStress] history target reached count=" + __instance.EntityEventManager.UniqueEvents.Count);
+                fireRate = 0;
+                historyTarget = 0;
+            }
             if (GameMain.GameSession?.IsRunning == true) Fire(deltaTime);
             // bigserver: keep the scene stable for A/B (nobody dies, so creature and player counts stay fixed).
             if (protectAll && GameMain.GameSession?.IsRunning == true && Timing.TotalTime >= nextProtect)
@@ -149,6 +156,9 @@ namespace RGStress
             int n = args.Length > 1 && int.TryParse(args[1], out int v) ? v : 10;
             switch (what)
             {
+                case "historytarget":
+                    historyTarget = n;
+                    break;
                 case "positionpairs":
                     PositionPairs.Begin(n);
                     break;

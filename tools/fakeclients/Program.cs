@@ -81,9 +81,15 @@ sealed class FakeClient
     // FAKE_STUCK_CLIENTS=N: the first N clients never acknowledge entity events (a client stuck on an
     // event it cannot read / desynced); the server keeps re-sending every unacknowledged event to it.
     static readonly int StuckClients = int.TryParse(Environment.GetEnvironmentVariable("FAKE_STUCK_CLIENTS"), out int stuck) ? stuck : 0;
+    // One initial pause for a private catch-up experiment. Only delay
+    // reporting progress already received. Do not invent or advance an ID.
+    static readonly int InitialPauseMs = int.TryParse(Environment.GetEnvironmentVariable("FAKE_HISTORY_PAUSE_MS"), out int pause) ? pause : 0;
+    long firstHistoryAt;
     ushort AckedEventId()
     {
         if (index < StuckClients) return 0;
+        if (InitialPauseMs > 0 && firstHistoryAt != 0 && Environment.TickCount64 - firstHistoryAt < InitialPauseMs)
+            return lastAcked;
         if (AckLagMs <= 0) return eventId;
         var now = DateTime.UtcNow;
         ackHistory.Enqueue((now, eventId));
@@ -218,7 +224,7 @@ sealed class FakeClient
             case ServerPacketHeader.UPDATE_LOBBY: ReadLobby(msg); break;
             case ServerPacketHeader.UPDATE_INGAME: ReadIngame(msg); break;
             case ServerPacketHeader.STARTGAME:
-                gameStarted = true; finalized = false; State = "loading"; eventId = 0; ackHistory.Clear(); lastAcked = 0; firstNewId = null; syncDone = false; // the client clears its event state per round
+                gameStarted = true; finalized = false; State = "loading"; eventId = 0; firstHistoryAt = 0; ackHistory.Clear(); lastAcked = 0; firstNewId = null; syncDone = false; // the client clears its event state per round
                 finalizeAt = DateTime.UtcNow.AddSeconds(1 + index * 0.05); // "loading" time
                 break;
             case ServerPacketHeader.STARTGAMEFINALIZE:
@@ -262,7 +268,16 @@ sealed class FakeClient
     // an event is accepted only if it is the next consecutive id. Event data is skipped, not parsed.
     void ReadEvents(ServerNetSegment type, IReadMessage msg)
     {
-        if (type == ServerNetSegment.EntityEventInitial) { msg.ReadUInt16(); firstNewId = msg.ReadUInt16(); }
+        if (type == ServerNetSegment.EntityEventInitial)
+        {
+            ushort frozen = msg.ReadUInt16();
+            firstNewId = msg.ReadUInt16();
+            if (JoinOngoing && firstHistoryAt == 0)
+            {
+                firstHistoryAt = Environment.TickCount64;
+                Console.WriteLine($"[history] frozen={frozen} firstLive={firstNewId} pauseMs={InitialPauseMs}");
+            }
+        }
         else
         {
             if (firstNewId is ushort first) { eventId = (ushort)(first - 1); firstNewId = null; }
