@@ -1,4 +1,4 @@
-# Runtime Accelerator 0.5.15 dev4 · 专服网络开发包
+# Runtime Accelerator 0.5.15 dev5 · 专服网络开发包
 
 目标为 Windows 版潜渊症 1.15.40.0、LuaCsForBarotrauma 1.0.125。包内服务端与客户端源码由 LuaCs 在启动时编译。请先备份配置，在隔离副本验证。
 
@@ -11,7 +11,7 @@
 
 ## 0.5.15 多人同步与实时事件
 
-- ScheduleItemPositions 和 DistanceDeadlineMasks 控制服务端时间轮与近、中、远三档掩码，依赖 0.5.14 的批处理、位置队列与接收者索引。按原版实际写入的时间戳登记，到期后原版间隔仍做最终复查。切换玩家、时间异常或检测到外部更改时重新建立索引或回退。
+- ScheduleItemPositions 和 DistanceDeadlineMasks 控制服务端时间轮与近、中、远三档掩码，依赖 0.5.14 的批处理、位置队列与接收者索引。在支持 Vector256 的机器上，按 8 名玩家一组检查实际距离。按原版实际写入的时间戳登记，到期后原版间隔仍做最终复查。切换玩家、时间异常或检测到外部更改时重新建立索引或回退。
 - ShareEventStream 和 AssembleEventRanges 控制同一次网络更新的事件记录共享与连续区间装配，依赖 TemplateSpawnEvents。只对支持的散落物品和移除事件启用。实时流保留原版容量上限、首项例外、事件顺序和逐玩家确认。
 - 默认仅在识别的原版、LuaCs、Runtime Accelerator 和隔离压力测试包组合中尝试新路径。包名判断无法保证第三方代码的写入行为。额外模组环境默认回退，不要在未检查网络改写的环境中打开 TrustNetworkWriters。直接原位覆盖同键时间戳、反射或脚本直接改写数据可能绕过检查。
 - 在专服程序旁的 ReboundGuardSettings.txt 中每行一项，写入 ScheduleItemPositions=false 和 ShareEventStream=false 后重启，可回退两条新路径。开启 DetailedDiagnostics=true 查看 pw_passes、pw_boot、pw_partial、ri_stamps、es_hits、es_records、es_direct。校验仍用 VerifyBatchItemPositions 和 VerifyNetworkWrites，检查 ri_checked、es_checked、ri_mismatch、es_mismatch，校验期间不可用来比较性能。

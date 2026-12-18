@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection.Emit;
 using System.Numerics;
+using System.Runtime.Intrinsics;
 using Barotrauma;
 using Barotrauma.Networking;
 using HarmonyLib;
@@ -229,6 +230,11 @@ namespace ReboundGuard
 
         // Intersect the three distance tiers with the current viewers. Cell
         // membership is rebuilt every send; no cached world-space decisions.
+        internal static bool AllResting(Item item,float basis,uint all)
+        {
+            ref var g=ref gates[item.ID];
+            return g.Near==all && ReferenceEquals(item,g.Owner) && g.Oldest>Through-basis;
+        }
         internal static uint Eligible(Item item,float basis,uint near,uint middle,uint far)
         {
             ref var g=ref gates[item.ID];
@@ -265,6 +271,21 @@ namespace ReboundGuard
             if(gate.Latest<=cutoff) return 0;
             uint mask=0;
             partialReads+=BitOperations.PopCount(candidates);
+            if(Vector256.IsHardwareAccelerated)
+            {
+                // Rounding the cutoff to float cannot move a strictly larger
+                // representable float to the wrong side. Equality wakes early.
+                var threshold=Vector256.Create((float)cutoff);
+                var values=gate.Last;
+                for(int i=0;candidates!=0;i+=8,candidates>>=8)
+                {
+                    if((candidates&255)==0) continue;
+                    var block=Vector256.LoadUnsafe(ref values[i]);
+                    uint later=Vector256.GreaterThan(block,threshold).ExtractMostSignificantBits();
+                    mask|=(later&candidates)<<i;
+                }
+                return mask;
+            }
             while(candidates!=0)
             {
                 int who=BitOperations.TrailingZeroCount(candidates);

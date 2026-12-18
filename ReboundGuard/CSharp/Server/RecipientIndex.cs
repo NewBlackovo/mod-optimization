@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.Intrinsics;
 using Barotrauma;
 using Barotrauma.Networking;
 using HarmonyLib;
@@ -149,6 +150,59 @@ namespace ReboundGuard
             return cell;
         }
 
+        // Eight viewers per vector. The original grouped cell is conservative
+        // but can produce thousands of false positives around 1,000 units.
+        // Capture viewer coordinates once. Drift rejects the proof for that slot.
+        private static readonly float[] viewerX=new float[32], viewerY=new float[32];
+        private static readonly Vector256<float>[] xs=new Vector256<float>[4], ys=new Vector256<float>[4];
+        private static int lanes;
+        private static uint observers;
+        private static bool vectorized;
+        private static long vectorRows, allSleeping;
+
+        private static void CaptureViewers()
+        {
+            observers=0;
+            for(int s=0;s<peers;s++)
+            {
+                if(byPeer[s].Spectator) { observers|=1u<<s; continue; }
+                var pos=clients[s].Character.WorldPosition;
+                viewerX[s]=pos.X; viewerY[s]=pos.Y;
+            }
+            lanes=(peers+7)/8;
+            for(int i=0;i<lanes;i++)
+            {
+                xs[i]=Vector256.LoadUnsafe(ref viewerX[i*8]);
+                ys[i]=Vector256.LoadUnsafe(ref viewerY[i*8]);
+            }
+        }
+        private static bool Unmoved(int slot,Character c)
+        {
+            if(!vectorized || byPeer[slot].Spectator) return true;
+            var p=c.WorldPosition;
+            return p.X==viewerX[slot] && p.Y==viewerY[slot];
+        }
+        private static void Classify(Vector2 point,uint all,out uint near,out uint middle,out uint far)
+        {
+            var x=Vector256.Create(point.X);
+            var y=Vector256.Create(point.Y);
+            uint outer=0, second=0, hidden=0;
+            for(int i=0;i<lanes;i++)
+            {
+                var dx=x-xs[i];
+                var dy=y-ys[i];
+                var d=dx*dx+dy*dy;
+                outer|=Vector256.GreaterThan(d,Vector256.Create(1000002f)).ExtractMostSignificantBits()<<(8*i);
+                second|=Vector256.GreaterThan(d,Vector256.Create(100000016f)).ExtractMostSignificantBits()<<(8*i);
+                hidden|=Vector256.GreaterThan(d,Vector256.Create(400000064f)).ExtractMostSignificantBits()<<(8*i);
+            }
+            uint alive=all&~observers;
+            near=(alive&~outer)|observers;
+            middle=alive&outer&~second;
+            far=alive&second&~hidden;
+            vectorRows++;
+        }
+
         private static bool Build(IReadOnlyList<Client> connected)
         {
             ready=false;
@@ -180,6 +234,8 @@ namespace ReboundGuard
                 Array.Clear(cell.Words,0,words);
             }
             scheduled=Settings.ScheduleItemPositions && !guard.ForeignNow() && PositionWheel.Prepare(clients,peers);
+            vectorized=scheduled && Settings.DistanceDeadlineMasks && Settings.UseSubmarineCells && Vector256.IsHardwareAccelerated;
+            if(vectorized) CaptureViewers();
             if (scheduled)
             {
                 for(int s=0;s<peers;s++)
@@ -203,10 +259,22 @@ namespace ReboundGuard
                 generations[id]=epoch;
                 ids[id]=count;
                 bool inactive=item.body==null || item.ParentInventory!=null;
-                bool spatial=Settings.UseSubmarineCells && !inactive && basis>=0 && groups<=8;
-                var point=spatial ? item.WorldPosition : default;
                 uint mask=0, near=0, middle=0, far=0;
-                for(int g=0;g<groups;g++)
+                if(scheduled && (inactive || PositionWheel.AllResting(item,basis,all)))
+                {
+                    if(inactive) excluded+=peers;
+                    else allSleeping++;
+                    rows[count++]=new Row{Item=item};
+                    continue;
+                }
+                bool spatial=Settings.UseSubmarineCells && !inactive && basis>=0 && (vectorized || groups<=8);
+                var point=spatial ? item.WorldPosition : default;
+                if(vectorized && spatial)
+                {
+                    Classify(point,all,out near,out middle,out far);
+                    mask=near|middle|far;
+                }
+                else for(int g=0;g<groups;g++)
                 {
                     var cell=buckets[g];
                     float lower=inactive?float.PositiveInfinity:spatial?cell.Bound(point,basis):basis;
@@ -340,7 +408,7 @@ namespace ReboundGuard
                 }
                 slot=0;
                 while(slot<peers && !ReferenceEquals(clients[slot],client)) slot++;
-                if(slot==peers || !byPeer[slot].Holds(client.Character) || !Filter(slot,times,NetTime.Now,out var future))
+                if(slot==peers || !byPeer[slot].Holds(client.Character) || !Unmoved(slot,client.Character) || !Filter(slot,times,NetTime.Now,out var future))
                 { fallbacks++; return false; }
                 if((Settings.VerifyBatchItemPositions || Settings.VerifyPositionIntervalShortcut) && !Verify(client,times))
                 {
@@ -399,11 +467,12 @@ namespace ReboundGuard
             guard=null; ResetStats();
         }
         private static void ResetStats() =>
-            pending=builds=scans=clientsServed=considered=cold=distant=candidates=checkedRows=bad=fallbacks=stamps=groupCount=0;
+            vectorRows=allSleeping=pending=builds=scans=clientsServed=considered=cold=distant=candidates=checkedRows=bad=fallbacks=stamps=groupCount=0;
         internal static string Report()
         {
             MetricsCsv.Record("ri_builds",builds); MetricsCsv.Record("ri_scans",scans);
             MetricsCsv.Record("ri_clients",clientsServed); MetricsCsv.Record("ri_possible",considered);
+            MetricsCsv.Record("ri_vector",vectorRows); MetricsCsv.Record("ri_sleep",allSleeping);
             MetricsCsv.Record("ri_pending",pending);
             MetricsCsv.Record("ri_stamps",stamps); MetricsCsv.Record("ri_groups",groupCount);
             MetricsCsv.Record("ri_early",cold); MetricsCsv.Record("ri_excluded",distant);

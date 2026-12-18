@@ -194,6 +194,56 @@ static class NetworkRegression
             var alternate=Blank<Item>();
             id.SetValue(alternate,sample.ID);
             Require(Mask(alternate,30f)==7,"ID reuse");
+            if(System.Runtime.Intrinsics.Vector256.IsHardwareAccelerated)
+            {
+                var rng5=new Random(515);
+                var xs=(System.Runtime.Intrinsics.Vector256<float>[])index.GetField("xs",All).GetValue(null);
+                var ys=(System.Runtime.Intrinsics.Vector256<float>[])index.GetField("ys",All).GetValue(null);
+                index.GetField("lanes",All).SetValue(null,4);
+                index.GetField("observers",All).SetValue(null,0u);
+                var classify=index.GetMethod("Classify",All);
+                float[] x=new float[32], y=new float[32];
+                for(int t=0;t<256;t++)
+                {
+                    for(int s=0;s<32;s++)
+                    {
+                        x[s]=s<3?new[]{1000f,10000f,20000f}[s]:rng5.Next(-21000,21001);
+                        y[s]=s<3?0f:rng5.Next(-21000,21001);
+                    }
+                    for(int l=0;l<4;l++)
+                    {
+                        xs[l]=System.Runtime.Intrinsics.Vector256.Create(x,8*l);
+                        ys[l]=System.Runtime.Intrinsics.Vector256.Create(y,8*l);
+                    }
+                    object[] args={Microsoft.Xna.Framework.Vector2.Zero,uint.MaxValue,0u,0u,0u};
+                    classify.Invoke(null,args);
+                    for(int s=0;s<32;s++)
+                    {
+                        float d=x[s]*x[s]+y[s]*y[s];
+                        int tier=d>400000064f?0:d>100000016f?4:d>1000002f?3:2;
+                        for(int band=2;band<=4;band++)
+                            Require((((uint)args[band]&(1u<<s))!=0)==(band==tier),"SIMD tier boundary");
+                    }
+                }
+                for(int t=0;t<128;t++)
+                {
+                    float basis=0.25f+rng5.Next(2800)/100f;
+                    float[] stamps=new float[32];
+                    for(int s=0;s<32;s++)
+                    {
+                        stamps[s]=stamp-rng5.Next(0,8000)/100f;
+                        Call(wheel,"Commit",times.GetValue(peers[s]),sample,stamps[s]);
+                    }
+                    double horizon=(double)wheel.GetProperty("Through",All).GetValue(null);
+                    uint got=(uint)Call(wheel,"Eligible",sample,basis,0xaaaaaaaau,0x44444444u,0x11111111u);
+                    for(int s=0;s<32;s++)
+                    {
+                        float duration=basis*(s%2==1?1:s%4==2?2:10);
+                        if(stamps[s]<=horizon-duration) Require((got&(1u<<s))!=0,"vector timestamp exclusion");
+                    }
+                }
+                Console.WriteLine("AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK");
+            }
             var cursor=(long)wheel.GetField("cursor",All).GetValue(null);
             Call(wheel,"Advance",cursor+16383);
             Require(Mask(sample,30f)==7,"wheel horizon");
