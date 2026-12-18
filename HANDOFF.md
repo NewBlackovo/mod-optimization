@@ -1,22 +1,61 @@
-# 2026-12-17 研发交接
+# Runtime Accelerator 开发交接 · 2026-12-18
 
-本轮接续 `NewBlackovo/mod-optimization` 的 `research/long-session-0512`。主线基点 `149470b`，本机 0.5.11 回收点 `945487f`，dev3 模组源码 `1bf8b00`，专服半区实测与工具 `c4d74e8`。dev4 模组源码 `e431164`。交接文档会使分支头前移，接力时用 `git status -sb`、`git log -1` 和 `git ls-remote origin refs/heads/main refs/heads/research/long-session-0512` 核对本地与远端。原始用户交接书、存档与玩家日志留在仓库外。
+## 接手 0.5.13 dev3
 
-当前版本为 0.5.12 RC1，模组源码 `07dda86`，标识 `v11540-rc-0512-1`。运行 `python -I release/dev_package.py dist`，预期 Windows 本轮 RuntimeAccelerator-0.5.12-rc1.zip 的 SHA-256 为 `7d9410462ff1d072bf69f9c037f213f0e7c7df64f5548682c2510c8db7844cb7`。另核对包内清单 86 项。工坊、主分支和真实玩家配置未改。
+| 项目 | 核对值 |
+| --- | --- |
+| 开发分支 | `research/network-0513`，从 `research/long-session-0512` 的 `06d0a1e` 接续 |
+| 模组源码 | `ec226ad`，构建标识 `v11540-dev-0513-3`。后续文档提交会让分支头前移 |
+| 目标 | Windows 1.15.40.0，LuaCs 1.0.125，.NET SDK 8.0.426 |
+| 本地包 | `RuntimeAccelerator-0.5.13-dev3.zip`，89 个文件，含清单 |
+| 包 SHA-256 | `da1a028919f835b2d6bacc098b4ef6229f52cb83dd9a399e0c91bdf66dbdc69d` |
+| 交付范围 | 仅开发分支。主分支基点 `149470b`，未向工坊发布，未修改玩家安装 |
 
-## 最新验收
+### 接手后先核对
+
+```powershell
+git status -sb
+git log -1 --oneline
+git ls-remote origin refs/heads/main refs/heads/research/network-0513
+python -I tools/bench/check_0513.py
+python -I release/dev_package.py dist
+Get-FileHash dist/RuntimeAccelerator-0.5.13-dev3.zip -Algorithm SHA256
+```
+
+[网络报告](docs/RA-0.5.13.md) 和 [样本目录](docs/bench-data/ra-0513/) 列出了每个测试对应的构建和取样范围。源码未变时可用上述命令核对清单。更换 SDK 或 Python 压缩库时也要核对包内文件散列。
+
+### 代码入口与回退
+
+- [HistoryWriter.cs](ReboundGuard/CSharp/Server/HistoryWriter.cs) 和 [EventSelection.cs](ReboundGuard/CSharp/Server/EventSelection.cs) 在已核验的历史写包调用中复用快照。检查 `historyWriter=True` 和追赶期间增长的 `views`。外部序列化补丁、未匹配指纹和短尾沿用完整列表。普通实时事件仍走原路径。单独关闭本轮写包优化用 `StreamHistoryWrites=false`，保留 RC1 的长历史调度。
+- [PositionBatch.cs](ReboundGuard/CSharp/Server/PositionBatch.cs) 每位接收者仍遍历物品。检查 `batch=True`、`batch_clients` 和 `batch_visited`。若未安装，核对旧实验 `LabPositionEarlyOut`、队列优化、间隔捷径及外部补丁。用 `BatchItemPositions=false` 单独回退。
+- 修改目标进程旁的 `ReboundGuardSettings.txt` 后重启。全量监测见 [包内说明](ReboundGuard/README.zh-CN.md)。性能组只设 `DetailedDiagnostics=true`。双算组另设 `VerifyBatchItemPositions=true`，需同时报告 `batch_checked` 和 `batch_mismatches`。本轮计时组的双算次数为零。
+
+### 复测优先级
+
+1. **补 dev3 整段追赶。** 37.031 → 32.968 秒来自 RC1 与 dev2。dev3 增加外部写包补丁即时检查，完成了离线验证。用 [复测命令](tools/README.md) 的 LongFinalEdge 补齐整段证据。核对丢第 3 段、连续确认追齐、首个实时编号及后续实时进度。客户端 DLL 本轮仅覆盖三份新增记录，下一次需包含 LongNewEdge。
+2. **补 16 人与独立双算。** Pair16 只留有入局进度，重新采满 640 次并核对每组顺序、访问量、P99 和断线。8 人 PairFire 是已完成的 dev3 同局对照。PosBaseA 与 PosNewA 分两局进行，不能直接把 60.9% 作为位置批处理的净收益。
+3. **确认线上适用范围。** 实际战役用同一存档重复换图、迟加入和位置同步，记录插件清单与 Harmony 补丁来源。持续丢包、不同 RTT、图形客户端和 Linux 尚未验收。加入前计数已超过 65,535 时仍会截断，需单独研究协议表达。不得伪造 ACK 或改变超时与清理规则。
+4. **后续优化。** 优先量化实时事件按玩家重复序列化的成本，以及每位接收者扫描全部物品的成本。复用数据前先证明接收者可见性、回调副作用和状态更新顺序不变。
+
+## 0.5.12 历史记录
+
+上一轮接续 `NewBlackovo/mod-optimization` 的 `research/long-session-0512`。主线基点 `149470b`，本机 0.5.11 回收点 `945487f`，dev3 模组源码 `1bf8b00`，专服半区实测与工具 `c4d74e8`。dev4 模组源码 `e431164`。交接文档会使分支头前移，接力时用 `git status -sb`、`git log -1` 和 `git ls-remote origin refs/heads/main refs/heads/research/long-session-0512` 核对本地与远端。原始用户交接书、存档与玩家日志留在仓库外。
+
+上一版为 0.5.12 RC1，模组源码 `07dda86`，标识 `v11540-rc-0512-1`。运行 `python -I release/dev_package.py dist`，预期 Windows 本轮 RuntimeAccelerator-0.5.12-rc1.zip 的 SHA-256 为 `7d9410462ff1d072bf69f9c037f213f0e7c7df64f5548682c2510c8db7844cb7`。另核对包内清单 86 项。工坊、主分支和真实玩家配置未改。
+
+### RC1 验收
 
 - 先读 [长历史实测](docs/long-history-0512.md)，运行 `python -I tools/bench/long_history_check.py`。dev4 复现 ACK 0，dev5 验证丢段、两端并发与追赶中越界，RC1 已从解压包单独重测，无需打开 LabPendingPrefix。客户端 DLL 按四路 6,930 条身份与编号记录检查，实体内容替换为空。保留原生确认、超时和清理行为。
 - [原始大服第 10、14 轮](docs/round-spikes-10-14.md) 的卡顿集中在地图高分配窗，但不同慢步归属不同。新增服务端按步诊断，Churn1 显示批量创建占主要耗时，也存在队列高耗时而物品构造用时很少的情况。
 
-## 前期结果
+### 前期结果
 
 - [状态](PROJECT_STATUS.md) 和 [数据、限制与原始路径](docs/RA-0.5.12.md) 记录实测。双端编译、服务端故障注入、事件差分、原生 DLL 客户端回放、协议重入和专服位置配对已执行。模块 0.5.11 审查见 [兼容性](docs/compatibility-0511.md)。避免把早期故障注入中的 34 个目标与最终增加 SetData 后的 35 个目标混用。
 - 核心结果是实际复现关闭历史游标时卡在 ACK 238，开启时同类延迟负载完成。该能力沿用原有代码。另行修复已有事件 SetData 变更后的索引漏查。未更改全局编号规则、服务器超时、模拟与默认画质。
 - [旧服复算](docs/server-session-0510.md) 聚焦地图实体短时高分配、少数物理和网络长尾、换图收尾。旧服记录没有覆盖实测半区风险。按窗位置对照存在负载混杂，后加同局相邻更新配对。事件清理局部提速未形成稳定整服结论。
 - 当前可复算命令见 [工具](tools/README.md)。先运行 `python -I tools/bench/check_0512.py` 对照已提交样本。后续可执行专服复测，关闭游标组按观察者停滞判失败。保留失败证据。
 
-## 后续优先验证
+### 0.5.12 当时的后续方向
 
 1. **区分已有入场与新入场。** 不再重复 32,768 半区的基础复现。加入前计数超过 65,535 时原生字段截断，仍未解决。优先确定能否用完整同步协议表达，不能用伪造确认、强清或拒绝入局作为通过依据。已有实现下一步需测持续随机丢包、实际载荷、不同 RTT 和多次换图。
 2. **捕获慢步。** 原大服复测优先收集 ItemLifecycle 同步分解。若高耗时集中在队列但构造与删除占比低，细分生成回调与网络事件创建。536 窗的网络尖峰单列。记录每个入口实际 owner 和重复调用关系。

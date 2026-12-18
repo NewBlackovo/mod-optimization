@@ -34,6 +34,11 @@ for tag in sys.argv[3:]:
                 (tag=="LongBase2" or "end" in server[:server.index("exit")]) and
                 "disconnects=3 last_error=Lab03: ServerShutdown" in clients[-1]):
             checked = clients[:-1]
+        if (tag=="PosNewA" and cp.name=="bots.txt" and server[-2:]==["end","exit"]
+                and "ingame=0" in clients[-1] and "disconnects=4 last_error=Lab08: ServerShutdown" in clients[-1]
+                and "live=8 history=0 disconnects=0 last_error=none" in clients[-2]):
+            save(tag+"-teardown.txt",server[-2:]+[clients[-1]])
+            clients=checked=clients[:-1]
         if not any("last_error=none" in line for line in checked) or any(
                 "last_error=" in line and "disconnects=0 last_error=none" not in line for line in checked):
             raise ValueError("Client check failed, keep failed-run logs separately")
@@ -57,7 +62,7 @@ for tag in sys.argv[3:]:
         save(tag+"-probe.csv", ["window,total,early,zero,missing,future,elapsed,invalid,zero_missing,infinite_result,no_body,inventory"] + probe)
     if pairs:
         save(tag+"-pairs.csv", pairs)
-    if tag.startswith(("Long","Churn")):
+    if tag.startswith(("Long","Churn","Pair","Pos","Verify")):
         (log,) = run.glob("*.log")
         build = [s.split(" (",1)[0] for s in read(log) if " loaded; version=" in s]
         if len(build)!=1 or not re.search(r"build=v\d+-(?:dev|rc)-\d+-\d+; game=1\.15\.40\.0; role=server;",build[0]):

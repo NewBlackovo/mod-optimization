@@ -1,0 +1,18 @@
+[history] frozen=36634 firstLive=38249 pauseMs=0
+[history] consecutive=39 segments=1 elapsedMs=0
+[history] dropSegment=3 start=79 count=18
+[history] consecutive=4120 segments=206 elapsedMs=3047
+[history] consecutive=8207 segments=301 elapsedMs=4500
+[history] consecutive=12315 segments=397 elapsedMs=5937
+[fake] t=10s connected=1 lobby=0 ingame=1 recv_kb=242 sent_kb=5 msgs_in=610 events=13305 live=0 history=13305 disconnects=0 last_error=none
+[history] consecutive=16394 segments=492 elapsedMs=7281
+[history] consecutive=20509 segments=587 elapsedMs=8672
+[history] consecutive=24600 segments=682 elapsedMs=10047
+[history] consecutive=28691 segments=777 elapsedMs=11437
+[history] consecutive=32791 segments=872 elapsedMs=12766
+[history] consecutive=36634 segments=965 elapsedMs=14094
+[history] transition received=36634 expected=36634 firstLive=38249 elapsedMs=14156
+[fake] t=20s connected=1 lobby=0 ingame=1 recv_kb=599 sent_kb=10 msgs_in=1383 events=37191 live=1 history=36634 disconnects=0 last_error=none
+[fake] t=30s connected=1 lobby=0 ingame=1 recv_kb=720 sent_kb=15 msgs_in=1677 events=37526 live=1 history=36634 disconnects=0 last_error=none
+[fake] t=40s connected=1 lobby=0 ingame=1 recv_kb=837 sent_kb=19 msgs_in=1972 events=37851 live=1 history=36634 disconnects=0 last_error=none
+[fake] done

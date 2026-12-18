@@ -1,0 +1,19 @@
+Selected sub: Azimuth
+WARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+[RGStress] bodies=1477 awake=431 dynamic_awake=1 joints=87 contacts=1 touching=1
+[RGStress] characters=3 alive=3 enabled=0 humans=3 monsters=0 afflictions=12 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1269
+[RGStress] fire: 190/s, cap 400, zone in, ids spear,riflebullet (missing: )
+[RGStress] bodies=1477 awake=431 dynamic_awake=1 joints=87 contacts=1 touching=1
+[RGStress] characters=3 alive=3 enabled=0 humans=3 monsters=0 afflictions=12 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1269
+[RGStress] history target reached count=64956
+[RGStress] fire: 6/s, cap 400, zone in, ids spear,riflebullet (missing: )
+[RGStress] bodies=1881 awake=781 dynamic_awake=388 joints=181 contacts=284 touching=146
+[RGStress] characters=3 alive=3 enabled=0 humans=3 monsters=0 afflictions=21 active_projectiles=230 max_projectiles=230 fired_alive=388 fired_spawned=17407 items=1657
+WARNING: event count very high: 1142
+[RGStress] bodies=1893 awake=793 dynamic_awake=400 joints=196 contacts=307 touching=180
+[RGStress] characters=3 alive=3 enabled=0 humans=3 monsters=0 afflictions=21 active_projectiles=246 max_projectiles=246 fired_alive=400 fired_spawned=17845 items=1669
+[RGStress] bodies=1893 awake=793 dynamic_awake=400 joints=196 contacts=307 touching=180
+[RGStress] characters=3 alive=3 enabled=0 humans=3 monsters=0 afflictions=21 active_projectiles=246 max_projectiles=246 fired_alive=400 fired_spawned=17845 items=1669

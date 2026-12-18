@@ -1,12 +1,25 @@
-# Runtime Accelerator · 0.5.12 RC1
+# Runtime Accelerator · 0.5.13 dev3
 
 潜渊症（Barotrauma）及其 LuaCs 和 C# 插件环境的服务端、客户端运行优化。
 
-本分支从本机核验的 0.5.11 接续。目标为 Windows 1.15.40.0 + LuaCs 1.0.125。发布候选包供隔离测试，尚未进行完整战役、图形客户端与多 MOD 回归。
+本轮开发分支 `research/network-0513` 从 0.5.12 RC1 接续，面向 Windows 版 Barotrauma 1.15.40.0 和 LuaCs 1.0.125。开发包标识为 `v11540-dev-0513-3`。主分支保留在 0.5.10 RC1，工坊未发布此开发版。
 
-[RC1 长历史中途加入验收](docs/long-history-0512.md) · [第 10、14 轮卡顿复盘](docs/round-spikes-10-14.md)。在核验通过的 1.15.40.0 专服上默认启用长历史修复。冻结时已超过 65,535 条的入局仍未解决。运行 `python -I tools/bench/rc_report.py report.html` 校验新数据并生成离线交互报告。
+**本轮结果**　8 个协议客户端高频开火时，dev3 在同局交替切换物品位置批处理，网络更新平均耗时从 1.703 降到 1.434 毫秒，下降 15.8%。另一组约 6.5 万条历史的中途加入测试快了 4.063 秒，使用的是 dev2。16 人测试未取得完整计时，真人混装战役仍待验证。
 
-先读 [研发状态](PROJECT_STATUS.md)、[短期交接](HANDOFF.md) 和 [前期实测](docs/RA-0.5.12.md)。[工具说明](tools/README.md) 提供编译、回归和专服复测命令。用 `python -I release/dev_package.py dist` 生成带 SHA-256 清单的 LuaCs 本地包。用 `python -I tools/bench/check_0512.py` 离线复算前期关键结论。
+[0.5.13 实测报告](docs/RA-0.5.13.md) · [数据与方法](docs/bench-data/ra-0513/) · [研发状态](PROJECT_STATUS.md) · [交接与下一步](HANDOFF.md) · [配置与回退](ReboundGuard/README.zh-CN.md)
+
+在仓库根目录运行以下命令即可离线复算和构建本地 LuaCs 包。双端验证和独立专服复测步骤见 [工具说明](tools/README.md)。
+
+```powershell
+python -I tools/bench/check_0513.py
+python -I release/dev_package.py dist
+```
+
+## 前期工作
+
+[0.5.12 RC1 长历史中途加入验收](docs/long-history-0512.md) · [第 10、14 轮卡顿复盘](docs/round-spikes-10-14.md)。在核验通过的 1.15.40.0 专服上默认启用长历史修复。冻结时已超过 65,535 条的入局仍未解决。运行 `python -I tools/bench/rc_report.py report.html` 校验 0.5.12 RC1 数据并生成离线交互报告。
+
+[0.5.12 前期实测](docs/RA-0.5.12.md) 可用 `python -I tools/bench/check_0512.py` 离线复算。
 
 | 目录 | 内容 |
 | --- | --- |

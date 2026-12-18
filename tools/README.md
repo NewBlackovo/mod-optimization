@@ -1,12 +1,56 @@
 # Windows 1.15.40.0 研发工具
 
-在仓库根目录使用 PowerShell 7、SDK 8 和 Python 3。将 $game 指向原版安装副本，$lua 指向 LuaCs 1.0.125 包根目录。$scratch 是测试输出目录，$newLab 是尚不存在的隔离目录。工具引用本机 DLL，不随仓库分发。不要把测试配置放入实际服务器。
+在仓库根目录使用 PowerShell 7、SDK 8 和 Python 3。本轮复算使用 Python 3.12。将 $game 指向原版安装副本，$lua 指向 LuaCs 1.0.125 包根目录。$scratch 是测试输出目录，$newLab 是尚不存在的隔离目录。工具引用本机 DLL，不随仓库分发。不要把测试配置放入实际服务器。
 
 ```powershell
 ./tools/verify-server.ps1 -GameDir $game -LuaCsDir $lua -Scratch $scratch
 ./tools/verify-client.ps1 -GameDir $game -LuaCsDir $lua -Scratch $scratch
 python -I release/dev_package.py dist
 ```
+
+## 0.5.13 专服网络
+
+仓库根目录执行 `python -I tools/bench/check_0513.py` 可复核 [本轮数据](../docs/bench-data/ra-0513/)。服务端验证增加合成载荷与真实序列化器的字节、对象、回调对照，另有位置队列和时间戳差分。客户端同时指定两个目录可回放两轮接收记录。本轮存档有 7 份已回放结果。下方命令会再包括随后归档的 LongNewEdge，总计 8 份。
+
+```powershell
+$env:RA_HISTORY_REPLAY = (Resolve-Path docs/bench-data/ra-0512).Path
+$env:RA_NETWORK_REPLAY = (Resolve-Path docs/bench-data/ra-0513).Path
+./tools/verify-client.ps1 -GameDir $game -LuaCsDir $lua -Scratch $scratch
+```
+
+### 重现 dev3 的 8 端测试
+
+使用新 PowerShell 会话和独立目录，确认没有遗留的 `RA_*` 试验变量。每次仅启动一个回环专服，检查控制台的 `loopback only`。位置对照使用默认批处理，关闭双算和旧实验。下列命令直接使用当前模组源码。若要从解压包测试，将含 filelist.xml 的模组根目录作为 prepare.py 的第四个参数。
+
+```powershell
+python -I tools/bench/loopback/prepare.py "$game" "$lua" "$newLab"
+$env:RA_LAB_ROOT = $newLab
+'DetailedDiagnostics=true' | Set-Content "$newLab/lab/ReboundGuardSettings.txt"
+python -I tools/bench/loopback/run.py PairFire 8 60 "rgstress fire 155" "rgstress batchpairs 640"
+python -I tools/bench/loopback/run.py PosNewA 8 68 "rgstress loose 4500"
+python -I tools/bench/loopback/export.py "$newLab" "$newLab/share" PairFire PosNewA
+python -I tools/bench/position_pairs.py "$newLab/share/PairFire-pairs.csv"
+```
+
+PosBaseA 使用 0.5.12 RC1 的独立副本，改用同样的 `rgstress loose 4500` 输入和不同的场景名。归档复算脚本核对既有记录的构建与窗口数量。新测数据保存在独立目录，以便和存档比较。
+
+### 待补的专服测试
+
+沿用上一节的隔离目录。以下两项未取得 dev3 完整计时。16 端需要 MaxPlayers 至少为 16。长历史命令主动丢弃第 3 段。若单独运行，可分别执行对应的导出命令。
+
+```powershell
+python -I tools/bench/loopback/run.py Pair16 16 65 "rgstress loose 4500" "rgstress batchpairs 640"
+$env:RA_LONG_HISTORY = "1"
+$env:RA_VISIT_DROP = "3"
+$env:RA_VISIT_SECONDS = "72"
+python -I tools/bench/loopback/run.py LongFinalEdge 3 320 "rgstress historytarget 64950" "rgstress fire 190"
+$env:RA_LONG_HISTORY = "0"
+python -I tools/bench/loopback/export.py "$newLab" "$newLab/share" Pair16 LongFinalEdge
+python -I tools/bench/position_pairs.py "$newLab/share/Pair16-pairs.csv"
+```
+
+本轮边界数据来自 LongNewEdge 开发中间版 dev2。基线 LongBaseEdge 以同一命令改用 0.5.12 RC1 和独立目录。36,500 档使用 `rgstress historytarget 36500` 与 `RA_VISIT_SECONDS=44`。两版都仅设 `DetailedDiagnostics=true`。
+
 
 可用 -ModDir 指定其他模组根目录，-DotNet 指定 SDK 入口。源码改动后先审查差异再用 --refresh 刷新清单。压缩包内源代码统一 LF，preview.jpg 保留二进制。LuaCs 按端编译，compilecheck 的 DLL 只供回归工具使用。
 

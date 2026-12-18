@@ -1,0 +1,4 @@
+Add expected_C=1 actual_C=1 total=2
+RemoveFromList expected_C=0 actual_C=0 total=1
+PASS 5120 owned operations without rebuild
+PASS seed=511 operations=10000 off=589 replacements=2000 clear_refill=189 duplicate_or_null=4438
