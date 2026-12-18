@@ -1,0 +1,28 @@
+game=1.15.40.0 mod=0.5.13
+vanilla=0 selected=32768 NetworkIntegrity cursor=True copy=True observe=True starts=1 halfCrossings=1 fallback=0 copies=1 observerFailed=False longHistory=True sweeps=0 ahead=0 passes=0 nativeProgress=0 maxAttempt=0 invalid=0 restarts=0 pinned=0 continued=0 historyWriter=True views=0 candidates=0 snapshotRefs=0 attempted=0 snapshots=0
+last risk t=3463 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+t=3463 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+partial-history frozen=1 previous=0 first-positive-valid=0 rejected-positive=0
+partial-history frozen=32766 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32767 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32768 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32769 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32770 previous=0 first-positive-valid=2 rejected-positive=1
+partial-history frozen=33000 previous=0 first-positive-valid=232 rejected-positive=231
+partial-history frozen=35000 previous=0 first-positive-valid=2232 rejected-positive=2231
+partial-history frozen=65534 previous=0 first-positive-valid=32766 rejected-positive=32765
+partial-history frozen=65535 previous=0 first-positive-valid=32767 rejected-positive=32766
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+ longHistory=True sweeps=11 ahead=10 passes=8 nativeProgress=9 maxAttempt=32767 invalid=1 restarts=1 pinned=1 continued=2
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream cold n=36640 bytes=293648
+streambench,36640,0,0,128,15.867400,19182320,2294208
+streambench,36640,1,1,128,0.095800,16456,2294208
+streambench,36640,2,1,128,0.070300,16456,2294208
+streambench,36640,3,0,128,16.369500,19182648,2294208
+streambench,36640,4,0,128,14.899800,19182352,2294208
+streambench,36640,5,1,128,0.091000,16456,2294208
+streambench,36640,6,1,128,0.063000,16456,2294208
+streambench,36640,7,0,128,15.874100,19197952,2294208

@@ -1,0 +1,7 @@
+ClientEventReceive: LongPair-visit0.csv frozen=62604 firstLive=64700 segments=2180 drops=1 liveLast=64739 dispatcher=ok
+ClientEventReceive: LongPair-visit1.csv frozen=62693 firstLive=64847 segments=1488 drops=0 liveLast=64889 dispatcher=ok
+ClientEventReceive: LongEdge-visit0.csv frozen=65063 firstLive=1683 segments=2293 drops=1 liveLast=1724 dispatcher=ok
+ClientEventReceive: LongRC-visit0.csv frozen=36640 firstLive=38201 segments=969 drops=1 liveLast=38246 dispatcher=ok
+ClientEventReceive: LongBaseA-visit0.csv frozen=36634 firstLive=38249 segments=966 drops=1 liveLast=38289 dispatcher=ok
+ClientEventReceive: LongBaseEdge-visit0.csv frozen=65185 firstLive=1878 segments=2297 drops=1 liveLast=1921 dispatcher=ok
+ClientEventReceive: LongStreamA-visit0.csv frozen=36637 firstLive=38235 segments=965 drops=1 liveLast=38274 dispatcher=ok

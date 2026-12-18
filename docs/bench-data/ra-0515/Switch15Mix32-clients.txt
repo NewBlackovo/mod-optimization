@@ -1,0 +1,14 @@
+[fake] t=12s connected=32 lobby=0 ingame=0 recv_kb=0 sent_kb=5 msgs_in=226 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=22s connected=32 lobby=32 ingame=0 recv_kb=343 sent_kb=204 msgs_in=7825 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=32s connected=32 lobby=0 ingame=0 recv_kb=465 sent_kb=398 msgs_in=11338 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=42s connected=32 lobby=0 ingame=32 recv_kb=2093 sent_kb=559 msgs_in=18865 events=64672 live=32 history=0 disconnects=0 last_error=none
+[fake] t=52s connected=32 lobby=0 ingame=32 recv_kb=4455 sent_kb=699 msgs_in=25618 events=160629 live=32 history=0 disconnects=0 last_error=none
+[fake] t=62s connected=32 lobby=0 ingame=32 recv_kb=11123 sent_kb=850 msgs_in=38091 events=407783 live=32 history=0 disconnects=0 last_error=none
+[fake] t=72s connected=32 lobby=0 ingame=32 recv_kb=15507 sent_kb=1000 msgs_in=49698 events=595488 live=32 history=0 disconnects=0 last_error=none
+[fake] t=82s connected=32 lobby=0 ingame=32 recv_kb=20108 sent_kb=1151 msgs_in=60356 events=768064 live=32 history=0 disconnects=0 last_error=none
+[fake] t=92s connected=32 lobby=0 ingame=32 recv_kb=24969 sent_kb=1299 msgs_in=70425 events=928042 live=32 history=0 disconnects=0 last_error=none
+[fake] t=102s connected=32 lobby=0 ingame=32 recv_kb=28739 sent_kb=1446 msgs_in=80151 events=1083264 live=32 history=0 disconnects=0 last_error=none
+[fake] t=112s connected=32 lobby=0 ingame=32 recv_kb=32891 sent_kb=1592 msgs_in=88210 events=1204064 live=32 history=0 disconnects=0 last_error=none
+[fake] t=122s connected=32 lobby=0 ingame=32 recv_kb=38762 sent_kb=1740 msgs_in=97490 events=1342720 live=32 history=0 disconnects=0 last_error=none
+[fake] t=132s connected=32 lobby=0 ingame=32 recv_kb=43433 sent_kb=1885 msgs_in=106592 events=1474080 live=32 history=0 disconnects=0 last_error=none
+[fake] t=142s connected=32 lobby=0 ingame=32 recv_kb=47673 sent_kb=2032 msgs_in=116227 events=1616352 live=32 history=0 disconnects=0 last_error=none

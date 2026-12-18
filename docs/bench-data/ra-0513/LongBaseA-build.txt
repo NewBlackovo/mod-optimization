@@ -1,0 +1,1 @@
+2026-12-17T12:31:23.7427013Z loaded; version=0.5.12; build=v11540-rc-0512-1; game=1.15.40.0; role=server; profile=optimized

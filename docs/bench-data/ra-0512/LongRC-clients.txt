@@ -1,0 +1,15 @@
+[fake] t=10s connected=3 lobby=3 ingame=0 recv_kb=16 sent_kb=14 msgs_in=421 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=20s connected=3 lobby=0 ingame=0 recv_kb=29 sent_kb=32 msgs_in=838 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=30s connected=3 lobby=0 ingame=3 recv_kb=89 sent_kb=47 msgs_in=1480 events=2307 live=3 history=0 disconnects=0 last_error=none
+[fake] t=40s connected=3 lobby=0 ingame=3 recv_kb=261 sent_kb=61 msgs_in=2347 events=9387 live=3 history=0 disconnects=0 last_error=none
+[fake] t=50s connected=3 lobby=0 ingame=3 recv_kb=703 sent_kb=75 msgs_in=3727 events=31836 live=3 history=0 disconnects=0 last_error=none
+[fake] t=60s connected=3 lobby=0 ingame=3 recv_kb=1140 sent_kb=90 msgs_in=5098 events=54105 live=3 history=0 disconnects=0 last_error=none
+[fake] t=70s connected=3 lobby=0 ingame=3 recv_kb=1575 sent_kb=104 msgs_in=6451 events=76545 live=3 history=0 disconnects=0 last_error=none
+[fake] t=80s connected=3 lobby=0 ingame=3 recv_kb=1996 sent_kb=118 msgs_in=7813 events=98409 live=3 history=0 disconnects=0 last_error=none
+[fake] t=90s connected=3 lobby=0 ingame=3 recv_kb=2319 sent_kb=133 msgs_in=9037 events=114324 live=3 history=0 disconnects=0 last_error=none
+[fake] t=100s connected=3 lobby=0 ingame=3 recv_kb=2380 sent_kb=147 msgs_in=9862 events=115356 live=3 history=0 disconnects=0 last_error=none
+[fake] t=110s connected=3 lobby=0 ingame=3 recv_kb=2440 sent_kb=161 msgs_in=10675 events=116421 live=3 history=0 disconnects=0 last_error=none
+[fake] t=120s connected=3 lobby=0 ingame=3 recv_kb=2498 sent_kb=176 msgs_in=11500 events=117396 live=3 history=0 disconnects=0 last_error=none
+[fake] t=130s connected=3 lobby=0 ingame=3 recv_kb=2558 sent_kb=190 msgs_in=12310 events=118419 live=3 history=0 disconnects=0 last_error=none
+[fake] t=140s connected=3 lobby=0 ingame=3 recv_kb=2616 sent_kb=204 msgs_in=13114 events=119406 live=3 history=0 disconnects=0 last_error=none
+[fake] t=150s connected=0 lobby=0 ingame=0 recv_kb=2643 sent_kb=221 msgs_in=13591 events=119757 live=0 history=0 disconnects=3 last_error=Lab03: ServerShutdown}Separator[

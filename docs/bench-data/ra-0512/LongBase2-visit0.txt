@@ -1,0 +1,5 @@
+[fake] t=10s connected=1 lobby=0 ingame=1 recv_kb=8 sent_kb=4 msgs_in=167 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=20s connected=1 lobby=0 ingame=1 recv_kb=14 sent_kb=9 msgs_in=345 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=30s connected=1 lobby=0 ingame=1 recv_kb=20 sent_kb=14 msgs_in=524 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=40s connected=1 lobby=0 ingame=1 recv_kb=26 sent_kb=19 msgs_in=700 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] done

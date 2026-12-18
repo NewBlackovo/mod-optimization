@@ -1,0 +1,42 @@
+Selected sub: Azimuth
+WARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+[RGStress] bodies=1498 awake=416 dynamic_awake=2 joints=116 contacts=0 touching=0
+[RGStress] characters=4 alive=4 enabled=0 humans=4 monsters=0 afflictions=16 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1294
+[RGStress] bodies=1547 awake=445 dynamic_awake=1 joints=116 contacts=3 touching=2
+[RGStress] characters=4 alive=4 enabled=0 humans=4 monsters=0 afflictions=16 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1307
+Error loading item - item prefab "" (identifier "morphine") not found.
+[RGStress] loose: queued 3193 loose items in 16 hulls
+[RGStress] bigserver: 10 creatures (7 inside), 3193 loose items queued for ~4500 items
+[RGStress] bodies=1547 awake=445 dynamic_awake=1 joints=116 contacts=3 touching=2
+[RGStress] characters=4 alive=4 enabled=0 humans=4 monsters=0 afflictions=16 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1307
+[RGStress] fire: 65/s, cap 400, zone in, ids spear,riflebullet (missing: )
+[RGStress] bodies=5200 awake=3894 dynamic_awake=3231 joints=540 contacts=3015 touching=161
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=4705
+WARNING: Running slowly (48 updates/s)!
+[RGStress] bodies=5497 awake=1220 dynamic_awake=576 joints=569 contacts=6155 touching=3229
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=129 max_projectiles=129 fired_alive=297 fired_spawned=593 items=5002
+[RGStress] bodies=5600 awake=1316 dynamic_awake=681 joints=595 contacts=6146 touching=3247
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=185 max_projectiles=185 fired_alive=400 fired_spawned=1244 items=5105
+[RGStress] bodies=5600 awake=1323 dynamic_awake=695 joints=660 contacts=6487 touching=3376
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=239 max_projectiles=239 fired_alive=400 fired_spawned=1895 items=5105
+[RGStress] bodies=5599 awake=1591 dynamic_awake=966 joints=638 contacts=6480 touching=3322
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=231 max_projectiles=239 fired_alive=399 fired_spawned=2546 items=5104
+[RGStress] bodies=5599 awake=1308 dynamic_awake=692 joints=594 contacts=6141 touching=3187
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=175 max_projectiles=239 fired_alive=399 fired_spawned=3198 items=5104
+[RGStress] bodies=5600 awake=1322 dynamic_awake=703 joints=591 contacts=6209 touching=3206
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=177 max_projectiles=239 fired_alive=400 fired_spawned=3504 items=5105
+[RGStress] bodies=5600 awake=1322 dynamic_awake=703 joints=591 contacts=6209 touching=3206
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=177 max_projectiles=239 fired_alive=400 fired_spawned=3504 items=5105
+WARNING: Running slowly (55 updates/s)!

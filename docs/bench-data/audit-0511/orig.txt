@@ -1,0 +1,3 @@
+PASS injected failure after patches and status command installed
+post-failure owner=True, command=True, logger=False, callbacks=1, targets=0
+FAIL rollback released owner, status command and logger; failed instance inert

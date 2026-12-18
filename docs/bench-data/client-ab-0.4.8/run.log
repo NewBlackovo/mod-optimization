@@ -1,0 +1,35 @@
+[18:56:37] game folder: <game>
+[18:56:37] Rebound Guard installed version: 0.4.8
+[18:56:37] === run1_baseline ===
+[18:56:55] server ready
+[18:57:31] client joined
+[18:57:57] round running
+[18:58:13] spawned 30 x husk; settling 30 s
+[18:58:43] measuring 180 s (do not touch the PC)
+[19:01:43] status: players_ingame=1 characters=35 monsters=30
+[19:02:21] collected 6 files
+[19:02:21] === run2_optimized ===
+[19:02:41] server ready
+[19:03:23] client joined
+[19:03:45] round running
+[19:04:01] spawned 30 x husk; settling 30 s
+[19:04:31] measuring 180 s (do not touch the PC)
+[19:07:31] status: players_ingame=1 characters=36 monsters=30
+[19:08:05] collected 6 files
+[19:08:05] === run3_optimized ===
+[19:08:23] server ready
+[19:09:01] client joined
+[19:09:23] round running
+[19:09:39] spawned 30 x husk; settling 30 s
+[19:10:09] measuring 180 s (do not touch the PC)
+[19:13:09] status: players_ingame=1 characters=34 monsters=31
+[19:13:43] collected 6 files
+[19:13:43] === run4_baseline ===
+[19:14:01] server ready
+[19:14:37] client joined
+[19:15:05] round running
+[19:15:21] spawned 30 x husk; settling 30 s
+[19:15:51] measuring 180 s (do not touch the PC)
+[19:18:51] status: players_ingame=1 characters=37 monsters=30
+[19:19:26] collected 6 files
+[19:19:26] settings restored, helper mod removed

@@ -1,0 +1,11 @@
+game=1.15.40.0 mod=0.5.11
+vanilla=0 selected=32768 NetworkIntegrity cursor=True copy=True observe=True starts=1 halfCrossings=1 fallback=0 copies=1 observerFailed=False
+last risk t=4473 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+t=4473 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+SetData original=null actual=True unique=False pending=0
+SetData original=Identity actual=True unique=False pending=0
+SetData original=BackgroundSectionsEventData actual=True unique=True pending=1
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+300 native closure cleanup differentials OK (holes, reset, interior edits, wrap)
+pending entity event index: installed; cleanups_run=300; cleanups_skipped=0; appended_checked=0; lookups=20606; candidates=252211; duplicates=18126; rebuilds=6834; rank_enabled=False; direct=0; shadow=0; rejected=0; external_edits=6760

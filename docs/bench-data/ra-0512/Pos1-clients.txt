@@ -1,0 +1,16 @@
+[fake] t=10s connected=8 lobby=8 ingame=0 recv_kb=40 sent_kb=17 msgs_in=615 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=20s connected=8 lobby=0 ingame=0 recv_kb=74 sent_kb=67 msgs_in=1703 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=30s connected=8 lobby=0 ingame=8 recv_kb=289 sent_kb=108 msgs_in=3341 events=7832 live=8 history=0 disconnects=0 last_error=none
+[fake] t=40s connected=8 lobby=0 ingame=8 recv_kb=1261 sent_kb=145 msgs_in=5861 events=49416 live=8 history=0 disconnects=0 last_error=none
+[fake] t=50s connected=8 lobby=0 ingame=8 recv_kb=1764 sent_kb=183 msgs_in=7341 events=51776 live=8 history=0 disconnects=0 last_error=none
+[fake] t=60s connected=8 lobby=0 ingame=8 recv_kb=1938 sent_kb=221 msgs_in=8893 events=53952 live=8 history=0 disconnects=0 last_error=none
+[fake] t=70s connected=8 lobby=0 ingame=8 recv_kb=2224 sent_kb=259 msgs_in=10525 events=56312 live=8 history=0 disconnects=0 last_error=none
+[fake] t=80s connected=8 lobby=0 ingame=8 recv_kb=2663 sent_kb=298 msgs_in=12173 events=58544 live=8 history=0 disconnects=0 last_error=none
+[fake] t=90s connected=8 lobby=0 ingame=8 recv_kb=2840 sent_kb=335 msgs_in=13782 events=60584 live=8 history=0 disconnects=0 last_error=none
+[fake] t=100s connected=8 lobby=0 ingame=8 recv_kb=3185 sent_kb=374 msgs_in=15389 events=62808 live=8 history=0 disconnects=0 last_error=none
+[fake] t=110s connected=8 lobby=0 ingame=8 recv_kb=3730 sent_kb=412 msgs_in=17053 events=64800 live=8 history=0 disconnects=0 last_error=none
+[fake] t=120s connected=8 lobby=0 ingame=8 recv_kb=3852 sent_kb=450 msgs_in=18685 events=67088 live=8 history=0 disconnects=0 last_error=none
+[fake] t=130s connected=8 lobby=0 ingame=8 recv_kb=4068 sent_kb=489 msgs_in=20309 events=69304 live=8 history=0 disconnects=0 last_error=none
+[fake] t=140s connected=8 lobby=0 ingame=8 recv_kb=4428 sent_kb=527 msgs_in=21949 events=71296 live=8 history=0 disconnects=0 last_error=none
+[fake] t=150s connected=8 lobby=0 ingame=8 recv_kb=4542 sent_kb=566 msgs_in=23589 events=73560 live=8 history=0 disconnects=0 last_error=none
+[fake] t=160s connected=8 lobby=0 ingame=8 recv_kb=4823 sent_kb=604 msgs_in=25221 events=75800 live=8 history=0 disconnects=0 last_error=none

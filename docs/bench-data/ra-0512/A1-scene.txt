@@ -1,0 +1,38 @@
+Selected sub: Azimuth
+WARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+[RGStress] bodies=1487 awake=416 dynamic_awake=2 joints=116 contacts=0 touching=0
+[RGStress] characters=4 alive=4 enabled=0 humans=4 monsters=0 afflictions=16 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1283
+[RGStress] bodies=1536 awake=446 dynamic_awake=1 joints=116 contacts=2 touching=1
+[RGStress] characters=4 alive=4 enabled=0 humans=4 monsters=0 afflictions=16 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1296
+Error loading item - item prefab "" (identifier "morphine") not found.
+[RGStress] loose: queued 3204 loose items in 16 hulls
+[RGStress] bigserver: 10 creatures (7 inside), 3204 loose items queued for ~4500 items
+[RGStress] bodies=1536 awake=446 dynamic_awake=1 joints=116 contacts=2 touching=1
+[RGStress] characters=4 alive=4 enabled=0 humans=4 monsters=0 afflictions=16 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1296
+[RGStress] fire: 65/s, cap 400, zone in, ids spear,riflebullet (missing: )
+[RGStress] bodies=5198 awake=3905 dynamic_awake=3242 joints=540 contacts=2852 touching=186
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=4703
+WARNING: Running slowly (46 updates/s)!
+[RGStress] bodies=5489 awake=1226 dynamic_awake=580 joints=568 contacts=6205 touching=3222
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=126 max_projectiles=126 fired_alive=291 fired_spawned=577 items=4994
+[RGStress] bodies=5598 awake=1327 dynamic_awake=691 joints=593 contacts=6165 touching=3261
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=186 max_projectiles=186 fired_alive=400 fired_spawned=1228 items=5103
+[RGStress] bodies=5599 awake=1332 dynamic_awake=702 joints=656 contacts=6343 touching=3384
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=238 max_projectiles=238 fired_alive=398 fired_spawned=1879 items=5101
+[RGStress] bodies=5601 awake=1332 dynamic_awake=705 joints=643 contacts=6259 touching=3380
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=240 max_projectiles=240 fired_alive=400 fired_spawned=2530 items=5103
+[RGStress] bodies=5600 awake=1381 dynamic_awake=757 joints=637 contacts=6346 touching=3378
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=217 max_projectiles=240 fired_alive=399 fired_spawned=3181 items=5102
+[RGStress] bodies=5601 awake=1378 dynamic_awake=755 joints=632 contacts=6317 touching=3368
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=225 max_projectiles=240 fired_alive=400 fired_spawned=3518 items=5103
+[RGStress] bodies=5601 awake=1378 dynamic_awake=755 joints=632 contacts=6317 touching=3368
+[RGStress] characters=14 alive=14 enabled=10 humans=4 monsters=10 afflictions=56 active_projectiles=225 max_projectiles=240 fired_alive=400 fired_spawned=3518 items=5103
+WARNING: Running slowly (56 updates/s)!

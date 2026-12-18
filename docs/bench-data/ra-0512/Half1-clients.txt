@@ -1,0 +1,17 @@
+[fake] t=10s connected=3 lobby=3 ingame=0 recv_kb=18 sent_kb=15 msgs_in=460 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=20s connected=3 lobby=0 ingame=0 recv_kb=31 sent_kb=33 msgs_in=883 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=30s connected=3 lobby=0 ingame=3 recv_kb=88 sent_kb=49 msgs_in=1446 events=2307 live=3 history=0 disconnects=0 last_error=none
+[fake] t=40s connected=3 lobby=0 ingame=3 recv_kb=268 sent_kb=63 msgs_in=2256 events=8775 live=3 history=0 disconnects=0 last_error=none
+[fake] t=50s connected=3 lobby=0 ingame=3 recv_kb=671 sent_kb=77 msgs_in=3447 events=27267 live=3 history=0 disconnects=0 last_error=none
+[fake] t=60s connected=3 lobby=0 ingame=3 recv_kb=1076 sent_kb=92 msgs_in=4623 events=45540 live=3 history=0 disconnects=0 last_error=none
+[fake] t=70s connected=3 lobby=0 ingame=3 recv_kb=1489 sent_kb=106 msgs_in=5778 events=64029 live=3 history=0 disconnects=0 last_error=none
+[fake] t=80s connected=3 lobby=0 ingame=3 recv_kb=1900 sent_kb=120 msgs_in=6912 events=81942 live=3 history=0 disconnects=0 last_error=none
+[fake] t=90s connected=3 lobby=0 ingame=3 recv_kb=2294 sent_kb=135 msgs_in=8025 events=98865 live=3 history=0 disconnects=0 last_error=none
+[fake] t=100s connected=3 lobby=0 ingame=3 recv_kb=2518 sent_kb=149 msgs_in=8910 events=107616 live=3 history=0 disconnects=0 last_error=none
+[fake] t=110s connected=3 lobby=0 ingame=3 recv_kb=2573 sent_kb=163 msgs_in=9666 events=108549 live=3 history=0 disconnects=0 last_error=none
+[fake] t=120s connected=3 lobby=0 ingame=3 recv_kb=2632 sent_kb=178 msgs_in=10443 events=109614 live=3 history=0 disconnects=0 last_error=none
+[fake] t=130s connected=3 lobby=0 ingame=3 recv_kb=2691 sent_kb=192 msgs_in=11250 events=110637 live=3 history=0 disconnects=0 last_error=none
+[fake] t=140s connected=3 lobby=0 ingame=3 recv_kb=2748 sent_kb=206 msgs_in=12033 events=111597 live=3 history=0 disconnects=0 last_error=none
+[fake] t=150s connected=3 lobby=0 ingame=3 recv_kb=2806 sent_kb=221 msgs_in=12819 events=112599 live=3 history=0 disconnects=0 last_error=none
+[fake] t=160s connected=3 lobby=0 ingame=3 recv_kb=2863 sent_kb=235 msgs_in=13590 events=113586 live=3 history=0 disconnects=0 last_error=none
+[fake] t=170s connected=3 lobby=0 ingame=3 recv_kb=2918 sent_kb=249 msgs_in=14349 events=114528 live=3 history=0 disconnects=0 last_error=none

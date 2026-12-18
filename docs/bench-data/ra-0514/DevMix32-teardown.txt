@@ -1,0 +1,3 @@
+end
+exit
+[fake] t=132s connected=32 lobby=32 ingame=0 recv_kb=44849 sent_kb=1914 msgs_in=114788 events=1647360 live=0 history=0 disconnects=0 last_error=none

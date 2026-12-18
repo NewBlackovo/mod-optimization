@@ -1,0 +1,24 @@
+Missing1-pairs.csv 960
+unrecorded exits {'A': 0, 'B': 1235509}
+A calls 480 visited 1239519 bound 3602 mean_ms=1.70780 median_ms=1.52110 p99_ms=6.94100
+A p95_ms=3.04900 over5 10 over16.667 0
+B calls 480 visited 1239349 bound 3597 mean_ms=1.60821 median_ms=1.40370 p99_ms=8.70830
+B p95_ms=2.41650 over5 6 over16.667 0
+mean delta=-5.83%
+blocks=240 B faster=144 mean_delta_ms=-0.09960 median_delta_ms=-0.07705
+quarter 1 mean_delta_ms=-0.20069
+quarter 2 mean_delta_ms=-0.21490
+quarter 3 mean_delta_ms=+0.18643
+quarter 4 mean_delta_ms=-0.16921
+Missing2-pairs.csv 960
+unrecorded exits {'A': 0, 'B': 1228330}
+A calls 480 visited 1232547 bound 3590 mean_ms=1.66707 median_ms=1.49800 p99_ms=4.87780
+A p95_ms=3.00470 over5 1 over16.667 0
+B calls 480 visited 1232170 bound 3586 mean_ms=1.56697 median_ms=1.38150 p99_ms=6.60440
+B p95_ms=2.75880 over5 5 over16.667 0
+mean delta=-6.00%
+blocks=240 B faster=146 mean_delta_ms=-0.10010 median_delta_ms=-0.09545
+quarter 1 mean_delta_ms=+0.09174
+quarter 2 mean_delta_ms=-0.26472
+quarter 3 mean_delta_ms=-0.25916
+quarter 4 mean_delta_ms=+0.03173

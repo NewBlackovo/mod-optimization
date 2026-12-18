@@ -1,0 +1,9 @@
+PASS injected failure after patches and status command installed
+post-failure owner=False, command=False, logger=False, callbacks=0, targets=0
+PASS rollback released owner, status command and logger; failed instance inert
+PASS a second failure during rollback does not block release
+PASS replacement initialized and completed
+PASS replacement owns real Harmony targets: 38
+[ReboundGuard] duplicate plugin instance ignored; the first instance stays active
+PASS duplicate, uninitialized and late notifications leave replacement intact
+PASS idempotent disposal

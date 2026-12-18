@@ -1,0 +1,49 @@
+2026-12-17T03:20:33.7198102Z unique entity event index: installed; lookups=1011; candidates=371; avoided_scans=762934(upper bound); max_unique=755; rebuilds=1; largest_bucket=EntitySpawner#65535 by_reference=452 stable=0 value_equality=0 []; verify_mismatches=0
+2026-12-17T03:20:33.7215493Z pending entity event index: installed; cleanups_run=0; cleanups_skipped=0; appended_checked=0; lookups=1267; candidates=650; duplicates=256; rebuilds=1; prefix_enabled=True; prefix_hits=0; skipped_tail=0; rank_enabled=True; direct=0; shadow=256; rejected=0; external_edits=1; verify_mismatches=0
+2026-12-17T03:20:33.7240731Z NetworkIntegrity cursor=True copy=True observe=True starts=0 halfCrossings=0 fallback=0 copies=192 observerFailed=False
+t=4316 slot=3 mid=False ack=804 frozen=0 firstLive=0 unchangedSec=0 history=743 live=805 tail=805 water=804 selected=1 risk=-
+t=4317 slot=3 mid=False ack=810 frozen=0 firstLive=0 unchangedSec=0 history=748 live=810 tail=810 water=809 selected=0 risk=-
+t=4318 slot=3 mid=False ack=813 frozen=0 firstLive=0 unchangedSec=0 history=751 live=813 tail=813 water=813 selected=0 risk=-
+t=4319 slot=3 mid=False ack=817 frozen=0 firstLive=0 unchangedSec=0 history=753 live=818 tail=818 water=817 selected=1 risk=-
+2026-12-17T03:20:43.7745187Z unique entity event index: installed; lookups=4823; candidates=952; avoided_scans=26091478(upper bound); max_unique=5410; rebuilds=1; largest_bucket=EntitySpawner#65535 by_reference=4313 stable=0 value_equality=0 []; verify_mismatches=0
+2026-12-17T03:20:43.7747387Z pending entity event index: installed; cleanups_run=0; cleanups_skipped=183; appended_checked=183; lookups=4832; candidates=1355; duplicates=9; rebuilds=0; prefix_enabled=True; prefix_hits=42; skipped_tail=205736; rank_enabled=True; direct=0; shadow=9; rejected=0; external_edits=1; verify_mismatches=0
+2026-12-17T03:20:43.7747688Z NetworkIntegrity cursor=True copy=True observe=True starts=0 halfCrossings=0 fallback=0 copies=940 observerFailed=False
+t=4325 slot=3 mid=False ack=3019 frozen=0 firstLive=0 unchangedSec=0 history=4549 live=4673 tail=4673 water=2911 selected=1654 risk=-
+t=4326 slot=3 mid=False ack=4623 frozen=0 firstLive=0 unchangedSec=0 history=4753 live=4878 tail=4878 water=4623 selected=255 risk=-
+t=4327 slot=3 mid=False ack=5107 frozen=0 firstLive=0 unchangedSec=0 history=4982 live=5136 tail=5136 water=5107 selected=15 risk=-
+t=4328 slot=3 mid=False ack=5355 frozen=0 firstLive=0 unchangedSec=0 history=5209 live=5372 tail=5372 water=5333 selected=17 risk=-
+2026-12-17T03:20:53.7999703Z unique entity event index: installed; lookups=2533; candidates=2795; avoided_scans=19468376(upper bound); max_unique=7687; rebuilds=1; largest_bucket=EntitySpawner#65535 by_reference=5331 stable=0 value_equality=0 []; verify_mismatches=0
+2026-12-17T03:20:53.8000149Z pending entity event index: installed; cleanups_run=0; cleanups_skipped=1949; appended_checked=1949; lookups=2533; candidates=4142; duplicates=0; rebuilds=0; prefix_enabled=True; prefix_hits=584; skipped_tail=3567098; rank_enabled=True; direct=0; shadow=0; rejected=0; external_edits=1; verify_mismatches=0
+2026-12-17T03:20:53.8000540Z NetworkIntegrity cursor=True copy=True observe=True starts=0 halfCrossings=0 fallback=0 copies=1560 observerFailed=False
+t=4336 slot=3 mid=False ack=7250 frozen=0 firstLive=0 unchangedSec=0 history=6838 live=6465 tail=7274 water=7222 selected=24 risk=-
+t=4337 slot=3 mid=False ack=7506 frozen=0 firstLive=0 unchangedSec=0 history=7079 live=6710 tail=7522 water=7489 selected=16 risk=-
+t=4338 slot=3 mid=False ack=7723 frozen=0 firstLive=0 unchangedSec=0 history=7292 live=6929 tail=7743 water=7723 selected=13 risk=-
+t=4339 slot=3 mid=False ack=7990 frozen=0 firstLive=0 unchangedSec=0 history=7522 live=7183 tail=8001 water=7979 selected=11 risk=-
+2026-12-17T03:21:03.8155335Z unique entity event index: installed; lookups=2852; candidates=3430; avoided_scans=29189642(upper bound); max_unique=10236; rebuilds=1; largest_bucket=EntitySpawner#65535 by_reference=6605 stable=0 value_equality=0 []; verify_mismatches=0
+2026-12-17T03:21:03.8155452Z pending entity event index: installed; cleanups_run=0; cleanups_skipped=2264; appended_checked=2264; lookups=2852; candidates=4791; duplicates=0; rebuilds=0; prefix_enabled=True; prefix_hits=588; skipped_tail=2521541; rank_enabled=True; direct=0; shadow=0; rejected=0; external_edits=1; verify_mismatches=0
+2026-12-17T03:21:03.8155625Z NetworkIntegrity cursor=True copy=True observe=True starts=0 halfCrossings=0 fallback=0 copies=2180 observerFailed=False
+t=4346 slot=3 mid=False ack=10015 frozen=0 firstLive=0 unchangedSec=0 history=9308 live=4130 tail=10033 water=9997 selected=18 risk=-
+t=4347 slot=3 mid=False ack=10277 frozen=0 firstLive=0 unchangedSec=0 history=9563 live=4154 tail=10292 water=10277 selected=15 risk=-
+t=4348 slot=3 mid=False ack=10588 frozen=0 firstLive=0 unchangedSec=0 history=9856 live=4218 tail=10612 water=10588 selected=24 risk=-
+t=4349 slot=3 mid=False ack=10894 frozen=0 firstLive=0 unchangedSec=0 history=10148 live=4256 tail=10934 water=10894 selected=40 risk=-
+2026-12-17T03:21:13.8323300Z unique entity event index: installed; lookups=2793; candidates=3429; avoided_scans=35685525(upper bound); max_unique=12778; rebuilds=1; largest_bucket=EntitySpawner#65535 by_reference=7909 stable=0 value_equality=0 []; verify_mismatches=0
+2026-12-17T03:21:13.8323415Z pending entity event index: installed; cleanups_run=0; cleanups_skipped=2191; appended_checked=2191; lookups=2793; candidates=4076; duplicates=0; rebuilds=0; prefix_enabled=True; prefix_hits=602; skipped_tail=2577877; rank_enabled=True; direct=0; shadow=0; rejected=0; external_edits=1; verify_mismatches=0
+2026-12-17T03:21:13.8323621Z NetworkIntegrity cursor=True copy=True observe=True starts=0 halfCrossings=0 fallback=0 copies=2800 observerFailed=False
+t=4356 slot=3 mid=False ack=12944 frozen=0 firstLive=0 unchangedSec=0 history=11962 live=4298 tail=12965 water=12930 selected=21 risk=-
+t=4357 slot=3 mid=False ack=13216 frozen=0 firstLive=0 unchangedSec=0 history=12226 live=4272 tail=13235 water=13216 selected=19 risk=-
+t=4358 slot=3 mid=False ack=13531 frozen=0 firstLive=0 unchangedSec=0 history=12514 live=4255 tail=13549 water=13531 selected=18 risk=-
+t=4359 slot=3 mid=False ack=13792 frozen=0 firstLive=0 unchangedSec=0 history=12776 live=4243 tail=13834 water=13792 selected=22 risk=-
+2026-12-17T03:21:23.8656240Z unique entity event index: installed; lookups=2773; candidates=3580; avoided_scans=42137701(upper bound); max_unique=15197; rebuilds=1; largest_bucket=EntitySpawner#65535 by_reference=9144 stable=0 value_equality=0 []; verify_mismatches=0
+2026-12-17T03:21:23.8656399Z pending entity event index: installed; cleanups_run=0; cleanups_skipped=2202; appended_checked=2201; lookups=2774; candidates=4056; duplicates=1; rebuilds=0; prefix_enabled=True; prefix_hits=572; skipped_tail=2417725; rank_enabled=True; direct=0; shadow=1; rejected=0; external_edits=1; verify_mismatches=0
+2026-12-17T03:21:23.8656534Z NetworkIntegrity cursor=True copy=True observe=True starts=0 halfCrossings=0 fallback=0 copies=3416 observerFailed=False
+t=4366 slot=3 mid=False ack=15595 frozen=0 firstLive=0 unchangedSec=0 history=14312 live=4229 tail=15606 water=15583 selected=11 risk=-
+t=4367 slot=3 mid=False ack=15804 frozen=0 firstLive=0 unchangedSec=0 history=14531 live=4230 tail=15853 water=15804 selected=32 risk=-
+t=4368 slot=3 mid=False ack=16101 frozen=0 firstLive=0 unchangedSec=0 history=14752 live=4264 tail=16116 water=16101 selected=15 risk=-
+t=4369 slot=3 mid=False ack=16376 frozen=0 firstLive=0 unchangedSec=0 history=15015 live=4296 tail=16392 water=16354 selected=16 risk=-
+2026-12-17T03:21:33.8863061Z unique entity event index: installed; lookups=2633; candidates=4315; avoided_scans=45838848(upper bound); max_unique=17411; rebuilds=1; largest_bucket=EntitySpawner#65535 by_reference=10261 stable=0 value_equality=0 []; verify_mismatches=0
+2026-12-17T03:21:33.8863182Z pending entity event index: installed; cleanups_run=0; cleanups_skipped=2118; appended_checked=2117; lookups=2634; candidates=4309; duplicates=1; rebuilds=0; prefix_enabled=True; prefix_hits=516; skipped_tail=2291986; rank_enabled=True; direct=0; shadow=1; rejected=0; external_edits=1; verify_mismatches=0
+2026-12-17T03:21:33.8863324Z NetworkIntegrity cursor=True copy=True observe=True starts=0 halfCrossings=0 fallback=0 copies=4016 observerFailed=False
+t=4376 slot=3 mid=False ack=18343 frozen=0 firstLive=0 unchangedSec=0 history=16664 live=4480 tail=18357 water=18336 selected=14 risk=-
+t=4377 slot=3 mid=False ack=18643 frozen=0 firstLive=0 unchangedSec=0 history=16893 live=4511 tail=18668 water=18626 selected=25 risk=-
+t=4378 slot=3 mid=False ack=18859 frozen=0 firstLive=0 unchangedSec=0 history=17092 live=4532 tail=18890 water=18859 selected=12 risk=-
+t=4379 slot=3 mid=False ack=19104 frozen=0 firstLive=0 unchangedSec=0 history=17323 live=4535 tail=19133 water=19104 selected=17 risk=-

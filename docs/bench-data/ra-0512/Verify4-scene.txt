@@ -1,0 +1,29 @@
+Selected sub: Azimuth
+WARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+[RGStress] bodies=1765 awake=476 dynamic_awake=2 joints=232 contacts=0 touching=0
+[RGStress] characters=8 alive=8 enabled=0 humans=8 monsters=0 afflictions=32 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1433
+[RGStress] bodies=1816 awake=505 dynamic_awake=1 joints=232 contacts=6 touching=2
+[RGStress] characters=8 alive=8 enabled=0 humans=8 monsters=0 afflictions=32 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1448
+[RGStress] fire: 155/s, cap 400, zone in, ids spear,riflebullet (missing: )
+[RGStress] bodies=1816 awake=505 dynamic_awake=1 joints=232 contacts=6 touching=2
+[RGStress] characters=8 alive=8 enabled=0 humans=8 monsters=0 afflictions=32 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1448
+[RGStress] bodies=2214 awake=869 dynamic_awake=383 joints=308 contacts=231 touching=110
+[RGStress] characters=8 alive=8 enabled=0 humans=8 monsters=0 afflictions=34 active_projectiles=215 max_projectiles=215 fired_alive=398 fired_spawned=1131 items=1846
+[RGStress] bodies=2213 awake=864 dynamic_awake=391 joints=329 contacts=292 touching=152
+[RGStress] characters=8 alive=8 enabled=0 humans=8 monsters=0 afflictions=34 active_projectiles=232 max_projectiles=232 fired_alive=397 fired_spawned=2684 items=1845
+[RGStress] bodies=2214 awake=858 dynamic_awake=390 joints=321 contacts=267 touching=178
+[RGStress] characters=8 alive=8 enabled=0 humans=8 monsters=0 afflictions=34 active_projectiles=221 max_projectiles=232 fired_alive=398 fired_spawned=4236 items=1846
+[RGStress] bodies=2215 awake=814 dynamic_awake=353 joints=290 contacts=56 touching=23
+[RGStress] characters=8 alive=8 enabled=0 humans=8 monsters=0 afflictions=34 active_projectiles=187 max_projectiles=232 fired_alive=399 fired_spawned=5735 items=1847
+[RGStress] bodies=2215 awake=814 dynamic_awake=353 joints=290 contacts=56 touching=23
+[RGStress] characters=8 alive=8 enabled=0 humans=8 monsters=0 afflictions=34 active_projectiles=187 max_projectiles=232 fired_alive=399 fired_spawned=5735 items=1847
+[RGStress] bodies=2214 awake=808 dynamic_awake=350 joints=290 contacts=51 touching=19
+[RGStress] characters=8 alive=8 enabled=0 humans=8 monsters=0 afflictions=34 active_projectiles=184 max_projectiles=232 fired_alive=398 fired_spawned=5789 items=1846

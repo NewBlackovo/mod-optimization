@@ -1,0 +1,18 @@
+Pair1-pairs.csv 960
+A calls 480 visited 16343040 bound 12383618 mean_ms=10.26574 median_ms=9.71715 p99_ms=17.99760
+B calls 480 visited 16343040 bound 12382097 mean_ms=8.34146 median_ms=7.98155 p99_ms=16.51270
+mean delta=-18.74%
+blocks=240 B faster=208 mean_delta_ms=-1.92428 median_delta_ms=-2.03730
+quarter 1 mean_delta_ms=-2.43730
+quarter 2 mean_delta_ms=-1.39950
+quarter 3 mean_delta_ms=-1.49642
+quarter 4 mean_delta_ms=-2.36389
+Pair2-pairs.csv 960
+A calls 480 visited 2188800 bound 1578279 mean_ms=1.10702 median_ms=1.03715 p99_ms=2.41080
+B calls 480 visited 2188800 bound 1578443 mean_ms=0.93196 median_ms=0.89180 p99_ms=1.97640
+mean delta=-15.81%
+blocks=240 B faster=196 mean_delta_ms=-0.17506 median_delta_ms=-0.17450
+quarter 1 mean_delta_ms=-0.22502
+quarter 2 mean_delta_ms=-0.09154
+quarter 3 mean_delta_ms=-0.11614
+quarter 4 mean_delta_ms=-0.26752
