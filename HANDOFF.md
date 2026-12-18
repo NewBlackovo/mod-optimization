@@ -2,7 +2,9 @@
 
 ## 接手 0.5.15 dev5
 
-- 本地开发在 `research/network-0515`，从 `1189e72` 分出。压缩包源码 `637c0f1`，版本 `v11540-dev-0515-5`，93 个文件。SHA-256 为 `45bba531a436a6d5c9b5a07d0c0a2ac7a741d8b2153ba7cb4d237726f6ae9088`。云端 `research/benchmark-archive` 只用于历史测试资料。本轮没有把模组源码推往开发分支，没有合并 main 或发布工坊。
+- [GitHub 开发分支](https://github.com/NewBlackovo/mod-optimization/tree/research/network-0515) `research/network-0515` 从 0.5.14 的 `1189e72` 分出。模组源码对应 `637c0f1`，实测数据与复算工具对应 `cb6cf50`。本分支包含开发成果、实测记录和交接文档。未合并 main，未发布工坊。
+- Windows 1.15.40.0，LuaCs 1.0.125，构建标识 `v11540-dev-0515-5`。运行 `python -I release/dev_package.py dist` 生成 `RuntimeAccelerator-0.5.15-dev5.zip`，含清单共 93 个文件，SHA-256 为 `45bba531a436a6d5c9b5a07d0c0a2ac7a741d8b2153ba7cb4d237726f6ae9088`。
+- [跨版本测试档案](https://github.com/NewBlackovo/mod-optimization/tree/research/benchmark-archive) 独立保存在 `research/benchmark-archive`，归档提交 `0d205cc`。本分支也保留[离线档案和指标清单](docs/benchmark-archive/README.md)。
 - [本轮报告](docs/RA-0.5.15.md) 和 [数据字典](docs/bench-data/ra-0515/) 标明各次构建。New15Mix 是早期 dev4，最终同局看 Final15Mix，独立开服看 Dev15Mix、Old15Mix 和 Repeat15Mix。运行 `python -I tools/bench/check_0515.py` 核对，再用 `python -I tools/bench/atlas.py` 重建档案。
 - 先复现 New15Loose32 的首个合格慢窗。该窗 438 次回退，事件记录装入 70,640 次。分别记录调度的保护期限、观察者变化、外部写入与队列长度。轮换旧包和新包，控制模拟负载。对混合生成和移除事件测分段写入、动态字段复核及未命中成本，不能用相同移除列表的微测替代。
 - 两项位置功能应联合使用，单开时间轮在 16 端混合测试明显变慢。混装先检查包范围和 Harmony 冲突，不要默认启用 TrustNetworkWriters。待补真实移动、跨艇、库存、重连和长局。回退新路径可设 ScheduleItemPositions=false、ShareEventStream=false 并重启。保留旧有 ACK 和事件顺序。

@@ -1,6 +1,6 @@
 # Runtime Accelerator · 0.5.15 dev5
 
-潜渊症（Barotrauma）及 LuaCs 和 C# 插件的服务端、客户端运行优化。Windows 1.15.40.0，LuaCs 1.0.125，本地开发分支 `research/network-0515`。尚未合并主分支或发布工坊。
+潜渊症（Barotrauma）及 LuaCs 和 C# 插件的服务端、客户端运行优化。Windows 1.15.40.0，LuaCs 1.0.125，GitHub 开发分支 `research/network-0515`。尚未合并主分支或发布工坊。
 
 [**打开历代测试档案**](docs/benchmark-archive/README.md) · [本轮实测](docs/RA-0.5.15.md) · [原始记录](docs/bench-data/ra-0515/) · [0.5.14](docs/RA-0.5.14.md) · [研发状态](PROJECT_STATUS.md) · [交接](HANDOFF.md) · [配置与回退](ReboundGuard/README.zh-CN.md)
 
