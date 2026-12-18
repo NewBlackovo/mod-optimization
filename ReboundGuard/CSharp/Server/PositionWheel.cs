@@ -14,6 +14,47 @@ namespace ReboundGuard
     // accounted for. Dictionary._version alone cannot detect overwrites.
     internal static class NetworkScope
     {
+        // Inspect once per loaded content-package object. Never execute or
+        // parse mod code. A new package instance or round forces a new audit.
+        private static readonly Dictionary<ContentPackage,bool> passive=new();
+        internal static void Reset() => passive.Clear();
+        internal static bool DataOnly(string root)
+        {
+            if(string.IsNullOrWhiteSpace(root)) return false;
+            try
+            {
+                var todo=new Stack<System.IO.DirectoryInfo>();
+                todo.Push(new System.IO.DirectoryInfo(root));
+                int budget=50000;
+                while(todo.Count>0)
+                {
+                    var folder=todo.Pop();
+                    if((folder.Attributes & System.IO.FileAttributes.ReparsePoint)!=0) return false;
+                    foreach(var entry in folder.EnumerateFileSystemInfos())
+                    {
+                        if(--budget<0 || (entry.Attributes & System.IO.FileAttributes.ReparsePoint)!=0) return false;
+                        if(entry is System.IO.DirectoryInfo dir)
+                        {
+                            switch(dir.Name.ToLowerInvariant())
+                            {
+                                case "csharp": case "lua": case "plugins": case "bin": return false;
+                            }
+                            todo.Push(dir);
+                            continue;
+                        }
+                        switch(entry.Extension.ToLowerInvariant())
+                        {
+                            case ".xml": case ".sub": case ".png": case ".jpg": case ".jpeg":
+                            case ".ogg": case ".wav": case ".webp": case ".dds": case ".ttf":
+                            case ".txt": case ".md": case ".json": case ".gif": break;
+                            default: return false;
+                        }
+                    }
+                }
+                return true;
+            }
+            catch(Exception) { return false; }
+        }
         internal static bool Known()
         {
             if (Settings.TrustNetworkWriters) return true;
@@ -21,8 +62,16 @@ namespace ReboundGuard
             foreach (var package in ContentPackageManager.EnabledPackages.All)
             {
                 string name=package.Name;
-                if (name!="Vanilla" && name!="Barotrauma" && name!="LuaCsForBarotrauma" &&
-                    name!="Runtime Accelerator" && name!="RGStress (test only)") return false;
+                if (name=="Vanilla" || name=="Barotrauma" || name=="LuaCsForBarotrauma" ||
+                    name=="Runtime Accelerator" || name=="RGStress (test only)") continue;
+                if(!passive.TryGetValue(package,out var ok))
+                {
+                    ok=DataOnly(package.Dir);
+                    passive[package]=ok;
+                    Plugin.Log(ok ? "network scope: additional data-only package" :
+                        "network scope: script, unsupported file or unreadable package, using compatibility paths");
+                }
+                if(!ok) return false;
             }
             return true;
         }

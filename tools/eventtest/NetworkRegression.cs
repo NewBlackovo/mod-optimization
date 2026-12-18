@@ -168,11 +168,48 @@ static class NetworkRegression
             Console.WriteLine($"live writer: {cases} native packet budgets, bytes, sent list and wrap OK");
             Type wheel=mod.GetType("ReboundGuard.PositionWheel");
             Type tape=mod.GetType("ReboundGuard.EventStream");
+            var scope=mod.GetType("ReboundGuard.NetworkScope");
+            if(scope?.GetMethod("DataOnly",All)!=null)
+            {
+                string root=Path.Combine(Path.GetTempPath(),"ra-passive-"+Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(root);
+                File.WriteAllText(Path.Combine(root,"filelist.xml"),"<contentpackage/>");
+                Require((bool)Call(scope,"DataOnly",root),"passive content");
+                var scripts=Directory.CreateDirectory(Path.Combine(root,"Content","Nested")).FullName;
+                File.WriteAllText(Path.Combine(scripts,"test.Cs"),"");
+                Require(!(bool)Call(scope,"DataOnly",root),"embedded source");
+                File.Delete(Path.Combine(scripts,"test.Cs"));
+                Directory.CreateDirectory(Path.Combine(root,"LuA"));
+                Require(!(bool)Call(scope,"DataOnly",root),"script directory");
+                Console.WriteLine("content scope: data, nested code, mixed-case Lua directory OK");
+            }
             Set("TrustNetworkWriters",true);
             Set("ScheduleItemPositions",true);
             Set("DistanceDeadlineMasks",true);
             Set("TemplateSpawnEvents",true);
             var sample=items[3];
+            var ledger=mod.GetType("ReboundGuard.PendingRecipients");
+            if(ledger!=null)
+            {
+                var q=(Queue<Entity>)pending.GetValue(peers[0]);
+                q.Clear();
+                foreach(var item in items.Take(80)) q.Enqueue(item);
+                bool Seed()=>(bool)Call(ledger,"Prepare",peers.ToArray(),32);
+                uint Keep(Item item)=>(uint)Call(ledger,"Exclude",item,1u);
+                Require(Seed() && Keep(sample)==0,"seed a queued recipient");
+                var reused=Blank<Item>();
+                id.SetValue(reused,sample.ID);
+                Require(Keep(reused)==1,"reused ID must not suppress");
+                var removed=q.Dequeue();
+                Call(ledger,"Changed",q,removed,false);
+                Require(!(bool)Call(ledger,"Matches",0,q) && Seed() && Keep((Item)removed)==1,"dequeue invalidation");
+                q.Clear();
+                Require(!(bool)Call(ledger,"Matches",0,q),"foreign clear");
+                Seed();
+                Require(Keep(sample)==1,"foreign rebuild");
+                Call(ledger,"Clear");
+                Console.WriteLine("pending mask: seed, replacement, dequeue, external clear OK");
+            }
             float stamp=(float)NetTime.Now;
             foreach(var c in peers)
             {
@@ -249,6 +286,46 @@ static class NetworkRegression
             Require(Mask(sample,30f)==7,"wheel horizon");
             Call(wheel,"Clear");
             Console.WriteLine("position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK");
+            var hw=mod.GetType("ReboundGuard.HistoryWriter");
+            if(hw?.GetMethod("LiveStart",All)!=null)
+            {
+                Call(mod.GetType("ReboundGuard.EventSelection"),"Install",h);
+                Call(mod.GetType("ReboundGuard.JoinSafety"),"Install",h,true);
+                Require((bool)hw.GetField("installed",All).GetValue(null),"live writer route");
+                Require(Call(mod.GetType("ReboundGuard.JoinSafety"),"Report").ToString().Contains("capacityGuard=True"),"capacity hook");
+                srv.ServerSettings=Blank<ServerSettings>();
+                srv.ServerSettings.TickRate=20;
+                var runtime=new ServerEntityEventManager(srv);
+                var c=peers[0];
+                typeof(Client).GetField("EntityEventLastSent",All).SetValue(c,new Dictionary<ushort,double>());
+                for(int i=0;i<512;i++)
+                {
+                    var e=new ServerEntityEvent(spawner,unchecked((ushort)(65400+i)),default);
+                    e.SetData(new EntitySpawner.RemoveEntity(items[i]));
+                    runtime.Events.Add(e);
+                }
+                c.LastRecvEntityEventID=65480;
+                c.EntityEventLastSent[65481]=NetTime.Now;
+                Call(live,"Begin");
+                var view=(List<NetEntityEvent>)Call(hw,"SelectForWrite",runtime,c);
+                var full=runtime.Events.Skip(82).Cast<NetEntityEvent>().ToList();
+                Require(view.Count==1 && (int)Call(hw,"Length",view)==full.Count &&
+                    ((IEnumerable<NetEntityEvent>)Call(hw,"ForWarning",view)).SequenceEqual(full),"warning count and records");
+                runtime.Events.RemoveAt(82);
+                Require(ReferenceEquals(Call(hw,"At",view,0),full[0]),"live snapshot isolation");
+                live.GetField("installed",All).SetValue(null,false);
+                native=new WriteOnlyMessage();
+                write(runtime,native,full,out var a,c);
+                live.GetField("installed",All).SetValue(null,true);
+                opt=new WriteOnlyMessage();
+                write(runtime,opt,view,out var b,c);
+                Require(a.Count>1 && a.SequenceEqual(b,ReferenceEqualityComparer.Instance) &&
+                    native.LengthBits==opt.LengthBits && native.Buffer.AsSpan(0,native.LengthBytes)
+                    .SequenceEqual(opt.Buffer.AsSpan(0,opt.LengthBytes)),"live view bytes and sent order");
+                var gap=(List<NetEntityEvent>)Call(hw,"SelectForWrite",runtime,c);
+                Require(ReferenceEquals(Call(hw,"At",gap,0),runtime.Events[82]),"gap fallback");
+                Console.WriteLine("live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK");
+            }
             int packets=0;
             foreach(bool verify in new[]{true,false})
             foreach(bool ranges in new[]{false,true})

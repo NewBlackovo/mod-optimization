@@ -186,6 +186,32 @@ static class Program
             Console.WriteLine("long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK");
             client.LastRecvEntityEventID=0;
             Check(first(0,history,client)==0,"capacity");
+            if(mod.GetType("ReboundGuard.LongHistory").GetMethod("LiveSuffix",All)!=null)
+            {
+                manager.Events.Clear();
+                manager.Events.Add(Make(null,65535));
+                manager.Events.Add(Make(null,0));
+                history.Add(Make(null,1));
+                client.UnreceivedEntityEventCount=1;
+                client.FirstNewEventID=1;
+                manager.Events[1]=Make(null,0,Blank<Item>());
+                Call("LongHistory","Freeze",manager,client);
+                Check(!(bool)Call("LongHistory","KnownPrefix",history,client),"reject different live entity");
+                manager.Events[1]=Make(null,2);
+                Call("LongHistory","Freeze",manager,client);
+                Check(!(bool)Call("LongHistory","KnownPrefix",history,client),"reject live gap");
+                manager.Events[1]=Make(null,0);
+                Call("LongHistory","Freeze",manager,client);
+                Check(client.FirstNewEventID==65535 && client.UnreceivedEntityEventCount==65535 &&
+                    client.LastRecvEntityEventID==0 && client.MidRoundSyncTimeOut==124.25 &&
+                    (bool)Call("LongHistory","KnownPrefix",history,client) &&
+                    Select().SequenceEqual(history.Take(65535)),"exact suffix across live wrap");
+                manager.Events.Clear();
+                history.RemoveAt(history.Count-1);
+                client.FirstNewEventID=60003;
+                Call("LongHistory","Freeze",manager,client);
+                Console.WriteLine("overflow: 65537 exact split, live wrap, changed entity and gap OK");
+            }
             history.RemoveAt(history.Count-1);
             Set("Settings","LabLongHistory",false);
             Check(Select().Count==0,"opt out");

@@ -65,7 +65,8 @@ namespace ReboundGuard
         private static Row[] rows=Array.Empty<Row>();
         private static ulong[] bits=Array.Empty<ulong>();
         private static readonly ulong[][] due=new ulong[32][];
-        private static bool scheduled;
+        private static bool scheduled, indexedPending;
+        private static long expired;
         private static int count, words, peers, groups, epoch, passDepth, version;
         private static GameServer server;
         private static List<Item> source;
@@ -236,6 +237,8 @@ namespace ReboundGuard
             scheduled=Settings.ScheduleItemPositions && !guard.ForeignNow() && PositionWheel.Prepare(clients,peers);
             vectorized=scheduled && Settings.DistanceDeadlineMasks && Settings.UseSubmarineCells && Vector256.IsHardwareAccelerated;
             if(vectorized) CaptureViewers();
+            indexedPending=scheduled && PendingRecipients.Prepare(clients,peers);
+            if(!scheduled) PendingRecipients.Clear();
             if (scheduled)
             {
                 for(int s=0;s<peers;s++)
@@ -291,6 +294,7 @@ namespace ReboundGuard
                 if(scheduled && mask!=0)
                 {
                     uint selected=PositionWheel.Eligible(item,basis,near,middle,far);
+                    if(indexedPending) selected=PendingRecipients.Exclude(item,selected);
                     while(selected!=0)
                     {
                         int s=System.Numerics.BitOperations.TrailingZeroCount(selected);
@@ -314,7 +318,7 @@ namespace ReboundGuard
             if(scheduled)
             {
                 future=false;
-                if(!PositionWheel.Use(slot,times)) return false;
+                if((indexedPending && !PendingRecipients.Matches(slot,clients[slot].PendingPositionUpdates)) || !PositionWheel.Use(slot,times)) return false;
                 Array.Copy(due[slot],bits,words);
                 return ready;
             }
@@ -377,6 +381,7 @@ namespace ReboundGuard
         private static bool Verify(Client client,Dictionary<Entity,float> times)
         {
             int n=0;
+            var queued=indexedPending ? new HashSet<Entity>(client.PendingPositionUpdates) : null;
             foreach(var item in Item.ItemList)
             {
                 if(float.IsPositiveInfinity(item.PositionUpdateInterval)) continue;
@@ -388,7 +393,7 @@ namespace ReboundGuard
                 double now=NetTime.Now;
                 if(item.DelayPositionUpdatesUntil>now) continue;
                 times.TryGetValue(item,out var last);
-                if(last>now || !(last>now-item.GetPositionUpdateInterval(client))) return false;
+                if(last>now || (!(last>now-item.GetPositionUpdateInterval(client)) && !(queued?.Contains(item) ?? false))) return false;
             }
             return n==count;
         }
@@ -402,6 +407,13 @@ namespace ReboundGuard
             int slot;
             try
             {
+                // A slow packet must not send every remaining peer back through
+                // the full item loop. Renew once, before any edit for this peer.
+                if(ready && scheduled && NetTime.Now>=PositionWheel.Through)
+                {
+                    ready=false;
+                    expired++;
+                }
                 if (!ready || !ReferenceEquals(source,Item.ItemList) || version!=listVersion(source))
                 {
                     if(!Build(server.ConnectedClients)) { fallbacks++; return false; }
@@ -416,7 +428,7 @@ namespace ReboundGuard
                     Plugin.Log("recipient index disabled: missed position decision");
                     return false;
                 }
-                if(!future && queue.Count>=NetworkQueuePatch.IndexFromCount) SkipPending(queue);
+                if(!indexedPending && !future && queue.Count>=NetworkQueuePatch.IndexFromCount) SkipPending(queue);
             }
             catch(Exception ex)
             {
@@ -453,7 +465,7 @@ namespace ReboundGuard
         {
             ready=false;
             source=null;
-            PositionWheel.Clear(); scheduled=false;
+            PositionWheel.Clear(); PendingRecipients.Clear(); indexedPending=scheduled=false;
             Array.Clear(clients,0,clients.Length);
             Array.Clear(hints,0,hints.Length);
             Array.Clear(rows,0,rows.Length);
@@ -467,9 +479,11 @@ namespace ReboundGuard
             guard=null; ResetStats();
         }
         private static void ResetStats() =>
-            vectorRows=allSleeping=pending=builds=scans=clientsServed=considered=cold=distant=candidates=checkedRows=bad=fallbacks=stamps=groupCount=0;
+            expired=vectorRows=allSleeping=pending=builds=scans=clientsServed=considered=cold=distant=candidates=checkedRows=bad=fallbacks=stamps=groupCount=0;
         internal static string Report()
         {
+            PendingRecipients.Report();
+            MetricsCsv.Record("ri_expired",expired);
             MetricsCsv.Record("ri_builds",builds); MetricsCsv.Record("ri_scans",scans);
             MetricsCsv.Record("ri_clients",clientsServed); MetricsCsv.Record("ri_possible",considered);
             MetricsCsv.Record("ri_vector",vectorRows); MetricsCsv.Record("ri_sleep",allSleeping);

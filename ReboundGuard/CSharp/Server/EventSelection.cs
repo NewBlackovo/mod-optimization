@@ -107,7 +107,8 @@ namespace ReboundGuard
         private static int Start(List<ServerEntityEvent> list, Client client)
         {
             int n = list.Count;
-            if (!client.NeedsMidRoundSync || n < 256) return n;
+            if (!client.NeedsMidRoundSync) return HistoryWriter.LiveStart(list,client.LastRecvEntityEventID);
+            if (n < 256) return n;
             int end = client.UnreceivedEntityEventCount, ack = client.LastRecvEntityEventID;
             // History IDs are one-based, unlike live IDs. Larger frozen sets
             // require the separately guarded attempt sweep. Never unwrap a truncated count.

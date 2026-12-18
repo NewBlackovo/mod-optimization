@@ -90,10 +90,15 @@ namespace ReboundGuard
         public static void Enqueue(Queue<Entity> queue, Entity entity)
         {
             if (Settings.OptimizePositionQueue && queue.Count >= MaintainFromCount) Index(queue).Enqueue(queue,entity); else queue.Enqueue(entity);
+            PendingRecipients.Changed(queue,entity,true);
         }
-        public static Entity Dequeue(Queue<Entity> queue) { return Settings.OptimizePositionQueue && queue.Count > MaintainFromCount ? Index(queue).Dequeue(queue) : queue.Dequeue(); }
+        public static Entity Dequeue(Queue<Entity> queue) {
+            var e=Settings.OptimizePositionQueue && queue.Count > MaintainFromCount ? Index(queue).Dequeue(queue) : queue.Dequeue();
+            PendingRecipients.Changed(queue,e,false);
+            return e;
+        }
         public static void Finish() { indexes?.Finish(); }
-        internal static void Reset() { HistoryWriter.ClearSnapshots(); RecipientIndex.Clear(); LiveWriter.Clear(); indexes?.Clear(); indexes = null; lookups = 0; indexedLookups = 0; maxPending = 0; }
+        internal static void Reset() { HistoryWriter.ClearSnapshots(); NetworkScope.Reset(); RecipientIndex.Clear(); LiveWriter.Clear(); indexes?.Clear(); indexes = null; lookups = 0; indexedLookups = 0; maxPending = 0; }
         internal static string Report()
         {
             MetricsCsv.Record("position_queue_checks", lookups); MetricsCsv.Record("position_queue_indexed_checks", indexedLookups); MetricsCsv.Record("position_queue_max_pending", maxPending);

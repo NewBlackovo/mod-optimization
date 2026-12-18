@@ -47,16 +47,21 @@ namespace ReboundGuard
                     Plugin.Log("join compatibility "+m.Name+" owners="+string.Join(",",hooks.Owners));
             }
             if (target == null || disconnect == null || init == null ||
-                SemanticFingerprint.Of(disconnect)!="S5E7B6DCE9A9ECD708EF1B60FD49E6B74D6C039753FF640484CCD3D633A28174D" ||
+                SemanticFingerprint.Of(disconnect)!=(capacity ? "S5FD150CB4EFEAD91B983BA7DAD987E7278BC7C2D3073D41B554DDF79400D4308" :
+                    "S5E7B6DCE9A9ECD708EF1B60FD49E6B74D6C039753FF640484CCD3D633A28174D") ||
                 SemanticFingerprint.Of(init)!="SDE3CD0288B7175E82C6B61D86FCBD1AED226645C38ADEC477A6613B975F61337" ||
-                SemanticFingerprint.Of(target)!=(capacity ? "S6AFD19C4C97A74575DB0CAB9D81806F90C8E19E696F305A4294DFBC6C45244DC" :
+                SemanticFingerprint.Of(target)!=(capacity ? "S22683278E20737D132D18B87682B0E026146A4D4C88A2F0BB5C8F0DA64B72788" :
                     "S58EE9DBD2F5F6E20BA953E86D29DF1D9A98CBB16D14DC39C332492D87B533A9E") || watch.Foreign())
             {
                 Plugin.Log("join guard inactive: unknown or patched "+target?.Name);
                 return;
             }
             h.Patch(target,prefix:new HarmonyMethod(typeof(JoinSafety),capacity?nameof(Admit):nameof(CheckPressure)));
-            if (capacity) admissionWatch=watch; else stallWatch=watch;
+            if (capacity)
+            {
+                admissionWatch=watch;
+                Plugin.Log("history admission guard installed");
+            } else stallWatch=watch;
         }
 
         internal static bool Overflow(int count, bool inGame, bool owner) =>
@@ -73,6 +78,14 @@ namespace ReboundGuard
             {
                 if (c.Connection != sender) continue;
                 if (!Overflow(manager.UniqueEvents.Count,c.InGame,false)) return true;
+                // ClientReadIngame invokes InitClientMidRoundSync only for
+                // a false first bit. Leave the real parser at the exact bit.
+                int position=__0.BitPosition;
+                if(position>=__0.LengthBits) return true;
+                bool regular;
+                try { regular=__0.ReadBoolean(); }
+                finally { __0.BitPosition=position; }
+                if(regular || (c.LastRecvEntityEventID==0 && LongHistory.LiveSuffix(manager,out _))) return true;
                 refused++;
                 last="history-overflow count="+manager.UniqueEvents.Count;
                 Plugin.Log("join declined before history count truncation: "+last);

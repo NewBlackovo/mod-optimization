@@ -23,7 +23,7 @@ namespace ReboundGuard
             internal int Position;
         }
 
-        // A new join after count truncation cannot use this path. An already
+        // An overflow join must first prove the complete live suffix. An already
         // frozen, checked prefix can still finish as new history is appended.
         private sealed class Frozen
         {
@@ -64,6 +64,32 @@ namespace ReboundGuard
             watch = candidate;
         }
 
+        // A count cannot span the wire's 16-bit boundary. Keep the largest
+        // representable prefix only when the *exact* remainder is still the
+        // contiguous tail of the native live FIFO. No inferred ACK, duplicate
+        // replay, event mutation, renumbering or change to the cleanup code.
+        internal static bool LiveSuffix(ServerEntityEventManager manager,out ushort first)
+        {
+            first=0;
+            var history=manager.UniqueEvents;
+            var live=manager.Events;
+            int extra=history.Count-ushort.MaxValue;
+            if(!Enabled || extra<=0 || extra>live.Count || live.Count>=32768 ||
+                live[0]==null || live[0].ID==1 || live[live.Count-extra]==null) return false;
+            for(int i=0;i<ushort.MaxValue;i++) if(history[i]?.ID!=i+1) return false;
+            first=live[live.Count-extra].ID;
+            for(int i=0;i<extra;i++)
+            {
+                var h=history[ushort.MaxValue+i];
+                var e=live[live.Count-extra+i];
+                if(h==null || e==null || h.ID!=(ushort)i || e.ID!=unchecked((ushort)(first+i)) ||
+                   h.EntityID!=e.EntityID || !ReferenceEquals(h.Serializable,e.Serializable) ||
+                   !ReferenceEquals(h.Data,e.Data) || h.PluginContentPackageHash.TryUnwrap(out _) ||
+                   e.PluginContentPackageHash.TryUnwrap(out _)) return false;
+            }
+            return true;
+        }
+
         private static void Freeze(ServerEntityEventManager __instance, Client __0)
         {
             if (__0==null) return;
@@ -72,6 +98,14 @@ namespace ReboundGuard
             if (!Enabled || !__0.NeedsMidRoundSync) return;
             var list=__instance.UniqueEvents;
             int n=list.Count;
+            if(n>ushort.MaxValue && __0.UnreceivedEntityEventCount==unchecked((ushort)n) &&
+               __0.LastRecvEntityEventID==0 && LiveSuffix(__instance,out var first) &&
+               __0.FirstNewEventID==unchecked((ushort)(first+n-ushort.MaxValue)))
+            {
+                __0.FirstNewEventID=first;
+                n=__0.UnreceivedEntityEventCount=ushort.MaxValue;
+                Plugin.Log("history overflow: verified live suffix length="+(list.Count-n));
+            }
             if (n<=32768 || n!=__0.UnreceivedEntityEventCount) return;
             for(int i=0;i<n;i++) if (list[i]?.ID!=i+1) return;
             frozen.Add(__0,new Frozen { Source=new(list), Head=new(list[0]), Tail=new(list[n-1]),

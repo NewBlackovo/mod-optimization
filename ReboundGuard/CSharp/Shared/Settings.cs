@@ -87,7 +87,7 @@ namespace ReboundGuard
         public static bool LabPendingPrefix = false; // 1.15.40.0, opt in before server startup
         public static bool LabValueBuckets = true;
         public static bool GuardLateHistory = false; // Client-only experiment, restart required.
-        public static bool GuardHistoryCapacity = false;
+        public static bool GuardHistoryCapacity = true; // Prevent a truncated initial sync on verified servers.
         public static bool GuardStalledJoin = false;
         public static bool LabHistoryCursor = true;
         public static bool LabLongHistory = true; // 1.15.40 only, requires LabHistoryCursor

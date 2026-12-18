@@ -9,9 +9,9 @@ using HarmonyLib;
 namespace ReboundGuard
 {
     // The stock selector copies every remaining reference for each packet.
-    // Only the audited mid-round caller can consume a view: it tests Count
-    // for zero, bypasses live warnings, then passes the list to the native
-    // serializer. That method enumerates it once and reads [0] for the header.
+    // Only the audited writer consumes a view. Adapt Count and the high
+    // event-count warning as well as the serializer's iterator. The header
+    // still uses [0]. Other callers always get the complete original list.
     // Its byte budget, exception handling, plugin calls and sent list are intact.
     internal static class HistoryWriter
     {
@@ -27,6 +27,7 @@ namespace ReboundGuard
         {
             internal ServerEntityEvent[] Entries;
             internal int First, End, At;
+            internal List<ServerEntityEvent> Live;
             internal List<NetEntityEvent> Result;
             internal Window() : base(1) { }
         }
@@ -37,6 +38,14 @@ namespace ReboundGuard
         private static PatchSafety.Watch watch;
         [ThreadStatic] private static Window active;
         private static long windows, candidates, copied, read, builds;
+        private static long liveViews, liveAvoided, liveStarts;
+        internal static void ReportLive()
+        {
+            MetricsCsv.Record("ev_views",liveViews);
+            MetricsCsv.Record("ev_saved",liveAvoided);
+            MetricsCsv.Record("ev_starts",liveStarts);
+            liveViews=liveAvoided=liveStarts=0;
+        }
         private static bool installed;
         private static MethodInfo Helper(string name) => AccessTools.Method(typeof(HistoryWriter),name);
 
@@ -99,11 +108,57 @@ namespace ReboundGuard
             var call=code.Find(c=>c.Calls(selector));
             call.opcode=OpCodes.Call;
             call.operand=Helper(nameof(SelectForWrite));
+            var count=AccessTools.PropertyGetter(typeof(List<NetEntityEvent>),"Count");
+            int counts=0, warnings=0;
+            for(int i=0;i<code.Count;i++)
+            {
+                if(code[i].Calls(count))
+                {
+                    code[i].opcode=OpCodes.Call;
+                    code[i].operand=Helper(nameof(Length));
+                    counts++;
+                }
+                if(code[i].operand is MethodInfo m && m.Name=="GetHighEventCountsWarning")
+                {
+                    if(i<2 || code[i-1].opcode!=OpCodes.Ldc_I4_3 ||
+                        m.GetParameters()[0].ParameterType!=typeof(IEnumerable<NetEntityEvent>))
+                        throw new InvalidOperationException("event warning shape");
+                    code.Insert(i-1,new CodeInstruction(OpCodes.Call,Helper(nameof(ForWarning))));
+                    i++; warnings++;
+                }
+            }
+            if(counts<3 || warnings!=1) throw new InvalidOperationException("event count shape");
             return code;
         }
 
-        // The caller is known, and only the history arm permits a view.
-        // Other selector users (including diagnostic tools) get full Lists.
+        internal static int Length(List<NetEntityEvent> list) =>
+            list is Window w ? w.End-w.First : list.Count;
+        internal static NetEntityEvent At(List<NetEntityEvent> list,int i) =>
+            list is Window w ? w.Entries[w.First+i] : list[i];
+        internal static IEnumerable<NetEntityEvent> ForWarning(List<NetEntityEvent> list) =>
+            list is Window w ? new ArraySegment<ServerEntityEvent>(w.Entries,w.First,w.End-w.First) : list;
+
+        // IDs are immutable. Prove the entire live sequence contiguous once
+        // per list revision. Only skip the backward search inside a half-range.
+        private static List<ServerEntityEvent> sequence;
+        private static int revision;
+        internal static int LiveStart(List<ServerEntityEvent> list,ushort ack)
+        {
+            int n=list.Count;
+            if(active?.Live!=list || n<256 || n>=32768) return n;
+            int v=version(list);
+            if(!ReferenceEquals(list,sequence) || revision!=v)
+            {
+                ushort first=list[0].ID;
+                for(int i=1;i<n;i++) if(list[i]?.ID!=unchecked((ushort)(first+i))) return n;
+                sequence=list;
+                revision=v;
+            }
+            int delta=unchecked((ushort)(list[n-1].ID-ack));
+            if(delta>n) return n;
+            liveStarts++;
+            return n-delta;
+        }
         internal static List<NetEntityEvent> SelectForWrite(ServerEntityEventManager manager, Client client)
         {
             var previous=active;
@@ -115,6 +170,10 @@ namespace ReboundGuard
                     (manager.UniqueEvents.Count<=ushort.MaxValue || LongHistory.KnownPrefix(manager.UniqueEvents,client)) &&
                     !watch.ForeignNow())
                     active=new Window { End=client.UnreceivedEntityEventCount };
+                else if(installed && Settings.StreamHistoryWrites && Settings.ShareEventStream &&
+                    !client.NeedsMidRoundSync && manager.Events.Count>=256 &&
+                    NetworkScope.Known() && !watch.ForeignNow())
+                    active=new Window { Live=manager.Events,End=manager.Events.Count };
                 var result=select(manager,client);
                 return active?.Entries!=null && ReferenceEquals(result,active.Result) ? active : result;
             }
@@ -127,8 +186,14 @@ namespace ReboundGuard
         internal static bool TrySelect(List<NetEntityEvent> result,List<ServerEntityEvent> source,int index,int length)
         {
             var view=active;
-            if (view==null || view.Entries!=null || length<256 || index+length!=view.End ||
-                source[0]?.ID!=1 || source[index]?.ID!=index+1 || source[view.End-1]?.ID!=view.End) return false;
+            if (view==null || view.Entries!=null || length<256 || index+length!=view.End) return false;
+            if(view.Live!=null)
+            {
+                if(!ReferenceEquals(view.Live,source) || source.Count!=view.End) return false;
+                liveViews++;
+                liveAvoided+=length;
+            }
+            else if(source[0]?.ID!=1 || source[index]?.ID!=index+1 || source[view.End-1]?.ID!=view.End) return false;
             var snapshot=snapshots.GetValue(source,_=>new Snapshot());
             int v=version(source);
             if (snapshot.Entries==null || snapshot.Entries.Length<view.End || snapshot.Version!=v)
@@ -139,6 +204,7 @@ namespace ReboundGuard
                 snapshot.Version=v;
                 builds++;
                 copied+=entries.Length;
+                if(view.Live!=null) liveAvoided-=entries.Length;
             }
             view.Entries=snapshot.Entries;
             view.First=index;
@@ -168,12 +234,12 @@ namespace ReboundGuard
             if (next!=1 || current!=1) throw new InvalidOperationException("history serializer shape");
             return code;
         }
-        private static bool Next(ref List<NetEntityEvent>.Enumerator it,List<NetEntityEvent> list)
+        internal static bool Next(ref List<NetEntityEvent>.Enumerator it,List<NetEntityEvent> list)
         {
             if (!(list is Window w)) return it.MoveNext();
             return ++w.At<w.End;
         }
-        private static NetEntityEvent Current(ref List<NetEntityEvent>.Enumerator it,List<NetEntityEvent> list)
+        internal static NetEntityEvent Current(ref List<NetEntityEvent>.Enumerator it,List<NetEntityEvent> list)
         {
             if (!(list is Window w)) return it.Current;
             read++;
@@ -181,11 +247,12 @@ namespace ReboundGuard
         }
 
         internal static string Report() => $" historyWriter={installed} views={windows} candidates={candidates} snapshotRefs={copied} attempted={read} snapshots={builds}";
-        internal static void ClearSnapshots() => snapshots.Clear();
+        internal static void ClearSnapshots() { sequence=null; snapshots.Clear(); }
         internal static void Reset()
         {
             installed=false;
-            snapshots.Clear();
+            ClearSnapshots();
+            liveViews=liveAvoided=liveStarts=0;
             active=null;
             windows=candidates=copied=read=builds=0;
         }

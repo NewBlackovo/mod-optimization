@@ -1,19 +1,25 @@
-# Runtime Accelerator 0.5.15 dev5 · 专服网络开发包
+# Runtime Accelerator 0.5.16 RC2 · 公开测试版
 
 目标为 Windows 版潜渊症 1.15.40.0、LuaCsForBarotrauma 1.0.125。包内服务端与客户端源码由 LuaCs 在启动时编译。请先备份配置，在隔离副本验证。
 
-1. 退出游戏与专服，解压后将含 filelist.xml 的整层目录放入 LocalMods。按 LuaCs 要求允许 C#，只启用一份 RA。避免同时加载旧版本、工坊副本或测试包。
-2. 核对启动日志中的 `v11540-dev-0513-3`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
+1. 工坊更新完成后完全重启游戏与专服。手动安装时才将含 filelist.xml 的整个目录放进 LocalMods。按 LuaCs 要求允许 C#，只启用一份 RA。避免同时加载旧版本、工坊副本或测试包。
+2. 核对启动日志中的 `v11540-rc-0516-2`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
 3. 若需追踪中途加入，在专服程序旁的 ReboundGuardSettings.txt 中单独写入 `DetailedDiagnostics=true` 并重启。检查 ReboundGuardReports 日志的 NetworkIntegrity。应看到 `cursor=True` 和 `longHistory=True`。追赶期间看 sweeps、passes 和 nativeProgress，再核对相同 frozen、firstLive 对应的 mid=False 与实时 ack 持续前进。计数单独增长不代表玩家已同步成功。
 4. 撤销本次长历史变更可写入 `LabLongHistory=false` 并重启。完整回退需停服、禁用本包并恢复原版本与配置备份。
 
-修复针对加入时已冻结 32,769 至 65,535 条的历史。服务端保留原版确认、重发间隔、超时和清理。加入前就超过 65,535 的计数截断、其他 MOD 引发的阻塞、不可读取的事件和图形客户端异常仍需单独调查。未进行真实战役混装长局验收。客户端无需启用晚到历史实验即可测试本修复。
+## 0.5.16 网络修复
+
+- 多人位置同步从真实待发队列中排除已经排队的物品。队列、观察者或版本不符时重查，保护时间到期后重新计算候选。详细日志中 pq_skipped 是跳过的重复候选，ri_expired 是重新计算次数。
+- 大批量实时事件按列表版本共享只读快照，逐人保留原版确认、重发、容量判断和发送顺序。单条事件直接走已有编码器。ev_views 和 ev_saved 分别记录快照范围使用次数与净少复制的引用数，es_single 表示绕过合包的单条尝试。
+- 额外的纯数据包通过目录检查后可使用新路径。带 Lua、C#、插件、未知文件或目录不可读的包继续走兼容路径。查看 network scope 日志。请不要强开 TrustNetworkWriters。
+- 已核验专服默认开启 GuardHistoryCapacity。中途加入时如历史超过 65,535 条，只有能与实时队列结尾逐条对应的连续部分才交给实时通道。无法证明时，普通中途加入者会收到下一局再加入的提示。房主和已在局内的玩家不受此准入检查影响。检查 history admission guard installed。不会清空历史、伪造确认或延长超时。
+- 保留 32,769 至 65,535 条历史的原有追赶修复。单独关闭准入保护可设 GuardHistoryCapacity=false 并重启，但可能重新出现历史计数截断。ShareEventStream=false 可关闭实时快照与合包，ScheduleItemPositions=false 可关闭时间轮和待发掩码。未覆盖公网混装长战役。请保留原版和存档备份。
 
 ## 0.5.15 多人同步与实时事件
 
 - ScheduleItemPositions 和 DistanceDeadlineMasks 控制服务端时间轮与近、中、远三档掩码，依赖 0.5.14 的批处理、位置队列与接收者索引。在支持 Vector256 的机器上，按 8 名玩家一组检查实际距离。按原版实际写入的时间戳登记，到期后原版间隔仍做最终复查。切换玩家、时间异常或检测到外部更改时重新建立索引或回退。
 - ShareEventStream 和 AssembleEventRanges 控制同一次网络更新的事件记录共享与连续区间装配，依赖 TemplateSpawnEvents。只对支持的散落物品和移除事件启用。实时流保留原版容量上限、首项例外、事件顺序和逐玩家确认。
-- 默认仅在识别的原版、LuaCs、Runtime Accelerator 和隔离压力测试包组合中尝试新路径。包名判断无法保证第三方代码的写入行为。额外模组环境默认回退，不要在未检查网络改写的环境中打开 TrustNetworkWriters。直接原位覆盖同键时间戳、反射或脚本直接改写数据可能绕过检查。
+- 脚本包默认使用兼容路径。包名和目录无法保证第三方代码的写入行为，不要在未检查网络改写的环境中打开 TrustNetworkWriters。直接原位覆盖同键时间戳、反射或脚本直接改写数据可能绕过检查。
 - 在专服程序旁的 ReboundGuardSettings.txt 中每行一项，写入 ScheduleItemPositions=false 和 ShareEventStream=false 后重启，可回退两条新路径。开启 DetailedDiagnostics=true 查看 pw_passes、pw_boot、pw_partial、ri_stamps、es_hits、es_records、es_direct。校验仍用 VerifyBatchItemPositions 和 VerifyNetworkWrites，检查 ri_checked、es_checked、ri_mismatch、es_mismatch，校验期间不可用来比较性能。
 - Windows 1.15.40.0 开发包，建议先在副本中做多人测试。尚未完成公网、真实战役或大型混装服长期验收。
 

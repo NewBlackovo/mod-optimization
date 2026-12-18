@@ -27,11 +27,11 @@ namespace ReboundGuard
         private static readonly WriteOnlyMessage tape=new WriteOnlyMessage();
         private static int used;
         private static bool enabled, failed, busy;
-        private static long built,hits,blocks,records,direct,overflows,checkedRecords,mismatches,bytes,full;
+        private static long shortRuns,built,hits,blocks,records,direct,overflows,checkedRecords,mismatches,bytes,full;
         internal static void Begin()
         {
             Clear();
-            enabled=!failed && Settings.TemplateSpawnEvents &&
+            enabled=!failed && Settings.ShareEventStream && Settings.TemplateSpawnEvents &&
                 NetworkScope.Known();
         }
         internal static void Clear()
@@ -80,9 +80,18 @@ namespace ReboundGuard
             ref List<NetEntityEvent>.Enumerator iterator,NetEntityEvent first)
         {
             if(!enabled || !Settings.ShareEventStream || !Settings.TemplateSpawnEvents || busy || client==null || client.NeedsMidRoundSync || !(owner is ServerEntityEventManager) ||
-               !(first?.Entity is EntitySpawner) || !LiveWriter.Available() || count>=events.Count ||
-               !ReferenceEquals(iterator.Current,first) || !ReferenceEquals(first,events[count]) || GameMain.Server==null) return 0;
+               !(first?.Entity is EntitySpawner) || !LiveWriter.Available() || count>=HistoryWriter.Length(events) ||
+               !ReferenceEquals(HistoryWriter.Current(ref iterator,events),first) || !ReferenceEquals(first,HistoryWriter.At(events,count)) || GameMain.Server==null) return 0;
 
+            // Singletons go directly to the existing length preflight and
+            // template writer. Avoid building then copying a one-record tape.
+            if(Settings.AssembleEventRanges && (count+1>=HistoryWriter.Length(events) ||
+                !(HistoryWriter.At(events,count+1)?.Entity is EntitySpawner) ||
+                !(HistoryWriter.At(events,count+1).Data is EntitySpawner.SpawnOrRemove)))
+            {
+                shortRuns++;
+                return 0;
+            }
             int begin=-1, end=-1, n=0;
             bool overflow=false;
             bool combine=Settings.AssembleEventRanges;
@@ -90,9 +99,9 @@ namespace ReboundGuard
             busy=true;
             try
             {
-                for(int i=count;i<events.Count;i++)
+                for(int i=count;i<HistoryWriter.Length(events);i++)
                 {
-                    var e=events[i] as ServerEntityEvent;
+                    var e=HistoryWriter.At(events,i) as ServerEntityEvent;
                     if(e==null || !(e.Entity is EntitySpawner spawner) ||
                         !ReferenceEquals(e.Serializable,spawner) || e.PluginContentPackageHash.TryUnwrap(out _) ||
                         !(e.Data is EntitySpawner.SpawnOrRemove data)) break;
@@ -117,11 +126,11 @@ namespace ReboundGuard
             if(!enabled) return 0;
             if(n==0) return overflow?2:0;
             for(int i=1;i<n;i++)
-                if(!iterator.MoveNext() || !ReferenceEquals(iterator.Current,events[count+i]))
+                if(!HistoryWriter.Next(ref iterator,events) || !ReferenceEquals(HistoryWriter.Current(ref iterator,events),HistoryWriter.At(events,count+i)))
                     throw new InvalidOperationException("changed event list during encoding");
-            for(int i=0;i<n;i++) sent.Add(events[count+i]);
+            for(int i=0;i<n;i++) sent.Add(HistoryWriter.At(events,count+i));
             blocks++; records+=n; bytes+=end-begin;
-            if(combine && count==0 && (overflow || n==events.Count))
+            if(combine && count==0 && (overflow || n==HistoryWriter.Length(events)))
             {
                 // The outer serializer still owns the sent list and ACKs.
                 // count stays zero so native finalization does not emit twice.
@@ -199,9 +208,11 @@ namespace ReboundGuard
             return true;
         }
         private static void ResetStats() =>
-            built=hits=blocks=records=direct=overflows=checkedRecords=mismatches=bytes=full=0;
+            shortRuns=built=hits=blocks=records=direct=overflows=checkedRecords=mismatches=bytes=full=0;
         internal static string Report()
         {
+            HistoryWriter.ReportLive();
+            MetricsCsv.Record("es_single",shortRuns);
             MetricsCsv.Record("es_built",built); MetricsCsv.Record("es_hits",hits);
             MetricsCsv.Record("es_blocks",blocks); MetricsCsv.Record("es_records",records);
             MetricsCsv.Record("es_direct",direct); MetricsCsv.Record("es_overflow",overflows);
