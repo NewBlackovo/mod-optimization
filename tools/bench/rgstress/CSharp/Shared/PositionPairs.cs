@@ -26,16 +26,17 @@ namespace RGStress
         private static bool reverse;
         private static long Read(FieldInfo field) => (long)field.GetValue(null);
 
-        internal static void Begin(int count)
+        internal static void Begin(int count, bool batch=false)
         {
             if (samples != null || count < 4 || count > 10000 || count % 4 != 0)
                 throw new ArgumentException("Use a multiple of 4 in [4,10000], one run per server");
             var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("ReboundGuard.PositionIntervalShortcut")).Single(t => t != null);
             var flags = BindingFlags.Static | BindingFlags.NonPublic;
             var settings = type.Assembly.GetType("ReboundGuard.Settings");
-            enabled = settings.GetField("LabPositionEarlyOut");
+            enabled = settings.GetField(batch ? "BatchItemPositions" : "LabPositionEarlyOut");
             original = (bool)enabled.GetValue(null);
-            if (!(bool)type.GetField("branchInstalled",flags).GetValue(null) ||
+            if (batch && (!original || (bool)settings.GetField("VerifyBatchItemPositions").GetValue(null))) throw new InvalidOperationException("Enable batch mode without verification");
+            if (!(bool)type.GetField(batch ? "batchInstalled" : "branchInstalled",flags).GetValue(null) ||
                 (bool)settings.GetField("VerifyPositionIntervalShortcut").GetValue(null))
                 throw new InvalidOperationException("Start with LabPositionEarlyOut=true, verification off");
             shortcuts = type.GetField("shortcuts",flags);

@@ -42,7 +42,7 @@ config.mkdir(parents=True)
 <package path="LocalMods/LuaCsForBarotrauma/filelist.xml"/><package path="LocalMods/RA/filelist.xml"/>
 <package path="LocalMods/RGStress/filelist.xml"/></regularpackages></contentpackages></config>""")
 (lab / "serversettings.xml").write_text("""<serversettings ServerName="RALab" Port="42751" QueryPort="42752"
-IsPublic="False" EnableUPnP="False" RequireAuthentication="False" MaxPlayers="12" SelectedSubmarine="Dugong"
+IsPublic="False" EnableUPnP="False" RequireAuthentication="False" MaxPlayers="16" SelectedSubmarine="Dugong"
 GameModeIdentifier="sandbox" TickRate="20" AutoRestart="False" SaveServerLogs="False" RoundStartSyncDuration="15"
 EventRemovalTime="15" AllowSpectating="True"/>""")
 (lab / "ReboundGuardSettings.txt").write_text("profile=optimized\n")

@@ -11,8 +11,8 @@ root = Path(os.environ["RA_LAB_ROOT"]).resolve()
 lab = root / "lab"
 tag, n, duration = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 commands = sys.argv[4:]
-if not re.fullmatch(r"[a-zA-Z0-9_-]+", tag) or not (1 <= n <= 10 and duration > 0):
-    raise ValueError("Expected a new test name, 1..10 clients and positive duration")
+if not re.fullmatch(r"[a-zA-Z0-9_-]+", tag) or not (1 <= n <= 16 and duration > 0):
+    raise ValueError("Expected a new test name, 1..16 clients and positive duration")
 if not (lab / ".ra-isolated-lab").is_file() or not (root / "bin/loopback/loopback.dll").is_file():
     raise ValueError("Prepare a private lab first")
 out = root / tag
@@ -125,7 +125,7 @@ try:
     if main.poll() is not None:
         raise RuntimeError("Clients exited prematurely")
     check("bots.txt", n)
-    if any(cmd.startswith(("rgstress positionpairs ", "rgstress missingpairs ")) for cmd in commands):
+    if any(cmd.startswith(("rgstress positionpairs ", "rgstress missingpairs ", "rgstress batchpairs ")) for cmd in commands):
         wait_for("[RGStress] paired complete", 10)
     send("rgstress players")
     send("rgstress report")

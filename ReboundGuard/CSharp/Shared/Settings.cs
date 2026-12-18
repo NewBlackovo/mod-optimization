@@ -92,6 +92,9 @@ namespace ReboundGuard
         public static bool LabHistoryCursor = true;
         public static bool LabLongHistory = true; // 1.15.40 only, requires LabHistoryCursor
         public static bool LabEventCopy = true;
+        public static bool StreamHistoryWrites = true; // audited 1.15.40 dedicated server only
+        public static bool BatchItemPositions = true;
+        public static bool VerifyBatchItemPositions = false;
         public static bool NetworkIntegrity = true;
         public static bool LabEventShadow = false;
         public static bool TraceCalls = false;

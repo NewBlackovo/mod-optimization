@@ -3,10 +3,10 @@
   "project": "reboundguard-experimental-040",
   "app_id": 602960,
   "file_id": "3848036735",
-  "mod_version": "0.5.12",
-  "build": "v11540-rc-0512-1",
-  "validation_status": "release_candidate_windows_dedicated_loopback_and_client_dll",
-  "note": "Windows 1.15.40.0 / LuaCs 1.0.125. Guarded long-history scheduling enabled on verified dedicated server builds. Item lifecycle diagnostics opt-in. New joins after count overflow remain unresolved. No Workshop release or full campaign validation.",
+  "mod_version": "0.5.13",
+  "build": "v11540-dev-0513-3",
+  "validation_status": "development_windows_dedicated_loopback_and_client_dll",
+  "note": "Windows 1.15.40.0 / LuaCs 1.0.125. Guarded history write windows and per-recipient item position batching. New joins after count overflow remain unresolved. No Workshop release or full campaign validation.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -74,7 +74,11 @@
     },
     {
       "path": "CSharp/Server/EventSelection.cs",
-      "sha256": "4A39AC43B8C2EE4F5413F7FD7014771E1750F75405B90E954F52D09250B0BE2A"
+      "sha256": "80C1A09B8A9201E38E712863BB53E8AEB2BCD4973B26BB0F1DC5A24805D28077"
+    },
+    {
+      "path": "CSharp/Server/HistoryWriter.cs",
+      "sha256": "4CA0380E1509D180390BB0E5ACBD644ECBE90A95C879CC107419890D8CB5E7A2"
     },
     {
       "path": "CSharp/Server/InputBacklogMonitor.cs",
@@ -98,7 +102,7 @@
     },
     {
       "path": "CSharp/Server/NetworkQueuePatch.cs",
-      "sha256": "9A955239C822BF0DED35AE72E1C100B19FE41F28B375C60E9DC81BAB9713BB06"
+      "sha256": "A70AB8772A3091BD4B5C859D48648F7BC71D947682980D58E3CA630D8DE745B8"
     },
     {
       "path": "CSharp/Server/OutpostDiagnosticsServer.cs",
@@ -109,8 +113,12 @@
       "sha256": "248811EF098615745541EBE0AED5C6B34E726F71FA12A457B20CF902B6543A65"
     },
     {
+      "path": "CSharp/Server/PositionBatch.cs",
+      "sha256": "34A6DD5F2DBC35E9C635B073D30CACB84A235CAB32F0A8C9108212334212B94A"
+    },
+    {
       "path": "CSharp/Server/PositionIntervalShortcut.cs",
-      "sha256": "8A406C48D074979CA1323F3058E6611065B2B8125F0CCE3C8171FDBF335737C0"
+      "sha256": "316A43D40953A8B56391F61873E780372C3B686DB139A08B43CB7ED577B0239D"
     },
     {
       "path": "CSharp/Server/StableEventData.cs",
@@ -270,11 +278,11 @@
     },
     {
       "path": "CSharp/Shared/PatchSafety.cs",
-      "sha256": "B890D4D842DBAAB0057B22CC44877E5B3D5396BB5760F2946473C2C3A000032F"
+      "sha256": "C797131DFB087A88D82847DBC3BA5A3FD528103EF25C02232188EFEA1A2F3510"
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "A271F110221B90BF5AF3075595A844EA8D59783F5B9BF2B6EF86E86C39144438"
+      "sha256": "F7E607AA8B8E5FA194EFC2FDB7E0C44DAD6FDC5A5896DAD871FB8962E303D846"
     },
     {
       "path": "CSharp/Shared/ProjectEpCompat.cs",
@@ -298,11 +306,11 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "896DCA3669BEB17BDC425CF5EA83C9E736BD153697A7CDB8F706DD41F00F39C1"
+      "sha256": "F6DE80907DA4A352D9C3E42E7C82A8C75062A2A980880C9488FC6B06BD98F48C"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "015EB43EFEC1E0BE2069FEFA338F78941A00FA5C954510E8DB3A64C60E442AF2"
+      "sha256": "3146D5AB795DCC2636AB96FEEEFEB39094FEE01449F6A5071357E83E86A4FF55"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
@@ -330,7 +338,7 @@
     },
     {
       "path": "filelist.xml",
-      "sha256": "8115001C98AB6B34C085EE13DFC9C5170F1F47D17961F9AC0147BD0FA5A81175"
+      "sha256": "6299C7BD8D64D4D64E0C50A622500E56680003672B7B3289110437514E0A6B07"
     },
     {
       "path": "Optional/compat/TSM-accessoriesbuff.lua",
@@ -350,7 +358,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "1853953D91C324E548FBAE12AA3148C454F163964A399D579583B1BC6E5678D7"
+      "sha256": "79BC339D84E1D5C87884B77F98DCC80F880115B9368C77B9402DDE613B1AA9E6"
     }
   ]
 }

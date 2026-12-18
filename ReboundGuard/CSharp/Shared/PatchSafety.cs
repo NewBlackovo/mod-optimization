@@ -27,14 +27,18 @@ namespace ReboundGuard
             private long nextCheck;
             private bool foreign;
             internal Watch(params MethodBase[] methods) { this.methods = methods; }
+            // A history window must never escape to another mod's serializer.
+            internal bool ForeignNow()
+            {
+                foreach (var method in methods) if (HasForeignPatch(method)) return true;
+                return false;
+            }
             internal bool Foreign()
             {
                 long now = System.Environment.TickCount64;
                 if (now >= nextCheck)
                 {
-                    bool any = false;
-                    foreach (MethodBase method in methods) if (HasForeignPatch(method)) { any = true; break; }
-                    foreign = any; nextCheck = now + 1000;
+                    foreign = ForeignNow(); nextCheck = now + 1000;
                 }
                 return foreign;
             }

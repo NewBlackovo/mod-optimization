@@ -192,6 +192,7 @@ static class Program
             Set("Settings","LabLongHistory",true);
             Console.WriteLine("long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK");
             Console.WriteLine(Call("LongHistory","Report"));
+            StreamRegression.Run(mod,manager,client);
             client.NeedsMidRoundSync=false;
         }
         var unique=Method<Func<List<E>,E,bool>>("EntityEventIndex","ContainsDuplicate");
@@ -396,6 +397,7 @@ static class Program
             Console.WriteLine("position early branch: 11 controls OK (default dictionary, timers, NaN, infinity, switch, custom comparer)");
         }
         h.UnpatchSelf();
+        PositionRegression.Run(mod,h);
     }
 }
 namespace System.Runtime.CompilerServices

@@ -1,15 +1,42 @@
-# Runtime Accelerator 0.5.12 RC1 · 本地发布候选包
+# Runtime Accelerator 0.5.13 dev3 · 专服网络开发包
 
 目标为 Windows 版潜渊症 1.15.40.0、LuaCsForBarotrauma 1.0.125。包内服务端与客户端源码由 LuaCs 在启动时编译。请先备份配置，在隔离副本验证。
 
 1. 退出游戏与专服，解压后将含 filelist.xml 的整层目录放入 LocalMods。按 LuaCs 要求允许 C#，只启用一份 RA。避免同时加载旧版本、工坊副本或测试包。
-2. 核对启动日志中的 `v11540-rc-0512-1`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
+2. 核对启动日志中的 `v11540-dev-0513-3`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
 3. 若需追踪中途加入，在专服程序旁的 ReboundGuardSettings.txt 中单独写入 `DetailedDiagnostics=true` 并重启。检查 ReboundGuardReports 日志的 NetworkIntegrity。应看到 `cursor=True` 和 `longHistory=True`。追赶期间看 sweeps、passes 和 nativeProgress，再核对相同 frozen、firstLive 对应的 mid=False 与实时 ack 持续前进。计数单独增长不代表玩家已同步成功。
 4. 撤销本次长历史变更可写入 `LabLongHistory=false` 并重启。完整回退需停服、禁用本包并恢复原版本与配置备份。
 
 修复针对加入时已冻结 32,769 至 65,535 条的历史。服务端保留原版确认、重发间隔、超时和清理。加入前就超过 65,535 的计数截断、其他 MOD 引发的阻塞、不可读取的事件和图形客户端异常仍需单独调查。未进行真实战役混装长局验收。客户端无需启用晚到历史实验即可测试本修复。
 
+## 0.5.13 专服网络
+
+- 匹配指纹时，长历史写包默认启用 `StreamHistoryWrites=true`。要求 LabHistoryCursor 和 LabEventCopy 均启用。NetworkIntegrity 中 historyWriter=True 表示安装成功，views 和 snapshotRefs 分别表示已使用的窗口与快照复制的引用数。仅覆盖中途加入，普通实时事件沿用原路径。
+- 多人位置同步默认启用 `BatchItemPositions=true`。每个接收者按原顺序扫描物品，复用时间下界与时间戳查询。依赖 OptimizePositionQueue 和 ShortcutPositionIntervals，旧版 LabPositionEarlyOut 会阻止安装。检查 position interval shortcut 的 batch=True 和 batch_clients。可短时设置 VerifyBatchItemPositions=true 校验跳过决策，检查 mismatches，计时对比时关闭。
+- 如需逐项回退，将对应新开关设为 false 后重启。当前版本未改变发送频率、事件序号、确认、重传策略、模拟与画质。两项默认仅用于通过指纹和补丁检查的 1.15.40.0 专服。
+
 ## 可选诊断
+
+配置文件放在要测的 DedicatedServer.exe 或 Barotrauma.exe 旁，每行一个键值，修改后重启。短时全量记录可启用下列项目，保留已有其他配置并合并重复键。
+
+```ini
+Diagnostics=true
+SaveDiagnostics=true
+DetailedDiagnostics=true
+DetailedProfiling=true
+NetworkIntegrity=true
+ProfileItemLifecycle=true
+ProfileClientDraws=true
+OutpostDiagnostics=true
+OutpostDetailedDiagnostics=true
+OutpostLuaSignalDiagnostics=true
+CaptureProfiler=true
+TraceCalls=true
+TraceItems=true
+TraceItemPrefab=
+```
+
+在控制台执行 `rg capture start 30`，结束后执行 `rg capture last`，专服另可执行 `rg network`。报告位于 ReboundGuardReports。逐调用和绘制追踪代价高，用完恢复原配置。Verify 系列属于额外双算校验。
 
 专服短时打开 `DetailedProfiling=true` 和 `ProfileItemLifecycle=true`，每项单独一行，重启后观察 ItemLifecycle。三列依次为调用数、毫秒与当前线程分配字节。队列和构造等耗时嵌套，不要相加。完成诊断后关闭两项并重启。默认不安装这组计时钩子。
 

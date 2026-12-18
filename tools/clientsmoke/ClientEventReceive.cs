@@ -146,6 +146,12 @@ internal static class ClientEventReceive
             Array.Sort(files,StringComparer.Ordinal);
             if (files.Length!=2) throw new InvalidDataException("Expected two concurrent observers");
             var extra=new[]{"LongEdge-visit0.csv","LongRC-visit0.csv"}.Select(f=>Path.Combine(folder,f)).Where(File.Exists);
+            if (Environment.GetEnvironmentVariable("RA_NETWORK_REPLAY") is string network && network.Length>0)
+            {
+                var current=Directory.GetFiles(network,"Long*-visit*.csv");
+                if (current.Length==0) throw new InvalidDataException("Missing network replay traces");
+                extra=extra.Concat(current.Order(StringComparer.Ordinal));
+            }
             foreach (string file in files.Concat(extra))
             {
                 Clear();

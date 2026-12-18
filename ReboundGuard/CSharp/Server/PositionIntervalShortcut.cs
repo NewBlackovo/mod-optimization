@@ -30,7 +30,7 @@ namespace ReboundGuard
     // the original method is called. The clock is read like vanilla does (NetTime.Now, per item).
     // Fingerprint-gated (GetPositionUpdateInterval, the PositionUpdateInterval getter); shape-checked call
     // site (one call, its result used once); any other patch on them -> original every time.
-    public static class PositionIntervalShortcut
+    public static partial class PositionIntervalShortcut
     {
         internal static bool Installed;
         private static MethodInfo itemInterval, intervalGetter;
@@ -57,6 +57,7 @@ namespace ReboundGuard
                 SemanticFingerprint.Of(clock) == "S2CD1662B1A3BE887B9C12890356A3E3FB70447C2CC85A635C532ED747748F4B4" &&
                 !PatchSafety.HasForeignPatch(target) && !PatchSafety.HasForeignPatch(clock))
                 branchWatch = new PatchSafety.Watch(target, clock);
+            PrepareBatch(target,clock);
             harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PositionIntervalShortcut), nameof(Transpiler)));
             Installed = true;
             Plugin.Log("position interval shortcut installed: resting items whose base interval has not elapsed skip the per-client distance computation; same decisions");
@@ -76,6 +77,8 @@ namespace ReboundGuard
             int slot = Slot(code[site + 1]);
             int reads = code.Count(c => c.IsLdloc() && Slot(c) == slot);
             if (slot < 0 || reads != 1) throw new InvalidOperationException("Unknown ClientWriteIngame IL (interval local read " + reads + " times)");
+            if (batchWatch != null && CanBranch(code,site,slot))
+                site += InjectBatch(code,site);
             branchInstalled = branchWatch != null && CanBranch(code, site, slot);
             if (branchInstalled)
             {
@@ -186,6 +189,10 @@ namespace ReboundGuard
 
         internal static string Report()
         {
+            MetricsCsv.Record("batch_clients", batchClients);
+            MetricsCsv.Record("batch_visited", batchVisited);
+            MetricsCsv.Record("batch_checked", batchChecked);
+            MetricsCsv.Record("batch_mismatches", batchMismatches);
             MetricsCsv.Record("position_interval_shortcuts", shortcuts);
             MetricsCsv.Record("position_interval_computed", computed);
             MetricsCsv.Record("position_early_exits", earlyExits);
@@ -194,11 +201,18 @@ namespace ReboundGuard
             MetricsCsv.Record("position_early_enabled", branchInstalled && Settings.LabPositionEarlyOut ? 1 : 0);
             MetricsCsv.Record("position_bound_checked", checkedExits);
             MetricsCsv.Record("position_bound_mismatches", mismatches);
-            string text = "position interval shortcut: installed=" + Installed + "; branch=" + branchInstalled + "; unrecorded=" + unrecorded + "; early_exits=" + earlyExits + "; shortcuts=" + shortcuts + "; computed=" + computed +
+            string text = "position interval shortcut: installed=" + Installed + "; batch=" + batchInstalled + "; batch_clients=" + batchClients + "; checked=" + batchChecked + "; mismatches=" + batchMismatches + "; branch=" + branchInstalled + "; unrecorded=" + unrecorded + "; early_exits=" + earlyExits + "; shortcuts=" + shortcuts + "; computed=" + computed +
                 (Settings.VerifyPositionIntervalShortcut ? "; verify_mismatches=" + mismatches : "");
+            batchClients=batchVisited=batchChecked=batchMismatches=0;
             shortcuts = computed = mismatches = earlyExits = checkedExits = unrecorded = unrecordedChecked = 0;
             return text;
         }
-        internal static void Reset() { Installed = branchInstalled = false; watch = branchWatch = null; shortcuts = computed = mismatches = earlyExits = checkedExits = unrecorded = unrecordedChecked = 0; }
+        internal static void Reset()
+        {
+            Installed = branchInstalled = batchInstalled = batchFailed = false;
+            watch = branchWatch = batchWatch = null;
+            shortcuts = computed = mismatches = earlyExits = checkedExits = unrecorded = unrecordedChecked = 0;
+            batchClients = batchVisited = batchChecked = batchMismatches = 0;
+        }
     }
 }

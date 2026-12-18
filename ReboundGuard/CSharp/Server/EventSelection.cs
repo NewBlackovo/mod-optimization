@@ -51,6 +51,11 @@ namespace ReboundGuard
                 h.Patch(AccessTools.Method(Manager,"GetEventsToSync"),
                     postfix: Settings.NetworkIntegrity ? new HarmonyMethod(typeof(EventSelection),nameof(Observe)) : null,
                     transpiler: cursor || copy ? new HarmonyMethod(typeof(EventSelection),nameof(Rewrite)) : null);
+            if (copy && cursor && Settings.StreamHistoryWrites)
+            {
+                try { HistoryWriter.Install(h); }
+                catch (Exception ex) { HistoryWriter.Reset(); Plugin.Log("history stream inactive: "+ex.Message); }
+            }
             state = $"cursor={cursor} copy={copy} observe={Settings.NetworkIntegrity}" +
                 (Settings.LabHistoryCursor && !cursor ? " cursor guard rejected" : "");
         }
@@ -127,6 +132,7 @@ namespace ReboundGuard
                 result.AddRange(source.GetRange(index,length));
                 return;
             }
+            if (HistoryWriter.TrySelect(result, source, index, length)) return;
             copies++;
             result.Capacity = length;
             for (int i=index, end=index+length; i<end; i++) result.Add(source[i]);
@@ -177,7 +183,7 @@ namespace ReboundGuard
                     mid && ack<end && n-ack>=32768 ? "history-half" :
                     live.Count>=32768 ? "large-live-list" :
                     mid && ack<end && unchanged>=10 ? "ack-unchanged" : "-";
-                string sample=$"t={now/Stopwatch.Frequency} slot={slot} mid={mid} ack={ack} frozen={end} firstLive={first} unchangedSec={unchanged} history={n} live={live.Count} tail={tail} water={___lastSentToAll} selected={__result.Count} risk={risk}";
+                string sample=$"t={now/Stopwatch.Frequency} slot={slot} mid={mid} ack={ack} frozen={end} firstLive={first} unchangedSec={unchanged} history={n} live={live.Count} tail={tail} water={___lastSentToAll} selected={HistoryWriter.Count(__result)} risk={risk}";
                 ring[next]=sample; next=(next+1)%ring.Length; used=Math.Min(used+1,ring.Length);
                 if (risk!="-") lastRisk=sample;
             }
@@ -186,6 +192,7 @@ namespace ReboundGuard
 
         public static void Reset()
         {
+            HistoryWriter.Reset();
             LongHistory.Reset();
             Array.Clear(tracks,0,tracks.Length); Array.Clear(ring,0,ring.Length);
             next=used=0; lastRisk=null; observerFailed=false;
@@ -196,6 +203,7 @@ namespace ReboundGuard
         {
             string result=$"NetworkIntegrity {state} starts={hits} halfCrossings={rescued} fallback={fallback} copies={copies} observerFailed={observerFailed}";
             if (Settings.LabLongHistory) result+=LongHistory.Report();
+            result+=HistoryWriter.Report();
             if (lastRisk!=null) result+="\nlast risk "+lastRisk;
             for (int i=used;i>0;i--) result+="\n"+ring[(next+ring.Length-i)%ring.Length];
             return result;

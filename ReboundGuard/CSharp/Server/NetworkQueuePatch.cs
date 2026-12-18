@@ -91,7 +91,7 @@ namespace ReboundGuard
         }
         public static Entity Dequeue(Queue<Entity> queue) { return Settings.OptimizePositionQueue && queue.Count > MaintainFromCount ? Index(queue).Dequeue(queue) : queue.Dequeue(); }
         public static void Finish() { indexes?.Finish(); }
-        internal static void Reset() { indexes?.Clear(); indexes = null; lookups = 0; indexedLookups = 0; maxPending = 0; }
+        internal static void Reset() { HistoryWriter.ClearSnapshots(); indexes?.Clear(); indexes = null; lookups = 0; indexedLookups = 0; maxPending = 0; }
         internal static string Report()
         {
             MetricsCsv.Record("position_queue_checks", lookups); MetricsCsv.Record("position_queue_indexed_checks", indexedLookups); MetricsCsv.Record("position_queue_max_pending", maxPending);

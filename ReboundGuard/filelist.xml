@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="Runtime Accelerator" modversion="0.5.12" corepackage="False" steamworkshopid="3848036735" gameversion="1.15.40.0" AccentColor="{R:255 G:255 B:255 A:255}">
+<contentpackage name="Runtime Accelerator" modversion="0.5.13" corepackage="False" steamworkshopid="3848036735" gameversion="1.15.40.0" AccentColor="{R:255 G:255 B:255 A:255}">
   <Dependency identifier="luacs" names="LuaCsForBarotrauma" ids="2559634234" SteamAppIds="" isoptional="False" order="Below" />
 </contentpackage>
