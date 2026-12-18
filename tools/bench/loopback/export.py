@@ -25,8 +25,26 @@ for tag in sys.argv[3:]:
     server = read(run / "server.txt")
     (metrics,) = run.glob("*_metrics.csv")
     save(tag+".csv", read(metrics))
+    timed=(run / "period.txt").is_file()
+    if timed:
+        period=read(run / "period.txt")
+        start,stop,n,sample_lines=period
+        if not n.isdigit() or not sample_lines.isdigit():
+            raise ValueError("Invalid timed run")
+        save(tag+"-period.txt",period)
     for cp in [run / "bots.txt", *run.glob("visit*.txt")]:
         clients = read(cp)
+        if timed and cp.name=="bots.txt":
+            tail=clients[int(sample_lines):]
+            clients=clients[:int(sample_lines)]
+            if len(clients)!=int(sample_lines) or f" live={n} " not in clients[-1]:
+                raise ValueError("Missing healthy pre-shutdown client sample")
+            if tail:
+                if not ("end" in server and "exit" in server and server.index("end")<server.index("exit")):
+                    raise ValueError("Unexpected teardown")
+                if any("last_error=none" not in line and "ServerShutdown" not in line for line in tail):
+                    raise ValueError("Unexpected client failure after timing")
+                save(tag+"-teardown.txt",["end","exit"]+tail)
         checked = clients
         # Preserve the scheduled shutdown in the export. The driver checks
         # live clients before sending end/exit, or exits on failed progress.
@@ -56,13 +74,29 @@ for tag in sys.argv[3:]:
         "Error loading item -", "WARNING: Running slowly", "WARNING: Received a REQUEST_STARTGAMEFINALIZE"))])
     if tag in ("LongBase2","LongRC"):
         save(tag+"-teardown.txt",server[server.index("exit")-int(tag=="LongRC"):])
+    if timed:
+        packets=["total,limit,client_list,chat,positions"]
+        for i,line in enumerate(server):
+            if line.startswith("Maximum packet size exceeded"):
+                fields = re.fullmatch(r"Maximum packet size exceeded \((\d+) > (\d+)\)",line)
+                if fields is None:
+                    raise ValueError("Unexpected packet warning")
+                details=[]
+                for name,s in zip(("Client list","Chat message","Position update"),server[i+1:i+4]):
+                    m=re.fullmatch(r"  "+name+r" size: (\d+) bytes",s)
+                    if m is None:
+                        raise ValueError("Unexpected packet details")
+                    details.append(m[1])
+                packets.append(",".join([fields[1],fields[2],*details]))
+        if len(packets)>1:
+            save(tag+"-warnings.csv",packets)
     pairs = [s[7:] for s in server if s.startswith("[pairs]")]
     probe = [s[7:] for s in server if s.startswith("[probe]")]
     if probe:
         save(tag+"-probe.csv", ["window,total,early,zero,missing,future,elapsed,invalid,zero_missing,infinite_result,no_body,inventory"] + probe)
     if pairs:
         save(tag+"-pairs.csv", pairs)
-    if tag.startswith(("Long","Churn","Pair","Pos","Verify")):
+    if timed or tag.startswith(("Long","Churn","Pair","Pos","Verify")):
         (log,) = run.glob("*.log")
         build = [s.split(" (",1)[0] for s in read(log) if " loaded; version=" in s]
         if len(build)!=1 or not re.search(r"build=v\d+-(?:dev|rc)-\d+-\d+; game=1\.15\.40\.0; role=server;",build[0]):

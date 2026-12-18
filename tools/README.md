@@ -8,6 +8,30 @@
 python -I release/dev_package.py dist
 ```
 
+## 0.5.14 多人重载
+
+在仓库根目录执行 `python -I tools/bench/check_0514.py` 复算[本轮记录](../docs/bench-data/ra-0514/)。重放历史数据仍按下节指定两个环境变量。双端验证可用 `-ModDir $package` 指向解压后直接包含 filelist.xml 的目录。
+
+在全新 PowerShell 会话确认没有遗留的 RA_* 测试变量。在独立空目录准备专服，每次只运行一个，确认回环限制生效。对照使用 0.5.13 dev3 原包，实验组使用 0.5.14 dev2 原包。以下为后者的命令。对照组另建隔离目录，用对应包根目录替换 $package，仅执行混合负载的两条计时命令，标签改为 RefMix16、RefMix32。独立开局顺序及计时方法见报告。
+
+```powershell
+python -I tools/bench/loopback/prepare.py "$game" "$lua" "$newLab" "$package"
+$env:RA_LAB_ROOT = $newLab
+$cfg = "$newLab/lab/ReboundGuardSettings.txt"
+@('DetailedDiagnostics=true','VerifyNetworkWrites=true','VerifyBatchItemPositions=true') | Set-Content $cfg
+python -I tools/bench/loopback/run.py Check14b 32 44 "rgstress loose 4500" "rgstress fire 155"
+'DetailedDiagnostics=true' | Set-Content $cfg
+python -I tools/bench/loopback/run.py DevMix16 16 77 "rgstress loose 4500" "rgstress fire 155"
+python -I tools/bench/loopback/run.py DevMix32 32 77 "rgstress loose 4500" "rgstress fire 155"
+python -I tools/bench/loopback/run.py Toggle32 32 94 "rgstress loose 4500" "rgstress fire 155" "rgstress networkpairs 600"
+python -I tools/bench/loopback/run.py Toggle16 16 94 "rgstress loose 4500" "rgstress fire 155" "rgstress networkpairs 600"
+python -I tools/bench/loopback/run.py Burst32 32 82 "rgstress fire 220" "rgstress networkpairs 600"
+python -I tools/bench/loopback/export.py "$newLab" "$scratch/export" Check14b DevMix16 DevMix32 Toggle32 Toggle16 Burst32
+python -I tools/bench/network_report.py "$scratch/report.html"
+```
+
+所有计时组启动时开启 DetailedDiagnostics，关闭双算、全量探针和逐项计时。计时开始前脚本会等待各条负载命令 3 秒。结束时先核对机器人状态，再发 end、exit。period.txt 保存起止 UTC、人数和关服前日志行数。归档脚本保留关服后样本及原生包大小警告。不要把实验配置、机器人、测试插件或 DLL 放进分发包。
+
 ## 0.5.13 专服网络
 
 仓库根目录执行 `python -I tools/bench/check_0513.py` 可复核 [本轮数据](../docs/bench-data/ra-0513/)。服务端验证增加合成载荷与真实序列化器的字节、对象、回调对照，另有位置队列和时间戳差分。客户端同时指定两个目录可回放两轮接收记录。本轮存档有 7 份已回放结果。下方命令会再包括随后归档的 LongNewEdge，总计 8 份。

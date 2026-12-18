@@ -1,17 +1,18 @@
-# Runtime Accelerator · 0.5.13 dev3
+# Runtime Accelerator · 0.5.14 dev2
 
 潜渊症（Barotrauma）及其 LuaCs 和 C# 插件环境的服务端、客户端运行优化。
 
-本轮开发分支 `research/network-0513` 从 0.5.12 RC1 接续，面向 Windows 版 Barotrauma 1.15.40.0 和 LuaCs 1.0.125。开发包标识为 `v11540-dev-0513-3`。主分支保留在 0.5.10 RC1，工坊未发布此开发版。
+本轮在本地开发分支 `research/network-0514` 接续 0.5.13 dev3，面向 Windows 版 Barotrauma 1.15.40.0 和 LuaCs 1.0.125。开发包标识 `v11540-dev-0514-2`。尚未合并主分支或发布工坊。
 
-**本轮结果**　8 个协议客户端高频开火时，dev3 在同局交替切换物品位置批处理，网络更新平均耗时从 1.703 降到 1.434 毫秒，下降 15.8%。另一组约 6.5 万条历史的中途加入测试快了 4.063 秒，使用的是 dev2。16 人测试未取得完整计时，真人混装战役仍待验证。
+**本轮结果**　同一局内交替六种模式，执行物品同步时，16 个协议客户端的专服更新中位耗时从 13.53 降至 7.01 毫秒，32 端从 27.07 降至 12.44 毫秒。对照为新版内保留的旧版处理路径。主要收益来自位置索引和同艇距离分组。两个版本独立开局时有明显运行波动，容量预判未取得一致独立收益。尚无真人混装战役结论。
 
-[0.5.13 实测报告](docs/RA-0.5.13.md) · [数据与方法](docs/bench-data/ra-0513/) · [研发状态](PROJECT_STATUS.md) · [交接与下一步](HANDOFF.md) · [配置与回退](ReboundGuard/README.zh-CN.md)
+[0.5.14 实测报告](docs/RA-0.5.14.md) · [数据与方法](docs/bench-data/ra-0514/) · [0.5.13 记录](docs/RA-0.5.13.md) · [研发状态](PROJECT_STATUS.md) · [交接与下一步](HANDOFF.md) · [配置与回退](ReboundGuard/README.zh-CN.md)
 
 在仓库根目录运行以下命令即可离线复算和构建本地 LuaCs 包。双端验证和独立专服复测步骤见 [工具说明](tools/README.md)。
 
 ```powershell
-python -I tools/bench/check_0513.py
+python -I tools/bench/check_0514.py
+python -I tools/bench/network_report.py report.html
 python -I release/dev_package.py dist
 ```
 

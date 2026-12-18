@@ -1,6 +1,37 @@
 # Runtime Accelerator 开发交接 · 2026-12-18
 
-## 接手 0.5.13 dev3
+## 接手 0.5.14 dev2
+
+| 核对项 | 当前值 |
+| --- | --- |
+| 本地开发分支 | `research/network-0514`，从 0.5.13 交接提交 `c677e11` 分出，开发包源码 `881f70c` |
+| 构建 | Windows 1.15.40.0、LuaCs 1.0.125，`v11540-dev-0514-2` |
+| 模组压缩包 | `RuntimeAccelerator-0.5.14-dev2.zip`，含清单 91 个文件 |
+| SHA-256 | `0ba3f6c48b9a870a89e83e99c32d97745fcac68e4a61e5a46fb7f06757cf8b89` |
+| 状态 | 本地开发和回环验证。未推送本轮分支，未合并 main，未动工坊和玩家安装 |
+
+[实测报告](docs/RA-0.5.14.md) · [脱敏数据](docs/bench-data/ra-0514/) · [源包验收与复测](tools/README.md)
+
+```powershell
+git status -sb
+git log -2 --oneline
+python -I tools/bench/check_0514.py
+python -I tools/bench/network_report.py report.html
+python -I release/dev_package.py dist
+```
+
+**代码入口**　PositionBatch.TryBatch 通过条件检查后转入 RecipientIndex。索引按 GameServer.Update 限定生命期，按引用核对时间戳行号，按原顺序列举候选。LiveWriter 在 NetEntityEventManager.Write 内的临时消息创建点接管已验证的普通生成与移除事件。配置项与还原办法见 [包内说明](ReboundGuard/README.zh-CN.md)。旧版批处理保留作为回退，旧提前退出和未记录实验默认关闭。
+
+**读数**　独立开局的 avg_net_ms 包括空发送帧，交替样本只含有物品同步的更新。32 端旧路径存在一次 770.97 毫秒尖峰，优先读中位数和逐区块剔除结果。两轮 0.5.13 的模拟耗时本身相差约一倍，独立均值只能说明当次运行的差异。双算覆盖了 Check14a 和 Check14b，计时另开专服。
+
+**后续优先级**
+
+1. 在真实混装、移动潜艇和跨艇观察者中启用短时双算，覆盖换局、同时上下船、替换库存和第三方写包器。复核同一发包阶段直接写字段和移动物品的情况。记录双端到达、事件内容和断线原因。
+2. 追踪 32 人原生玩家列表超包，单独验证拆分及互操作性。与实体事件容量预判分开处理。加入时已超过 65,535 条历史的限制仍在。
+3. 位置路径保留字典逐人扫描。优先验证安全的时间戳变更追踪，覆盖同键覆盖、删除、ID 重用、未来时间和第三方更改。写包路径优先采集未命中事件类型，只扩展已证明无接收者差异和副作用的类型。
+4. 专门跟踪 GC 暂停与分配量、长局前后 CPU 频率和单帧异常。当前同局区间不能代表不同机器与真实战役之间的波动。
+
+## 0.5.13 dev3 历史交接
 
 | 项目 | 核对值 |
 | --- | --- |
