@@ -4,17 +4,17 @@
 
 | 核对项 | 当前值 |
 | --- | --- |
-| 本地开发分支 | `research/network-0514`，从 0.5.13 交接提交 `c677e11` 分出，开发包源码 `881f70c` |
+| GitHub 开发分支 | `research/network-0514`，从 0.5.13 交接提交 `c677e11` 分出，开发包源码 `881f70c`，实测数据归档 `aa09d4c` |
 | 构建 | Windows 1.15.40.0、LuaCs 1.0.125，`v11540-dev-0514-2` |
 | 模组压缩包 | `RuntimeAccelerator-0.5.14-dev2.zip`，含清单 91 个文件 |
 | SHA-256 | `0ba3f6c48b9a870a89e83e99c32d97745fcac68e4a61e5a46fb7f06757cf8b89` |
-| 状态 | 本地开发和回环验证。未推送本轮分支，未合并 main，未动工坊和玩家安装 |
+| 状态 | 开发分支包含源码、实测数据和交接记录。未合并 main，未动工坊和玩家安装 |
 
 [实测报告](docs/RA-0.5.14.md) · [脱敏数据](docs/bench-data/ra-0514/) · [源包验收与复测](tools/README.md)
 
 ```powershell
 git status -sb
-git log -2 --oneline
+git log -3 --oneline
 python -I tools/bench/check_0514.py
 python -I tools/bench/network_report.py report.html
 python -I release/dev_package.py dist

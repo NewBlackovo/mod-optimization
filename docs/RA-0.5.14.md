@@ -1,6 +1,6 @@
 # Runtime Accelerator 0.5.14 dev2 多人网络实测
 
-2026-12-18 · 本地开发分支 `research/network-0514` · 模组源码 `881f70c` · 构建 `v11540-dev-0514-2`
+2026-12-18 · 开发分支 `research/network-0514` · 模组源码 `881f70c` · 构建 `v11540-dev-0514-2`
 
 [数据与方法](bench-data/ra-0514/) · [双端验证](bench-data/ra-0514/dev2/) · [复测命令](../tools/README.md) · [交接](../HANDOFF.md)
 
