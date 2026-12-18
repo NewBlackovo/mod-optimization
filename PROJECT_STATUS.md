@@ -2,6 +2,8 @@
 
 ## 0.5.16 RC4 · 2026-12-18
 
+北京时间 19:59 已更新[现有公开工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)。Steam 返回 OK，版本元数据为 0.5.16，订阅回下载 94 个文件全部与 RC4 验证包逐一匹配。游戏启动后再核对加载日志。
+
 - 开发分支 research/network-0516，从 8612eff 分出。模组源码 946886d，构建 v11540-rc-0516-4，工坊条目 3848036735。main 保持独立。0.5.15 dev5 已在本轮开发前发布，旧交接为当时状态。
 - [结果与限制](docs/RA-0.5.16.md) · [原始记录](docs/bench-data/ra-0516/) · [回退开关](ReboundGuard/README.zh-CN.md)。用 python -I tools/bench/check_0516.py 复核。输出中 RC2 的一次位置差异是历史失败样本。最终 RC4 双算无差异。
 - 运行 python -I release/dev_package.py dist 生成 RuntimeAccelerator-0.5.16-rc4.zip，94 个文件，SHA-256 为 1f1d573a6d7368f83134226303d2e734cd423108f17068a39bdc18ea6c4b0117。Steam 发布只更新内容、版本及更新说明。
