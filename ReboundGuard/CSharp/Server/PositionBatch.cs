@@ -57,6 +57,7 @@ namespace ReboundGuard
                 client.NeedsMidRoundSync || Item.ItemList.Count<128) return false;
             var times=client.PositionUpdateLastSent;
             if (times==null || !ReferenceEquals(times.Comparer,EqualityComparer<Entity>.Default)) return false;
+            if (Settings.IndexPositionRecipients && RecipientIndex.TryWrite(client)) return true;
             var queue=client.PendingPositionUpdates;
             double floor=NetTime.Now;
             bool verify=Settings.VerifyBatchItemPositions || Settings.VerifyPositionIntervalShortcut;

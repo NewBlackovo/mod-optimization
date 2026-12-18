@@ -62,6 +62,7 @@ namespace RGStress
         private static long started;
         public static void Before()
         {
+            NetworkPairs.Before();
             if (samples == null || index >= samples.Length || Stopwatch.GetTimestamp() < begin) return;
             if (index / 4 != block) { block = index / 4; reverse = rng.Next(2) == 0; }
             current = ((index % 4 == 1 || index % 4 == 2) != reverse);
@@ -75,6 +76,7 @@ namespace RGStress
 
         public static void After()
         {
+            NetworkPairs.After();
             if (!measuring) return;
             long elapsed = Stopwatch.GetTimestamp() - started;
             measuring = false;

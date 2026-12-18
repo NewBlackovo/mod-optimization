@@ -1,0 +1,177 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Barotrauma;
+using Barotrauma.Networking;
+using HarmonyLib;
+using Lidgren.Network;
+
+static class NetworkRegression
+{
+    const BindingFlags All=BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+    static T Blank<T>() => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
+    static void Require(bool ok,string note)
+    {
+        if(!ok) throw new InvalidOperationException(note);
+    }
+
+    private delegate void Packet(NetEntityEventManager manager,IWriteMessage output,
+        List<NetEntityEvent> events,out List<NetEntityEvent> sent,Client recipient);
+
+    internal static void Run(Assembly mod,Harmony h)
+    {
+        Type index=mod.GetType("ReboundGuard.RecipientIndex");
+        if(index==null) return;
+        Type settings=mod.GetType("ReboundGuard.Settings");
+        Type live=mod.GetType("ReboundGuard.LiveWriter");
+        object Call(Type t,string name,params object[] args)=>t.GetMethod(name,All).Invoke(null,args);
+        void Set(string f,bool value)=>settings.GetField(f,All).SetValue(null,value);
+        var srv=Blank<GameServer>();
+        var server=typeof(GameMain).GetField("Server",All);
+        object previous=server.GetValue(null);
+        var items=Item.ItemList;
+        var original=items.ToArray();
+        var peers=new List<Client>();
+        try
+        {
+            Set("LabPositionEarlyOut",false);
+            Set("VerifyBatchItemPositions",true);
+            Set("VerifyNetworkWrites",true);
+            Set("UseSubmarineCells",false);
+            var positions=mod.GetType("ReboundGuard.PositionIntervalShortcut");
+            Call(positions,"Reset");
+            Call(mod.GetType("ReboundGuard.NetworkQueuePatch"),"Install",h);
+            Call(positions,"Install",h);
+            Call(index,"Install",h);
+            Call(live,"Install",h);
+            Require((bool)live.GetField("installed",All).GetValue(null),"event planner install");
+            Require((bool)index.GetField("installed",All).GetValue(null),"recipient index install");
+            var tryWrite=index.GetMethod("TryWrite",All).CreateDelegate<Func<Client,bool>>();
+            typeof(GameServer).GetField("connectedClients",All).SetValue(srv,peers);
+            var interval=typeof(Item).GetField("<PositionUpdateInterval>k__BackingField",All);
+            var delay=typeof(Item).GetField("<DelayPositionUpdatesUntil>k__BackingField",All);
+            var id=typeof(Entity).GetField("ID",All);
+            var body=typeof(Item).GetField("body",All);
+            var times=typeof(Client).GetField("PositionUpdateLastSent",All);
+            var pending=typeof(Client).GetField("PendingPositionUpdates",All);
+            for(int i=0;i<32;i++)
+            {
+                var c=Blank<Client>();
+                typeof(Client).GetField("inGame",All).SetValue(c,true);
+                pending.SetValue(c,new Queue<Entity>());
+                times.SetValue(c,new Dictionary<Entity,float>());
+                peers.Add(c);
+            }
+            items.Clear();
+            for(int i=0;i<1025;i++)
+            {
+                var item=Blank<Item>();
+                id.SetValue(item,(ushort)(i+1));
+                if(i%7!=0) body.SetValue(item,Blank<PhysicsBody>());
+                interval.SetValue(item,i%11==0?float.PositiveInfinity:i%5==0?0f:30f);
+                delay.SetValue(item,i%13==0?float.MaxValue:-1f);
+                items.Add(item);
+            }
+            Call(index,"Begin",srv);
+            try
+            {
+                var rng=new Random(514);
+                int slot=0;
+                foreach(var c in peers)
+                {
+                    var q=(Queue<Entity>)pending.GetValue(c);
+                    var stamps=(Dictionary<Entity,float>)times.GetValue(c);
+                    float now=(float)NetTime.Now;
+                    float[] values=slot++%2==0
+                        ? new[]{now-1,now-1,now-100,now+100,float.NaN,float.NegativeInfinity,float.PositiveInfinity}
+                        : new[]{now-1,now-100,float.NaN,float.NegativeInfinity};
+                    foreach(var item in items)
+                    {
+                        if(rng.Next(5)>0) stamps[item]=values[rng.Next(values.Length)];
+                        if(rng.Next(8)==0) q.Enqueue(item);
+                    }
+                    var expected=new Queue<Entity>(q);
+                    var copy=new Dictionary<Entity,float>(stamps);
+                    foreach(var item in items)
+                    {
+                        if(float.IsPositiveInfinity(item.PositionUpdateInterval)||item.DelayPositionUpdatesUntil>NetTime.Now) continue;
+                        copy.TryGetValue(item,out float last);
+                        var duration=item.GetPositionUpdateInterval(c);
+                        if(last>NetTime.Now) copy.Remove(item);
+                        else if(last>NetTime.Now-duration) continue;
+                        if(!expected.Contains(item)) expected.Enqueue(item);
+                    }
+                    Require(tryWrite(c),"unexpected position fallback");
+                    Require(q.SequenceEqual(expected,ReferenceEqualityComparer.Instance) && stamps.Count==copy.Count &&
+                        copy.All(p=>stamps.TryGetValue(p.Key,out var v) && v.Equals(p.Value)),"position order or timer");
+                }
+            }
+            finally { Call(index,"End"); }
+            Require((long)index.GetField("pending",All).GetValue(null)>0,"pending mask not exercised");
+            Require(!tryWrite(peers[0]),"stale position pass");
+            // Same-count mutation, ID reuse, and a second pass using old hints.
+            Call(index,"Begin",srv);
+            try
+            {
+                var c=peers[0];
+                var q=(Queue<Entity>)pending.GetValue(c);
+                var stamps=(Dictionary<Entity,float>)times.GetValue(c);
+                Require(tryWrite(c),"second pass");
+                var replacement=Blank<Item>();
+                id.SetValue(replacement,items[1].ID);
+                body.SetValue(replacement,Blank<PhysicsBody>());
+                interval.SetValue(replacement,0f);
+                delay.SetValue(replacement,-1f);
+                stamps[items[1]]=(float)NetTime.Now;
+                items[1]=replacement;
+                Require(tryWrite(c) && q.Contains(replacement),"same-count edit and reused ID");
+                Require((bool)index.GetField("ready",All).GetValue(null),"index unexpectedly invalid");
+                AccessTools.PropertySetter(typeof(Item),"DelayPositionUpdatesUntil").Invoke(replacement,new object[]{float.MaxValue});
+                Require(!(bool)index.GetField("ready",All).GetValue(null),"delay setter failed to invalidate");
+            }
+            finally { Call(index,"End"); }
+            Console.WriteLine("recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK");
+            server.SetValue(null,srv);
+            var spawner=Blank<EntitySpawner>();
+            var manager=Blank<ServerEntityEventManager>();
+            var entries=new List<NetEntityEvent>();
+            for(int i=0;i<187;i++)
+            {
+                var e=new ServerEntityEvent(spawner,(ushort)(65500+i),default);
+                e.SetData(new EntitySpawner.RemoveEntity(items[i]));
+                entries.Add(e);
+            }
+            var write=AccessTools.Method(typeof(NetEntityEventManager),"Write").CreateDelegate<Packet>();
+            var native=new WriteOnlyMessage();
+            var opt=new WriteOnlyMessage();
+            int cases=0;
+            foreach(bool verify in new[]{false,true})
+            foreach(bool template in new[]{true,false})
+            foreach(int offset in new[]{0,1,7,8,121,127,128,512,999,1000,1001,1010,1011,1012,1023,1024,1030})
+            {
+                Set("VerifyNetworkWrites",verify);
+                Set("TemplateSpawnEvents",template);
+                native=new WriteOnlyMessage();
+                opt=new WriteOnlyMessage();
+                native.WriteBytes(new byte[offset],0,offset);
+                opt.WriteBytes(new byte[offset],0,offset);
+                live.GetField("installed",All).SetValue(null,false);
+                write(manager,native,entries,out var a,peers[0]);
+                live.GetField("installed",All).SetValue(null,true);
+                write(manager,opt,entries,out var b,peers[0]);
+                Require(a.Count>0 && a.SequenceEqual(b,ReferenceEqualityComparer.Instance) &&
+                    native.LengthBits==opt.LengthBits && native.Buffer.AsSpan(0,native.LengthBytes)
+                    .SequenceEqual(opt.Buffer.AsSpan(0,opt.LengthBytes)),"packet bytes "+offset);
+                cases++;
+            }
+            Require((long)live.GetField("blocked",All).GetValue(null)>0 &&
+                !(bool)live.GetField("failed",All).GetValue(null),"overflow not exercised");
+            Console.WriteLine($"live writer: {cases} native packet budgets, bytes, sent list and wrap OK");
+        }
+        finally
+        {
+            server.SetValue(null,previous);
+            items.Clear(); items.AddRange(original);
+            h.UnpatchSelf();
+        }
+    }
+}

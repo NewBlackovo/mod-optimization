@@ -22,12 +22,14 @@ namespace ReboundGuard
             TryInstall("stalled join isolation", () => JoinSafety.Install(patcher,false));
             TryInstall("server network update timer", () => NetUpdateTimer.Install(patcher));
             TryInstall("position interval shortcut", () => PositionIntervalShortcut.Install(patcher));
+            TryInstall("recipient position index", () => RecipientIndex.Install(patcher));
+            TryInstall("live event templates", () => LiveWriter.Install(patcher));
             if (Settings.DetailedProfiling && Settings.ProfileItemLifecycle)
                 TryInstall("item lifecycle diagnostics", () => ItemLifecycleProbe.Install(patcher));
             if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)}));
         }
         static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); Log(PendingEventIndex.Report()); Log(PositionIntervalShortcut.Report()); Log(EventSelection.Report()); ItemLifecycleProbe.Report(); }
-        static partial void ResetServerCaches() { NetworkQueuePatch.Reset(); EventDataRevision.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); PositionIntervalShortcut.Reset(); EventSelection.Reset(); JoinSafety.Reset(); ItemLifecycleProbe.Reset(); }
+        static partial void ResetServerCaches() { NetworkQueuePatch.Reset(); EventDataRevision.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); RecipientIndex.Reset(); LiveWriter.Reset(); PositionIntervalShortcut.Reset(); EventSelection.Reset(); JoinSafety.Reset(); ItemLifecycleProbe.Reset(); }
     }
 
     public static class NetworkQueuePatch
@@ -91,7 +93,7 @@ namespace ReboundGuard
         }
         public static Entity Dequeue(Queue<Entity> queue) { return Settings.OptimizePositionQueue && queue.Count > MaintainFromCount ? Index(queue).Dequeue(queue) : queue.Dequeue(); }
         public static void Finish() { indexes?.Finish(); }
-        internal static void Reset() { HistoryWriter.ClearSnapshots(); indexes?.Clear(); indexes = null; lookups = 0; indexedLookups = 0; maxPending = 0; }
+        internal static void Reset() { HistoryWriter.ClearSnapshots(); RecipientIndex.Clear(); LiveWriter.Clear(); indexes?.Clear(); indexes = null; lookups = 0; indexedLookups = 0; maxPending = 0; }
         internal static string Report()
         {
             MetricsCsv.Record("position_queue_checks", lookups); MetricsCsv.Record("position_queue_indexed_checks", indexedLookups); MetricsCsv.Record("position_queue_max_pending", maxPending);

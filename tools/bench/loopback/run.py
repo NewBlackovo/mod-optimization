@@ -5,14 +5,15 @@ import shutil
 import subprocess as sp
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 root = Path(os.environ["RA_LAB_ROOT"]).resolve()
 lab = root / "lab"
 tag, n, duration = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 commands = sys.argv[4:]
-if not re.fullmatch(r"[a-zA-Z0-9_-]+", tag) or not (1 <= n <= 16 and duration > 0):
-    raise ValueError("Expected a new test name, 1..16 clients and positive duration")
+if not re.fullmatch(r"[a-zA-Z0-9_-]+", tag) or not (1 <= n <= 32 and duration > 0):
+    raise ValueError("Expected a new test name, 1..32 clients and positive duration")
 if not (lab / ".ra-isolated-lab").is_file() or not (root / "bin/loopback/loopback.dll").is_file():
     raise ValueError("Prepare a private lab first")
 out = root / tag
@@ -64,6 +65,7 @@ def check(name, count):
         raise RuntimeError("Client progress or connection check failed: " + name)
 
 
+start = None
 bots = []
 server = proc([lab / "DedicatedServer.exe", "-name", "RALab", "-port", "42751",
                "-queryport", "42752", "-public", "false", "-enableupnp", "false", "-simpleio"],
@@ -74,7 +76,7 @@ try:
     wait_for("test harness loaded", 45)
     main = clients(n, max(duration, 110)+100, "Lab", "bots.txt")
     time.sleep(12)
-    wait_for(f"lobby={n} ", 10, "bots.txt")
+    wait_for(f"lobby={n} ", 32, "bots.txt")
     send("seed rgstress")
     time.sleep(.8)
     send("start")
@@ -121,12 +123,18 @@ try:
             check(name, 1)
             time.sleep(3)
     else:
+        start = datetime.now(timezone.utc)
         time.sleep(duration)
+        stop = datetime.now(timezone.utc)
     if main.poll() is not None:
         raise RuntimeError("Clients exited prematurely")
     check("bots.txt", n)
-    if any(cmd.startswith(("rgstress positionpairs ", "rgstress missingpairs ", "rgstress batchpairs ")) for cmd in commands):
+    if any(cmd.startswith(("rgstress positionpairs ", "rgstress missingpairs ", "rgstress batchpairs ", "rgstress networkpairs ")) for cmd in commands):
         wait_for("[RGStress] paired complete", 10)
+    if start is not None:
+        # Only record healthy, complete timed runs. Separate later shutdown samples.
+        (out / "period.txt").write_text(f"{start.isoformat()}\n{stop.isoformat()}\n"
+                                        f"{n}\n{len(read('bots.txt').splitlines())}\n", encoding="ascii")
     send("rgstress players")
     send("rgstress report")
     time.sleep(2)

@@ -94,6 +94,12 @@ namespace ReboundGuard
         public static bool LabEventCopy = true;
         public static bool StreamHistoryWrites = true; // audited 1.15.40 dedicated server only
         public static bool BatchItemPositions = true;
+        // 1.15.40 dedicated server. Startup switches. Disable independently for comparisons.
+        public static bool IndexPositionRecipients = true;
+        public static bool UseSubmarineCells = true;
+        public static bool TemplateSpawnEvents = true;
+        public static bool PlanEventLengths = true;
+        public static bool VerifyNetworkWrites = false;
         public static bool VerifyBatchItemPositions = false;
         public static bool NetworkIntegrity = true;
         public static bool LabEventShadow = false;

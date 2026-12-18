@@ -205,7 +205,7 @@ namespace ReboundGuard
                 (Settings.VerifyPositionIntervalShortcut ? "; verify_mismatches=" + mismatches : "");
             batchClients=batchVisited=batchChecked=batchMismatches=0;
             shortcuts = computed = mismatches = earlyExits = checkedExits = unrecorded = unrecordedChecked = 0;
-            return text;
+            return text + RecipientIndex.Report() + LiveWriter.Report();
         }
         internal static void Reset()
         {

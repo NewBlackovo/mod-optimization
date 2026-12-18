@@ -1,0 +1,385 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using Barotrauma;
+using Barotrauma.Networking;
+using HarmonyLib;
+using Lidgren.Network;
+using Microsoft.Xna.Framework;
+
+namespace ReboundGuard
+{
+    // The index lives for ONE invocation of GameServer.Update. No clock, client
+    // timestamp or position is carried across simulation steps. ItemList order
+    // is the bit order. Each spatial group represents a mask of up to 32 peers.
+    internal static class RecipientIndex
+    {
+        private struct Row
+        {
+            internal Item Item;
+            internal uint Recipients;
+        }
+        private sealed class Cell
+        {
+            internal Submarine Boat;
+            internal Vector2 Origin, Low, High, WorldLow, WorldHigh;
+            internal uint Peers;
+            internal bool Spectator;
+            internal ulong[] Words = Array.Empty<ulong>();
+            internal float[] Lower = Array.Empty<float>();
+            internal bool Holds(Character c)
+            {
+                if (Spectator) return c == null || c.IsDead;
+                if (c == null || c.IsDead || !ReferenceEquals(c.Submarine,Boat) ||
+                    (Boat!=null && Boat.Position!=Origin)) return false;
+                var p=c.Position;
+                return p.X>=Low.X && p.Y>=Low.Y && p.X<=High.X && p.Y<=High.Y;
+            }
+            internal float Bound(Vector2 point,float basis)
+            {
+                if (Spectator) return Math.Max(0.5f,basis);
+                // Same addition as Entity.WorldPosition. The box is closed,
+                // so clamping gives a conservative lower bound even on edges.
+                var near=Vector2.Clamp(point,WorldLow,WorldHigh);
+                float d=Vector2.DistanceSquared(point,near);
+                if(d>400000064f) return float.PositiveInfinity;
+                if(d>100000016f) return basis*10f;
+                if(d>1000002f) return basis*2f;
+                return basis;
+            }
+        }
+
+        // Hint only. Never cache a timestamp. Consecutive dictionary scans
+        // usually see the same item order. Validate every hint by object
+        // identity in the current pass, including after removals or ID reuse.
+        private sealed class StampHints
+        {
+            internal int[] Rows=Array.Empty<int>();
+        }
+        private static readonly StampHints[] hints=new StampHints[32];
+        private static readonly Client[] clients=new Client[32];
+        private static readonly Cell[] buckets=new Cell[32], byPeer=new Cell[32];
+        private static readonly int[] ids=new int[65536];
+        private static readonly int[] generations=new int[65536];
+        private static Row[] rows=Array.Empty<Row>();
+        private static ulong[] bits=Array.Empty<ulong>();
+        private static int count, words, peers, groups, epoch, passDepth, version;
+        private static GameServer server;
+        private static List<Item> source;
+        private static bool ready, installed, stopped;
+        private static AccessTools.FieldRef<List<Item>,int> listVersion;
+        private static PatchSafety.Watch guard;
+        private static long pending, builds, scans, clientsServed, considered, cold, distant, candidates, checkedRows, bad, fallbacks, stamps, groupCount;
+        private static MethodInfo Method(string name) => AccessTools.Method(typeof(RecipientIndex),name);
+        internal static void Install(Harmony h)
+        {
+            if (!Settings.IndexPositionRecipients || !Settings.BatchItemPositions ||
+                !PositionIntervalShortcut.Installed || !NetworkQueuePatch.Installed ||
+                GameVersions.Current!=new Version(1,15,40,0)) return;
+            var update=AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)});
+            var world=AccessTools.PropertyGetter(typeof(Entity),"WorldPosition");
+            var pos=AccessTools.PropertyGetter(typeof(Item),"Position");
+            var inventory=AccessTools.PropertyGetter(typeof(Item),"ParentInventory");
+            var boat=AccessTools.PropertyGetter(typeof(Submarine),"Position");
+            var character=AccessTools.PropertyGetter(typeof(Character),"Position");
+            var body=AccessTools.PropertyGetter(typeof(PhysicsBody),"Position");
+            if (SemanticFingerprint.Of(update)!="SBBC1E6500E72AB7E7FC2A3822A01BB298590045DB3C4D69911242D9585082CFF" ||
+                SemanticFingerprint.Of(world)!="S976C71A2677694E8C3024D7BDEBEE2FD7666B5DC7518B00B99CBC72ADD646E67" ||
+                SemanticFingerprint.Of(pos)!="SAD76A2A3CEF27AFD9C97AA878EB88A7F7200ED98DC9AB27255DDAE4A8E314654" ||
+                SemanticFingerprint.Of(boat)!="S2EFB0C25B65788F429E6618D2E31BEB7D1D31A8A1BC7456F67C2DE303B67210F" ||
+                SemanticFingerprint.Of(character)!="S0332C7FC39D70986E4CD00EE13233ABC0E93CDA0B4BD151D2886440E638F3FCF" ||
+                SemanticFingerprint.Of(body)!="S07B4477980ADA07F31DACE910E2DA9B35BFF1F36B5FAD8207D169D3716998E10" ||
+                SemanticFingerprint.Of(inventory)!="S13A4C7DA89D43DFDE72A5C1E2400495BCFD498086543F278E53A10F5788542F8") return;
+            var basis=AccessTools.PropertySetter(typeof(Item),"PositionUpdateInterval");
+            var delay=AccessTools.PropertySetter(typeof(Item),"DelayPositionUpdatesUntil");
+            var parent=AccessTools.PropertySetter(typeof(Item),"ParentInventory");
+            if (SemanticFingerprint.Of(basis)!="S96C71EDF10B93674D648B47C2A2D2D6E88965A495209357FB9935BF9597C5A99" ||
+                SemanticFingerprint.Of(delay)!="S1D6287402755E21D043BE8D4ED6BB643F3E28A3B4E131E2A5A204142E36F5DFE" ||
+                SemanticFingerprint.Of(parent)!="S49EAE31754D6AA1ADEDB96E5DB6796B7D57C49B08432D6CCDBEE0F2084FB26BE") return;
+            guard=new PatchSafety.Watch(world,pos,inventory,boat,character,body,basis,delay,parent,
+                AccessTools.Method(typeof(GameServer),"ClientWriteIngame"),
+                AccessTools.Method(typeof(Item),"GetPositionUpdateInterval",new[]{typeof(Client)}));
+            if(guard.Foreign()) return;
+            listVersion=AccessTools.FieldRefAccess<List<Item>,int>("_version");
+            h.Patch(update,prefix:new HarmonyMethod(Method(nameof(Begin))),finalizer:new HarmonyMethod(Method(nameof(End))));
+            foreach(var m in new[]{basis,delay,parent}) h.Patch(m,postfix:new HarmonyMethod(Method(nameof(Invalidate))));
+            installed=true;
+            Plugin.Log("recipient index installed; 32-bit item masks, submarine-local bounds, per-recipient stamps");
+        }
+        private static void Begin(GameServer __instance)
+        {
+            if (++passDepth==1) { server=__instance; ready=false; }
+            else Invalidate();
+        }
+        private static void End()
+        {
+            ready=false;
+            if (--passDepth==0) server=null;
+        }
+        internal static void Invalidate() => ready=false;
+
+        private static Cell Group(Character c)
+        {
+            bool observer=c==null || c.IsDead;
+            var p=observer?Vector2.Zero:c.Position;
+            // Cluster nearby viewers on the same submarine. Tight local
+            // bounds cost one expansion per viewer, never per item.
+            for (int i=0;i<groups;i++)
+            {
+                var b=buckets[i];
+                if (b.Spectator!=observer) continue;
+                if (observer) return b;
+                if (!ReferenceEquals(b.Boat,c.Submarine)) continue;
+                var low=Vector2.Min(b.Low,p);
+                var high=Vector2.Max(b.High,p);
+                if (high.X-low.X>1024 || high.Y-low.Y>1024) continue;
+                b.Low=low;
+                b.High=high;
+                return b;
+            }
+            var cell=buckets[groups] ?? (buckets[groups]=new Cell());
+            groups++;
+            cell.Peers=0;
+            cell.Spectator=observer;
+            cell.Boat=observer?null:c.Submarine;
+            cell.Origin=cell.Boat?.Position ?? Vector2.Zero;
+            cell.Low=cell.High=p;
+            return cell;
+        }
+
+        private static bool Build(IReadOnlyList<Client> connected)
+        {
+            ready=false;
+            groups=peers=0;
+            foreach (var client in connected)
+            {
+                if (!client.InGame || client.NeedsMidRoundSync) continue;
+                if (peers>=32) return false;
+                var cell=Group(client.Character);
+                clients[peers]=client;
+                cell.Peers|=1u<<peers;
+                byPeer[peers++]=cell;
+            }
+            if (peers<4) return false;
+            source=Item.ItemList;
+            version=listVersion(source);
+            int size=source.Count;
+            words=(size+63)/64;
+            if(rows.Length<size) Array.Resize(ref rows,size+512);
+            if(bits.Length<words) Array.Resize(ref bits,words+16);
+            if(++epoch==0) { Array.Clear(generations,0,generations.Length); epoch=1; }
+            for(int g=0;g<groups;g++)
+            {
+                var cell=buckets[g];
+                cell.WorldLow=cell.Low+cell.Origin;
+                cell.WorldHigh=cell.High+cell.Origin;
+                if(cell.Lower.Length<size) Array.Resize(ref cell.Lower,size+512);
+                if(cell.Words.Length<words) Array.Resize(ref cell.Words,words+16);
+                Array.Clear(cell.Words,0,words);
+            }
+            int old=count;
+            count=0;
+            long excluded=0;
+            uint all=peers==32?uint.MaxValue:(1u<<peers)-1;
+            // One pass across the actual item list. Delays are checked later,
+            // never frozen at the first recipient's clock.
+            foreach(var item in source)
+            {
+                var basis=item.PositionUpdateInterval;
+                if (float.IsPositiveInfinity(basis)) continue;
+                int id=item.ID;
+                if (generations[id]==epoch) return false;
+                generations[id]=epoch;
+                ids[id]=count;
+                bool inactive=item.body==null || item.ParentInventory!=null;
+                bool spatial=Settings.UseSubmarineCells && !inactive && basis>=0 && groups<=8;
+                var point=spatial ? item.WorldPosition : default;
+                uint mask=0;
+                for(int g=0;g<groups;g++)
+                {
+                    var cell=buckets[g];
+                    float lower=inactive?float.PositiveInfinity:spatial?cell.Bound(point,basis):basis;
+                    cell.Lower[count]=lower;
+                    if (!float.IsPositiveInfinity(lower))
+                    {
+                        mask|=cell.Peers;
+                        cell.Words[count>>6]|=1UL<<(count&63);
+                    }
+                }
+                excluded+=System.Numerics.BitOperations.PopCount(all & ~mask);
+                rows[count++]=new Row {Item=item,Recipients=mask};
+            }
+            if(count<old) Array.Clear(rows,count,old-count);
+            words=(count+63)/64;
+            builds++; scans+=size; distant+=excluded; groupCount+=groups;
+            return ready=version==listVersion(source);
+        }
+
+        // Re-read the recipient's actual dictionary rather than mirroring it.
+        // Replacements, deletes and ID reuse cannot leave stale deadlines.
+        private static bool Filter(int slot,Dictionary<Entity,float> times,double now,out bool future)
+        {
+            Cell cell=byPeer[slot];
+            Array.Copy(cell.Words,bits,words);
+            double through=now+0.012;
+            long skipped=0;
+            future=false;
+            var history=hints[slot] ?? (hints[slot]=new StampHints());
+            if(history.Rows.Length<times.Count) Array.Resize(ref history.Rows,times.Count+512);
+            int pos=0;
+            int[] order=history.Rows;
+            uint viewer=1u<<slot;
+            foreach(var pair in times)
+            {
+                int i=order[pos++];
+                if ((uint)i>=(uint)count || !ReferenceEquals(rows[i].Item,pair.Key))
+                {
+                    int id=pair.Key.ID;
+                    if(generations[id]!=epoch) continue;
+                    i=ids[id];
+                    if (!ReferenceEquals(rows[i].Item,pair.Key)) continue;
+                    order[pos-1]=i;
+                }
+                float last=pair.Value;
+                if (last>now || !float.IsFinite(last))
+                {
+                    future|=last>now;
+                    bits[i>>6]|=1UL<<(i&63);
+                }
+                else if ((rows[i].Recipients&viewer)!=0 && last>through-cell.Lower[i])
+                {
+                    bits[i>>6]&=~(1UL<<(i&63));
+                    skipped++;
+                }
+            }
+            cold+=skipped;
+            stamps+=times.Count;
+            return NetTime.Now<through && ready;
+        }
+
+        // Pending items cannot be enqueued twice. Exclude them in one
+        // sequential scan instead of testing thousands of hash lookups.
+        // A future timestamp MUST still take the native removal branch.
+        private static void SkipPending(Queue<Entity> queue)
+        {
+            foreach(var entry in queue)
+            {
+                if(entry==null) continue;
+                int id=entry.ID;
+                if (generations[id]!=epoch) continue;
+                int i=ids[id];
+                if (!ReferenceEquals(rows[i].Item,entry)) continue;
+                ulong bit=1UL<<(i&63);
+                if((bits[i>>6]&bit)!=0) pending++;
+                bits[i>>6]&=~bit;
+            }
+        }
+
+        private static bool Verify(Client client,Dictionary<Entity,float> times)
+        {
+            int n=0;
+            foreach(var item in Item.ItemList)
+            {
+                if(float.IsPositiveInfinity(item.PositionUpdateInterval)) continue;
+                if(n>=count || !ReferenceEquals(item,rows[n].Item)) return false;
+                bool skipped=(bits[n>>6]&(1UL<<(n&63)))==0;
+                n++;
+                if(!skipped) continue;
+                checkedRows++;
+                double now=NetTime.Now;
+                if(item.DelayPositionUpdatesUntil>now) continue;
+                times.TryGetValue(item,out var last);
+                if(last>now || !(last>now-item.GetPositionUpdateInterval(client))) return false;
+            }
+            return n==count;
+        }
+
+        internal static bool TryWrite(Client client)
+        {
+            if (!installed || stopped || passDepth!=1 || server==null || Item.ItemList.Count<512 ||
+                guard.Foreign()) return false;
+            var times=client.PositionUpdateLastSent;
+            var queue=client.PendingPositionUpdates;
+            int slot;
+            try
+            {
+                if (!ready || !ReferenceEquals(source,Item.ItemList) || version!=listVersion(source))
+                {
+                    if(!Build(server.ConnectedClients)) { fallbacks++; return false; }
+                }
+                slot=0;
+                while(slot<peers && !ReferenceEquals(clients[slot],client)) slot++;
+                if(slot==peers || !byPeer[slot].Holds(client.Character) || !Filter(slot,times,NetTime.Now,out var future))
+                { fallbacks++; return false; }
+                if((Settings.VerifyBatchItemPositions || Settings.VerifyPositionIntervalShortcut) && !Verify(client,times))
+                {
+                    bad++; stopped=true;
+                    Plugin.Log("recipient index disabled: missed position decision");
+                    return false;
+                }
+                if(!future && queue.Count>=NetworkQueuePatch.IndexFromCount) SkipPending(queue);
+            }
+            catch(Exception ex)
+            {
+                stopped=true;
+                Plugin.Log("recipient index disabled before queue edits: "+ex.GetType().Name);
+                return false;
+            }
+            int visits=0;
+            // Enumerate only set bits in native FIFO order. Never retry this
+            // section after committing an edit. The normal queue budget follows.
+            for(int word=0;word<words;word++)
+            {
+                ulong left=bits[word];
+                while(left!=0)
+                {
+                    int i=(word<<6)+System.Numerics.BitOperations.TrailingZeroCount(left);
+                    left&=left-1;
+                    var item=rows[i].Item;
+                    if(item.DelayPositionUpdatesUntil>NetTime.Now) continue;
+                    visits++;
+                    float interval=item.GetPositionUpdateInterval(client);
+                    times.TryGetValue(item,out var last);
+                    if(last>NetTime.Now) times.Remove(item);
+                    else if(last>NetTime.Now-interval) continue;
+                    if(!NetworkQueuePatch.Contains(queue,item)) NetworkQueuePatch.Enqueue(queue,item);
+                }
+            }
+            clientsServed++;
+            considered+=count;
+            candidates+=visits;
+            return true;
+        }
+        internal static void Clear()
+        {
+            ready=false;
+            source=null;
+            Array.Clear(clients,0,clients.Length);
+            Array.Clear(hints,0,hints.Length);
+            Array.Clear(rows,0,rows.Length);
+            foreach(var cell in buckets) if(cell!=null) cell.Boat=null;
+            count=groups=peers=0;
+        }
+        internal static void Reset()
+        {
+            Clear();
+            passDepth=0; server=null; installed=stopped=false;
+            guard=null; ResetStats();
+        }
+        private static void ResetStats() =>
+            pending=builds=scans=clientsServed=considered=cold=distant=candidates=checkedRows=bad=fallbacks=stamps=groupCount=0;
+        internal static string Report()
+        {
+            MetricsCsv.Record("ri_builds",builds); MetricsCsv.Record("ri_scans",scans);
+            MetricsCsv.Record("ri_clients",clientsServed); MetricsCsv.Record("ri_possible",considered);
+            MetricsCsv.Record("ri_pending",pending);
+            MetricsCsv.Record("ri_stamps",stamps); MetricsCsv.Record("ri_groups",groupCount);
+            MetricsCsv.Record("ri_early",cold); MetricsCsv.Record("ri_excluded",distant);
+            MetricsCsv.Record("ri_visits",candidates); MetricsCsv.Record("ri_checked",checkedRows);
+            MetricsCsv.Record("ri_mismatch",bad); MetricsCsv.Record("ri_fallback",fallbacks);
+            string text=$" recipients={installed && !stopped} served={clientsServed} visited={candidates}/{considered} checked={checkedRows} errors={bad}";
+            ResetStats();
+            return text;
+        }
+    }
+}

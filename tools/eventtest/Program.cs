@@ -398,6 +398,7 @@ static class Program
         }
         h.UnpatchSelf();
         PositionRegression.Run(mod,h);
+        NetworkRegression.Run(mod,h);
     }
 }
 namespace System.Runtime.CompilerServices

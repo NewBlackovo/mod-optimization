@@ -22,8 +22,8 @@ namespace ReboundGuard
     public partial class Plugin : IAssemblyPlugin
     {
         internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
-        internal const string ModVersion = "0.5.13";
-        internal const string BuildLabel = "v11540-dev-0513-3";
+        internal const string ModVersion = "0.5.14";
+        internal const string BuildLabel = "v11540-dev-0514-2";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;

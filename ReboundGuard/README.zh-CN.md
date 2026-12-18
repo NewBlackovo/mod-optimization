@@ -1,4 +1,4 @@
-# Runtime Accelerator 0.5.13 dev3 · 专服网络开发包
+# Runtime Accelerator 0.5.14 dev2 · 专服网络开发包
 
 目标为 Windows 版潜渊症 1.15.40.0、LuaCsForBarotrauma 1.0.125。包内服务端与客户端源码由 LuaCs 在启动时编译。请先备份配置，在隔离副本验证。
 
@@ -9,9 +9,17 @@
 
 修复针对加入时已冻结 32,769 至 65,535 条的历史。服务端保留原版确认、重发间隔、超时和清理。加入前就超过 65,535 的计数截断、其他 MOD 引发的阻塞、不可读取的事件和图形客户端异常仍需单独调查。未进行真实战役混装长局验收。客户端无需启用晚到历史实验即可测试本修复。
 
+## 0.5.14 多人同步与实时事件
+
+- 服务端默认开启 IndexPositionRecipients 和 UseSubmarineCells。在至少 4 名常规接收者、至少 512 件物品的局中，按每次专服更新构建有序候选集。时间戳仍按人读取，已排队的项目保留原顺序。32 人以上或条件不满足时沿用原路径。
+- TemplateSpawnEvents 和 PlanEventLengths 默认开启。普通散落物生成与移除事件可复用编码并预判原版容量。角色、插件载荷、背包、身份卡、无线电、名牌、特殊标签等走原写包。中途加入历史写包由 0.5.13 路径单独处理。
+- 专服程序旁的 ReboundGuardSettings.txt 每行一个设置，修改后重启。回退本版网络优化可同时写入 IndexPositionRecipients=false、TemplateSpawnEvents=false、PlanEventLengths=false。单独关闭 UseSubmarineCells 只撤销距离筛选。
+- 诊断时使用 DetailedDiagnostics=true。ri_clients、ri_visits、ri_pending 和 lw_shared、lw_overflow 记录处理量。短时校验可另开 VerifyBatchItemPositions=true 和 VerifyNetworkWrites=true，检查 ri_checked、lw_checked 与各自的 mismatch。校验会重复计算，正式计时请关闭。计数为零时不能据此判断正确性。
+- 尚未验证大规模混装、异地真人和长战役。需要反馈时请附版本、模组清单、场景、人数及脱敏后的性能记录。
+
 ## 0.5.13 专服网络
 
-- 匹配指纹时，长历史写包默认启用 `StreamHistoryWrites=true`。要求 LabHistoryCursor 和 LabEventCopy 均启用。NetworkIntegrity 中 historyWriter=True 表示安装成功，views 和 snapshotRefs 分别表示已使用的窗口与快照复制的引用数。仅覆盖中途加入，普通实时事件沿用原路径。
+- 匹配指纹时，长历史写包默认启用 `StreamHistoryWrites=true`。要求 LabHistoryCursor 和 LabEventCopy 均启用。NetworkIntegrity 中 historyWriter=True 表示安装成功，views 和 snapshotRefs 分别表示已使用的窗口与快照复制的引用数。仅覆盖中途加入，实时事件见上节。
 - 多人位置同步默认启用 `BatchItemPositions=true`。每个接收者按原顺序扫描物品，复用时间下界与时间戳查询。依赖 OptimizePositionQueue 和 ShortcutPositionIntervals，旧版 LabPositionEarlyOut 会阻止安装。检查 position interval shortcut 的 batch=True 和 batch_clients。可短时设置 VerifyBatchItemPositions=true 校验跳过决策，检查 mismatches，计时对比时关闭。
 - 如需逐项回退，将对应新开关设为 false 后重启。当前版本未改变发送频率、事件序号、确认、重传策略、模拟与画质。两项默认仅用于通过指纹和补丁检查的 1.15.40.0 专服。
 
