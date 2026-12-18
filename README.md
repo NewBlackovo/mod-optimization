@@ -1,22 +1,14 @@
-# Runtime Accelerator · 0.5.15 dev5
+# Runtime Accelerator · 0.5.16 RC4
 
-潜渊症（Barotrauma）及 LuaCs 和 C# 插件的服务端、客户端运行优化。Windows 1.15.40.0，LuaCs 1.0.125，GitHub 开发分支 `research/network-0515`。尚未合并主分支或发布工坊。
+潜渊症 Windows 1.15.40.0、LuaCsForBarotrauma 1.0.125。开发分支 research/network-0516。单人战役可使用共享和客户端优化，本轮网络修复适用于专服。
 
-[**打开历代测试档案**](docs/benchmark-archive/README.md) · [本轮实测](docs/RA-0.5.15.md) · [原始记录](docs/bench-data/ra-0515/) · [0.5.14](docs/RA-0.5.14.md) · [研发状态](PROJECT_STATUS.md) · [交接](HANDOFF.md) · [配置与回退](ReboundGuard/README.zh-CN.md)
+[工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) · [本轮实测](docs/RA-0.5.16.md) · [原始数据](docs/bench-data/ra-0516/) · [配置与回退](ReboundGuard/README.zh-CN.md) · [研发状态](PROJECT_STATUS.md) · [交接](HANDOFF.md) · [前期测试档案](docs/benchmark-archive/README.md)
 
-在包含位置同步的同局交替测试中，16 和 32 个协议端的专服更新中位耗时分别下降 43.2% 和 45.4%。主要贡献来自到期调度和距离位图。独立旧包首测快于 dev5，射弹专项没有确认稳定的全局写包收益，8,000 件散落物仍存在回退。详见报告中的完整窗口、反序复测和适用条件。
-
-在仓库根目录复算与构建。双端验证和专服复测见 [工具说明](tools/README.md)。
-
-```powershell
-python -I tools/bench/check_0515.py
-python -I tools/bench/atlas.py
-python -I release/dev_package.py dist
-```
+本轮减少物品队列重复检查和实时事件列表复制，允许额外纯数据包通过检查后使用优化，保护超长战役中途加入。完整验证流程见 [工具说明](tools/README.md)。运行 python -I tools/bench/check_0516.py 复算，python -I release/dev_package.py dist 构建。
 
 ## 前期工作
 
-[0.5.12 RC1 长历史中途加入验收](docs/long-history-0512.md) · [第 10、14 轮卡顿复盘](docs/round-spikes-10-14.md)。在核验通过的 1.15.40.0 专服上默认启用长历史修复。冻结时已超过 65,535 条的入局仍未解决。运行 `python -I tools/bench/rc_report.py report.html` 校验 0.5.12 RC1 数据并生成离线交互报告。
+[0.5.12 RC1 长历史中途加入验收](docs/long-history-0512.md) · [第 10、14 轮卡顿复盘](docs/round-spikes-10-14.md)。在核验通过的 1.15.40.0 专服上默认启用长历史修复。超过 65,535 条的现行策略见 0.5.16 实测报告。运行 `python -I tools/bench/rc_report.py report.html` 校验 0.5.12 RC1 数据并生成离线交互报告。
 
 [0.5.12 前期实测](docs/RA-0.5.12.md) 可用 `python -I tools/bench/check_0512.py` 离线复算。
 

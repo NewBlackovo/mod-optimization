@@ -1,6 +1,14 @@
 # Runtime Accelerator 开发交接 · 2026-12-18
 
-## 接手 0.5.15 dev5
+## 0.5.16 RC4 · 2026-12-18
+
+- 开发分支 research/network-0516，从 8612eff 分出。模组源码 946886d，构建 v11540-rc-0516-4，工坊条目 3848036735。main 保持独立。0.5.15 dev5 已在本轮开发前发布，旧交接为当时状态。
+- [结果与限制](docs/RA-0.5.16.md) · [原始记录](docs/bench-data/ra-0516/) · [回退开关](ReboundGuard/README.zh-CN.md)。用 python -I tools/bench/check_0516.py 复核。输出中 RC2 的一次位置差异是历史失败样本。最终 RC4 双算无差异。
+- 运行 python -I release/dev_package.py dist 生成 RuntimeAccelerator-0.5.16-rc4.zip，94 个文件，SHA-256 为 1f1d573a6d7368f83134226303d2e734cd423108f17068a39bdc18ea6c4b0117。Steam 发布只更新内容、版本及更新说明。
+- 后续复测 RC4 整包的多轮突发和稳定窗口，关注稳定阶段约 0.20 ms 的增量，核查跨艇、重连、实际脚本包与长战役。保留未能证明连续尾段时的准入保护，不能跳过确认或修改历史清理水位。
+
+
+## 历史交接 0.5.15 dev5
 
 - [GitHub 开发分支](https://github.com/NewBlackovo/mod-optimization/tree/research/network-0515) `research/network-0515` 从 0.5.14 的 `1189e72` 分出。模组源码对应 `637c0f1`，实测数据与复算工具对应 `cb6cf50`。本分支包含开发成果、实测记录和交接文档。未合并 main，未发布工坊。
 - Windows 1.15.40.0，LuaCs 1.0.125，构建标识 `v11540-dev-0515-5`。运行 `python -I release/dev_package.py dist` 生成 `RuntimeAccelerator-0.5.15-dev5.zip`，含清单共 93 个文件，SHA-256 为 `45bba531a436a6d5c9b5a07d0c0a2ac7a741d8b2153ba7cb4d237726f6ae9088`。

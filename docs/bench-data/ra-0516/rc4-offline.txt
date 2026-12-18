@@ -1,0 +1,32 @@
+SERVER: success=True; errors=0; trees=75; refs=200
+CLIENT: success=True; errors=0; trees=66; refs=200
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream: late foreign writer fallback OK
+unrecorded position: 13 controls OK
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+pending mask: seed, replacement, dequeue, external clear OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 176 native packets incl starts, budgets, partial byte, wrap and sent order OK
+ClientEventReceive: empty entity; segments=2065 entries=262299 phaseChecks=ok
+ClientEventReceive: LongPair-visit0.csv frozen=62604 firstLive=64700 segments=2180 drops=1 liveLast=64739 dispatcher=ok
+ClientEventReceive: LongPair-visit1.csv frozen=62693 firstLive=64847 segments=1488 drops=0 liveLast=64889 dispatcher=ok
+ClientEventReceive: LongEdge-visit0.csv frozen=65063 firstLive=1683 segments=2293 drops=1 liveLast=1724 dispatcher=ok
+ClientEventReceive: LongRC-visit0.csv frozen=36640 firstLive=38201 segments=969 drops=1 liveLast=38246 dispatcher=ok
+ClientEventReceive: LongBaseA-visit0.csv frozen=36634 firstLive=38249 segments=966 drops=1 liveLast=38289 dispatcher=ok
+ClientEventReceive: LongBaseEdge-visit0.csv frozen=65185 firstLive=1878 segments=2297 drops=1 liveLast=1921 dispatcher=ok
+ClientEventReceive: LongNewEdge-visit0.csv frozen=65057 firstLive=1707 segments=2297 drops=1 liveLast=1762 dispatcher=ok
+ClientEventReceive: LongStreamA-visit0.csv frozen=36637 firstLive=38235 segments=965 drops=1 liveLast=38274 dispatcher=ok
+ClientEventReceive: delayed history last=102 mid=True done=True; after live 103 last=99 mid=False done=True
+ClientEventReceive: protected last=103
+GuardLateHistory on armed=11 suppressed=5
+ClientEventReceive: adjacent segment, wrap, negative controls, foreign patch, reload and unpatch passed
