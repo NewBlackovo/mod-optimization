@@ -1,0 +1,10 @@
+run,role,file,sha256,location_relative_to_bench_data
+base-tests,client,compile.log,7c16f2291ee187518a980e7f138af8a676bfcd865a9736e73a490a12ef524f8e,ra-0512/rc1/client-compile.txt
+base-tests,client,inputs.txt,f09764a6f5da6ce886c0c1f2343e92b8e973ec63c2232095afce49fcd308d750,ra-0512/rc1/client-inputs.txt
+base-tests,client,smoke.log,dbc15731c92a5cae4a88c789be227b52525307e1c91ca02ea4647b71727aaf70,ra-0512/rc1/client-smoke.txt
+base-tests,server,activebodytest.log,9c368647afaa90d601481d1827ccd3a199e5c375641f4b7664d307b549f91db5,ra-0512/server-activebodytest.txt
+base-tests,server,compile.log,9db4d2e1e3a105db1ea531808184ccd02d8a690f879260926633b5c0951e394c,ra-0512/rc1/server-compile.txt
+base-tests,server,eventtest.log,afd31ab43ed924919cbea3f51bad7f333966daa95eb35103677eb1ca5e106904,ra-0512/offline-trials/base-tests-server-eventtest.txt
+base-tests,server,lifecycletest.log,e207dbab4259ca282e2feab8272ba075aeb8147c7f720c14dda1ab49084d2f04,ra-0512/rc1/server-lifecycletest.txt
+base-tests,server,profilertest.log,161409eac69a82e471936b48e8476faa4e8a8ec509e6d0f656be07d35a38b468,ra-0512/server-profilertest.txt
+base-tests,server,smoketest.log,038ab3df497dec867a8d7940cd54c0d471180621ca29b7911797875f463d65e5,ra-0512/server-smoketest.txt

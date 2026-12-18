@@ -1,18 +1,16 @@
-# Runtime Accelerator · 0.5.14 dev2
+# Runtime Accelerator · 0.5.15 dev5
 
-潜渊症（Barotrauma）及其 LuaCs 和 C# 插件环境的服务端、客户端运行优化。
+潜渊症（Barotrauma）及 LuaCs 和 C# 插件的服务端、客户端运行优化。Windows 1.15.40.0，LuaCs 1.0.125，本地开发分支 `research/network-0515`。尚未合并主分支或发布工坊。
 
-本轮在开发分支 `research/network-0514` 接续 0.5.13 dev3，面向 Windows 版 Barotrauma 1.15.40.0 和 LuaCs 1.0.125。开发包标识 `v11540-dev-0514-2`。尚未合并主分支或发布工坊。
+[**打开历代测试档案**](docs/benchmark-archive/README.md) · [本轮实测](docs/RA-0.5.15.md) · [原始记录](docs/bench-data/ra-0515/) · [0.5.14](docs/RA-0.5.14.md) · [研发状态](PROJECT_STATUS.md) · [交接](HANDOFF.md) · [配置与回退](ReboundGuard/README.zh-CN.md)
 
-**本轮结果**　同一局内交替六种模式，执行物品同步时，16 个协议客户端的专服更新中位耗时从 13.53 降至 7.01 毫秒，32 端从 27.07 降至 12.44 毫秒。对照为新版内保留的旧版处理路径。主要收益来自位置索引和同艇距离分组。两个版本独立开局时有明显运行波动，容量预判未取得一致独立收益。尚无真人混装战役结论。
+在包含位置同步的同局交替测试中，16 和 32 个协议端的专服更新中位耗时分别下降 43.2% 和 45.4%。主要贡献来自到期调度和距离位图。独立旧包首测快于 dev5，射弹专项没有确认稳定的全局写包收益，8,000 件散落物仍存在回退。详见报告中的完整窗口、反序复测和适用条件。
 
-[0.5.14 实测报告](docs/RA-0.5.14.md) · [数据与方法](docs/bench-data/ra-0514/) · [0.5.13 记录](docs/RA-0.5.13.md) · [研发状态](PROJECT_STATUS.md) · [交接与下一步](HANDOFF.md) · [配置与回退](ReboundGuard/README.zh-CN.md)
-
-在仓库根目录运行以下命令即可离线复算和构建本地 LuaCs 包。双端验证和独立专服复测步骤见 [工具说明](tools/README.md)。
+在仓库根目录复算与构建。双端验证和专服复测见 [工具说明](tools/README.md)。
 
 ```powershell
-python -I tools/bench/check_0514.py
-python -I tools/bench/network_report.py report.html
+python -I tools/bench/check_0515.py
+python -I tools/bench/atlas.py
 python -I release/dev_package.py dist
 ```
 

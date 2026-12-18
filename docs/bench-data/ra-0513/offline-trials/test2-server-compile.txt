@@ -1,0 +1,2 @@
+\Server\PositionBatch.cs(38,57): error CS0104: 'Label' is an ambiguous reference between 'Barotrauma.Label' and 'System.Reflection.Emit.Label'
+SERVER: success=False; errors=1; trees=70; refs=200

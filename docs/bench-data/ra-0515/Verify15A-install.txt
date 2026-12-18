@@ -1,0 +1,1 @@
+2026-12-18T05:30:24.4834644Z live event templates not installed: HarmonyException: IL Compile Error (unknown location)

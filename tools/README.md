@@ -8,6 +8,33 @@
 python -I release/dev_package.py dist
 ```
 
+## 0.5.15 到期调度与事件流
+
+仓库根目录运行 `python -I tools/bench/check_0515.py`。运行 `python -I tools/bench/atlas.py` 可重建 [跨版本离线档案](../docs/benchmark-archive/)。本轮双端校验在解压后的包根目录使用 `-ModDir $package`，客户端校验还设置下文的 RA_HISTORY_REPLAY 与 RA_NETWORK_REPLAY。
+
+在进行服务器端验证前设置 `$env:RA_WIRE_BENCH='1'` 会在 eventtest.log 末尾追加 wire 开头的逐次数据，跑完后可用 `Remove-Item Env:RA_WIRE_BENCH` 还原。只在其他专服停机时单独测量。表头和每行去掉 wire, 后即为 dev5/wire.csv。仅用于移除列表的序列化器开销测量。
+
+在新的隔离目录按下方命令准备 0.5.15 dev5，使用同一台主机，每次只跑一局。确认没有遗留的 RA_* 测试变量。旧版 0.5.14 dev2 在另一个隔离目录按相同参数独立计时，标签用 Old15Mix16、Old15Mix32、Old15Loose32、Old15Fire32。最后倒序重跑旧包两局混合，标签用 Repeat15Mix32、Repeat15Mix16。计时只启用 DetailedDiagnostics。开启双算时只做正确性核对。
+
+```powershell
+python -I tools/bench/loopback/prepare.py "$game" "$lua" "$newLab" "$package"
+$env:RA_LAB_ROOT = $newLab
+$cfg = "$newLab/lab/ReboundGuardSettings.txt"
+@('DetailedDiagnostics=true','VerifyNetworkWrites=true','VerifyBatchItemPositions=true') | Set-Content $cfg
+python -I tools/bench/loopback/run.py Verify15E 32 42 "rgstress loose 4500" "rgstress fire 155"
+'DetailedDiagnostics=true' | Set-Content $cfg
+python -I tools/bench/loopback/run.py Final15Mix32 32 90 "rgstress loose 4500" "rgstress fire 155" "rgstress wheelpairs 600"
+python -I tools/bench/loopback/run.py Final15Mix16 16 90 "rgstress loose 4500" "rgstress fire 155" "rgstress wheelpairs 600"
+python -I tools/bench/loopback/run.py Dev15Mix16 16 77 "rgstress loose 4500" "rgstress fire 155"
+python -I tools/bench/loopback/run.py Dev15Mix32 32 77 "rgstress loose 4500" "rgstress fire 155"
+python -I tools/bench/loopback/run.py Switch15Fire32 32 83 "rgstress fire 220" "rgstress wheelpairs 600"
+python -I tools/bench/loopback/run.py New15Loose32 32 75 "rgstress loose 8000"
+python -I tools/bench/loopback/run.py New15Fire32 32 67 "rgstress fire 220"
+python -I tools/bench/loopback/export.py "$newLab" "$scratch/export" Verify15E Final15Mix32 Final15Mix16 Dev15Mix16 Dev15Mix32 Switch15Fire32 New15Loose32 New15Fire32
+```
+
+先检查导出目录里的构建标识、场景、客户端进度和警告，再把经检查的合成数据归档。不要覆盖此前对照。压力生成与回环限制方法同下。旧版同局 networkpairs 与本轮 wheelpairs 控制的开关不同。
+
 ## 0.5.14 多人重载
 
 在仓库根目录执行 `python -I tools/bench/check_0514.py` 复算[本轮记录](../docs/bench-data/ra-0514/)。重放历史数据仍按下节指定两个环境变量。双端验证可用 `-ModDir $package` 指向解压后直接包含 filelist.xml 的目录。

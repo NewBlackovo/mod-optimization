@@ -279,6 +279,75 @@ static class NetworkRegression
                 Require((long)tape.GetField(f,All).GetValue(null)>0,"stream path "+f);
             Require(!(bool)tape.GetField("failed",All).GetValue(null),"stream fallback");
             Console.WriteLine($"shared stream: {packets} native packets incl starts, budgets, partial byte, wrap and sent order OK");
+            // Optional offline cost study. Timed calls include the writer's per-update reset,
+            // the complete native Write invocation and the native sent list, but no network I/O.
+            if(Environment.GetEnvironmentVariable("RA_WIRE_BENCH")=="1")
+            {
+                var begin=live.GetMethod("Begin",All).CreateDelegate<Action>();
+                var rng=new Random(515);
+                var msg=new WriteOnlyMessage();
+                var results=new List<string>();
+                Set("PlanEventLengths",true);
+                Set("VerifyNetworkWrites",false);
+                foreach(int n in new[]{16,32})
+                foreach(int size in new[]{2,8,32,96,128})
+                {
+                    var window=entries.GetRange(0,size);
+                    // The native 1024-byte check can end the packet before the
+                    // input list ends. Use the unoptimized writer as the oracle.
+                    live.GetField("installed",All).SetValue(null,false);
+                    msg.LengthBits=msg.BitPosition=0;
+                    write(manager,msg,window,out var nativeList,peers[0]);
+                    live.GetField("installed",All).SetValue(null,true);
+                    var expected=msg.Buffer.AsSpan(0,msg.LengthBytes).ToArray();
+                    Require(nativeList.Count>0 && nativeList.Count<=size,"native benchmark prefix");
+                    long before=(long)tape.GetField("direct",All).GetValue(null);
+                    for(int block=-8;block<50;block++)
+                    {
+                        var order="ABC".OrderBy(_=>rng.Next()).ToArray();
+                        for(int pass=0;pass<6;pass++)
+                        {
+                            char mode=order[pass<3?pass:5-pass];
+                            Set("ShareEventStream",mode!='A');
+                            Set("AssembleEventRanges",mode=='C');
+                            if(block<0)
+                            {
+                                begin();
+                                for(int s=0;s<n;s++)
+                                {
+                                    msg.LengthBits=msg.BitPosition=0;
+                                    write(manager,msg,window,out var list,peers[s]);
+                                    Require(list.SequenceEqual(nativeList,ReferenceEqualityComparer.Instance) &&
+                                        expected.AsSpan().SequenceEqual(msg.Buffer.AsSpan(0,msg.LengthBytes)),$"benchmark parity n={n} size={size} mode={mode} sent={list.Count} peer={s} bytes={msg.LengthBytes} expect={expected.Length}");
+                                }
+                            }
+                            long total=0;
+                            const int rounds=4;
+                            long allocated=GC.GetAllocatedBytesForCurrentThread();
+                            long t=System.Diagnostics.Stopwatch.GetTimestamp();
+                            for(int r=0;r<rounds;r++)
+                            {
+                                begin();
+                                for(int s=0;s<n;s++)
+                                {
+                                    msg.LengthBits=msg.BitPosition=0;
+                                    write(manager,msg,window,out var list,peers[s]);
+                                    total+=msg.LengthBytes+list.Count;
+                                }
+                            }
+                            long ticks=System.Diagnostics.Stopwatch.GetTimestamp()-t;
+                            allocated=GC.GetAllocatedBytesForCurrentThread()-allocated;
+                            Require(total==(long)rounds*n*(expected.Length+nativeList.Count),"benchmark size");
+                            if(block>=0)
+                                results.Add($"wire,{n},{size},{block},{mode},{rounds},{ticks},{System.Diagnostics.Stopwatch.Frequency},{allocated},{expected.Length},{nativeList.Count}");
+                        }
+                    }
+                    Require((long)tape.GetField("direct",All).GetValue(null)>before &&
+                        !(bool)tape.GetField("failed",All).GetValue(null),"benchmark path");
+                }
+                Console.WriteLine("wire,peers,events,block,mode,rounds,ticks,frequency,allocated,packet_bytes,sent");
+                foreach(string line in results) Console.WriteLine(line);
+            }
         }
         finally
         {

@@ -1,0 +1,38 @@
+Selected sub: Azimuth
+WARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+[RGStress] bodies=2300 awake=597 dynamic_awake=3 joints=464 contacts=0 touching=0
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=64 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1712
+[RGStress] bodies=2356 awake=625 dynamic_awake=1 joints=464 contacts=7 touching=3
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=64 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1732
+[RGStress] fire: 220/s, cap 400, zone in, ids spear,riflebullet (missing: )
+[RGStress] bodies=2356 awake=625 dynamic_awake=1 joints=464 contacts=7 touching=3
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=64 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1732
+[RGStress] bodies=2754 awake=978 dynamic_awake=376 joints=576 contacts=346 touching=171
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=64 active_projectiles=234 max_projectiles=234 fired_alive=398 fired_spawned=1496 items=2130
+[RGStress] bodies=2754 awake=962 dynamic_awake=376 joints=557 contacts=269 touching=166
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=66 active_projectiles=226 max_projectiles=234 fired_alive=398 fired_spawned=3699 items=2130
+[RGStress] bodies=2754 awake=934 dynamic_awake=353 joints=526 contacts=105 touching=38
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=66 active_projectiles=191 max_projectiles=234 fired_alive=398 fired_spawned=5903 items=2130
+[RGStress] bodies=2754 awake=938 dynamic_awake=359 joints=516 contacts=56 touching=21
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=66 active_projectiles=179 max_projectiles=234 fired_alive=398 fired_spawned=7696 items=2130
+[RGStress] bodies=2754 awake=938 dynamic_awake=359 joints=516 contacts=56 touching=21
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=66 active_projectiles=179 max_projectiles=234 fired_alive=398 fired_spawned=7696 items=2130
+[RGStress] bodies=2753 awake=923 dynamic_awake=342 joints=520 contacts=62 touching=22
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=66 active_projectiles=186 max_projectiles=234 fired_alive=397 fired_spawned=8107 items=2129
+WARNING: Running slowly (57 updates/s)!

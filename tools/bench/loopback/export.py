@@ -102,6 +102,12 @@ for tag in sys.argv[3:]:
         if len(build)!=1 or not re.search(r"build=v\d+-(?:dev|rc)-\d+-\d+; game=1\.15\.40\.0; role=server;",build[0]):
             raise ValueError("Unexpected build metadata")
         save(tag+"-build.txt",build)
+        if tag.startswith("Verify15"):
+            status = [s for s in read(log) if " live event templates not installed:" in s or
+                      " live write templates and native packet length preflight installed" in s]
+            if len(status)!=1:
+                raise ValueError("No unique template install outcome")
+            save(tag+"-install.txt",status)
     if tag in ("Join1", "V1") or tag.startswith(("Half", "Long")):
         (log,) = run.glob("*.log")
         save(tag+"-network.txt", [s for s in read(log) if any(term in s for term in (
