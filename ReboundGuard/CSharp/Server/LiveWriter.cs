@@ -59,12 +59,25 @@ namespace ReboundGuard
             var update=AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)});
             if(SemanticFingerprint.Of(update)!="SBBC1E6500E72AB7E7FC2A3822A01BB298590045DB3C4D69911242D9585082CFF") return;
             h.Patch(update,prefix:new HarmonyMethod(Find(typeof(LiveWriter),nameof(Begin))));
-            h.Patch(serializer,transpiler:new HarmonyMethod(Find(typeof(LiveWriter),nameof(Rewrite))));
+            try { h.Patch(serializer,transpiler:new HarmonyMethod(Find(typeof(LiveWriter),nameof(Rewrite)))); }
+            catch(Exception ex)
+            {
+                Plugin.Log("event stream integration: "+ex.GetBaseException().Message);
+                throw;
+            }
             installed=true;
             Plugin.Log("live write templates and native packet length preflight installed");
         }
 
-        private static void Begin() => guardChecked=false;
+        private static void Begin()
+        {
+            guardChecked=false;
+            EventStream.Begin();
+        }
+        internal static bool Available() => installed && !failed && !Conflict();
+        internal static WriteOnlyMessage ForStream(ServerEntityEvent e,EntitySpawner spawner,
+            EntitySpawner.SpawnOrRemove data,Client client) =>
+            Produce(e,spawner,data,client,0,null,null,out _);
         private static bool Conflict()
         {
             if(!guardChecked)
@@ -89,6 +102,7 @@ namespace ReboundGuard
                code[make].blocks.Count!=0 || code[make].labels.Count!=0 || budget<make+12 ||
                code[budget-11].opcode!=OpCodes.Ldloc_1 || code[budget-10].opcode!=OpCodes.Ldc_I4_0 ||
                code[budget-8].opcode!=OpCodes.Ldarg_1) throw new InvalidOperationException("unknown event budget layout");
+            var injection=EventStream.Inject(code,generator,make,budget);
             var use=generator.DefineLabel();
             code[budget-11].labels.Add(use);
             var original=generator.DefineLabel();
@@ -102,6 +116,7 @@ namespace ReboundGuard
                 new CodeInstruction(OpCodes.Brfalse,original),new CodeInstruction(OpCodes.Ldloc,chosen),
                 new CodeInstruction(OpCodes.Stloc,tmp),new CodeInstruction(OpCodes.Br,use)
             });
+            code.InsertRange(make,injection);
             return code;
         }
 
@@ -109,7 +124,7 @@ namespace ReboundGuard
             count==0 || message+block+size<=1024;
         private static bool Overflow(int count,IWriteMessage output,IWriteMessage block,int size)
         {
-            if(!Settings.PlanEventLengths) return false;
+            if(output==null || !Settings.PlanEventLengths) return false;
             planned++;
             if(Fits(count,output.LengthBytes,block.LengthBytes,size)) return false;
             blocked++;
@@ -245,11 +260,11 @@ namespace ReboundGuard
         }
         internal static void Clear()
         {
-            patterns.Clear(); records.Clear(); removal=null; guardChecked=foreign=false;
+            EventStream.Clear(); patterns.Clear(); records.Clear(); removal=null; guardChecked=foreign=false;
         }
         internal static void Reset()
         {
-            Clear(); installed=failed=false; watch=null; ResetStats();
+            Clear(); EventStream.Reset(); installed=failed=false; watch=null; ResetStats();
         }
         private static void ResetStats() =>
             spawns=removals=templates=hits=shared=planned=blocked=verified=mismatch=native=0;
@@ -262,7 +277,7 @@ namespace ReboundGuard
             MetricsCsv.Record("lw_mismatch",mismatch); MetricsCsv.Record("lw_native",native);
             string text=$" liveWriter={installed && !failed} fills={hits} shared={shared} blocked={blocked} checked={verified} errors={mismatch}";
             ResetStats();
-            return text;
+            return text+EventStream.Report();
         }
     }
 }

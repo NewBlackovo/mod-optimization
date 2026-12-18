@@ -166,6 +166,69 @@ static class NetworkRegression
             Require((long)live.GetField("blocked",All).GetValue(null)>0 &&
                 !(bool)live.GetField("failed",All).GetValue(null),"overflow not exercised");
             Console.WriteLine($"live writer: {cases} native packet budgets, bytes, sent list and wrap OK");
+            Type wheel=mod.GetType("ReboundGuard.PositionWheel");
+            Type tape=mod.GetType("ReboundGuard.EventStream");
+            Set("TrustNetworkWriters",true);
+            Set("ScheduleItemPositions",true);
+            Set("DistanceDeadlineMasks",true);
+            Set("TemplateSpawnEvents",true);
+            var sample=items[3];
+            float stamp=(float)NetTime.Now;
+            foreach(var c in peers)
+            {
+                var map=(Dictionary<Entity,float>)times.GetValue(c);
+                map.Clear();
+                map[sample]=stamp-45;
+            }
+            bool Prepare()=> (bool)Call(wheel,"Prepare",peers.ToArray(),32);
+            uint Mask(Item x,float dt)=> (uint)Call(wheel,"Eligible",x,dt,1u,2u,4u);
+            Require(Prepare() && Mask(sample,30f)==1,"three clock tiers");
+            var one=(Dictionary<Entity,float>)times.GetValue(peers[0]);
+            Call(wheel,"Commit",one,sample,stamp-1);
+            Require(Mask(sample,30f)==0 && Mask(sample,1f)==7,"reschedule and interval change");
+            Call(wheel,"Commit",one,sample,stamp-400);
+            Require(Mask(sample,30f)==1,"same-key earlier replacement");
+            var two=(Dictionary<Entity,float>)times.GetValue(peers[1]);
+            two.Remove(sample);
+            Require(Prepare() && Mask(sample,30f)==3,"dictionary shrink recovery");
+            var alternate=Blank<Item>();
+            id.SetValue(alternate,sample.ID);
+            Require(Mask(alternate,30f)==7,"ID reuse");
+            var cursor=(long)wheel.GetField("cursor",All).GetValue(null);
+            Call(wheel,"Advance",cursor+16383);
+            Require(Mask(sample,30f)==7,"wheel horizon");
+            Call(wheel,"Clear");
+            Console.WriteLine("position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK");
+            int packets=0;
+            foreach(bool verify in new[]{true,false})
+            foreach(bool ranges in new[]{false,true})
+            {
+                Set("AssembleEventRanges",ranges);
+                Set("VerifyNetworkWrites",verify);
+                Call(live,"Begin");
+                foreach(int first in new[]{0,1,16,87})
+                foreach(int offset in new[]{0,1,5,127,500,986,1000,1011,1021,1024,1030})
+                {
+                    var window=entries.GetRange(first,entries.Count-first);
+                    native=new WriteOnlyMessage();
+                    opt=new WriteOnlyMessage();
+                    native.WriteBytes(new byte[offset],0,offset);
+                    opt.WriteBytes(new byte[offset],0,offset);
+                    if(first==1) { native.WriteBoolean(true); opt.WriteBoolean(true); }
+                    live.GetField("installed",All).SetValue(null,false);
+                    write(manager,native,window,out var a,peers[0]);
+                    live.GetField("installed",All).SetValue(null,true);
+                    write(manager,opt,window,out var b,peers[1]);
+                    Require(a.Count>0 && a.SequenceEqual(b,ReferenceEqualityComparer.Instance) &&
+                        native.LengthBits==opt.LengthBits && native.Buffer.AsSpan(0,native.LengthBytes)
+                        .SequenceEqual(opt.Buffer.AsSpan(0,opt.LengthBytes)),"stream bytes "+offset+"/"+first);
+                    packets++;
+                }
+            }
+            foreach(var f in new[]{"hits","direct","overflows","checkedRecords"})
+                Require((long)tape.GetField(f,All).GetValue(null)>0,"stream path "+f);
+            Require(!(bool)tape.GetField("failed",All).GetValue(null),"stream fallback");
+            Console.WriteLine($"shared stream: {packets} native packets incl starts, budgets, partial byte, wrap and sent order OK");
         }
         finally
         {

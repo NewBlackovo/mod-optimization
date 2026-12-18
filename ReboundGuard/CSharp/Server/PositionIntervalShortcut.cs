@@ -79,6 +79,7 @@ namespace ReboundGuard
             if (slot < 0 || reads != 1) throw new InvalidOperationException("Unknown ClientWriteIngame IL (interval local read " + reads + " times)");
             if (batchWatch != null && CanBranch(code,site,slot))
                 site += InjectBatch(code,site);
+            if(batchInstalled && batchWatch!=null) PositionWheel.Hook(code);
             branchInstalled = branchWatch != null && CanBranch(code, site, slot);
             if (branchInstalled)
             {

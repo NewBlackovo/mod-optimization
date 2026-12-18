@@ -28,7 +28,7 @@ namespace RGStress
         private static Sample previous;
         private static long begin, start;
         private static int index, mode;
-        private static bool timing;
+        private static bool timing, wheel;
         private const BindingFlags Private=BindingFlags.NonPublic|BindingFlags.Static;
         private static long Read(FieldInfo f)=>(long)f.GetValue(null);
         private static Sample Counters() => new Sample
@@ -40,7 +40,7 @@ namespace RGStress
         {
             for(int i=0;i<switches.Length;i++) switches[i].SetValue(null,(mask&(1<<i))!=0);
         }
-        internal static void Begin(int n)
+        internal static void Begin(int n,bool useWheel=false)
         {
             if(samples!=null || n<12 || n>9600 || n%12!=0)
                 throw new ArgumentException("networkpairs needs a multiple of 12, one run per server");
@@ -48,7 +48,9 @@ namespace RGStress
             var lw=ri.Assembly.GetType("ReboundGuard.LiveWriter");
             var pos=ri.Assembly.GetType("ReboundGuard.PositionIntervalShortcut");
             var settings=ri.Assembly.GetType("ReboundGuard.Settings");
-            switches=names.Select(s=>settings.GetField(s)).ToArray();
+            wheel=useWheel;
+            string[] flags=wheel?new[]{"ScheduleItemPositions","DistanceDeadlineMasks","ShareEventStream","AssembleEventRanges"}:names;
+            switches=flags.Select(s=>settings.GetField(s)).ToArray();
             if(switches.Any(f=>!(bool)f.GetValue(null)) ||
                new[]{"VerifyNetworkWrites","VerifyBatchItemPositions","VerifyPositionIntervalShortcut"}
                    .Any(s=>(bool)settings.GetField(s).GetValue(null)) ||
@@ -61,10 +63,17 @@ namespace RGStress
             shared=lw.GetField("shared",Private);
             overflow=lw.GetField("blocked",Private);
             removals=lw.GetField("removals",Private);
+            if(wheel)
+            {
+                var tape=ri.Assembly.GetType("ReboundGuard.EventStream");
+                shared=tape.GetField("hits",Private);
+                overflow=tape.GetField("direct",Private);
+                removals=ri.Assembly.GetType("ReboundGuard.PositionWheel").GetField("passes",Private);
+            }
             Counters();
             samples=new Sample[n];
             begin=Stopwatch.GetTimestamp()+16*Stopwatch.Frequency;
-            DebugConsole.NewMessage("[RGStress] paired network start count="+n+" warmup_s=16 seed=514");
+            DebugConsole.NewMessage("[RGStress] paired "+(wheel?"wheel":"network")+" start count="+n+" warmup_s=16 seed=514");
         }
 
         internal static void Before()
@@ -102,7 +111,8 @@ namespace RGStress
             samples[index++]=value;
             if(index!=samples.Length) return;
             Switch(15);
-            Console.WriteLine("[pairs]mode,ticks,clients,visits,shared,overflow,removes,frequency");
+            Console.WriteLine(wheel?"[pairs]mode,ticks,clients,visits,hits,direct,wheel,frequency":
+                "[pairs]mode,ticks,clients,visits,shared,overflow,removes,frequency");
             foreach(var s in samples)
                 Console.WriteLine("[pairs]"+(char)('A'+s.Mode)+","+s.Ticks+","+s.Clients+","+s.Visits+","+s.Shared+","+s.Overflow+","+s.Removals+","+Stopwatch.Frequency);
             DebugConsole.NewMessage("[RGStress] paired complete count="+index);

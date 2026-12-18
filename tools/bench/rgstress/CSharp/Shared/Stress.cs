@@ -166,6 +166,9 @@ namespace RGStress
                 case "missingpairs":
                     PositionPairs.BeginMissing(n);
                     break;
+                case "wheelpairs":
+                    NetworkPairs.Begin(n,true);
+                    break;
                 case "networkpairs":
                     NetworkPairs.Begin(n);
                     break;

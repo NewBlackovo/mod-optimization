@@ -31,6 +31,8 @@ namespace ReboundGuard
             nameof(Settings.ParallelConstraintSolver), nameof(Settings.ApplyExperimentalCorrection),
             nameof(Settings.LabValueBuckets), nameof(Settings.GuardLateHistory), nameof(Settings.GuardHistoryCapacity), nameof(Settings.GuardStalledJoin),
             nameof(Settings.LabHistoryCursor), nameof(Settings.LabLongHistory), nameof(Settings.LabEventCopy), nameof(Settings.StreamHistoryWrites), nameof(Settings.BatchItemPositions),
+            nameof(Settings.ScheduleItemPositions), nameof(Settings.DistanceDeadlineMasks), nameof(Settings.TrustNetworkWriters),
+            nameof(Settings.ShareEventStream), nameof(Settings.AssembleEventRanges),
             nameof(Settings.IndexPositionRecipients), nameof(Settings.UseSubmarineCells),
             nameof(Settings.TemplateSpawnEvents), nameof(Settings.PlanEventLengths),
             nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.IndexPendingEntityEvents), nameof(Settings.LabEventIndex), nameof(Settings.LabPendingPrefix), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),

@@ -63,6 +63,8 @@ namespace ReboundGuard
         private static readonly int[] generations=new int[65536];
         private static Row[] rows=Array.Empty<Row>();
         private static ulong[] bits=Array.Empty<ulong>();
+        private static readonly ulong[][] due=new ulong[32][];
+        private static bool scheduled;
         private static int count, words, peers, groups, epoch, passDepth, version;
         private static GameServer server;
         private static List<Item> source;
@@ -177,6 +179,15 @@ namespace ReboundGuard
                 if(cell.Words.Length<words) Array.Resize(ref cell.Words,words+16);
                 Array.Clear(cell.Words,0,words);
             }
+            scheduled=Settings.ScheduleItemPositions && !guard.ForeignNow() && PositionWheel.Prepare(clients,peers);
+            if (scheduled)
+            {
+                for(int s=0;s<peers;s++)
+                {
+                    if (due[s]==null || due[s].Length<words) due[s]=new ulong[words+16];
+                    else Array.Clear(due[s],0,words);
+                }
+            }
             int old=count;
             count=0;
             long excluded=0;
@@ -194,7 +205,7 @@ namespace ReboundGuard
                 bool inactive=item.body==null || item.ParentInventory!=null;
                 bool spatial=Settings.UseSubmarineCells && !inactive && basis>=0 && groups<=8;
                 var point=spatial ? item.WorldPosition : default;
-                uint mask=0;
+                uint mask=0, near=0, middle=0, far=0;
                 for(int g=0;g<groups;g++)
                 {
                     var cell=buckets[g];
@@ -203,7 +214,20 @@ namespace ReboundGuard
                     if (!float.IsPositiveInfinity(lower))
                     {
                         mask|=cell.Peers;
-                        cell.Words[count>>6]|=1UL<<(count&63);
+                        if (!scheduled) cell.Words[count>>6]|=1UL<<(count&63);
+                        else if (basis>0 && lower>=basis*10f) far|=cell.Peers;
+                        else if (basis>0 && lower>=basis*2f) middle|=cell.Peers;
+                        else near|=cell.Peers;
+                    }
+                }
+                if(scheduled && mask!=0)
+                {
+                    uint selected=PositionWheel.Eligible(item,basis,near,middle,far);
+                    while(selected!=0)
+                    {
+                        int s=System.Numerics.BitOperations.TrailingZeroCount(selected);
+                        due[s][count>>6]|=1UL<<(count&63);
+                        selected&=selected-1;
                     }
                 }
                 excluded+=System.Numerics.BitOperations.PopCount(all & ~mask);
@@ -219,6 +243,13 @@ namespace ReboundGuard
         // Replacements, deletes and ID reuse cannot leave stale deadlines.
         private static bool Filter(int slot,Dictionary<Entity,float> times,double now,out bool future)
         {
+            if(scheduled)
+            {
+                future=false;
+                if(!PositionWheel.Use(slot,times)) return false;
+                Array.Copy(due[slot],bits,words);
+                return ready;
+            }
             Cell cell=byPeer[slot];
             Array.Copy(cell.Words,bits,words);
             double through=now+0.012;
@@ -354,6 +385,7 @@ namespace ReboundGuard
         {
             ready=false;
             source=null;
+            PositionWheel.Clear(); scheduled=false;
             Array.Clear(clients,0,clients.Length);
             Array.Clear(hints,0,hints.Length);
             Array.Clear(rows,0,rows.Length);
@@ -362,7 +394,7 @@ namespace ReboundGuard
         }
         internal static void Reset()
         {
-            Clear();
+            Clear(); PositionWheel.Reset();
             passDepth=0; server=null; installed=stopped=false;
             guard=null; ResetStats();
         }
@@ -379,7 +411,7 @@ namespace ReboundGuard
             MetricsCsv.Record("ri_mismatch",bad); MetricsCsv.Record("ri_fallback",fallbacks);
             string text=$" recipients={installed && !stopped} served={clientsServed} visited={candidates}/{considered} checked={checkedRows} errors={bad}";
             ResetStats();
-            return text;
+            return text + PositionWheel.Report();
         }
     }
 }

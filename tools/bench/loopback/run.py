@@ -129,7 +129,7 @@ try:
     if main.poll() is not None:
         raise RuntimeError("Clients exited prematurely")
     check("bots.txt", n)
-    if any(cmd.startswith(("rgstress positionpairs ", "rgstress missingpairs ", "rgstress batchpairs ", "rgstress networkpairs ")) for cmd in commands):
+    if any(cmd.startswith(("rgstress positionpairs ", "rgstress missingpairs ", "rgstress batchpairs ", "rgstress networkpairs ", "rgstress wheelpairs ")) for cmd in commands):
         wait_for("[RGStress] paired complete", 10)
     if start is not None:
         # Only record healthy, complete timed runs. Separate later shutdown samples.

@@ -3,10 +3,10 @@
   "project": "reboundguard-experimental-040",
   "app_id": 602960,
   "file_id": "3848036735",
-  "mod_version": "0.5.14",
-  "build": "v11540-dev-0514-2",
+  "mod_version": "0.5.15",
+  "build": "v11540-dev-0515-4",
   "validation_status": "development_windows_dedicated_loopback_and_client_dll",
-  "note": "Windows 1.15.40.0 / LuaCs 1.0.125. Recipient masks, submarine-local bounds, live event templates and length preflight. New joins after count overflow remain unresolved. No Workshop release or full campaign validation.",
+  "note": "Windows 1.15.40.0 / LuaCs 1.0.125. Per-recipient deadline wheel, three distance masks, shared event records and range assembly. New joins after count overflow remain unresolved. No Workshop release or full campaign validation.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -77,6 +77,10 @@
       "sha256": "80C1A09B8A9201E38E712863BB53E8AEB2BCD4973B26BB0F1DC5A24805D28077"
     },
     {
+      "path": "CSharp/Server/EventStream.cs",
+      "sha256": "0BC1B32B1CFA1F2FBE859D829259DD91B9F68DA55B8F6EE0CDDD18D3B9709CCF"
+    },
+    {
       "path": "CSharp/Server/HistoryWriter.cs",
       "sha256": "4CA0380E1509D180390BB0E5ACBD644ECBE90A95C879CC107419890D8CB5E7A2"
     },
@@ -94,7 +98,7 @@
     },
     {
       "path": "CSharp/Server/LiveWriter.cs",
-      "sha256": "795ABB7D16DC778EB870CB0C96C2D1158C16A2B03E920B21767DAE83388C7CFD"
+      "sha256": "A30612D52A78C0EF20AF326DBA42D60046A07912DAE98B26732BC03782493FC9"
     },
     {
       "path": "CSharp/Server/LongHistory.cs",
@@ -122,11 +126,15 @@
     },
     {
       "path": "CSharp/Server/PositionIntervalShortcut.cs",
-      "sha256": "C04C7E68BEEF9F3C05C302367B47831AA1DB365DC8A117E0E24C2062BAF8B4CB"
+      "sha256": "DF20F4C077B2BDA6AA663DE9E611CFB8F1C693B03D61CF20A96CA62C717E0F78"
+    },
+    {
+      "path": "CSharp/Server/PositionWheel.cs",
+      "sha256": "225C41704B3C397B28FC76DEF4DE591DC25AC50076CE0AB9634BE2A09CA44D9D"
     },
     {
       "path": "CSharp/Server/RecipientIndex.cs",
-      "sha256": "6D1FC3B123AB57D363A799F42517AD6ADBAFAC7555C0A059E6E070AC40BEE5B2"
+      "sha256": "EAF46A9307419895D2CCA1D163B1F9B72245F4AD6926364025FF90166DD58EE3"
     },
     {
       "path": "CSharp/Server/StableEventData.cs",
@@ -290,7 +298,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "7A7C2F8385F30BEB1E556EBF2306C0805EDA29D741DFC230E9F42345525A5780"
+      "sha256": "A3CACA040A2F297E4AB61600A5E1AD51855309CAA451C42CA09923D2931BFD04"
     },
     {
       "path": "CSharp/Shared/ProjectEpCompat.cs",
@@ -314,11 +322,11 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "6AAEB19352F73E0D9552D76120F3A8629CFAEC6A2178165E193A7E61159AF8FF"
+      "sha256": "27FAE9CCAE72192D5E31C9EE48FF1337DDD1C9C2E4F87805EA3EB82A78A473B9"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "0736135BF29269FE0641FA260DB90E2831F8B7D0A68FEBE6D3C0E1070B1CD180"
+      "sha256": "498F396E1F96497FA76BEA713E8B7037BC81835D0C29AD23C702101E2CD83DE5"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
@@ -346,7 +354,7 @@
     },
     {
       "path": "filelist.xml",
-      "sha256": "DE066C661DCE8C382752C0CFCA4D900BBE6A358CDDF74A4D39A85FB39D9CA78B"
+      "sha256": "4FDB3C473440E8B9C6828A6657CD64951DB8AD890D6E77191303E9BDBAA55B67"
     },
     {
       "path": "Optional/compat/TSM-accessoriesbuff.lua",
@@ -366,7 +374,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "17E02B2299B39D5AECAA71DC7AE6BC032C4A34C295FB406C8133F17CDD23329B"
+      "sha256": "7C43ACC5964D48846AD472BAE471D8B20DDC2B89AED654077A46B1103C02145C"
     }
   ]
 }

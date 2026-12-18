@@ -96,6 +96,12 @@ namespace ReboundGuard
         public static bool BatchItemPositions = true;
         // 1.15.40 dedicated server. Startup switches. Disable independently for comparisons.
         public static bool IndexPositionRecipients = true;
+        public static bool ScheduleItemPositions = true;
+        public static bool DistanceDeadlineMasks = true;
+        public static bool ShareEventStream = true;
+        public static bool AssembleEventRanges = true;
+        // Opt in only after auditing additional script packages for network mutations.
+        public static bool TrustNetworkWriters = false;
         public static bool UseSubmarineCells = true;
         public static bool TemplateSpawnEvents = true;
         public static bool PlanEventLengths = true;

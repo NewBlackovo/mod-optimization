@@ -1,0 +1,311 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection.Emit;
+using System.Numerics;
+using Barotrauma;
+using Barotrauma.Networking;
+using HarmonyLib;
+using Lidgren.Network;
+
+namespace ReboundGuard
+{
+    // Only enable cross-update proofs when the native last-sent writes are
+    // accounted for. Dictionary._version alone cannot detect overwrites.
+    internal static class NetworkScope
+    {
+        internal static bool Known()
+        {
+            if (Settings.TrustNetworkWriters) return true;
+            if (GameMain.Server==null) return false;
+            foreach (var package in ContentPackageManager.EnabledPackages.All)
+            {
+                string name=package.Name;
+                if (name!="Vanilla" && name!="Barotrauma" && name!="LuaCsForBarotrauma" &&
+                    name!="Runtime Accelerator" && name!="RGStress (test only)") return false;
+            }
+            return true;
+        }
+    }
+
+    // Negative certificates: a set bit only proves that a deadline CANNOT
+    // have elapsed. A stale alarm may wake work early, never suppress it.
+    internal static class PositionWheel
+    {
+        private struct Gates
+        {
+            internal Item Owner;
+            internal float[] Last;
+            internal float Oldest, Latest;
+            internal bool Dirty;
+            internal uint Near, Middle, Far;
+        }
+        private struct Wake
+        {
+            internal ushort Id;
+            internal byte Tier;
+            internal float Stamp;
+            internal uint Bit;
+        }
+        private struct Peer
+        {
+            internal Dictionary<Entity,float> Times;
+            internal int Count, Version;
+            internal bool Matches(Dictionary<Entity,float> actual) =>
+                Times==actual && Count==actual.Count && Version==version(actual);
+            internal void Remember(Dictionary<Entity,float> actual)
+            {
+                Times=actual; Count=actual.Count; Version=version(actual);
+            }
+        }
+        private const int Slots=16384, Frequency=32, Limit=800000;
+        private static readonly Peer[] peers=new Peer[32];
+        private static readonly Gates[] gates=new Gates[65536];
+        private static readonly List<Wake>[] wheel=new List<Wake>[Slots];
+        private static readonly AccessTools.FieldRef<Dictionary<Entity,float>,int> version=
+            AccessTools.FieldRefAccess<Dictionary<Entity,float>,int>("_version");
+        private static int count, hint, live;
+        private static long cursor;
+        private static double previous, maxLast;
+        private static bool hooked, broken;
+        private static long partialReads, reads, pushed, popped, passes, avoided, remote, rebuilds, limitHits, refused;
+        private static int peak;
+        internal static double Through { get; private set; }
+
+        // Only called by the fingerprinted 1.15.40 ClientWriteIngame transpiler.
+        internal static void Hook(List<CodeInstruction> code)
+        {
+            if(!Settings.ScheduleItemPositions) return;
+            var setter=AccessTools.PropertySetter(typeof(Dictionary<Entity,float>),"Item");
+            var at=code.FindAll(c=>c.Calls(setter));
+            if(at.Count!=1) return;
+            at[0].opcode=OpCodes.Call;
+            at[0].operand=AccessTools.Method(typeof(PositionWheel),nameof(Commit));
+            hooked=true;
+        }
+        private static void Commit(Dictionary<Entity,float> times,Entity entity,float stamp)
+        {
+            // Preserve the real write and its exception semantics, even if the
+            // scheduler is not in use. No reservation on enqueue/packet overflow.
+            times[entity]=stamp;
+            if(count==0) return;
+            try
+            {
+                if(peers[hint].Times!=times)
+                {
+                    int i=0;
+                    while(i<count && peers[i].Times!=times) i++;
+                    if(i==count) return;
+                    hint=i;
+                }
+                ref var peer=ref peers[hint];
+                int diff=times.Count-peer.Count;
+                if(diff<0 || diff>1 || version(times)!=unchecked(peer.Version+diff) || !float.IsFinite(stamp))
+                { Clear(); return; }
+                peer.Remember(times);
+                if(entity is Item item)
+                {
+                    maxLast=Math.Max(maxLast,stamp);
+                    Record(item,stamp,hint);
+                }
+            }
+            catch(Exception ex) { Disable(ex); }
+        }
+        private static void Disable(Exception ex)
+        {
+            broken=true;
+            Clear();
+            Plugin.Log("position wheel disabled: "+ex.GetType().Name);
+        }
+        private static void Record(Item item,float stamp,int slot)
+        {
+            int id=item.ID;
+            uint bit=1u<<slot;
+            ref var gate=ref gates[id];
+            if(!ReferenceEquals(gate.Owner,item))
+            {
+                gate=new Gates {Owner=item,Last=gate.Last ?? new float[32],Oldest=float.PositiveInfinity};
+            }
+            if((gate.Far&bit)!=0 && gate.Last[slot]<=gate.Oldest) gate.Dirty=true;
+            gate.Last[slot]=stamp;
+            gate.Oldest=Math.Min(gate.Oldest,stamp);
+            gate.Latest=Math.Max(gate.Latest,stamp);
+            gate.Near&=~bit; gate.Middle&=~bit; gate.Far&=~bit;
+            if(live>=Limit) { limitHits++; return; }
+            // UpdateNetPosition grows the interval EVERY step up to 30 s.
+            // Track the ceilings and test the changing threshold as a group.
+            // Never register a new alarm just because the interval grew.
+            if(stamp+300d<=Through) return;
+            gate.Far|=bit;
+            if(stamp+60d>Through) gate.Middle|=bit;
+            if(stamp+30d>Through) gate.Near|=bit;
+            Next(ref gate,(ushort)id,bit,stamp);
+        }
+        private static void Next(ref Gates gate,ushort id,uint bit,float stamp)
+        {
+            int tier=(gate.Near&bit)!=0?0:(gate.Middle&bit)!=0?1:2;
+            double time=stamp+(tier==0?30d:tier==1?60d:300d);
+            long target=(long)Math.Floor(time*Frequency);
+            if(target<=cursor || target-cursor>=Slots)
+            {
+                gate.Near&=~bit; gate.Middle&=~bit; gate.Far&=~bit;
+                return;
+            }
+            int index=(int)(target&(Slots-1));
+            var list=wheel[index] ?? (wheel[index]=new List<Wake>());
+            list.Add(new Wake{Id=id,Tier=(byte)tier,Bit=bit,Stamp=stamp});
+            live++;
+            peak=Math.Max(peak,live);
+            pushed++;
+        }
+        private static void Advance(long end)
+        {
+            while(cursor<end)
+            {
+                var list=wheel[(int)(++cursor&(Slots-1))];
+                if(list==null || list.Count==0) continue;
+                live-=list.Count;
+                popped+=list.Count;
+                foreach(var wake in list)
+                {
+                    ref var gate=ref gates[wake.Id];
+                    if((gate.Far&wake.Bit)==0 || gate.Last[BitOperations.TrailingZeroCount(wake.Bit)]!=wake.Stamp) continue;
+                    uint keep=~wake.Bit;
+                    if(wake.Tier==0) gate.Near&=keep;
+                    else if(wake.Tier==1) gate.Middle&=keep;
+                    else
+                    {
+                        gate.Far&=keep; gate.Dirty=true;
+                        if(gate.Far==0) gate.Owner=null;
+                        continue;
+                    }
+                    Next(ref gate,wake.Id,wake.Bit,wake.Stamp);
+                }
+                list.Clear();
+            }
+        }
+        private static bool Roster(Client[] clients,int n)
+        {
+            if(n!=count) return false;
+            for(int i=0;i<n;i++)
+                if(!peers[i].Matches(clients[i].PositionUpdateLastSent)) return false;
+            return true;
+        }
+        internal static bool Prepare(Client[] clients,int n)
+        {
+            if(!hooked || broken || !Settings.ScheduleItemPositions) return false;
+            try
+            {
+                if(!NetworkScope.Known()) { refused++; Clear(); return false; }
+                var now=NetTime.Now;
+                Through=now+0.045;
+                long end=(long)Math.Floor(Through*Frequency);
+                if(now<previous || end-cursor>=Slots || now<maxLast || !Roster(clients,n))
+                    Clear();
+                previous=now;
+                if(count==0)
+                {
+                    cursor=end;
+                    count=n; rebuilds++;
+                    for(int i=0;i<n;i++)
+                    {
+                        var dict=clients[i].PositionUpdateLastSent;
+                        if(dict==null || !ReferenceEquals(dict.Comparer,EqualityComparer<Entity>.Default))
+                        { Clear(); return false; }
+                        peers[i].Remember(dict);
+                        foreach(var pair in dict)
+                        {
+                            reads++;
+                            if(!(pair.Key is Item item)) continue;
+                            if(!float.IsFinite(pair.Value) || pair.Value>now) { Clear(); return false; }
+                            Record(item,pair.Value,i);
+                        }
+                    }
+                }
+                else Advance(end);
+                return true;
+            }
+            catch(Exception ex) { Disable(ex); return false; }
+        }
+
+        // Intersect the three distance tiers with the current viewers. Cell
+        // membership is rebuilt every send; no cached world-space decisions.
+        internal static uint Eligible(Item item,float basis,uint near,uint middle,uint far)
+        {
+            ref var g=ref gates[item.ID];
+            uint all=near|middle|far;
+            if(!ReferenceEquals(item,g.Owner) || !(basis>0) || g.Far==0) return all;
+            if(g.Dirty)
+            {
+                uint valid=g.Far;
+                g.Oldest=float.PositiveInfinity;
+                g.Latest=float.NegativeInfinity;
+                do
+                {
+                    float v=g.Last[BitOperations.TrailingZeroCount(valid)];
+                    g.Oldest=Math.Min(g.Oldest,v);
+                    g.Latest=Math.Max(g.Latest,v);
+                    valid&=valid-1;
+                } while(valid!=0);
+                g.Dirty=false;
+            }
+            if (!Settings.DistanceDeadlineMasks) return all&~Sleep(ref g,g.Near&all,basis,30);
+            uint close=Sleep(ref g,g.Near&near,basis,30);
+            uint other=Sleep(ref g,g.Middle&middle,basis*2f,60)|Sleep(ref g,g.Far&far,basis*10f,300);
+            remote+=BitOperations.PopCount(other);
+            return all&~(close|other);
+        }
+
+        // Most objects have an entire group on one side of the cutoff.
+        // Only a boundary crossing needs a look at individual float values.
+        private static uint Sleep(ref Gates gate,uint candidates,float interval,int ceiling)
+        {
+            if(candidates==0 || interval>=ceiling) return candidates;
+            double cutoff=Through-interval;
+            if(gate.Oldest>cutoff) return candidates;
+            if(gate.Latest<=cutoff) return 0;
+            uint mask=0;
+            partialReads+=BitOperations.PopCount(candidates);
+            while(candidates!=0)
+            {
+                int who=BitOperations.TrailingZeroCount(candidates);
+                if(gate.Last[who]>cutoff) mask|=1u<<who;
+                candidates&=candidates-1;
+            }
+            return mask;
+        }
+        internal static bool Use(int slot,Dictionary<Entity,float> dict)
+        {
+            if(slot>=count || !peers[slot].Matches(dict) || NetTime.Now>=Through) return false;
+            passes++; avoided+=dict.Count;
+            return true;
+        }
+        internal static void Clear()
+        {
+            if(count==0) return;
+            count=hint=live=0;
+            previous=maxLast=0;
+            Array.Clear(peers,0,peers.Length);
+            Array.Clear(gates,0,gates.Length);
+            foreach(var list in wheel) list?.Clear();
+        }
+        internal static void Reset()
+        {
+            Clear(); hooked=broken=false; ResetStats();
+        }
+        private static void ResetStats()
+        {
+            partialReads=reads=pushed=popped=passes=avoided=remote=rebuilds=limitHits=refused=0; peak=live;
+        }
+        internal static string Report()
+        {
+            MetricsCsv.Record("pw_partial",partialReads); MetricsCsv.Record("pw_boot",reads); MetricsCsv.Record("pw_arms",pushed);
+            MetricsCsv.Record("pw_wakes",popped); MetricsCsv.Record("pw_passes",passes);
+            MetricsCsv.Record("pw_avoided",avoided); MetricsCsv.Record("pw_distance",remote);
+            MetricsCsv.Record("pw_rebuilds",rebuilds); MetricsCsv.Record("pw_peak",peak);
+            MetricsCsv.Record("pw_limit",limitHits); MetricsCsv.Record("pw_refused",refused);
+            var result=$" wheel={passes} avoided={avoided} seed={reads} tiers={remote} limited={limitHits} refused={refused}";
+            ResetStats();
+            return result;
+        }
+    }
+}
