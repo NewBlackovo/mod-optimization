@@ -92,13 +92,17 @@ namespace ReboundGuard
             if (Settings.OptimizePositionQueue && queue.Count >= MaintainFromCount) Index(queue).Enqueue(queue,entity); else queue.Enqueue(entity);
             PendingRecipients.Changed(queue,entity,true);
         }
+        // No membership probes remain after an ordered, deduplicated item
+        // pass. Native queue edits invalidate any older index by _version.
+        [ThreadStatic] private static Queue<Entity> unique;
+        internal static void BeginUnique(Queue<Entity> queue) => unique=queue;
         public static Entity Dequeue(Queue<Entity> queue) {
-            var e=Settings.OptimizePositionQueue && queue.Count > MaintainFromCount ? Index(queue).Dequeue(queue) : queue.Dequeue();
+            var e=!ReferenceEquals(unique,queue) && Settings.OptimizePositionQueue && queue.Count > MaintainFromCount ? Index(queue).Dequeue(queue) : queue.Dequeue();
             PendingRecipients.Changed(queue,e,false);
             return e;
         }
-        public static void Finish() { indexes?.Finish(); }
-        internal static void Reset() { HistoryWriter.ClearSnapshots(); NetworkScope.Reset(); RecipientIndex.Clear(); LiveWriter.Clear(); indexes?.Clear(); indexes = null; lookups = 0; indexedLookups = 0; maxPending = 0; }
+        public static void Finish() { unique=null; indexes?.Finish(); }
+        internal static void Reset() { unique=null; HistoryWriter.ClearSnapshots(); NetworkScope.Reset(); RecipientIndex.Clear(); LiveWriter.Clear(); indexes?.Clear(); indexes = null; lookups = 0; indexedLookups = 0; maxPending = 0; }
         internal static string Report()
         {
             MetricsCsv.Record("position_queue_checks", lookups); MetricsCsv.Record("position_queue_indexed_checks", indexedLookups); MetricsCsv.Record("position_queue_max_pending", maxPending);

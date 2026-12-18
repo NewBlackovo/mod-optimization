@@ -66,7 +66,7 @@ namespace ReboundGuard
         private static ulong[] bits=Array.Empty<ulong>();
         private static readonly ulong[][] due=new ulong[32][];
         private static bool scheduled, indexedPending;
-        private static long expired;
+        private static long expired, directAdds, late;
         private static int count, words, peers, groups, epoch, passDepth, version;
         private static GameServer server;
         private static List<Item> source;
@@ -378,10 +378,11 @@ namespace ReboundGuard
             }
         }
 
-        private static bool Verify(Client client,Dictionary<Entity,float> times)
+        private static bool Verify(Client client,Dictionary<Entity,float> times,out bool elapsed)
         {
+            elapsed=false;
             int n=0;
-            var queued=indexedPending ? new HashSet<Entity>(client.PendingPositionUpdates) : null;
+            var queued=new HashSet<Entity>(client.PendingPositionUpdates);
             foreach(var item in Item.ItemList)
             {
                 if(float.IsPositiveInfinity(item.PositionUpdateInterval)) continue;
@@ -393,7 +394,16 @@ namespace ReboundGuard
                 double now=NetTime.Now;
                 if(item.DelayPositionUpdatesUntil>now) continue;
                 times.TryGetValue(item,out var last);
-                if(last>now || (!(last>now-item.GetPositionUpdateInterval(client)) && !(queued?.Contains(item) ?? false))) return false;
+                float interval=item.GetPositionUpdateInterval(client);
+                if(last>now || (!(last>now-interval) && !queued.Contains(item)))
+                {
+                    // A timer which became due during the diagnostic pass is
+                    // no longer covered. A miss inside the horizon is an error.
+                    elapsed=scheduled && now>=PositionWheel.Through && last<=now &&
+                        last>PositionWheel.Through-interval;
+                    if(!elapsed) Plugin.Log($"position proof failed scheduled={scheduled} future={last>now} interval={interval} age={now-last} remaining={PositionWheel.Through-now}");
+                    return false;
+                }
             }
             return n==count;
         }
@@ -405,6 +415,7 @@ namespace ReboundGuard
             var times=client.PositionUpdateLastSent;
             var queue=client.PendingPositionUpdates;
             int slot;
+            bool direct=false;
             try
             {
                 // A slow packet must not send every remaining peer back through
@@ -422,13 +433,23 @@ namespace ReboundGuard
                 while(slot<peers && !ReferenceEquals(clients[slot],client)) slot++;
                 if(slot==peers || !byPeer[slot].Holds(client.Character) || !Unmoved(slot,client.Character) || !Filter(slot,times,NetTime.Now,out var future))
                 { fallbacks++; return false; }
-                if((Settings.VerifyBatchItemPositions || Settings.VerifyPositionIntervalShortcut) && !Verify(client,times))
+                // For a short FIFO followed by a burst, subtract its whole
+                // existing prefix once. Build rejected duplicate IDs and the
+                // bit iterator emits each remaining item exactly once.
+                direct=scheduled && !future && queue.Count<NetworkQueuePatch.IndexFromCount;
+                if(direct && queue.Count>0) SkipPending(queue);
+                else if(!indexedPending && !future && queue.Count>=NetworkQueuePatch.IndexFromCount) SkipPending(queue);
+                if((Settings.VerifyBatchItemPositions || Settings.VerifyPositionIntervalShortcut) && !Verify(client,times,out bool elapsed))
                 {
+                    if(elapsed) { ready=false; late++; fallbacks++; return false; }
                     bad++; stopped=true;
                     Plugin.Log("recipient index disabled: missed position decision");
                     return false;
                 }
-                if(!indexedPending && !future && queue.Count>=NetworkQueuePatch.IndexFromCount) SkipPending(queue);
+                // Do not commit an exclusion after a pause, even if the
+                // deadline held when Filter copied the candidate mask.
+                if(scheduled && NetTime.Now>=PositionWheel.Through)
+                { ready=false; late++; fallbacks++; return false; }
             }
             catch(Exception ex)
             {
@@ -437,6 +458,7 @@ namespace ReboundGuard
                 return false;
             }
             int visits=0;
+            if(direct) NetworkQueuePatch.BeginUnique(queue);
             // Enumerate only set bits in native FIFO order. Never retry this
             // section after committing an edit. The normal queue budget follows.
             for(int word=0;word<words;word++)
@@ -453,7 +475,13 @@ namespace ReboundGuard
                     times.TryGetValue(item,out var last);
                     if(last>NetTime.Now) times.Remove(item);
                     else if(last>NetTime.Now-interval) continue;
-                    if(!NetworkQueuePatch.Contains(queue,item)) NetworkQueuePatch.Enqueue(queue,item);
+                    if(direct)
+                    {
+                        queue.Enqueue(item);
+                        PendingRecipients.Changed(queue,item,true);
+                        directAdds++;
+                    }
+                    else if(!NetworkQueuePatch.Contains(queue,item)) NetworkQueuePatch.Enqueue(queue,item);
                 }
             }
             clientsServed++;
@@ -479,11 +507,12 @@ namespace ReboundGuard
             guard=null; ResetStats();
         }
         private static void ResetStats() =>
-            expired=vectorRows=allSleeping=pending=builds=scans=clientsServed=considered=cold=distant=candidates=checkedRows=bad=fallbacks=stamps=groupCount=0;
+            late=directAdds=expired=vectorRows=allSleeping=pending=builds=scans=clientsServed=considered=cold=distant=candidates=checkedRows=bad=fallbacks=stamps=groupCount=0;
         internal static string Report()
         {
             PendingRecipients.Report();
-            MetricsCsv.Record("ri_expired",expired);
+            MetricsCsv.Record("ri_late",late);
+            MetricsCsv.Record("ri_expired",expired); MetricsCsv.Record("ri_direct",directAdds);
             MetricsCsv.Record("ri_builds",builds); MetricsCsv.Record("ri_scans",scans);
             MetricsCsv.Record("ri_clients",clientsServed); MetricsCsv.Record("ri_possible",considered);
             MetricsCsv.Record("ri_vector",vectorRows); MetricsCsv.Record("ri_sleep",allSleeping);

@@ -1,9 +1,9 @@
-# Runtime Accelerator 0.5.16 RC2 · 公开测试版
+# Runtime Accelerator 0.5.16 RC4 · 公开测试版
 
 目标为 Windows 版潜渊症 1.15.40.0、LuaCsForBarotrauma 1.0.125。包内服务端与客户端源码由 LuaCs 在启动时编译。请先备份配置，在隔离副本验证。
 
 1. 工坊更新完成后完全重启游戏与专服。手动安装时才将含 filelist.xml 的整个目录放进 LocalMods。按 LuaCs 要求允许 C#，只启用一份 RA。避免同时加载旧版本、工坊副本或测试包。
-2. 核对启动日志中的 `v11540-rc-0516-2`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
+2. 核对启动日志中的 `v11540-rc-0516-4`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
 3. 若需追踪中途加入，在专服程序旁的 ReboundGuardSettings.txt 中单独写入 `DetailedDiagnostics=true` 并重启。检查 ReboundGuardReports 日志的 NetworkIntegrity。应看到 `cursor=True` 和 `longHistory=True`。追赶期间看 sweeps、passes 和 nativeProgress，再核对相同 frozen、firstLive 对应的 mid=False 与实时 ack 持续前进。计数单独增长不代表玩家已同步成功。
 4. 撤销本次长历史变更可写入 `LabLongHistory=false` 并重启。完整回退需停服、禁用本包并恢复原版本与配置备份。
 

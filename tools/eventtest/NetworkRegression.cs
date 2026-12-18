@@ -209,6 +209,38 @@ static class NetworkRegression
                 Require(Keep(sample)==1,"foreign rebuild");
                 Call(ledger,"Clear");
                 Console.WriteLine("pending mask: seed, replacement, dequeue, external clear OK");
+                if(index.GetField("directAdds",All)!=null)
+                {
+                    foreach(var peer in peers)
+                    {
+                        ((Queue<Entity>)pending.GetValue(peer)).Clear();
+                        ((Dictionary<Entity,float>)times.GetValue(peer)).Clear();
+                    }
+                    foreach(var item in items) interval.SetValue(item,0f);
+                    Call(wheel,"Clear");
+                    var expected=new Queue<Entity>();
+                    expected.Enqueue(items[20]); expected.Enqueue(items[3]);
+                    foreach(var it in items)
+                        if(it.DelayPositionUpdatesUntil<=NetTime.Now &&
+                           !(0>NetTime.Now-it.GetPositionUpdateInterval(peers[0])) &&
+                           !expected.Contains(it)) expected.Enqueue(it);
+                    Call(index,"Begin",srv);
+                    try
+                    {
+                        foreach(var peer in peers)
+                        {
+                            var fifo=(Queue<Entity>)pending.GetValue(peer);
+                            fifo.Enqueue(items[20]); fifo.Enqueue(items[3]);
+                            var ok=tryWrite(peer);
+                            if(!ok || !fifo.SequenceEqual(expected,ReferenceEqualityComparer.Instance))
+                                throw new InvalidOperationException($"FIFO slot={peers.IndexOf(peer)} active={ok} actual={fifo.Count} expected={expected.Count} first={fifo.Zip(expected).TakeWhile(t=>ReferenceEquals(t.First,t.Second)).Count()} {Call(index,"Report")}");
+                            Call(mod.GetType("ReboundGuard.NetworkQueuePatch"),"Finish");
+                        }
+                    }
+                    finally { Call(index,"End"); }
+                    Require((long)index.GetField("directAdds",All).GetValue(null)>0,"direct FIFO inactive");
+                    Console.WriteLine("ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK");
+                }
             }
             float stamp=(float)NetTime.Now;
             foreach(var c in peers)

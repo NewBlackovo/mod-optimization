@@ -4,7 +4,7 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "0.5.16",
-  "build": "v11540-rc-0516-2",
+  "build": "v11540-rc-0516-4",
   "validation_status": "development_windows_dedicated_loopback_and_client_dll",
   "note": "Windows 1.15.40.0 / LuaCs 1.0.125. Public test build. Recheck large pending queues, share live event ranges, admit passive content and guard 16-bit join overflow. Not validated on public mixed campaigns.",
   "files": [
@@ -110,7 +110,7 @@
     },
     {
       "path": "CSharp/Server/NetworkQueuePatch.cs",
-      "sha256": "BF5B23331871E66D7DAFF312F387F1B7DAC2642CD2F49C06D217B126511603AE"
+      "sha256": "C77A8887A9719F6E46514DC893F8BFBC74D8EB8175C81D43CFAD750201A43323"
     },
     {
       "path": "CSharp/Server/OutpostDiagnosticsServer.cs",
@@ -138,7 +138,7 @@
     },
     {
       "path": "CSharp/Server/RecipientIndex.cs",
-      "sha256": "0E105963B4A48BEEB51E9C422B92B59F0F353F5E8AC5AFEC14D00FB6567147F5"
+      "sha256": "EE67972EF14D0423F8B38B12B5220AA2D47C46FA6A161C63ADC26FD5020D5C32"
     },
     {
       "path": "CSharp/Server/StableEventData.cs",
@@ -302,7 +302,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "550BC567EC60FE7CC02A02887900B22BAED7C25EEC716549C1AA16869270B0EE"
+      "sha256": "E4017456BB93E960E2F871B3D4D10F66C234B735A69C65D9DD8307C2F3F8CC2D"
     },
     {
       "path": "CSharp/Shared/ProjectEpCompat.cs",
@@ -378,7 +378,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "34DB97AE3B3B29E109346C1865A263804C5AA26C8B66AE5C5248E8AF36565EDC"
+      "sha256": "F99E822379EB0917ED2E955BEA44B70E70D5EA444AF44A00312F1CEA86623FAB"
     }
   ]
 }
