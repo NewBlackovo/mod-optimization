@@ -1,6 +1,6 @@
 # Runtime Accelerator 1.0.0 dev1 性能与兼容记录
 
-2026-12-19 · Windows · Barotrauma 1.15.40.0 · LuaCsForBarotrauma 1.0.125 · 本地分支 `research/ra-1.0`，起点 `4f5ca98`。
+2026-12-19 · Windows · Barotrauma 1.15.40.0 · LuaCsForBarotrauma 1.0.125 · [开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) · 起点 `4f5ca98` · [开发提交 `303d986`](https://github.com/NewBlackovo/mod-optimization/commit/303d986e5e4dc383f0baaf6bfac9b1cfa85fd936)。
 
 **结论**　静态结构、遮挡线段和连续独立刚体在受控场景中明显减少 CPU 工作。客户端没有完整的单人战役或多人 FPS 样本。专服各代在同一重载脚本下的均值波动很大，不能用其中最好的一轮承诺提升。当前不作正式发布。工坊保持 0.5.16 RC4。
 

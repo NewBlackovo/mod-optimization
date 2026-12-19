@@ -1,6 +1,6 @@
 # Runtime Accelerator · 1.0.0 dev1
 
-本地开发分支 `research/ra-1.0`，目标为潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[公开工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)仍是 [0.5.16 RC4](docs/RA-0.5.16.md)。
+[GitHub 开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 面向潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[公开工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)仍是 [0.5.16 RC4](docs/RA-0.5.16.md)。
 
 本轮聚焦潜艇绘制、光照、状态效果、供电、独立刚体和船员找物。客户端前两项与其余四项可分别回退。离线客户端验证了 CPU 计算和绘制提交参数，实际画面和游戏帧率未验收。
 

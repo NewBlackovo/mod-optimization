@@ -1,8 +1,8 @@
 # Runtime Accelerator 研发状态 · 2026-12-19
 
-## 1.0.0 dev1 · 本地开发
+## 1.0.0 dev1 · GitHub 开发分支
 
-以 0.5.16 RC4 开发分支的 4f5ca98 为起点，在 research/ra-1.0 接入六条优化路径。构建 v11540-dev-1000-1。未推送，未合并 main，工坊为 0.5.16 RC4。Windows 客户端与专服编译、离线差分和隔离专服负载记录见[本轮报告](docs/RA-1.0.0.md)。
+[开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 从 0.5.16 RC4 的 `4f5ca98` 分出。[提交 `303d986`](https://github.com/NewBlackovo/mod-optimization/commit/303d986e5e4dc383f0baaf6bfac9b1cfa85fd936) 包含六项优化、复核工具与[实测数据](docs/bench-data/ra-100/)，构建为 `v11540-dev-1000-1`。未合并 `main`，工坊保持 0.5.16 RC4。Windows 客户端与专服编译、离线差分和隔离专服负载记录见[本轮报告](docs/RA-1.0.0.md)。
 
 客户端仅确认了 CPU 局部耗时与提交参数。完整单人战役、多人客户端帧率、最终画面和长局稳定性未验收。相邻 48 组开关验证中，16/32 人专服单步分配量中位下降 2.95% / 3.10%，耗时中位增加 0.58% / 0.66%。专服整体加速尚未证实。
 

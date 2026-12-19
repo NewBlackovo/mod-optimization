@@ -2,8 +2,8 @@
 
 ## 1.0.0 dev1 · research/ra-1.0
 
-- 构建 v11540-dev-1000-1，基于 4f5ca98，保留 0.5.16 的网络与中途加入策略。只在本地开发，尚未推送、合并或上传。不要把本地压缩包当作工坊已发布版。
-- 构建包 101 文件，456,532 字节。阅读[测试报告](docs/RA-1.0.0.md)、[开关](ReboundGuard/README.zh-CN.md)和[工具说明](tools/README.md)。用 python -I tools/bench/check_100.py 复算。客户端验证只加载 DLL。遵守用户当前要求，不启动图形客户端、不控制桌面。
+- [GitHub 开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 基于 `4f5ca98`。[开发提交 `303d986`](https://github.com/NewBlackovo/mod-optimization/commit/303d986e5e4dc383f0baaf6bfac9b1cfa85fd936) 对应构建 `v11540-dev-1000-1`，沿用 0.5.16 的网络与中途加入策略。本次仅同步开发分支，`main` 保持 `149470b`，工坊保持 0.5.16 RC4。
+- 阅读[测试报告](docs/RA-1.0.0.md)、[原始数据](docs/bench-data/ra-100/)、[开关](ReboundGuard/README.zh-CN.md)和[工具说明](tools/README.md)。在仓库根目录运行 `python -I tools/bench/check_100.py` 复算数据，运行 `python -I release/dev_package.py dist` 重建本地包。预期 101 个文件、456,532 字节，SHA-256 见报告。客户端验证只加载 DLL，无需打开游戏窗口或操作桌面。
 - 核心入口为 Plugin.Initialize 与客户端 InstallClientPatch。六项各有安装标记和设置，FeatureGate 统一核验与退出。原有 rg 数字顺序保留。不要将材质重用改成跨材质合并或跨帧静态世界坐标，也不要跳过电路虚方法或角色独立判断。
 - 16/32 人相邻对照的分配量均有 46/48 组下降，耗时没有改善。后续优先定位独立刚体稀少时的固定开销，增加大量活跃船员和多供电组件的真实战役场景。检查 32 人客户端列表超长警告、混合 MOD 重连和长局切换。图形实测需等用户允许显示客户端或提供独立测试环境。
 
