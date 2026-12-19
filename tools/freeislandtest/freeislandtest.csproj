@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Farseer.NetStandard" HintPath="$(GameDir)/Farseer.NetStandard.dll"/>
+    <Reference Include="XNATypes" HintPath="$(GameDir)/XNATypes.dll"/>
+    <Reference Include="0Harmony" HintPath="$(GameDir)/0Harmony.dll"/>
+    <Reference Include="System.Collections.Immutable" HintPath="$(GameDir)/System.Collections.Immutable.dll"/>
+    <Reference Include="System.Reflection.Metadata" HintPath="$(GameDir)/System.Reflection.Metadata.dll"/>
+  </ItemGroup>
+</Project>

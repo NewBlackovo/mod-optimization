@@ -1,10 +1,10 @@
-# Runtime Accelerator · 0.5.16 RC4
+# Runtime Accelerator · 1.0.0 dev1
 
-潜渊症 Windows 1.15.40.0、LuaCsForBarotrauma 1.0.125。开发分支 research/network-0516。单人战役可使用共享和客户端优化，本轮网络修复适用于专服。
+本地开发分支 `research/ra-1.0`，目标为潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[公开工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)仍是 [0.5.16 RC4](docs/RA-0.5.16.md)。
 
-[工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) · [本轮实测](docs/RA-0.5.16.md) · [原始数据](docs/bench-data/ra-0516/) · [配置与回退](ReboundGuard/README.zh-CN.md) · [研发状态](PROJECT_STATUS.md) · [交接](HANDOFF.md) · [前期测试档案](docs/benchmark-archive/README.md)
+本轮聚焦潜艇绘制、光照、状态效果、供电、独立刚体和船员找物。客户端前两项与其余四项可分别回退。离线客户端验证了 CPU 计算和绘制提交参数，实际画面和游戏帧率未验收。
 
-本轮减少物品队列重复检查和实时事件列表复制，允许额外纯数据包通过检查后使用优化，保护超长战役中途加入。完整验证流程见 [工具说明](tools/README.md)。运行 python -I tools/bench/check_0516.py 复算，python -I release/dev_package.py dist 构建。
+[本轮实测与边界](docs/RA-1.0.0.md) · [数据](docs/bench-data/ra-100/) · [配置与回退](ReboundGuard/README.zh-CN.md) · [复核工具](tools/README.md) · [研发状态](PROJECT_STATUS.md) · [交接](HANDOFF.md) · [前期测试档案](docs/benchmark-archive/README.md)
 
 ## 前期工作
 

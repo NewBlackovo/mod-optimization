@@ -27,17 +27,27 @@ try {
     $env:DOTNET_CLI_HOME = Join-Path $run 'cli'
     $env:DOTNET_CLI_TELEMETRY_OPTOUT = $env:DOTNET_NOLOGO = '1'
     '<configuration><packageSources><clear /></packageSources></configuration>' | Set-Content NuGet.Config
-    foreach ($tool in 'compilecheck','clientsmoke') {
+    $checks = @()
+    if (Test-Path "$source/Client/MapGeometry.cs") { $checks += 'geometrycheck' }
+    if (Test-Path "$source/Client/LightGeometry.cs") { $checks += 'lightcheck' }
+    if (Test-Path "$source/Shared/FreeIslandBatch.cs") { $checks += 'freeislandtest' }
+    foreach ($tool in @('compilecheck','clientsmoke') + $checks) {
         $src = Join-Path $Repo "tools/$tool"
         New-Item -ItemType Directory $tool | Out-Null
         Get-ChildItem -LiteralPath $src -File | Where-Object { $_.Extension -in '.cs','.csproj' } |
             Copy-Item -Destination $tool
-        & $DotNet build $tool -c Release -o "$run/out/$tool" "-p:GameDir=$game" "-p:LuaCsDir=$plugin" -p:NuGetAudit=false --disable-build-servers -v:q > "$tool-build.log"
+        & $DotNet build $tool -c Release -o "$run/out/$tool" "-p:GameDir=$game" "-p:PubDir=$public" "-p:LuaCsDir=$plugin" -p:NuGetAudit=false --disable-build-servers -v:q > "$tool-build.log"
         if ($LASTEXITCODE -ne 0) { throw "Inspect $run/$tool-build.log" }
     }
     $compile = & $DotNet out/compilecheck/compilecheck.dll CLIENT $source $public $plugin $game
     $compile | Where-Object { $_ -notmatch '^emitted ' } | Set-Content compile.log
     if ($LASTEXITCODE -ne 0 -or !($compile -match '^CLIENT: success=True; errors=0;') -or !(Test-Path ReboundGuardCheck_CLIENT.dll)) { throw "Inspect $run/compile.log" }
+    foreach ($tool in $checks) {
+        $result = & $DotNet "out/$tool/$tool.dll" "$run/ReboundGuardCheck_CLIENT.dll" $game $plugin
+        $result | Set-Content "$tool.log"
+        if ($LASTEXITCODE) { throw "Inspect $run/$tool.log" }
+        Write-Host "$tool passed"
+    }
     $env:RG_TEST_CLIENT_EVENTS = '1'
     $lines = & $DotNet out/clientsmoke/clientsmoke.dll "$run/ReboundGuardCheck_CLIENT.dll" $game $plugin
     $lines | Set-Content smoke.log

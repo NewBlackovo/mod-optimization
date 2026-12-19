@@ -1,0 +1,8 @@
+campaign checks passed: targets=1000 crew=256 power=order+reentry+mutation
+ShareTargetPlans=False n=100000 ms=40.871 bytes=15200000 sum=0
+ShareTargetPlans=True n=100000 ms=3.476 bytes=0 sum=0
+ShareCrewCandidates=False n=1000 ms=32.573 bytes=65896000 sum=65136000
+ShareCrewCandidates=True n=1000 ms=5.990 bytes=32992000 sum=65136000
+IndexPowerDispatch=False n=100000 ms=6.020 bytes=9600000 sum=1600000
+IndexPowerDispatch=True n=100000 ms=2.169 bytes=0 sum=1600000
+late foreign tag patch isolated

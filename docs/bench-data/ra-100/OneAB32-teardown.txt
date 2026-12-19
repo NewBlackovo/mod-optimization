@@ -1,0 +1,3 @@
+end
+exit
+[fake] t=192s connected=15 lobby=15 ingame=0 recv_kb=77709 sent_kb=2890 msgs_in=194026 events=2919776 live=0 history=0 disconnects=17 last_error=Lab32: ServerShutdown}Separator[

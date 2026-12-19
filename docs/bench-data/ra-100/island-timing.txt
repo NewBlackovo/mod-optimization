@@ -1,0 +1,5 @@
+4 bodies mixedGravity=False off=0.51us on=0.52us
+48 bodies mixedGravity=False off=4.66us on=2.90us
+384 bodies mixedGravity=False off=37.37us on=15.06us
+2000 bodies mixedGravity=False off=197.38us on=84.30us
+384 bodies mixedGravity=True off=39.06us on=14.94us

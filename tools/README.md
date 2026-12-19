@@ -8,6 +8,32 @@
 python -I release/dev_package.py dist
 ```
 
+## 1.0.0 dev1 离线验证
+
+两端校验脚本读取游戏 DLL，客户端校验不会启动游戏或创建图形设备。先按本文的 0.5.13 和 0.5.12 小节设置 RA_NETWORK_REPLAY 和 RA_HISTORY_REPLAY。新检查随对应源码存在时执行。
+
+- geometrycheck 比对原版与新路径提交的顶点、UV、颜色、深度、翻转和排序。lightcheck 核对光线段、阴影顶点、Harmony 生效位置与其他补丁介入后的回退。
+- freeislandtest 在两端逐位比对刚体状态。campaigncheck 在服务器程序集上检查物品标签变化、船员列表独立性和供电回调重入。
+- 可在校验生成的临时目录中用 dotnet 运行 out 下同名工具 DLL，依次传入 ReboundGuardCheck_CLIENT.dll 或 ReboundGuardCheck_SERVER.dll 的完整路径、游戏目录、LuaCs 的 Windows/Client 或 Windows/Server 目录。计时关闭 .NET 分层编译。geometrycheck 在最后附加 bench 参数，freeislandtest 附加 --bench。lightcheck 设置 RA_LIGHT_MICRO=1，campaigncheck 设置 RA_CAMPAIGN_TIMING=1。普通校验运行前清除计时变量。
+
+复算本次归档用 python -I tools/bench/check_100.py。服务器始终使用下文 prepare.py 建立的隔离回环环境，开启 DetailedDiagnostics=true。每轮用独立目录名，16 与 32 人分别运行。比较包由相同版本的 LuaCs 加载。
+
+```powershell
+$n = 16
+$driver = 'tools/bench/loopback/run.py'
+python -I $driver "OneDevR$n" $n 65 'rgstress loose 4500' 'rgstress fire 155'
+$env:RA_CAMPAIGN_AB = if ($n -eq 16) { 'ABBA' } else { 'BAAB' }
+try {
+    python -I $driver "OneAB$n" $n 134 'rgstress loose 4500' 'rgstress fire 155'
+} finally { Remove-Item Env:RA_CAMPAIGN_AB }
+$env:RA_STEP_PAIRS = '1'
+try {
+    python -I $driver "OnePair$n" $n 110 'rgstress loose 4500' 'rgstress fire 155'
+} finally { Remove-Item Env:RA_STEP_PAIRS }
+```
+
+A 关闭四项共享优化，B 开启。长段对照走 rg set 命令并保存相位时间。短段 StepPairs 只在专用测试进程中开启，原生模拟持续推进，每 12 次更新记录一组，计时不含切换开关和写日志的操作。压测脚本、工具、程序集和私有日志均不进分发包。使用 loopback/export.py 导出前检查数据来自合成环境，输出目录应为空。
+
 ## 0.5.15 到期调度与事件流
 
 仓库根目录运行 `python -I tools/bench/check_0515.py`。运行 `python -I tools/bench/atlas.py` 可重建 [跨版本离线档案](../docs/benchmark-archive/)。本轮双端校验在解压后的包根目录使用 `-ModDir $package`，客户端校验还设置下文的 RA_HISTORY_REPLAY 与 RA_NETWORK_REPLAY。

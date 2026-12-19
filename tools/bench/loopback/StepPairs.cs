@@ -1,0 +1,61 @@
+using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+
+// Disposable server process only. Compare adjacent live updates without replaying
+// side effects or changing network settings, tick rate, AI, physics or disk config.
+internal static class StepPairs
+{
+    internal static volatile bool Requested;
+    private const int Length = 12, Periods = 48;
+    private static FieldInfo[] flags;
+    private static int tick;
+    private static long start, allocated, ticks, bytes;
+    private static string Mode => "ABBA"[tick / Length % 4].ToString();
+
+    internal static void Install()
+    {
+        var method = AccessTools.Method(AccessTools.TypeByName("Barotrauma.GameScreen"), "Update", new[] { typeof(double) });
+        new Harmony("ra.tests.step-pairs").Patch(method,
+            prefix: new HarmonyMethod(typeof(StepPairs), nameof(Begin)) { priority = Priority.First },
+            postfix: new HarmonyMethod(typeof(StepPairs), nameof(End)) { priority = Priority.Last });
+    }
+
+    private static void Begin(out bool __state)
+    {
+        __state = Requested;
+        if (!__state) return;
+        if (flags == null)
+        {
+            var plugin = AppDomain.CurrentDomain.GetData("ReboundGuard.ActiveInstance");
+            var type = plugin.GetType().Assembly.GetType("ReboundGuard.Settings", true);
+            flags = new[] { "ShareTargetPlans", "IndexPowerDispatch", "BatchFreeIslands", "ShareCrewCandidates" }
+                .Select(key => type.GetField(key)).ToArray();
+            if (!flags.All(f => (bool)f.GetValue(null))) throw new InvalidOperationException("Unexpected initial switches");
+            Console.WriteLine("[step-pairs] started");
+        }
+        if (tick % Length == 0)
+            foreach (var f in flags) f.SetValue(null, Mode == "B");
+        allocated = GC.GetAllocatedBytesForCurrentThread();
+        start = Stopwatch.GetTimestamp();
+    }
+
+    private static void End(bool __state)
+    {
+        if (!__state) return;
+        ticks += Stopwatch.GetTimestamp() - start;
+        bytes += GC.GetAllocatedBytesForCurrentThread() - allocated;
+        if ((tick+1) % Length == 0)
+        {
+            Console.WriteLine(FormattableString.Invariant(
+                $"[step-block] {tick / (4 * Length)},{tick / Length % 4},{Mode},{Length},{ticks * 1000.0 / Stopwatch.Frequency:F6},{bytes}"));
+            ticks = bytes = 0;
+        }
+        if (++tick != Length * 4 * Periods) return;
+        Requested = false;
+        foreach (var f in flags) f.SetValue(null, true);
+        Console.WriteLine("[step-pairs] done");
+    }
+}

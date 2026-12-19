@@ -7,6 +7,8 @@ public static class StartupHook
 {
     public static void Initialize()
     {
+        if (System.Environment.GetEnvironmentVariable("RA_STEP_PAIRS") == "1" && System.IO.File.Exists(".ra-isolated-lab"))
+            StepPairs.Install();
         var target = AccessTools.Constructor(typeof(NetServer),new[]{typeof(NetPeerConfiguration)});
         new Harmony("ra.tests.loopback").Patch(target,prefix:new HarmonyMethod(typeof(StartupHook),nameof(Bind)));
     }
@@ -23,6 +25,7 @@ public static class StartupHook
         {
             while (System.Console.ReadLine() is string cmd)
             {
+                if (cmd == "ra-step-pairs") { StepPairs.Requested = true; continue; }
                 var queue = (System.Collections.Generic.List<string>)field.GetValue(null);
                 lock (queue) queue.Add(cmd);
             }

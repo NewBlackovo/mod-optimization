@@ -124,7 +124,39 @@ try:
             time.sleep(3)
     else:
         start = datetime.now(timezone.utc)
-        time.sleep(duration)
+        sequence = os.getenv("RA_CAMPAIGN_AB")
+        if os.getenv("RA_STEP_PAIRS") == "1":
+            time.sleep(12)
+            send("ra-step-pairs")
+            wait_for("[step-pairs] done", duration)
+        elif not sequence:
+            time.sleep(duration)
+        else:
+            if sequence not in ("ABBA", "BAAB") or duration < 100:
+                raise ValueError("Expected ABBA or BAAB and at least 100 seconds")
+            # Same server, same round, same network code. Settings file is private to this lab.
+            flags = ("ShareTargetPlans", "IndexPowerDispatch", "BatchFreeIslands", "ShareCrewCandidates")
+            settings = lab / "ReboundGuardSettings.txt"
+            backup = settings.read_bytes()
+            intervals = []
+            time.sleep(10)
+            try:
+                for phase in sequence:
+                    switches = read("server.txt").count("live switch:")
+                    for flag in flags:
+                        send(f"rg set {flag} " + ("off" if phase == "A" else "on"))
+                    for attempt in range(50):
+                        if read("server.txt").count("live switch:") >= switches + len(flags):
+                            break
+                        time.sleep(.1)
+                    else:
+                        raise RuntimeError("Unconfirmed phase " + phase)
+                    begin = datetime.now(timezone.utc)
+                    time.sleep((duration - 10) / len(sequence))
+                    intervals.append(f"{phase},{begin.isoformat()},{datetime.now(timezone.utc).isoformat()}")
+                (out / "phases.csv").write_text("phase,start,end\n" + "\n".join(intervals) + "\n", encoding="ascii")
+            finally:
+                settings.write_bytes(backup)
         stop = datetime.now(timezone.utc)
     if main.poll() is not None:
         raise RuntimeError("Clients exited prematurely")

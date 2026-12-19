@@ -27,6 +27,8 @@ try {
     $env:REBOUNDGUARD_PROFILE = 'optimized'
     '<configuration><packageSources><clear /></packageSources></configuration>' | Set-Content NuGet.Config
     $tests = @('smoketest','lifecycletest','profilertest','activebodytest','eventtest')
+    if (Test-Path "$src/Shared/PowerDispatch.cs") { $tests += 'campaigncheck' }
+    if (Test-Path "$src/Shared/FreeIslandBatch.cs") { $tests += 'freeislandtest' }
     foreach ($tool in @('compilecheck') + $tests) {
         New-Item -ItemType Directory $tool | Out-Null
         Get-ChildItem -LiteralPath "$repo/tools/$tool" -File | Where-Object { $_.Extension -in '.cs','.csproj' } | Copy-Item -Destination $tool

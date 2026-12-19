@@ -1,0 +1,13 @@
+short hits=0
+minimum hits=320
+alternating hits=3520
+gravity hits=3520
+noGravity hits=3096
+clamp hits=3456
+sleep hits=1188
+noSleep hits=3520
+zeroIterations hits=3520
+mixed hits=2240
+joint hits=3200
+touching hits=3428
+checks=39120 SIMD=31008 mismatches=0 conflict=ok

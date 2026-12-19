@@ -13,31 +13,24 @@ namespace ReboundGuard
     // still computes all vertices and controls visibility, order and drawing.
     public static class ShadowBatch
     {
-        private const string Audited = "SE8123264357AF1D0DF2C046E27DF9C992B1E6D93F90912CD22C6DB7A8274EEAD";
-        private static PatchSafety.Watch guard;
+        internal const string Audited = "S2A2CC59CFF77353730A960F4B6F5150B930AF832AE0B8400B69343567F03B447";
+        private static FeatureGate guard;
         private const int MinimumCandidates = 256;
         private static long hits, fallback, smallGroups, eligibleGroups, blockedGroups;
         private static bool matched;
         internal static bool Installed;
         internal static void Install(Harmony harmony, MethodInfo target)
         {
-            if (!Settings.LabShadowBatches) return;
+            if (!Settings.Wanted(Settings.LabShadowBatches)) return;
             Type hull = typeof(ConvexHull);
-            var check = new PatchSafety.Watch(target,
+            guard = FeatureGate.Prepare("shadow batch", FeatureGate.Audited(target, Audited), target,
                 AccessTools.PropertyGetter(hull, "ShadowVertices"), AccessTools.PropertyGetter(hull, "PenumbraVertices"),
                 AccessTools.PropertyGetter(hull, "ShadowVertexCount"), AccessTools.PropertyGetter(hull, "PenumbraVertexCount"));
-            if (target == null || GameVersions.Current != new Version(1,15,38,1) ||
-                SemanticFingerprint.Of(target) != Audited || check.Foreign())
-            {
-                Plugin.Log("shadow batch: native loop (version, fingerprint or patch)");
-                return;
-            }
+            if (guard == null) return;
             matched = false;
             harmony.Patch(target, transpiler: new HarmonyMethod(typeof(ShadowBatch), nameof(Insert)));
             if (!matched) { Plugin.Log("shadow batch: native loop (unrecognized IL)"); return; }
-            guard = check;
-            Installed = true;
-            Plugin.Log("shadow batch: guarded copy branch installed");
+            guard.Activate(value => Installed = value);
         }
 
         public static IEnumerable<CodeInstruction> Insert(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
@@ -91,7 +84,7 @@ namespace ReboundGuard
             // Candidate count is an upper bound. The engine still performs all
             // original intersection checks and calculates every required vertex.
             if (candidates.Count < MinimumCandidates) { smallGroups++; return false; }
-            if (guard.Foreign()) { blockedGroups++; return false; }
+            if (!guard.Allow()) { blockedGroups++; return false; }
             eligibleGroups++;
             return true;
         }

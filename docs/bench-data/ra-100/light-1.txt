@@ -1,0 +1,51 @@
+dense,vanilla,1,151.668,527762
+hulls=384 visible=597
+static,vanilla,1,32.886,114794
+moving,vanilla,1,32.410,113202
+dense,RA,1,45.605,159268
+hulls=384 visible=597
+static,RA,1,12.100,41464
+moving,RA,1,32.845,114719
+dense,RA,2,46.896,163467
+hulls=384 visible=597
+static,RA,2,11.495,40162
+moving,RA,2,32.865,113874
+dense,vanilla,2,148.902,519397
+hulls=384 visible=597
+static,vanilla,2,33.117,115647
+moving,vanilla,2,32.479,113223
+dense,vanilla,3,149.252,520879
+hulls=384 visible=597
+static,vanilla,3,32.798,114462
+moving,vanilla,3,33.769,116304
+dense,RA,3,45.695,159225
+hulls=384 visible=597
+static,RA,3,11.602,40430
+moving,RA,3,32.481,113463
+dense,RA,4,45.556,159006
+hulls=384 visible=597
+static,RA,4,11.536,40292
+moving,RA,4,34.664,117506
+dense,vanilla,4,152.909,519794
+hulls=384 visible=597
+static,vanilla,4,35.515,117640
+moving,vanilla,4,34.186,114355
+dense,vanilla,5,155.132,534650
+hulls=384 visible=597
+static,vanilla,5,32.830,114654
+moving,vanilla,5,33.435,116060
+dense,RA,5,46.075,157781
+hulls=384 visible=597
+static,RA,5,11.533,40213
+moving,RA,5,32.450,113194
+dense,RA,6,47.375,163316
+hulls=384 visible=597
+static,RA,6,11.740,40905
+moving,RA,6,33.322,115461
+dense,vanilla,6,148.750,517814
+hulls=384 visible=597
+static,vanilla,6,34.018,118340
+moving,vanilla,6,32.420,113113
+median dense: 150.460 -> 45.885 us per batch (-69.5%), 520337 -> 159246 cycles (-69.4%)
+median static: 33.001 -> 11.569 us per batch (-64.9%), 115220 -> 40361 cycles (-65.0%)
+median moving: 32.957 -> 32.855 us per batch (-0.3%), 113789 -> 114297 cycles (0.4%)

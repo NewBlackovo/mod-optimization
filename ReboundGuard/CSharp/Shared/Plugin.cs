@@ -22,8 +22,8 @@ namespace ReboundGuard
     public partial class Plugin : IAssemblyPlugin
     {
         internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
-        internal const string ModVersion = "0.5.16";
-        internal const string BuildLabel = "v11540-rc-0516-4";
+        internal const string ModVersion = "1.0.0";
+        internal const string BuildLabel = "v11540-dev-1000-1";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -88,6 +88,10 @@ namespace ReboundGuard
                 ContainerEffectFastPath.Install(harmony);
                 ParallelConstraintPreparation.Install(harmony);
                 NearbyItemIndex.Install(harmony);
+                TryInstall("target plans", () => TargetPlans.Install(harmony));
+                TryInstall("power dispatch", () => PowerDispatch.Install(harmony));
+                TryInstall("crew candidates", () => CrewCandidates.Install(harmony));
+                TryInstall("free islands", () => FreeIslandBatch.Install(harmony));
                 ColliderUpdateFix.Install(harmony);
                 LuaEventFastPath.Install(harmony);
                 TryInstall("wearable conditions", () => WearableConditions.Install(harmony));
@@ -133,6 +137,7 @@ namespace ReboundGuard
         {
             if (!loaded || !OwnsInstance) return;
             BodyMaintenance.RefreshSafety();
+            Safely("1.0 patch owners", FeatureGate.Refresh);
             if (Settings.OutpostDiagnostics) Safely("outpost observer DLC", OutpostDiagnostics.AttachDlc);
         }
         public void Dispose()
@@ -168,6 +173,7 @@ namespace ReboundGuard
             Safely("native hot paths", () => NativeModHotPaths.Stop(true));
             Safely("Lua bridge", LuaBridgeOptimizer.Stop);
             if (Settings.OutpostDiagnostics) Safely("outpost observer", OutpostDiagnostics.Stop);
+            Safely("feature gates", FeatureGate.Reset);
             Safely("harmony", () => harmony?.UnpatchSelf());
             if (Settings.CaptureProfiler) Safely("capture profiler", CaptureProfiler.EndOnUnload);
             Safely("background work", () => ModWorkScope.Shutdown());
@@ -178,6 +184,10 @@ namespace ReboundGuard
             ClientPatchInstalled = false;
             Safely("body maintenance", BodyMaintenance.Reset);
             Safely("container effects", ContainerEffectFastPath.Reset);
+            Safely("target plans", TargetPlans.Reset);
+            Safely("power dispatch", PowerDispatch.Reset);
+            Safely("crew candidates", CrewCandidates.Reset);
+            Safely("free islands", FreeIslandBatch.Reset);
             Safely("nearby items", NearbyItemIndex.Reset);
             Safely("constraint preparation", ParallelConstraintPreparation.Reset);
             Safely("collider update", ColliderUpdateFix.Reset);

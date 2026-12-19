@@ -1,8 +1,25 @@
-# Runtime Accelerator 0.5.16 RC4 · 公开测试版
+# Runtime Accelerator 1.0.0 dev1 · 本地开发版
+
+本版尚未发布。请勿与工坊版同时加载。客户端起效需要本地安装并启用 LuaCs 的 C# 支持。专服安装后只能加速服务端工作。
+
+按 F7 或用 F3 输入 rg 查看安装状态。客户端前台、未暂停的对局会显示游戏提供的近 10 帧平均 FPS。它是实时参考值，不能代替长时间帧率对比。完整单人模拟统计需在游戏程序旁的 ReboundGuardSettings.txt 写入 DetailedProfiling=true 并重启，详细采样会增加开销。
+
+| 开关 | 作用范围 |
+| --- | --- |
+| CacheMapGeometry | 客户端重复贴图切片与破损层排序 |
+| CacheLightGeometry | 客户端光线段和固定视点阴影 |
+| ShareTargetPlans | 两端的不可变标签过滤条件 |
+| IndexPowerDispatch | 两端的三处供电组件遍历 |
+| BatchFreeIslands | 两端连续无约束动态刚体的 SIMD 积分 |
+| ShareCrewCandidates | 两端同艇物品候选集，主要作用于单人和服务端 AI |
+
+六项默认启用。出现异常时可用 rg set CacheMapGeometry off 等命令单独停用，或在设置文件单独一行写 CacheMapGeometry=false。恢复时用 on 或 true。老版密集阴影复制由 LabShadowBatches 与 ReduceRenderAllocations 控制。检查到冲突后当前加载周期内停用相应路径，移除冲突后重新加载。profile=baseline 需重启，同时检查文件中是否单独开启了某项。
+
+## 安装与联机
 
 目标为 Windows 版潜渊症 1.15.40.0、LuaCsForBarotrauma 1.0.125。包内服务端与客户端源码由 LuaCs 在启动时编译。请先备份配置，在隔离副本验证。
 
-1. 工坊更新完成后完全重启游戏与专服。手动安装时才将含 filelist.xml 的整个目录放进 LocalMods。按 LuaCs 要求允许 C#，只启用一份 RA。避免同时加载旧版本、工坊副本或测试包。
+1. 更换版本后完全重启游戏与专服。手动安装时才将含 filelist.xml 的整个目录放进 LocalMods。按 LuaCs 要求允许 C#，只启用一份 RA。避免同时加载旧版本、工坊副本或测试包。
 2. 核对启动日志中的 `v11540-rc-0516-4`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
 3. 若需追踪中途加入，在专服程序旁的 ReboundGuardSettings.txt 中单独写入 `DetailedDiagnostics=true` 并重启。检查 ReboundGuardReports 日志的 NetworkIntegrity。应看到 `cursor=True` 和 `longHistory=True`。追赶期间看 sweeps、passes 和 nativeProgress，再核对相同 frozen、firstLive 对应的 mid=False 与实时 ack 持续前进。计数单独增长不代表玩家已同步成功。
 4. 撤销本次长历史变更可写入 `LabLongHistory=false` 并重启。完整回退需停服、禁用本包并恢复原版本与配置备份。

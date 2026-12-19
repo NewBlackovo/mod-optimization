@@ -1,0 +1,16 @@
+item target plans: installed
+power component dispatch: installed
+crew item selection: installed
+free island SIMD: installed
+network scope: script, unsupported file or unreadable package, using compatibility paths
+network scope: script, unsupported file or unreadable package, using compatibility paths
+Error loading item - item prefab "" (identifier "morphine") not found.
+[SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage T.S.M MISSIONS-???????
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/accessoriesbuff.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/ArmorPlate.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/doors.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/init.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/TSMLaserPointer.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/tsm_armor_appendage_fix.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/tsm_poker.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/tsm_reload.lua

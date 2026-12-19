@@ -32,6 +32,26 @@ for tag in sys.argv[3:]:
         if not n.isdigit() or not sample_lines.isdigit():
             raise ValueError("Invalid timed run")
         save(tag+"-period.txt",period)
+    if "[step-pairs] done" in server:
+        blocks = [s.removeprefix("[step-block] ") for s in server if s.startswith("[step-block] ")]
+        save(tag+"-steps.csv", ["period,block,mode,steps,total_ms,bytes"] + blocks)
+    if (run / "phases.csv").is_file():
+        phases = read(run / "phases.csv")
+        flags = ("ShareTargetPlans", "IndexPowerDispatch", "BatchFreeIslands", "ShareCrewCandidates")
+        switches = [line.split("live switch: ", 1)[1] for line in server if "live switch: " in line]
+        if switches != [f"{flag}={row[0] == 'B'}" for row in phases[1:] for flag in flags]:
+            raise ValueError("Switches do not match phase log")
+        save(tag+"-phases.csv", phases)
+    if tag.startswith("One"):
+        (log,) = run.glob("*.log")
+        prefixes = ("item target plans:", "power component dispatch:", "crew item selection:",
+                    "free island SIMD:", "network scope:", "live switch:")
+        paths = [line.split(" ", 1)[1] for line in read(log) if " " in line and line.split(" ", 1)[1].startswith(prefixes)]
+        paths += [line for line in server if line.startswith("Error loading item - item prefab ")]
+        if tag == "OneTsm1":
+            paths += [line for line in server if "Compiling assembly for InternalsAwareAssembly, in ContentPackage T.S.M" in line
+                      or line.startswith("[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/")]
+        save(tag+"-paths.txt", paths)
     for cp in [run / "bots.txt", *run.glob("visit*.txt")]:
         clients = read(cp)
         if timed and cp.name=="bots.txt":

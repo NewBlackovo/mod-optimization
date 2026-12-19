@@ -59,6 +59,13 @@ namespace ReboundGuard
             new Feature("F3 显示详细日志", "每 10 秒的统计报告和每个功能的安装信息也显示在 F3 控制台（默认只写进 ReboundGuardReports 日志文件，F3 只显示加载、出错和开关变化）", "Plugin", "ConsoleAvailable", nameof(Settings.ConsoleVerbose), "both", display: true),
             new Feature("回弹投影修正", "本地角色被服务器拉回时保留之后的移动，减轻回弹", "Plugin", "ClientPatchInstalled", nameof(Settings.ApplyExperimentalCorrection), "client"),
             new Feature("自适应范围查询", "依赖附近物品标签索引。多标签按物品顺序去重，低频或高命中时走原版查询", "NearbyItemIndex", "installed", nameof(Settings.AdaptiveNearbyQueries), "both"),
+            // Append to preserve the existing numeric rg set shortcuts.
+            new Feature("结构绘制批次", "复用未受损结构的贴图切片，按实时深度更新破损层排序", "MapGeometry", "Installed", nameof(Settings.CacheMapGeometry), "client"),
+            new Feature("动态光照与视线", "只更新新增遮挡线段，视点与遮挡边界未变时复用阴影顶点", "LightGeometry", "Installed", nameof(Settings.CacheLightGeometry), "client"),
+            new Feature("物品目标条件", "状态效果和 AI 共用标签查询，动态标签变化时重新匹配", "TargetPlans", "Installed", nameof(Settings.ShareTargetPlans), "both"),
+            new Feature("供电组件遍历", "直接使用游戏维护的供电组件表，保留实时电网和回调顺序", "PowerDispatch", "Installed", nameof(Settings.IndexPowerDispatch), "both"),
+            new Feature("独立刚体 SIMD", "四个无接触且无关节的动态刚体一起计算，碰撞和关节继续由原生求解", "FreeIslandBatch", "Installed", nameof(Settings.BatchFreeIslands), "both"),
+            new Feature("船员物品候选", "同艇共用物品筛选，各船员分别判断权限和优先级", "CrewCandidates", "Installed", nameof(Settings.ShareCrewCandidates), "both"),
         };
 
         internal static List<Line> Build()
@@ -79,11 +86,14 @@ namespace ReboundGuard
                 totals = new Dictionary<string, double>(MetricsCsv.Totals);
             }
 
-            Add("性能（最近 10 秒）", Kind.Header);
+            string frames = null;
+            ReadFrameRate(ref frames);
+            if (frames != null) Add(frames, Kind.Good);
+            Add("模拟性能（最近 10 秒）", Kind.Header);
             Add(Settings.FullDiagnostics ? "诊断模式：完整" : Settings.Diagnostics ? "诊断模式：轻量" : "诊断已关闭", Kind.Note);
             if (last.Count == 0)
             {
-                Add("还没有数据：联机对局开始后每 10 秒统计一次（单人模式和菜单里不统计）。", Kind.Note);
+                Add("暂无模拟统计。联机每 10 秒汇总，单人需启用 DetailedProfiling。", Kind.Note);
             }
             else
             {
@@ -153,10 +163,12 @@ namespace ReboundGuard
                 last = new Dictionary<string, double>(MetricsCsv.LastWindow);
                 totals = new Dictionary<string, double>(MetricsCsv.Totals);
             }
+            string frames = null;
+            ReadFrameRate(ref frames);
             if (last.Count == 0)
             {
-                lines.Add(new Line("等待数据：联机对局中每 10 秒统计一次", Kind.Note));
-                lines.Add(new Line("Waiting for the first 10 s window (multiplayer rounds)", Kind.Note));
+                if (frames != null) lines.Add(new Line(frames, Kind.Good));
+                lines.Add(new Line("联机每 10 秒汇总，单人模拟统计需启用 DetailedProfiling", Kind.Note));
             }
             else
             {
@@ -174,7 +186,8 @@ namespace ReboundGuard
                 if (feature.Tradeoff || feature.Display) continue;
                 all++; if (Installed(feature) && (feature.Setting == null || Setting(feature.Setting))) on++;
             }
-            lines.Add(new Line($"功能 {on}/{all} 已启用 · profile {SettingsOverrides.Profile}", on == all ? Kind.Good : Kind.Off));
+            var suffix = frames != null && last.Count != 0 ? frames : "profile " + SettingsOverrides.Profile;
+            lines.Add(new Line($"功能 {on}/{all} 已启用 · {suffix}", on == all ? Kind.Good : Kind.Off));
             return lines;
         }
 
@@ -349,6 +362,7 @@ namespace ReboundGuard
             WindowHotkeyImpl(ref key);
             return key;
         }
+        static partial void ReadFrameRate(ref string frames);
         static partial void WindowHotkeyImpl(ref string key);
         static partial void InstallWindowImpl(HarmonyLib.Harmony harmony);
         internal static void InstallWindow(HarmonyLib.Harmony harmony) { InstallWindowImpl(harmony); }

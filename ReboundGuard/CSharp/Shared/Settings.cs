@@ -10,6 +10,12 @@ namespace ReboundGuard
         // be turned on without restarting; each checks its switch at runtime and otherwise runs the original code.
         // profile=baseline turns this off, so a baseline A/B run has no Rebound Guard patches in the game at all.
         public static bool LiveToggles = true;
+        public static bool CacheMapGeometry = true;
+        public static bool CacheLightGeometry = true;
+        public static bool ShareTargetPlans = true;
+        public static bool IndexPowerDispatch = true;
+        public static bool BatchFreeIslands = true;
+        public static bool ShareCrewCandidates = true;
         // F3 console: false = only the load line, failures/fallbacks and switch changes (reports go to the log file).
         public static bool ConsoleVerbose = false;
         // Client frame-rate trade-offs (NOT equivalent; off by default; F7 "开关" or rg set to turn off): see FpsTradeoffs.cs.

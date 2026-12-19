@@ -34,6 +34,16 @@ namespace ReboundGuard
             Plugin.Log("status window installed; hotkey=" + hotkey);
         }
 
+        // Read the existing 10-frame display average only when the status UI refreshes.
+        static partial void ReadFrameRate(ref string frames)
+        {
+            if (GameMain.GameSession == null || GameMain.Instance == null || GameMain.Instance.LoadingScreenOpen ||
+                Screen.Selected != GameMain.GameScreen || GameMain.Instance.Paused || !GameMain.WindowActive ||
+                GameMain.PerformanceCounter == null) return;
+            double fps = GameMain.PerformanceCounter.AverageFramesPerSecond;
+            if (fps > 0 && double.IsFinite(fps)) frames = $"游戏近 10 帧均值 {fps:F1} FPS";
+        }
+
         static partial void WindowHotkeyImpl(ref string key) { key = hotkey.ToString(); }
 
         // "rg": full report on/off.

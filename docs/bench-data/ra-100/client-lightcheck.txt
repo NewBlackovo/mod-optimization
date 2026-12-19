@@ -1,0 +1,8 @@
+(ShadowBatch, Installed)=True
+(LightGeometry, raysActive)=True
+(LightGeometry, sightActive)=True
+FindRaycastHits=Append
+UpdateObstructVision=StableView,ShouldBatch,Calculate,TryAppend,VertexArray,VertexArray
+LOS and batch: avoided=2400 cases=3600 vertices=72000 mismatches=0
+Segments: cases=105 segments=31323 mismatches=0
+Foreign owner: LOS retired independently, segments retired independently, original and foreign calls preserved

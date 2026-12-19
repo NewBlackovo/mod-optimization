@@ -12,7 +12,13 @@ namespace ReboundGuard
 {
     public partial class Plugin
     {
-        static partial void ResetClientNetwork() => LateHistoryGuard.Reset();
+        static partial void ResetClientNetwork()
+        {
+            LateHistoryGuard.Reset();
+            MapGeometry.Reset();
+            LightGeometry.Reset();
+            RenderAllocationFixes.Reset();
+        }
 
         static partial void InstallClientPatch(Harmony patcher)
         {
@@ -22,6 +28,8 @@ namespace ReboundGuard
             TryInstall("limb wearable view pooling", () => LimbWearablesFastPath.Install(patcher));
             TryInstall("fps trade-offs", () => FpsTradeoffs.Install(patcher));
             TryInstall("render allocation fixes", () => RenderAllocationFixes.Install(patcher));
+            TryInstall("structure geometry", () => MapGeometry.Install(patcher));
+            TryInstall("dynamic lighting", () => LightGeometry.Install(patcher));
             Version version = GameVersions.Current;
             if (!GameVersions.AllowsShapeValidatedPatches(version))
             {

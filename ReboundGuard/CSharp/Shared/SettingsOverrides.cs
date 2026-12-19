@@ -21,6 +21,8 @@ namespace ReboundGuard
 
         private static readonly string[] Optimizations =
         {
+            nameof(Settings.CacheMapGeometry), nameof(Settings.CacheLightGeometry), nameof(Settings.ShareTargetPlans),
+            nameof(Settings.IndexPowerDispatch), nameof(Settings.BatchFreeIslands), nameof(Settings.ShareCrewCandidates),
             nameof(Settings.OptimizePositionQueue), nameof(Settings.SkipIrrelevantContainerSearches),
             nameof(Settings.UseNearbyItemIndex), nameof(Settings.AdaptiveNearbyQueries), nameof(Settings.ParallelBodyMaintenance),
             nameof(Settings.ParallelConstraintPreparation), nameof(Settings.NativeKnownModHotPaths),

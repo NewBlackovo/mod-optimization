@@ -1,0 +1,21 @@
+item target plans: installed
+power component dispatch: installed
+crew item selection: installed
+free island SIMD: installed
+live switch: ShareTargetPlans=True
+live switch: IndexPowerDispatch=True
+live switch: BatchFreeIslands=True
+live switch: ShareCrewCandidates=True
+live switch: ShareTargetPlans=False
+live switch: IndexPowerDispatch=False
+live switch: BatchFreeIslands=False
+live switch: ShareCrewCandidates=False
+live switch: ShareTargetPlans=False
+live switch: IndexPowerDispatch=False
+live switch: BatchFreeIslands=False
+live switch: ShareCrewCandidates=False
+live switch: ShareTargetPlans=True
+live switch: IndexPowerDispatch=True
+live switch: BatchFreeIslands=True
+live switch: ShareCrewCandidates=True
+Error loading item - item prefab "" (identifier "morphine") not found.
