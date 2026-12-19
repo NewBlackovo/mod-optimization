@@ -1,0 +1,20 @@
+crew GetItems: installed
+crew GetHulls: installed
+crew GetGaps: installed
+crew GetWaypoints: installed
+crew GetWalls: installed
+live item dispatch: installed
+removal queue: installed
+component types: installed
+item property defaults: installed
+[RGStress] crew protection enabled
+rgstress humans 12
+[step-pairs] ItemDispatch installed=True
+[step-pairs] native loop eligible=True
+[step-pairs] RemovalQueue installed=True
+[step-pairs] CrewCandidates installed=True
+[step-pairs] ItemCreation installed=True
+[step-pairs] typesActive=True
+[step-pairs] defaultsActive=True
+[step-pairs] started
+[step-pairs] done

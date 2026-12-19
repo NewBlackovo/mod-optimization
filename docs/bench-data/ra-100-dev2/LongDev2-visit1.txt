@@ -1,0 +1,27 @@
+[history] frozen=65140 firstLive=1794 pauseMs=0
+[history] consecutive=39 segments=1 elapsedMs=0
+[history] consecutive=4128 segments=104 elapsedMs=1422
+[history] consecutive=8219 segments=199 elapsedMs=2797
+[history] consecutive=12325 segments=295 elapsedMs=4187
+[history] consecutive=16390 segments=390 elapsedMs=5562
+[fake] t=10s connected=1 lobby=0 ingame=1 recv_kb=256 sent_kb=5 msgs_in=630 events=18357 live=0 history=18357 disconnects=0 last_error=none
+[history] consecutive=20489 segments=485 elapsedMs=6937
+[history] consecutive=24585 segments=580 elapsedMs=8250
+[history] consecutive=28710 segments=676 elapsedMs=9594
+[history] consecutive=32807 segments=774 elapsedMs=11031
+[history] consecutive=36888 segments=869 elapsedMs=12391
+[history] consecutive=40988 segments=965 elapsedMs=13766
+[history] consecutive=45078 segments=1061 elapsedMs=15156
+[fake] t=20s connected=1 lobby=0 ingame=1 recv_kb=666 sent_kb=10 msgs_in=1525 events=48284 live=0 history=48284 disconnects=0 last_error=none
+[history] consecutive=49181 segments=1157 elapsedMs=16531
+[history] consecutive=53270 segments=1253 elapsedMs=17937
+[history] consecutive=57344 segments=1349 elapsedMs=19297
+[history] consecutive=61477 segments=1446 elapsedMs=20687
+[history] consecutive=65140 segments=1537 elapsedMs=21984
+[history] transition received=65140 expected=65140 firstLive=1794 elapsedMs=22109
+[fake] t=30s connected=1 lobby=0 ingame=1 recv_kb=971 sent_kb=14 msgs_in=2171 events=66037 live=1 history=65140 disconnects=0 last_error=none
+[fake] t=40s connected=1 lobby=0 ingame=1 recv_kb=1100 sent_kb=19 msgs_in=2461 events=66374 live=1 history=65140 disconnects=0 last_error=none
+[fake] t=50s connected=1 lobby=0 ingame=1 recv_kb=1213 sent_kb=24 msgs_in=2748 events=66722 live=1 history=65140 disconnects=0 last_error=none
+[fake] t=60s connected=1 lobby=0 ingame=1 recv_kb=1331 sent_kb=29 msgs_in=3044 events=67063 live=1 history=65140 disconnects=0 last_error=none
+[fake] t=70s connected=1 lobby=0 ingame=1 recv_kb=1455 sent_kb=34 msgs_in=3335 events=67393 live=1 history=65140 disconnects=0 last_error=none
+[fake] done

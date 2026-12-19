@@ -65,7 +65,12 @@ namespace ReboundGuard
             new Feature("物品目标条件", "状态效果和 AI 共用标签查询，动态标签变化时重新匹配", "TargetPlans", "Installed", nameof(Settings.ShareTargetPlans), "both"),
             new Feature("供电组件遍历", "直接使用游戏维护的供电组件表，保留实时电网和回调顺序", "PowerDispatch", "Installed", nameof(Settings.IndexPowerDispatch), "both"),
             new Feature("独立刚体 SIMD", "四个无接触且无关节的动态刚体一起计算，碰撞和关节继续由原生求解", "FreeIslandBatch", "Installed", nameof(Settings.BatchFreeIslands), "both"),
-            new Feature("船员物品候选", "同艇共用物品筛选，各船员分别判断权限和优先级", "CrewCandidates", "Installed", nameof(Settings.ShareCrewCandidates), "both"),
+            new Feature("船员共享查询", "同艇共用物品和舱室等候选，各船员分别判断权限和优先级", "CrewCandidates", "Installed", nameof(Settings.ShareCrewCandidates), "both"),
+            new Feature("活动物品调度", "逐件检查实时状态，只省去原版会直接返回的调用", "ItemDispatch", "Installed", nameof(Settings.ScheduleActiveItems), "both"),
+            new Feature("移除队列索引", "大批物品入队时复用查重结果，保持原生出队顺序", "RemovalQueue", "Installed", nameof(Settings.IndexRemovalQueue), "both"),
+            new Feature("绘制顺序复用", "绘制批次的全部排序键一致时复用原版排列", "BatchOrder", "Installed", nameof(Settings.ReuseBatchOrder), "client"),
+            new Feature("阴影光源筛选", "一次移除超出原有画质上限的投影光源，保留顺序", "ShadowLights", "Installed", nameof(Settings.CompactShadowLights), "client"),
+            new Feature("物品生成", "索引原生组件类型并直接检查序列化标记，保留构造及属性写入", "ItemCreation", "Installed", nameof(Settings.AccelerateItemCreation), "both"),
         };
 
         internal static List<Line> Build()

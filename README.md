@@ -1,10 +1,10 @@
-# Runtime Accelerator · 1.0.0 dev1
+# Runtime Accelerator · 1.0.0 dev2
 
-[GitHub 开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 面向潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[公开工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)仍是 [0.5.16 RC4](docs/RA-0.5.16.md)。
+[GitHub 开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 面向潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[公开工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) · [dev2 更新说明](release/Workshop-1.0.0-dev2.txt) · [0.5.16 RC4 记录](docs/RA-0.5.16.md)。
 
-本轮聚焦潜艇绘制、光照、状态效果、供电、独立刚体和船员找物。客户端前两项与其余四项可分别回退。离线客户端验证了 CPU 计算和绘制提交参数，实际画面和游戏帧率未验收。
+dev2 为公开测试构建，调整地图绘制、阴影光源筛选、物品调度、生成与移除、船员候选查询。客户端只做后台 DLL 差分与 CPU 计时，尚未验收 GPU、最终画面和游戏帧率。
 
-[本轮实测与边界](docs/RA-1.0.0.md) · [数据](docs/bench-data/ra-100/) · [配置与回退](ReboundGuard/README.zh-CN.md) · [复核工具](tools/README.md) · [研发状态](PROJECT_STATUS.md) · [交接](HANDOFF.md) · [前期测试档案](docs/benchmark-archive/README.md)
+[dev2 实测与边界](docs/RA-1.0.0-dev2.md) · [数据](docs/bench-data/ra-100-dev2/) · [dev1 记录](docs/RA-1.0.0.md) · [配置与回退](ReboundGuard/README.zh-CN.md) · [复核工具](tools/README.md) · [研发状态](PROJECT_STATUS.md) · [交接](HANDOFF.md) · [前期测试档案](docs/benchmark-archive/README.md)
 
 ## 前期工作
 

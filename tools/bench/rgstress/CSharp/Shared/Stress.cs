@@ -157,6 +157,10 @@ namespace RGStress
             int n = args.Length > 1 && int.TryParse(args[1], out int v) ? v : 10;
             switch (what)
             {
+                case "protectcrew":
+                    protectAll = true;
+                    DebugConsole.NewMessage("[RGStress] crew protection enabled");
+                    break;
                 case "positionprobe":
                     PositionProbe.Begin();
                     break;

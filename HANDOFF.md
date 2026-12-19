@@ -1,5 +1,12 @@
 # Runtime Accelerator 开发交接 · 2026-12-19
 
+## 1.0.0 dev2 · research/ra-1.0
+
+- 当前源码基于 `research/ra-1.0` 的 e9d00c4。本次只同步开发分支，保留 main。工坊待核对回执。[公开测试版更新说明](release/Workshop-1.0.0-dev2.txt)随仓库保存。先看[报告](docs/RA-1.0.0-dev2.md)、[逐段数据](docs/bench-data/ra-100-dev2/)、[开关](ReboundGuard/README.zh-CN.md)和[复核工具](tools/README.md)。用户只允许无窗口后台测试，不操作桌面或启动图形客户端。
+- 在仓库根目录运行 `python -I tools/bench/check_100_dev2.py` 和 `python -I release/dev_package.py dist`。公开测试包预期 106 个文件、470,399 字节，SHA-256 见报告。两端 verify 脚本自动运行 dev2check。归档中的 Full16、Full32、Loose32、Mod3、ProfileCrew 是中间版，最终数据用 Crew16、Crew32、Dense32、RepeatDense32、TsmDev2 和 LongDev2。OldDense32 和 RepeatOld32 为 dev1。
+- ItemDispatch 必须保留同一步唤醒、优先级服务和原版密集循环。ItemCreation 的属性写入与类型解析独立退出。RemovalQueue 只排除不可能命中的项。CrewCandidates 逐类处理冲突。绘制只缓存索引和排序，保留不稳定排序的同键结果和阴影优先级。不要以降低画质、延迟物品、跳过事件或放宽冲突检查换取跑分。
+- 后续优先查数千次同步构造中仍存在的分配、32 人客户端名单超长警告和多人长局切换。若有授权的独立图形测试环境，再测单人与多人同存档的整帧 P50、P95、P99、1% low 和画面一致性。未测结果不能标作用户可期待的帧率增幅。
+
 ## 1.0.0 dev1 · research/ra-1.0
 
 - [GitHub 开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 基于 `4f5ca98`。[开发提交 `303d986`](https://github.com/NewBlackovo/mod-optimization/commit/303d986e5e4dc383f0baaf6bfac9b1cfa85fd936) 对应构建 `v11540-dev-1000-1`，沿用 0.5.16 的网络与中途加入策略。本次仅同步开发分支，`main` 保持 `149470b`，工坊保持 0.5.16 RC4。

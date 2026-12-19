@@ -1,0 +1,17 @@
+Selected sub: Azimuth
+WARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+Error loading item - item prefab "" (identifier "morphine") not found.
+[RGStress] loose: queued 350 loose items in 16 hulls
+[RGStress] bodies=1515 awake=431 dynamic_awake=1 joints=87 contacts=3 touching=1
+[RGStress] characters=3 alive=3 enabled=0 humans=3 monsters=0 afflictions=12 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1307
+[RGStress] fire: 18/s, cap 400, zone in, ids tsm_12gflare1,tsm_12gflare2,tsm_12gflare3,tsm_chaingunbolt_bg,tsm_coilgunbolt_bg,Boss_Fireballprojectile,Boss_FireballprojectileMax,Boss_Spike,tsm_kep_spear,tsm_guard_d,minitoothspike (missing: )
+[RGStress] bodies=1858 awake=426 dynamic_awake=16 joints=87 contacts=602 touching=333
+[RGStress] characters=3 alive=3 enabled=0 humans=3 monsters=0 afflictions=12 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1673
+WARNING: Running slowly (58 updates/s)!
+[RGStress] bodies=1984 awake=546 dynamic_awake=125 joints=87 contacts=605 touching=337
+[RGStress] characters=3 alive=3 enabled=0 humans=3 monsters=0 afflictions=12 active_projectiles=77 max_projectiles=77 fired_alive=116 fired_spawned=593 items=1799
+[RGStress] bodies=1984 awake=546 dynamic_awake=125 joints=87 contacts=605 touching=337
+[RGStress] characters=3 alive=3 enabled=0 humans=3 monsters=0 afflictions=12 active_projectiles=77 max_projectiles=77 fired_alive=116 fired_spawned=593 items=1799

@@ -31,8 +31,21 @@ internal static class StepPairs
         {
             var plugin = AppDomain.CurrentDomain.GetData("ReboundGuard.ActiveInstance");
             var type = plugin.GetType().Assembly.GetType("ReboundGuard.Settings", true);
-            flags = new[] { "ShareTargetPlans", "IndexPowerDispatch", "BatchFreeIslands", "ShareCrewCandidates" }
-                .Select(key => type.GetField(key)).ToArray();
+            bool dev2 = Environment.GetEnvironmentVariable("RA_DEV2_PAIRS") == "1";
+            var names = dev2 ? new[] { "ScheduleActiveItems", "IndexRemovalQueue", "ShareCrewCandidates", "AccelerateItemCreation" }
+                             : new[] { "ShareTargetPlans", "IndexPowerDispatch", "BatchFreeIslands", "ShareCrewCandidates" };
+            flags = names.Select(key => type.GetField(key)).ToArray();
+            if (dev2)
+                foreach (string name in new[] { "ItemDispatch", "RemovalQueue", "CrewCandidates", "ItemCreation" })
+                {
+                    var module = type.Assembly.GetType("ReboundGuard." + name, true);
+                    Console.WriteLine("[step-pairs] " + name + " installed=" + AccessTools.Field(module, "Installed").GetValue(null));
+                    if (name == "ItemDispatch")
+                        Console.WriteLine("[step-pairs] native loop eligible=" + AccessTools.Method(module, "Enabled").Invoke(null, null));
+                    if (name == "ItemCreation")
+                        foreach (var key in new[] { "typesActive", "defaultsActive" })
+                            Console.WriteLine("[step-pairs] " + key + "=" + AccessTools.Field(module, key).GetValue(null));
+                }
             if (!flags.All(f => (bool)f.GetValue(null))) throw new InvalidOperationException("Unexpected initial switches");
             Console.WriteLine("[step-pairs] started");
         }

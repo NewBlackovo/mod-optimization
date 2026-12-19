@@ -1,0 +1,64 @@
+[activebodytest]
+Add expected_C=1 actual_C=1 total=2
+RemoveFromList expected_C=0 actual_C=0 total=1
+PASS 5120 owned operations without rebuild
+PASS seed=511 operations=10000 off=589 replacements=2000 clear_refill=189 duplicate_or_null=4438
+
+[campaigncheck]
+campaign checks passed: targets=1000 crew=256 power=order+reentry+mutation
+late foreign tag patch isolated
+
+[compile]
+SERVER: success=True; errors=0; trees=83; refs=200
+
+[eventtest]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+pending mask: seed, replacement, dequeue, external clear OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 176 native packets incl starts, budgets, partial byte, wrap and sent order OK
+
+[freeislandtest]
+gravity hits=3520
+noGravity hits=3096
+clamp hits=3456
+sleep hits=1188
+noSleep hits=3520
+zeroIterations hits=3520
+mixed hits=2240
+joint hits=3200
+touching hits=3428
+checks=39120 SIMD=31008 mismatches=0 conflict=ok
+
+[lifecycletest]
+PASS injected failure after patches and status command installed
+post-failure owner=False, command=False, logger=False, callbacks=0, targets=0
+PASS rollback released owner, status command and logger; failed instance inert
+PASS a second failure during rollback does not block release
+PASS replacement initialized and completed
+PASS replacement owns real Harmony targets: 54
+PASS duplicate, uninitialized and late notifications leave replacement intact
+PASS idempotent disposal
+
+[profilertest]
+Character.UpdateAll service_first=False calls=4 payload_bytes=262144 subsystem_bytes=263392 outpost_bytes=263944 captured=True counts_ok=True order_ok=True
+Character.UpdateAll service_first=True calls=4 payload_bytes=262144 subsystem_bytes=262624 outpost_bytes=263008 captured=True counts_ok=True order_ok=True
+MapEntity.UpdateAll service_first=False calls=4 payload_bytes=262144 subsystem_bytes=262624 outpost_bytes=263008 captured=True counts_ok=True order_ok=True
+MapEntity.UpdateAll service_first=True calls=4 payload_bytes=262144 subsystem_bytes=262624 outpost_bytes=263008 captured=True counts_ok=True order_ok=True
+
+[smoketest]
+LuaFactory fingerprint: True
+LuaClearAll fingerprint: True
+StatusEffect type reader: True
+NearbyItemIndex OnlySameHull accessor present: True
+Harmony.Patch GameServer.ClientWriteIngame: ok
+Harmony.Patch Character.ServerReadInput: ok
+Harmony.Patch ItemContainer.Update: ok
+Harmony.Patch StatusEffect.AddNearbyTargets: ok
+Harmony.Patch GameScreen.Update: ok
+collider smoothing (vanilla 1.15 double update vs fixed): after one tick drawOffset.X: vanilla=0.683 fixed=0.800

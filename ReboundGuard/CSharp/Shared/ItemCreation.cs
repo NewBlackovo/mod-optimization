@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Threading;
+using System.Xml.Linq;
+using Barotrauma;
+using Barotrauma.Items.Components;
+using HarmonyLib;
+
+namespace ReboundGuard
+{
+    internal static class ItemCreation
+    {
+        internal static bool Installed;
+        private static bool typesActive, defaultsActive;
+        private static FeatureGate types, defaults;
+        private static ImmutableArray<Type> revision;
+        private static readonly Dictionary<Identifier, Type> builtins = new();
+
+        internal static void Install(Harmony harmony)
+        {
+            if (!Settings.Wanted(Settings.AccelerateItemCreation)) return;
+            Plugin.TryInstall("component types", () => InstallTypes(harmony));
+            Plugin.TryInstall("item property defaults", () => InstallDefaults(harmony));
+        }
+
+        private static void InstallTypes(Harmony harmony)
+        {
+            var load = AccessTools.DeclaredMethod(typeof(ItemComponent), "Load", new[] { typeof(ContentXElement), typeof(Item), typeof(bool) });
+            types = FeatureGate.Prepare("component types",
+                FeatureGate.Audited(load, "SAE2BE7FC6E612293C6E1C2EB13B0301315BCD6A4DDE2040F0863DCDF1545FA0B",
+                    "SA66545780FA44C06FD3E08DCCB6B3B479DEC551417304654F7217F00BC699A7B"), load);
+            if (types == null) return;
+            harmony.Patch(load, transpiler: new HarmonyMethod(typeof(ItemCreation), nameof(Rewrite)) { priority = Priority.Last });
+            types.Activate(value => { typesActive = value; Installed = value || defaultsActive; });
+        }
+
+        // The native Union visits built-ins first. For unknown names leave
+        // plugin order, type resolution, error handling and logging untouched.
+        // The original constructor and all callbacks run on both paths.
+        private static Type Builtin(IEnumerable<Type> source, Identifier name)
+        {
+            if (!typesActive || !Settings.AccelerateItemCreation || Thread.CurrentThread != GameMain.MainThread ||
+                !types.Allow() || !(source is ImmutableArray<Type> all) || all.IsDefaultOrEmpty)
+                return null;
+            if (all != revision)
+            {
+                // LuaCs can append mod types. Never pin a plugin assembly or
+                // reuse a plan across a changed or lazy component sequence.
+                var native = typeof(ItemComponent).Assembly;
+                if (all[all.Length - 1]?.Assembly != native) return null;
+                foreach (Type t in all) if (t?.Assembly != native) return null;
+                builtins.Clear();
+                foreach (Type t in all) builtins.TryAdd(t.Name.ToIdentifier(), t);
+                revision = all;
+            }
+            return builtins.TryGetValue(name, out Type type) && type.Name == name ? type : null;
+        }
+
+        private static IEnumerable<CodeInstruction> Rewrite(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        {
+            var code = instructions.ToList();
+            if (code.Count < 29 || code[5].opcode != OpCodes.Stfld || !(code[5].operand is FieldInfo id) ||
+                id.FieldType != typeof(Identifier) || !(code[6].operand is MethodInfo get) || get.Name != "GetDerivedNonAbstract" ||
+                !(code[26].operand is MethodInfo find) || find.Name != "FirstOrDefault" || code[27].opcode != OpCodes.Stloc_1) return code;
+            // Leave the provider and all of its LuaCs hooks in place. Reuse
+            // its actual result on a miss, without invoking it twice.
+            var found = generator.DefineLabel();
+            var fallback = generator.DefineLabel();
+            code[7].labels.Add(fallback);
+            code[28].labels.Add(found);
+            code.InsertRange(7, new[] {
+                new CodeInstruction(OpCodes.Dup), new CodeInstruction(OpCodes.Ldloc_0),
+                new CodeInstruction(OpCodes.Ldfld, id), CodeInstruction.Call(typeof(ItemCreation), nameof(Builtin)),
+                new CodeInstruction(OpCodes.Stloc_1), new CodeInstruction(OpCodes.Ldloc_1), new CodeInstruction(OpCodes.Brfalse, fallback),
+                new CodeInstruction(OpCodes.Pop), new CodeInstruction(OpCodes.Br, found)
+            });
+            return code;
+        }
+
+        private static void InstallDefaults(Harmony harmony)
+        {
+            var apply = AccessTools.DeclaredMethod(typeof(SerializableProperty), "DeserializeProperties");
+            var get = AccessTools.DeclaredMethod(typeof(SerializableProperty), "GetProperties", new[] { typeof(object) });
+            defaults = FeatureGate.Prepare("item property defaults",
+                FeatureGate.Audited(apply, "SA1A47BF9532E1BA38C8DFCCBC974E3607BF606BDB18BA0AEDB70431F90C4F516") &&
+                FeatureGate.Audited(get, "S4F2CF923E8CA279EC0DD9352D20CA8C1D926FA890DCCCB9E8A30CC49EEABF861"),
+                apply, get);
+            if (defaults == null) return;
+            harmony.Patch(apply, prefix: new HarmonyMethod(typeof(ItemCreation), nameof(BeforeDefaults)) { priority = Priority.Last });
+            defaults.Activate(value => { defaultsActive = value; Installed = value || typesActive; });
+        }
+
+        // Attribute arrays are public. Read the first Serialize attribute live
+        // rather than caching defaults a preceding setter could have changed.
+        private static Serialize First(SerializableProperty property)
+        {
+            foreach (Attribute attribute in property.Attributes)
+                if (attribute is Serialize serialize) return serialize;
+            return null;
+        }
+
+        private static bool BeforeDefaults(object __0, XElement __1, ref Dictionary<Identifier, SerializableProperty> __result)
+        {
+            if (!defaultsActive || !Settings.AccelerateItemCreation || !(__0 is Item || __0 is ItemComponent) ||
+                __0.GetType().Assembly != typeof(Item).Assembly || Thread.CurrentThread != GameMain.MainThread || !defaults.Allow())
+                return true;
+            var properties = SerializableProperty.GetProperties(__0);
+            foreach (var property in properties.Values)
+            {
+                var custom = property.GetAttribute<CustomDefaultValueAttribute>();
+                if (custom != null) property.TrySetValue(__0, custom.GetCustomDefaultValue(__0));
+                else if (First(property) is Serialize serialize) property.TrySetValue(__0, serialize.DefaultValue);
+            }
+            if (__1 != null)
+                foreach (var attribute in __1.Attributes())
+                    if (properties.TryGetValue(attribute.NameAsIdentifier(), out var property) && First(property) != null)
+                        property.TrySetValue(__0, attribute.Value);
+            __result = properties;
+            return false;
+        }
+
+        internal static void Reset()
+        {
+            typesActive = defaultsActive = Installed = false;
+            revision = default;
+            builtins.Clear();
+        }
+    }
+}

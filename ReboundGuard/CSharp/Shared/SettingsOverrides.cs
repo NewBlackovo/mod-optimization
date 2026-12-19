@@ -23,6 +23,8 @@ namespace ReboundGuard
         {
             nameof(Settings.CacheMapGeometry), nameof(Settings.CacheLightGeometry), nameof(Settings.ShareTargetPlans),
             nameof(Settings.IndexPowerDispatch), nameof(Settings.BatchFreeIslands), nameof(Settings.ShareCrewCandidates),
+            nameof(Settings.ScheduleActiveItems), nameof(Settings.IndexRemovalQueue), nameof(Settings.AccelerateItemCreation),
+            nameof(Settings.ReuseBatchOrder), nameof(Settings.CompactShadowLights),
             nameof(Settings.OptimizePositionQueue), nameof(Settings.SkipIrrelevantContainerSearches),
             nameof(Settings.UseNearbyItemIndex), nameof(Settings.AdaptiveNearbyQueries), nameof(Settings.ParallelBodyMaintenance),
             nameof(Settings.ParallelConstraintPreparation), nameof(Settings.NativeKnownModHotPaths),

@@ -23,7 +23,7 @@ namespace ReboundGuard
     {
         internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
         internal const string ModVersion = "1.0.0";
-        internal const string BuildLabel = "v11540-dev-1000-1";
+        internal const string BuildLabel = "v11540-dev-1000-2";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -91,6 +91,9 @@ namespace ReboundGuard
                 TryInstall("target plans", () => TargetPlans.Install(harmony));
                 TryInstall("power dispatch", () => PowerDispatch.Install(harmony));
                 TryInstall("crew candidates", () => CrewCandidates.Install(harmony));
+                TryInstall("item dispatch", () => ItemDispatch.Install(harmony));
+                TryInstall("removal queue", () => RemovalQueue.Install(harmony));
+                TryInstall("item creation", () => ItemCreation.Install(harmony));
                 TryInstall("free islands", () => FreeIslandBatch.Install(harmony));
                 ColliderUpdateFix.Install(harmony);
                 LuaEventFastPath.Install(harmony);
@@ -187,6 +190,9 @@ namespace ReboundGuard
             Safely("target plans", TargetPlans.Reset);
             Safely("power dispatch", PowerDispatch.Reset);
             Safely("crew candidates", CrewCandidates.Reset);
+            Safely("item dispatch", ItemDispatch.Reset);
+            Safely("removal queue", RemovalQueue.Reset);
+            Safely("item creation", ItemCreation.Reset);
             Safely("free islands", FreeIslandBatch.Reset);
             Safely("nearby items", NearbyItemIndex.Reset);
             Safely("constraint preparation", ParallelConstraintPreparation.Reset);

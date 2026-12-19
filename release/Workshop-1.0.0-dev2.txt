@@ -1,0 +1,10 @@
+Runtime Accelerator 1.0.0 dev2 · 公开测试版 / Public test
+Barotrauma 1.15.40.0 · LuaCsForBarotrauma 1.0.125
+
+• 客户端复用重复的精灵排序，优化结构绘制和阴影筛选，保留画质设置。
+• 单人和多人优化物品调度、生成、移除与船员查找。遇到不兼容的补丁时，受影响的功能可独立回退。
+• 隔离专服同局开关对照中，16 / 32 个协议客户端加 12 名 AI 的单步分配量中位下降 8.08% / 10.03%。尚未验证实际游戏帧率。大量物品同时生成仍可能卡顿，32 人时仍可能出现玩家列表超长警告。
+• 更新后请完全重启游戏和专服。仅启用一份 RA，按 F7 或输入 rg 查看状态。建议先备份战役和配置。
+
+This public test improves repeated sprite sorting, structure rendering, shadow selection, item updates, spawning, removal and crew searches. Individual paths fall back when conflicting patches are detected. In-game FPS and long mixed-mod campaigns are unverified. Mass spawning can still stall. Large player lists can still trigger packet size warnings.
+Restart the game and server after updating. Enable only one copy of RA. Back up campaign saves and settings before testing.

@@ -18,6 +18,12 @@ namespace ReboundGuard
     internal static class MapGeometry
     {
         private static FeatureGate gate;
+        private static FeatureGate layers;
+        private static MethodInfo ahead, behind;
+        private static Predicate<MapEntity> frontFilter, backFilter;
+        private static bool layersInstalled;
+        private static readonly AccessTools.FieldRef<List<MapEntity>, int> Revision =
+            AccessTools.FieldRefAccess<List<MapEntity>, int>("_version");
         private static MethodInfo tiled;
         private static AccessTools.FieldRef<SpriteBatch, SpriteSortMode> sortMode;
         private static ConditionalWeakTable<Structure, Mesh[]> surfaces = new();
@@ -53,6 +59,46 @@ namespace ReboundGuard
             harmony.Patch(draw, transpiler: new HarmonyMethod(typeof(MapGeometry), nameof(ReplaceTiles)) { priority = Priority.Last });
             harmony.Patch(damage, prefix: new HarmonyMethod(typeof(MapGeometry), nameof(BeforeDamage)) { priority = Priority.Last });
             gate.Activate(value => Installed = value);
+            Plugin.TryInstall("structure-only passes", () => InstallLayers(harmony));
+        }
+
+        private static void InstallLayers(Harmony harmony)
+        {
+            var draw = AccessTools.DeclaredMethod(typeof(Submarine), "DrawBack");
+            var filters = typeof(GameScreen).GetNestedType("<>c", BindingFlags.NonPublic | BindingFlags.Public);
+            if (filters == null) return;
+            ahead = AccessTools.DeclaredMethod(filters, "<DrawMap>b__50_1");
+            behind = AccessTools.DeclaredMethod(filters, "<DrawMap>b__50_3");
+            var item = AccessTools.PropertyGetter(typeof(Item), "DrawBelowWater");
+            var entity = AccessTools.PropertyGetter(typeof(MapEntity), "DrawBelowWater");
+            layers = FeatureGate.Prepare("structure-only passes",
+                FeatureGate.Audited(draw, "S8DACBA56D0F96FB82AF8B2D946A7BF3F446605E43F330DA8C213DF0F4636D8E1") &&
+                FeatureGate.Audited(ahead, "S986F74958D543F52DDB5BF9EAA236C24178082A888272658F601E3DB66E855A7") &&
+                FeatureGate.Audited(behind, "S8EA9D138383CDED7E16C38D8C2684D33F3B90825C6E9CB921D90A0F14855A21F") &&
+                FeatureGate.Audited(item, "SC94A5C114C8E53471DE3574B89279D39E7662F9DEBC2B38251FD83F97631A6E8") &&
+                FeatureGate.Audited(entity, "SF7012FD8915D80238D26EF98328C1622F4B01AB9193A2BD5CAEE1FAFF037B885"),
+                draw, ahead, behind, item, entity, AccessTools.PropertyGetter(typeof(Item), "Sprite"),
+                AccessTools.PropertyGetter(typeof(Item), "ForceDrawOverWater"), AccessTools.PropertyGetter(typeof(Item), "ParentInventory"),
+                AccessTools.PropertyGetter(typeof(MapEntity), "SpriteDepth"), AccessTools.PropertyGetter(typeof(MapEntity), "SpriteDepthOverrideIsSet"),
+                AccessTools.PropertyGetter(typeof(Sprite), "Depth"), AccessTools.PropertyGetter(typeof(Screen), "Selected"));
+            if (layers == null) return;
+            harmony.Patch(draw, prefix: new HarmonyMethod(typeof(MapGeometry), nameof(BeforeBack)) { priority = Priority.Last });
+            layers.Activate(value => layersInstalled = value);
+        }
+
+        private static bool BeforeBack(SpriteBatch __0, bool __1, Predicate<MapEntity> __2)
+        {
+            if (__1 || __2 == null || !layersInstalled || !Active || GameMain.GameScreen == null) return true;
+            var visible = Submarine.visibleEntities;
+            if (visible == null || visible.Count < 128 || !layers.Allow()) return true;
+            if (!ReferenceEquals(__2, frontFilter) && !ReferenceEquals(__2, backFilter))
+            {
+                if ((__2.Method != ahead && __2.Method != behind) || __2.GetInvocationList().Length != 1) return true;
+                if (__2.Method == ahead) frontFilter = __2; else backFilter = __2;
+            }
+            var index = orders.GetValue(visible, _ => new DepthOrder());
+            index.DrawBack(visible, __0, __2);
+            return false;
         }
 
         private static bool Active => Installed && Settings.CacheMapGeometry && Thread.CurrentThread == GameMain.MainThread &&
@@ -60,6 +106,33 @@ namespace ReboundGuard
 
         private sealed class DepthOrder
         {
+            private readonly List<int> background = new();
+            private int revision;
+            private bool indexed;
+
+            // Both audited predicates reject all items. Omit only native Item
+            // instances whose getters are pure. Subclass getters still run.
+            internal void DrawBack(List<MapEntity> visible, SpriteBatch batch, Predicate<MapEntity> filter)
+            {
+                int version = Revision(visible);
+                if (!indexed || revision != version)
+                {
+                    background.Clear();
+                    for (int i = 0; i < visible.Count; i++)
+                        if (visible[i]?.GetType() != typeof(Item)) background.Add(i);
+                    revision = version;
+                    indexed = true;
+                }
+                var guard = visible.GetEnumerator();
+                foreach (int index in background)
+                {
+                    var entity = visible[index];
+                    if (entity.DrawBelowWater && filter(entity)) entity.Draw(batch, false, true);
+                    // Preserve List<T>'s fail-fast behavior on a reentrant draw.
+                    guard.MoveNext();
+                }
+            }
+
             private readonly List<(Structure Wall, float Depth)> input = new();
             private readonly List<int> order = new();
             private bool dirty;
@@ -202,6 +275,12 @@ namespace ReboundGuard
             }
         }
 
-        internal static void Reset() { Installed = false; surfaces = new(); orders = new(); }
+        internal static void Reset()
+        {
+            Installed = layersInstalled = false;
+            frontFilter = backFilter = null;
+            surfaces = new();
+            orders = new();
+        }
     }
 }

@@ -4,13 +4,17 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11540-dev-1000-1",
-  "validation_status": "development_unreleased",
-  "note": "Windows 1.15.40.0 / LuaCs 1.0.125. Local development build. No graphical client or public-server validation.",
+  "build": "v11540-dev-1000-2",
+  "validation_status": "development_windows_dedicated_loopback_and_client_dll",
+  "note": "Windows 1.15.40.0 / LuaCs 1.0.125. Public test build 1.0.0 dev2. Dedicated loopback and client DLL checks passed. In-game FPS, final rendering and long public mixed-mod campaigns remain unverified.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
       "sha256": "7899F61D0262FBD3E70D19CD22AF7441FF3F2F2B15AF8F564ED74FB441D04789"
+    },
+    {
+      "path": "CSharp/Client/BatchOrder.cs",
+      "sha256": "608397AB0616BCC599DB91CF00B0D89DBC4ECD9A46C5706AAB9BA3CCF0E3BAD9"
     },
     {
       "path": "CSharp/Client/CaptureProfilerClient.cs",
@@ -26,7 +30,7 @@
     },
     {
       "path": "CSharp/Client/CorrectionPatch.cs",
-      "sha256": "2E685E0BC09DFD8B12FA8BC8F682AA1ED4C3B98ED37997A4B1B61D8B37DFDCA7"
+      "sha256": "A79427B6F4BCEA70A6C9956CF1078EAB5ACFC19A413FD165794395CE4ABA014C"
     },
     {
       "path": "CSharp/Client/ExitLifetimePatch.cs",
@@ -50,7 +54,7 @@
     },
     {
       "path": "CSharp/Client/MapGeometry.cs",
-      "sha256": "ED881C11C8023B109A438D78E3C038856F825C0D42F723203183F17DFD825B00"
+      "sha256": "CD20350E4FF758524C2BF45AF7897C2F619445E516670B553B2769CFA42F70CF"
     },
     {
       "path": "CSharp/Client/OutpostDiagnosticsClient.cs",
@@ -63,6 +67,10 @@
     {
       "path": "CSharp/Client/ShadowBatch.cs",
       "sha256": "7606A240D1FF7D1A2D96639652519464E3BAC37CC057E16ADAF5EC0759C449E6"
+    },
+    {
+      "path": "CSharp/Client/ShadowLights.cs",
+      "sha256": "CD7D2A599DAC2D5044398D795EF3EC50CC7BAEEFD917059153FB887EFD06D225"
     },
     {
       "path": "CSharp/Client/StatusWindow.cs",
@@ -218,7 +226,7 @@
     },
     {
       "path": "CSharp/Shared/CrewCandidates.cs",
-      "sha256": "11104E2F89C33E82278D3667483833C8BEE21FE54B65439D741F0A4B9CE2DE2D"
+      "sha256": "EA344878A40E34763AADFF9737EFA9D5CA436DF6A3BFF286F634AA469064422C"
     },
     {
       "path": "CSharp/Shared/DiagnosticLog.cs",
@@ -259,6 +267,14 @@
     {
       "path": "CSharp/Shared/IslandTimerFix.cs",
       "sha256": "D24EBF75ED4C95C81C34B02516363532834AD7655D87DA2DCC58D837DFED29FE"
+    },
+    {
+      "path": "CSharp/Shared/ItemCreation.cs",
+      "sha256": "61552009158EAD88390BDC1BBEA351399E64787D66B807E18C635D6BCEE96AD7"
+    },
+    {
+      "path": "CSharp/Shared/ItemDispatch.cs",
+      "sha256": "3AC4ADA9BE9FA50918B8A4A1A31007BDF6F32C45837E8E29EEEE6BA83F193013"
     },
     {
       "path": "CSharp/Shared/ItemSamples.cs",
@@ -318,11 +334,11 @@
     },
     {
       "path": "CSharp/Shared/PatchSafety.cs",
-      "sha256": "C797131DFB087A88D82847DBC3BA5A3FD528103EF25C02232188EFEA1A2F3510"
+      "sha256": "15AA9E55855A778D92A7586720A8C9233475E3C9FA39F39F9B0933144493DFFC"
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "3A1794BC9CF14DDAB4976449BFA1EC1D6C3203751758F5D35A5EC9EBE23E464C"
+      "sha256": "EE4267068D8B33284BC0008C46168147517252CEF1C3AD27D292AFD02D974DD5"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -345,20 +361,24 @@
       "sha256": "F7E7877DEC3A46CB2218972227A1EEBF98A8365E8697E2728744EE468AE05495"
     },
     {
+      "path": "CSharp/Shared/RemovalQueue.cs",
+      "sha256": "14C0040C4F1892DC4676E61D502EF93E4973357F94C3E70D4A8ACBE89B0E5D40"
+    },
+    {
       "path": "CSharp/Shared/SemanticFingerprint.cs",
       "sha256": "888E48406EE33615BEF551C86EA01056EC608B0718DC3EF7753836EC986D1E50"
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "B80B0DA67D32B031C1BC0EF553AE85C7213B5F187D20AEEBCDBA58B24F955924"
+      "sha256": "954B27F7ABADC12606792113C3DBA87B253D3FF79F69A41408DA4B771623B71C"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "77282888C96C27EE297787A0AA5C77B5E78891791B4F599A5C0754B2FAB20043"
+      "sha256": "EB776A70A4D7EC5C86AB3595CEE47F0A26B214605AD9D1C5315C2765F65DE977"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
-      "sha256": "621A7745DD0ED0BBA165104B542EFEEC0D34EB4A33797DF48FAE27CB1F94E5DA"
+      "sha256": "6DE2B680D97B179F823EF694C04011C8364F2A35623AD2C61BC2B24157E25CA5"
     },
     {
       "path": "CSharp/Shared/StepHealth.cs",
@@ -406,7 +426,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "0D8E437F7590ADFBB9D04C7CF3E6EABDD48B522194F0A6FF48E97DE9C512031D"
+      "sha256": "6AFE36B8310AB30FB5DE8003B89D6C11709B95977713DFD0A753557D5F8F7BAA"
     }
   ]
 }

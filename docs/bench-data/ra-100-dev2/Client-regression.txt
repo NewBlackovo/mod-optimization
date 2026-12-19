@@ -1,0 +1,43 @@
+[compile]
+CLIENT: success=True; errors=0; trees=78; refs=200
+
+[freeislandtest]
+gravity hits=3520
+noGravity hits=3096
+clamp hits=3456
+sleep hits=1188
+noSleep hits=3520
+zeroIterations hits=3520
+mixed hits=2240
+joint hits=3200
+touching hits=3428
+checks=39120 SIMD=31008 mismatches=0 conflict=ok
+
+[geometrycheck]
+installed=True
+depth=0.45000008 drawn=True
+layouts=1280 calls=6400 hits=6400 quads=175778 vertices=703112 bitwise mismatches=0
+damage passes=240 depth hits=240 wall draws=24047 ordering mismatches=0
+fallback cases=7 predicate calls=96 late foreign patch: gate retired
+
+[lightcheck]
+(ShadowBatch, Installed)=True
+(LightGeometry, raysActive)=True
+(LightGeometry, sightActive)=True
+FindRaycastHits=Append
+UpdateObstructVision=StableView,ShouldBatch,Calculate,TryAppend,VertexArray,VertexArray
+LOS and batch: avoided=2400 cases=3600 vertices=72000 mismatches=0
+Segments: cases=105 segments=31323 mismatches=0
+Foreign owner: LOS retired independently, segments retired independently, original and foreign calls preserved
+
+[smoke]
+ClientEventReceive: LongRC-visit0.csv frozen=36640 firstLive=38201 segments=969 drops=1 liveLast=38246 dispatcher=ok
+ClientEventReceive: LongBaseA-visit0.csv frozen=36634 firstLive=38249 segments=966 drops=1 liveLast=38289 dispatcher=ok
+ClientEventReceive: LongBaseEdge-visit0.csv frozen=65185 firstLive=1878 segments=2297 drops=1 liveLast=1921 dispatcher=ok
+ClientEventReceive: LongNewEdge-visit0.csv frozen=65057 firstLive=1707 segments=2297 drops=1 liveLast=1762 dispatcher=ok
+ClientEventReceive: LongStreamA-visit0.csv frozen=36637 firstLive=38235 segments=965 drops=1 liveLast=38274 dispatcher=ok
+ClientEventReceive: delayed history last=102 mid=True done=True; after live 103 last=99 mid=False done=True
+Server ID validator 1.15.40.0: 99=False 103=True
+ClientEventReceive: protected last=103
+GuardLateHistory on armed=11 suppressed=5
+ClientEventReceive: adjacent segment, wrap, negative controls, foreign patch, reload and unpatch passed

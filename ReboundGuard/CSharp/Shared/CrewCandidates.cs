@@ -13,22 +13,20 @@ namespace ReboundGuard
     internal static class CrewCandidates
     {
         internal static bool Installed;
-        private static FeatureGate gate;
-        private static readonly AccessTools.FieldRef<List<Item>, int> Revision =
-            AccessTools.FieldRefAccess<List<Item>, int>("_version");
-        private static ConditionalWeakTable<Submarine, Snapshot> cache = new();
-
-        private sealed class Snapshot
+        private sealed class Snapshot<T> where T : MapEntity
         {
-            private readonly List<Item> selected = new();
-            private readonly Dictionary<Submarine, (Item example, bool include)> groups = new();
+            private readonly List<T> selected = new();
+            private readonly Dictionary<Submarine, (T example, bool include)> groups = new();
             private Submarine[] owners = Array.Empty<Submarine>();
-            private int revision;
+            private static readonly AccessTools.FieldRef<List<T>, int> Revision =
+                AccessTools.FieldRefAccess<List<T>, int>("_version");
+            private List<T> list;
+            private int revision, count;
             private bool valid;
 
-            private bool Current(Submarine origin, List<Item> source)
+            private bool Current(Submarine origin, List<T> source)
             {
-                if (!valid || revision != Revision(source) || owners.Length != source.Count) return false;
+                if (!valid || !ReferenceEquals(source, list) || revision != Revision(source) || count != source.Count) return false;
                 // A transfer does not modify ItemList. Read the owner directly so
                 // even an inlined setter or a script moving an item invalidates us.
                 for (int i = 0; i < source.Count; i++)
@@ -38,7 +36,7 @@ namespace ReboundGuard
                 return true;
             }
 
-            internal List<Item> Copy(Submarine origin, List<Item> source)
+            internal List<T> Copy(Submarine origin, List<T> source)
             {
                 if (!Current(origin, source))
                 {
@@ -46,12 +44,17 @@ namespace ReboundGuard
                     revision = Revision(source);
                     selected.Clear();
                     groups.Clear();
-                    if (owners.Length != source.Count) owners = new Submarine[source.Count];
+                    // Projectiles change the list length frequently. Keep capacity,
+                    // without retaining submarines in the unused suffix.
+                    list = source;
+                    if (owners.Length < source.Count) owners = new Submarine[Math.Max(owners.Length * 2, source.Count)];
+                    else if (count > source.Count) Array.Clear(owners, source.Count, count - source.Count);
+                    count = source.Count;
                     Submarine previous = null;
                     bool include = false;
                     for (int i = 0; i < source.Count; i++)
                     {
-                        Item item = source[i];
+                        T item = source[i];
                         Submarine owner = owners[i] = item?.Submarine;
                         if (owner == null) continue;
                         if (!ReferenceEquals(owner, previous))
@@ -68,39 +71,72 @@ namespace ReboundGuard
                     }
                     valid = true;
                 }
-                return new List<Item>(selected);
+                return new List<T>(selected);
             }
         }
 
         internal static void Install(Harmony harmony)
         {
             if (!Settings.Wanted(Settings.ShareCrewCandidates)) return;
-            var target = AccessTools.Method(typeof(Submarine), "GetItems", new[] { typeof(bool) });
+            Bind<Item>(harmony, "GetItems", "SCD9252BF5FB421E8BAB712F46102298703C066DA021DCB7F7D21F9B4021B2F21", () => Item.ItemList);
+            Bind<Hull>(harmony, "GetHulls", "SFC149B893F2CD5173C3D639AB15BDC3E92A3C6436C3429D01E5DC5FC65EB74BC", () => Hull.HullList);
+            Bind<Gap>(harmony, "GetGaps", "SAB3513310F89AB45BCA301D3141078579B22B92B0790DE9E0A5668D052DF1D6F", () => Gap.GapList);
+            Bind<WayPoint>(harmony, "GetWaypoints", "S9AB111D8CA5E7F201B2A20C14D62F79ABA8BD6DA1272CC844BE151810651C917", () => WayPoint.WayPointList);
+            Bind<Structure>(harmony, "GetWalls", "SC7CE39A3327E956A65091DF9EECDE6FCC706C082E266F3AE1B9780207BAB5938", () => Structure.WallList);
+        }
+
+        private static void Bind<T>(Harmony harmony, string name, string hash, Func<List<T>> source) where T : MapEntity
+        {
+            var target = AccessTools.DeclaredMethod(typeof(Submarine), name, new[] { typeof(bool) });
             var predicate = AccessTools.Method(typeof(Submarine), "IsEntityFoundOnThisSub");
             var query = typeof(Submarine).GetMethods().Single(m => m.Name == "GetEntities" && m.IsGenericMethodDefinition &&
                 m.GetParameters().Length == 2 && m.GetParameters()[1].ParameterType.IsGenericType &&
                 m.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(List<>));
-            gate = FeatureGate.Prepare("crew item selection",
-                FeatureGate.Audited(target, "SCD9252BF5FB421E8BAB712F46102298703C066DA021DCB7F7D21F9B4021B2F21") &&
+            var gate = FeatureGate.Prepare("crew " + name,
+                FeatureGate.Audited(target, hash) &&
                 FeatureGate.Audited(predicate, "SFBF5963BD237B6692A2FE4DCEA67DA38946019DE6A4A6F5021D087163929AE69") &&
                 FeatureGate.Audited(query, "SC6BC9044F98CB16B51875BDDD38B9330CEB3978374DCEA0A5325078D896D3F7D",
                     "SF7143837710E7F8C10EA52B60AF3E215582EA825561E934EAE4DB5CE7FA23164"),
-                target, query, query.MakeGenericMethod(typeof(Item)), predicate,
+                target, query, query.MakeGenericMethod(typeof(T)), predicate,
                 AccessTools.PropertyGetter(typeof(Entity), "Submarine"), AccessTools.PropertyGetter(typeof(Submarine), "TeamID"),
                 AccessTools.PropertyGetter(typeof(Submarine), "Info"), AccessTools.PropertyGetter(typeof(SubmarineInfo), "Type"));
             if (gate == null) return;
-            harmony.Patch(target, prefix: new HarmonyMethod(typeof(CrewCandidates), nameof(Before)));
-            gate.Activate(value => Installed = value);
+            Pool<T>.Gate = gate;
+            Pool<T>.Source = source;
+            harmony.Patch(target, prefix: new HarmonyMethod(typeof(Pool<T>), nameof(Pool<T>.Before)));
+            gate.Activate(value =>
+            {
+                Pool<T>.Ready = value;
+                Installed = Pool<Item>.Ready || Pool<Hull>.Ready || Pool<Gap>.Ready || Pool<WayPoint>.Ready || Pool<Structure>.Ready;
+            });
         }
 
-        private static bool Before(Submarine __instance, bool __0, ref List<Item> __result)
+        private static class Pool<T> where T : MapEntity
         {
-            if (!Installed || !Settings.ShareCrewCandidates || !__0 || Item.ItemList.Count < 256 ||
-                Thread.CurrentThread != GameMain.MainThread || GameMain.GameSession == null || !gate.Allow(true)) return true;
-            __result = cache.GetValue(__instance, _ => new Snapshot()).Copy(__instance, Item.ItemList);
-            return false;
+            internal static FeatureGate Gate;
+            internal static bool Ready;
+            internal static Func<List<T>> Source;
+            internal static readonly ConditionalWeakTable<Submarine, Snapshot<T>> Cache = new();
+
+            internal static bool Before(Submarine __instance, bool __0, ref List<T> __result)
+            {
+                if (!Ready || !Settings.ShareCrewCandidates || !__0 || Thread.CurrentThread != GameMain.MainThread ||
+                    GameMain.GameSession == null) return true;
+                var list = Source();
+                if (list.Count < 128 || !Gate.Allow(true)) return true;
+                __result = Cache.GetValue(__instance, _ => new Snapshot<T>()).Copy(__instance, list);
+                return false;
+            }
         }
 
-        internal static void Reset() { Installed = false; cache = new(); }
+        internal static void Reset()
+        {
+            Installed = false;
+            Pool<Item>.Cache.Clear();
+            Pool<Hull>.Cache.Clear();
+            Pool<Gap>.Cache.Clear();
+            Pool<WayPoint>.Cache.Clear();
+            Pool<Structure>.Cache.Clear();
+        }
     }
 }

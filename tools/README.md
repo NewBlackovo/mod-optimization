@@ -8,6 +8,57 @@
 python -I release/dev_package.py dist
 ```
 
+## 1.0.0 dev2 复核
+
+用 `python -I tools/bench/check_100_dev2.py` 离线核验[本次归档](../docs/bench-data/ra-100-dev2/)。[报告](../docs/RA-1.0.0-dev2.md)区分开发中间版、最终代码与 dev1 对照。校验解压包时给上方两条 verify 命令加 `-ModDir $package`。保留 RA_HISTORY_REPLAY 指向 docs/bench-data/ra-0512，RA_NETWORK_REPLAY 指向 docs/bench-data/ra-0513。校验完成后可以改用 dev2 的历史记录目录再跑客户端校验。
+
+dev2check 已加入两端脚本。客户端只在内存加载 DLL，测试替身在 DrawBatch 排序后返回，不创建图形设备。需要计时可在单独的 PowerShell 会话设置 RA_DEV2_TIMING=1、DOTNET_TieredCompilation=0，在各自校验输出目录中执行以下命令，切换角色时同步切换目录。关闭其他压测。每端三次，保留 bench 开头的中位数行，详见 timings.csv。常规专服测试沿用运行时默认分层编译。
+
+```powershell
+$env:DOTNET_TieredCompilation = '0'
+$env:RA_DEV2_TIMING = '1'
+$role = 'Client'  # 或 Server
+$assembly = (Resolve-Path "ReboundGuardCheck_$($role.ToUpper()).dll").Path
+1..3 | ForEach-Object {
+    dotnet out/dev2check/dev2check.dll $assembly $game "$lua/Windows/$role"
+    if ($LASTEXITCODE) { throw 'dev2check failed' }
+}
+Remove-Item Env:RA_DEV2_TIMING,Env:DOTNET_TieredCompilation
+```
+
+回到仓库根目录。每次专服压测使用独立的本地回环环境，确保 MaxPlayers 至少 32。使用随仓库提供的 RGStress 和启动钩子，不能放到玩家服务器。先清除其他 RA_* 压测变量。保护船员的命令必须先于 humans，避免训练目标因持续射击死亡。
+
+```powershell
+python -I tools/bench/loopback/prepare.py $game $lua $newLab $package
+$env:RA_LAB_ROOT = $newLab
+$driver = 'tools/bench/loopback/run.py'
+$cfg = "$newLab/lab/ReboundGuardSettings.txt"
+$profile = 'DetailedDiagnostics=true','DetailedProfiling=true','ProfileItemLifecycle=true'
+$env:RA_STEP_PAIRS = '1'
+$env:RA_DEV2_PAIRS = '1'
+try {
+    $profile | Set-Content $cfg
+    python -I $driver Dense32 32 120 'rgstress loose 8000'
+    'DetailedDiagnostics=true' | Set-Content $cfg
+    foreach ($n in 16,32) {
+        python -I $driver "Crew$n" $n 120 'rgstress protectcrew' 'rgstress loose 4500' 'rgstress humans 12' 'rgstress fire 155'
+    }
+} finally { Remove-Item Env:RA_STEP_PAIRS,Env:RA_DEV2_PAIRS }
+$profile | Set-Content $cfg
+python -I $driver RepeatDense32 32 36 'rgstress loose 8000'
+'DetailedDiagnostics=true' | Set-Content $cfg
+$env:RA_LONG_HISTORY = '1'
+$env:RA_VISIT_DROP = '3'
+$env:RA_VISIT_SECONDS = '72'
+$env:RA_PAIR = '1'
+try {
+    python -I $driver LongDev2 3 320 'rgstress historytarget 64950' 'rgstress fire 190'
+} finally { Remove-Item Env:RA_LONG_HISTORY,Env:RA_VISIT_DROP,Env:RA_VISIT_SECONDS,Env:RA_PAIR }
+python -I tools/bench/loopback/export.py $newLab "$newLab/share" Dense32 Crew16 Crew32 RepeatDense32 LongDev2
+```
+
+两轮生成对照以 dev2、dev1、dev1、dev2 的相对顺序运行，中间另有其他测试。dev1 使用独立目录、相同 $profile、相同驱动和 RepeatDense32 的命令，标签分别改成 OldDense32、RepeatOld32。只有 Dense32 在生成后另做开关配对。混合模组测试在隔离副本中将本地 T.S.M MISSIONS 1.1.341 加载在 RA 前，保留 DetailedDiagnostics=true，执行 `python -I $driver TsmDev2 3 30 'rgstress loose 350' 'rgstress fire 18 tsm'`，再单独导出 TsmDev2。不要在真实游戏配置上操作。完整原始日志留在隔离目录。
+
 ## 1.0.0 dev1 离线验证
 
 两端校验脚本读取游戏 DLL，客户端校验不会启动游戏或创建图形设备。先按本文的 0.5.13 和 0.5.12 小节设置 RA_NETWORK_REPLAY 和 RA_HISTORY_REPLAY。新检查随对应源码存在时执行。

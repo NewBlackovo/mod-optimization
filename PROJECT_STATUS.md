@@ -1,5 +1,11 @@
 # Runtime Accelerator 研发状态 · 2026-12-19
 
+## 1.0.0 dev2 · research/ra-1.0
+
+在 `research/ra-1.0` 的 e9d00c4 上开发，构建 `v11540-dev-1000-2`。本轮包含渲染批次与结构筛选、活动物品调度、阴影光源、生成和移除、船员查询五项。双端解压包校验通过。保留 main，准备更新[现有工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)。
+
+16/32 端各加 12 名 AI 的同局开关对照中，单步分配量中位下降 8.08% / 10.03%，耗时中位变化 +0.39% / −2.28%。8,000 件集中生成比 dev1 少分配约 261 MiB，耗时波动很大，仍会卡顿数秒。未启动客户端，整帧 FPS 和最终画面待验证。[报告](docs/RA-1.0.0-dev2.md) · [数据](docs/bench-data/ra-100-dev2/) · [交接](HANDOFF.md)
+
 ## 1.0.0 dev1 · GitHub 开发分支
 
 [开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 从 0.5.16 RC4 的 `4f5ca98` 分出。[提交 `303d986`](https://github.com/NewBlackovo/mod-optimization/commit/303d986e5e4dc383f0baaf6bfac9b1cfa85fd936) 包含六项优化、复核工具与[实测数据](docs/bench-data/ra-100/)，构建为 `v11540-dev-1000-1`。未合并 `main`，工坊保持 0.5.16 RC4。Windows 客户端与专服编译、离线差分和隔离专服负载记录见[本轮报告](docs/RA-1.0.0.md)。

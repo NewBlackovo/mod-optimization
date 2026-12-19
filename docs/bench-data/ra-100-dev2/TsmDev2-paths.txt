@@ -1,0 +1,19 @@
+crew GetItems: installed
+crew GetHulls: installed
+crew GetGaps: installed
+crew GetWaypoints: installed
+crew GetWalls: installed
+live item dispatch: installed
+removal queue: installed
+component types: native (missing or patched dependency)
+item property defaults: installed
+network scope: script, unsupported file or unreadable package, using compatibility paths
+network scope: script, unsupported file or unreadable package, using compatibility paths
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/accessoriesbuff.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/ArmorPlate.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/doors.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/init.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/TSMLaserPointer.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/tsm_armor_appendage_fix.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/tsm_poker.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/tsm_reload.lua

@@ -43,7 +43,7 @@ namespace ReboundGuard
                 return foreign;
             }
         }
-        private static bool Foreign(ReadOnlyCollection<Patch> patches)
+        internal static bool Foreign(ReadOnlyCollection<Patch> patches)
         {
             for (int i = 0; i < patches.Count; i++) if (patches[i].owner != Plugin.HarmonyId) return true;
             return false;

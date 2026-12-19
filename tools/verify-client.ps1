@@ -31,12 +31,13 @@ try {
     if (Test-Path "$source/Client/MapGeometry.cs") { $checks += 'geometrycheck' }
     if (Test-Path "$source/Client/LightGeometry.cs") { $checks += 'lightcheck' }
     if (Test-Path "$source/Shared/FreeIslandBatch.cs") { $checks += 'freeislandtest' }
+    if (Test-Path "$source/Shared/ItemDispatch.cs") { $checks += 'dev2check' }
     foreach ($tool in @('compilecheck','clientsmoke') + $checks) {
         $src = Join-Path $Repo "tools/$tool"
         New-Item -ItemType Directory $tool | Out-Null
         Get-ChildItem -LiteralPath $src -File | Where-Object { $_.Extension -in '.cs','.csproj' } |
             Copy-Item -Destination $tool
-        & $DotNet build $tool -c Release -o "$run/out/$tool" "-p:GameDir=$game" "-p:PubDir=$public" "-p:LuaCsDir=$plugin" -p:NuGetAudit=false --disable-build-servers -v:q > "$tool-build.log"
+        & $DotNet build $tool -c Release -o "$run/out/$tool" "-p:GameDir=$game" "-p:PubDir=$public" "-p:LuaCsDir=$plugin" -p:Role=Client -p:NuGetAudit=false --disable-build-servers -v:q > "$tool-build.log"
         if ($LASTEXITCODE -ne 0) { throw "Inspect $run/$tool-build.log" }
     }
     $compile = & $DotNet out/compilecheck/compilecheck.dll CLIENT $source $public $plugin $game

@@ -1,19 +1,28 @@
-# Runtime Accelerator 1.0.0 dev1 · 本地开发版
+# Runtime Accelerator 1.0.0 dev2 · 公开测试版
 
-本版尚未发布。请勿与工坊版同时加载。客户端起效需要本地安装并启用 LuaCs 的 C# 支持。专服安装后只能加速服务端工作。
+只启用一份 Runtime Accelerator，避免同时加载本地版与工坊版。客户端起效需要本地安装并启用 LuaCs 的 C# 支持。专服安装后只能加速服务端工作。
+
+更新后请完全重启游戏和专服，建议先备份战役和配置。本版已做客户端离线差分和专服回环测试。实际帧率与长时间混装战役尚未验证。集中生成数千件物品时仍可能卡顿，32 人时仍可能出现玩家列表超长警告。
 
 按 F7 或用 F3 输入 rg 查看安装状态。客户端前台、未暂停的对局会显示游戏提供的近 10 帧平均 FPS。它是实时参考值，不能代替长时间帧率对比。完整单人模拟统计需在游戏程序旁的 ReboundGuardSettings.txt 写入 DetailedProfiling=true 并重启，详细采样会增加开销。
 
 | 开关 | 作用范围 |
 | --- | --- |
-| CacheMapGeometry | 客户端重复贴图切片与破损层排序 |
+| CacheMapGeometry | 客户端重复贴图切片、结构专用绘制层筛选和破损层排序 |
 | CacheLightGeometry | 客户端光线段和固定视点阴影 |
 | ShareTargetPlans | 两端的不可变标签过滤条件 |
 | IndexPowerDispatch | 两端的三处供电组件遍历 |
 | BatchFreeIslands | 两端连续无约束动态刚体的 SIMD 积分 |
-| ShareCrewCandidates | 两端同艇物品候选集，主要作用于单人和服务端 AI |
+| ShareCrewCandidates | 两端共享同艇物品、舱室、缺口、路点和结构候选。船员独立决策 |
+| ScheduleActiveItems | 休眠物品密集时按原顺序检查实时状态，活跃物品多时保留原版循环 |
+| IndexRemovalQueue | 批量移除时给队列查重加索引，出队和事件时序不变 |
+| AccelerateItemCreation | 优化原生组件匹配与物品属性初始化，保留构造函数、属性写入和自定义默认值 |
+| ReuseBatchOrder | 客户端仅在整批排序键相同时复用原版排列 |
+| CompactShadowLights | 客户端批量剔除超出当前阴影设置上限的光源，不改变画质设置 |
 
-六项默认启用。出现异常时可用 rg set CacheMapGeometry off 等命令单独停用，或在设置文件单独一行写 CacheMapGeometry=false。恢复时用 on 或 true。老版密集阴影复制由 LabShadowBatches 与 ReduceRenderAllocations 控制。检查到冲突后当前加载周期内停用相应路径，移除冲突后重新加载。profile=baseline 需重启，同时检查文件中是否单独开启了某项。
+表内项目默认启用。出现异常时可用 rg set CacheMapGeometry off 等命令单独停用，或在设置文件单独一行写 CacheMapGeometry=false。恢复时用 on 或 true。老版密集阴影复制由 LabShadowBatches 与 ReduceRenderAllocations 控制。检查到冲突后当前加载周期内停用相应路径，移除冲突后重新加载。profile=baseline 需重启，同时检查文件中是否单独开启了某项。
+
+同一开关下的不同入口可独立回退。混装时如需定位具体情况，可在日志中查找 crew GetItems、live item dispatch、component types、item property defaults、removal queue、structure-only passes、sprite batch order、shadow light selection。installed 表示补丁已挂接，具体场景仍可能走原版。native 或 returning to native 表示对应入口已回退。无法保证所有 MOD 组合兼容。
 
 ## 安装与联机
 

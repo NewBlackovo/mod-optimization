@@ -16,6 +16,11 @@ namespace ReboundGuard
         public static bool IndexPowerDispatch = true;
         public static bool BatchFreeIslands = true;
         public static bool ShareCrewCandidates = true;
+        public static bool ScheduleActiveItems = true;
+        public static bool IndexRemovalQueue = true;
+        public static bool AccelerateItemCreation = true;
+        public static bool ReuseBatchOrder = true;
+        public static bool CompactShadowLights = true;
         // F3 console: false = only the load line, failures/fallbacks and switch changes (reports go to the log file).
         public static bool ConsoleVerbose = false;
         // Client frame-rate trade-offs (NOT equivalent; off by default; F7 "开关" or rg set to turn off): see FpsTradeoffs.cs.

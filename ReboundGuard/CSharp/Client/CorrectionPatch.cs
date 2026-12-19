@@ -17,6 +17,8 @@ namespace ReboundGuard
             LateHistoryGuard.Reset();
             MapGeometry.Reset();
             LightGeometry.Reset();
+            BatchOrder.Reset();
+            ShadowLights.Reset();
             RenderAllocationFixes.Reset();
         }
 
@@ -30,6 +32,8 @@ namespace ReboundGuard
             TryInstall("render allocation fixes", () => RenderAllocationFixes.Install(patcher));
             TryInstall("structure geometry", () => MapGeometry.Install(patcher));
             TryInstall("dynamic lighting", () => LightGeometry.Install(patcher));
+            TryInstall("sprite batch order", () => BatchOrder.Install(patcher));
+            TryInstall("shadow light selection", () => ShadowLights.Install(patcher));
             Version version = GameVersions.Current;
             if (!GameVersions.AllowsShapeValidatedPatches(version))
             {

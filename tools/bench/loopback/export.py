@@ -35,6 +35,16 @@ for tag in sys.argv[3:]:
     if "[step-pairs] done" in server:
         blocks = [s.removeprefix("[step-block] ") for s in server if s.startswith("[step-block] ")]
         save(tag+"-steps.csv", ["period,block,mode,steps,total_ms,bytes"] + blocks)
+    if tag in {"Crew16", "Crew32", "Dense32", "Loose32", "OldDense32", "RepeatOld32", "RepeatDense32",
+               "Full16", "Full32", "Mod3", "TsmDev2", "ProfileCrew"}:
+        (log,) = run.glob("*.log")
+        prefixes = ("crew Get", "crew item selection:", "live item dispatch:", "removal queue:",
+                    "component types:", "item property defaults:", "network scope:", "ItemLifecycle peakQueue ",
+                    "ItemLifecycle total ", "subsystem timings (")
+        details = [s.split(" ", 1)[1] for s in read(log) if " " in s and s.split(" ", 1)[1].startswith(prefixes)]
+        details += [s for s in server if s.startswith(("[step-pairs]", "[RGStress] crew protection", "rgstress humans ",
+                                                        "[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/"))]
+        save(tag+"-paths.txt", details)
     if (run / "phases.csv").is_file():
         phases = read(run / "phases.csv")
         flags = ("ShareTargetPlans", "IndexPowerDispatch", "BatchFreeIslands", "ShareCrewCandidates")

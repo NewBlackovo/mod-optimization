@@ -1,0 +1,2 @@
+ClientEventReceive: LongDev2-visit0.csv frozen=65047 firstLive=1656 segments=2293 drops=1 liveLast=1696 dispatcher=ok
+ClientEventReceive: LongDev2-visit1.csv frozen=65140 firstLive=1794 segments=1538 drops=0 liveLast=1842 dispatcher=ok
