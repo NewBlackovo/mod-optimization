@@ -94,3 +94,11 @@
 | 公开测试包 | 106 | 470,399 | `7f2b58603e044ed5dc87610486fa4315ae2e51e85f82d157286e015ef97a1a70` |
 
 按当前仓库重建得到公开测试包 `RuntimeAccelerator-1.0.0-dev2.zip`。与实测原包逐项对照，仅 README.zh-CN.md 和 PUBLIC-PACKAGE.json 更新了分发说明、测试状态及文件校验值。98 个 C# 源文件完全一致。Steam 上传解压后的 106 个文件。
+
+## 工坊发布核验
+
+[开发提交 `ff5ee66`](https://github.com/NewBlackovo/mod-optimization/commit/ff5ee664cf06b5fb3fbf1585eb5c2da01630b72d)已推送至 `research/ra-1.0`。2026-12-19 20:49:53（北京时间），Steam 更新了原有[Runtime Accelerator 工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)。公开可见性、名称、简介、封面、标签与 LuaCs 依赖均保持不变。主分支未合并。
+
+- 发布前再次在实际上传目录执行客户端和专服校验，两端编译零错误，回归通过。开发分支归档了 107 份脱敏测试记录，工具与测试记录均未上传工坊。
+- Steam 提交返回 OK。条目元数据为 `gameversion=1.15.40.0;modversion=1.0.0`。从 Steam 订阅重新下载，核对实际安装目录中的清单标识 `v11540-dev-1000-2`，全部 106 个文件逐字节匹配公开测试包。此项核对不涉及启动图形客户端。
+- 旧版 0.5.16 RC4 的 94 个文件已与上一次发布清单逐项校验并在本机备份。备份 zip 的 SHA-256 为 `efd0ce63b68ba1f6fbb583318739d5beec4eee7cfdeb83d702e17d11808096ad`。

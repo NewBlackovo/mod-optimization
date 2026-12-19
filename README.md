@@ -1,8 +1,8 @@
 # Runtime Accelerator · 1.0.0 dev2
 
-[GitHub 开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 面向潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[公开工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) · [dev2 更新说明](release/Workshop-1.0.0-dev2.txt) · [0.5.16 RC4 记录](docs/RA-0.5.16.md)。
+[GitHub 开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 面向潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[工坊 1.0.0 dev2 公开测试版](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) · [dev2 更新说明](release/Workshop-1.0.0-dev2.txt) · [0.5.16 RC4 记录](docs/RA-0.5.16.md)。
 
-dev2 为公开测试构建，调整地图绘制、阴影光源筛选、物品调度、生成与移除、船员候选查询。客户端只做后台 DLL 差分与 CPU 计时，尚未验收 GPU、最终画面和游戏帧率。
+2026-12-19 已更新原工坊条目，订阅副本的全部 106 个文件与开发分支的发布包一致。dev2 调整地图绘制、阴影光源筛选、物品调度、生成与移除、船员候选查询。客户端只做后台 DLL 差分与 CPU 计时，尚未验收 GPU、最终画面和游戏帧率。
 
 [dev2 实测与边界](docs/RA-1.0.0-dev2.md) · [数据](docs/bench-data/ra-100-dev2/) · [dev1 记录](docs/RA-1.0.0.md) · [配置与回退](ReboundGuard/README.zh-CN.md) · [复核工具](tools/README.md) · [研发状态](PROJECT_STATUS.md) · [交接](HANDOFF.md) · [前期测试档案](docs/benchmark-archive/README.md)
 

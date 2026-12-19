@@ -2,7 +2,7 @@
 
 ## 1.0.0 dev2 · research/ra-1.0
 
-在 `research/ra-1.0` 的 e9d00c4 上开发，构建 `v11540-dev-1000-2`。本轮包含渲染批次与结构筛选、活动物品调度、阴影光源、生成和移除、船员查询五项。双端解压包校验通过。保留 main，准备更新[现有工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)。
+在 `research/ra-1.0` 的 e9d00c4 上开发，构建 `v11540-dev-1000-2`。本轮包含渲染批次与结构筛选、活动物品调度、阴影光源、生成和移除、船员查询五项。双端校验通过。[开发提交 `ff5ee66`](https://github.com/NewBlackovo/mod-optimization/commit/ff5ee664cf06b5fb3fbf1585eb5c2da01630b72d)已推送到开发分支。2026-12-19 20:49（北京时间）已更新原有[Runtime Accelerator 工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)，订阅下载的 106 个文件与发布包完全一致。未合并 main。
 
 16/32 端各加 12 名 AI 的同局开关对照中，单步分配量中位下降 8.08% / 10.03%，耗时中位变化 +0.39% / −2.28%。8,000 件集中生成比 dev1 少分配约 261 MiB，耗时波动很大，仍会卡顿数秒。未启动客户端，整帧 FPS 和最终画面待验证。[报告](docs/RA-1.0.0-dev2.md) · [数据](docs/bench-data/ra-100-dev2/) · [交接](HANDOFF.md)
 

@@ -2,8 +2,9 @@
 
 ## 1.0.0 dev2 · research/ra-1.0
 
-- 当前源码基于 `research/ra-1.0` 的 e9d00c4。本次只同步开发分支，保留 main。工坊待核对回执。[公开测试版更新说明](release/Workshop-1.0.0-dev2.txt)随仓库保存。先看[报告](docs/RA-1.0.0-dev2.md)、[逐段数据](docs/bench-data/ra-100-dev2/)、[开关](ReboundGuard/README.zh-CN.md)和[复核工具](tools/README.md)。用户只允许无窗口后台测试，不操作桌面或启动图形客户端。
+- 当前源码基于 `research/ra-1.0` 的 e9d00c4。[开发提交 `ff5ee66`](https://github.com/NewBlackovo/mod-optimization/commit/ff5ee664cf06b5fb3fbf1585eb5c2da01630b72d)已推送到开发分支，main 保持 `149470b`。[Runtime Accelerator 工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)已于 2026-12-19 20:49（北京时间）从 0.5.16 RC4 更新至 1.0.0 dev2。Steam 元数据为 1.0.0，具体构建由清单和加载日志中的 `v11540-dev-1000-2` 区分。[公开测试版更新说明](release/Workshop-1.0.0-dev2.txt)随仓库保存。先看[报告](docs/RA-1.0.0-dev2.md)、[逐段数据](docs/bench-data/ra-100-dev2/)、[开关](ReboundGuard/README.zh-CN.md)和[复核工具](tools/README.md)。用户只允许无窗口后台测试，不操作桌面或启动图形客户端。
 - 在仓库根目录运行 `python -I tools/bench/check_100_dev2.py` 和 `python -I release/dev_package.py dist`。公开测试包预期 106 个文件、470,399 字节，SHA-256 见报告。两端 verify 脚本自动运行 dev2check。归档中的 Full16、Full32、Loose32、Mod3、ProfileCrew 是中间版，最终数据用 Crew16、Crew32、Dense32、RepeatDense32、TsmDev2 和 LongDev2。OldDense32 和 RepeatOld32 为 dev1。
+- Steam 返回 OK，重新下载订阅包后所有 106 个文件均与 Git 版本一致。原条目 ID 3848036735、可见性、标题、简介、封面、标签和 LuaCs 依赖均未变更。旧版备份保存在发布机器的 outputs 目录，文件名为 `RA-Workshop-3848036735-0.5.16-rc4-backup.zip`，内含原订阅的 94 个文件。遇到冲突先按模块回退。需要恢复旧包时先在隔离目录复核，避免同时加载多个副本。
 - ItemDispatch 必须保留同一步唤醒、优先级服务和原版密集循环。ItemCreation 的属性写入与类型解析独立退出。RemovalQueue 只排除不可能命中的项。CrewCandidates 逐类处理冲突。绘制只缓存索引和排序，保留不稳定排序的同键结果和阴影优先级。不要以降低画质、延迟物品、跳过事件或放宽冲突检查换取跑分。
 - 后续优先查数千次同步构造中仍存在的分配、32 人客户端名单超长警告和多人长局切换。若有授权的独立图形测试环境，再测单人与多人同存档的整帧 P50、P95、P99、1% low 和画面一致性。未测结果不能标作用户可期待的帧率增幅。
 
