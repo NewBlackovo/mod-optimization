@@ -1,0 +1,32 @@
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/accessoriesbuff.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/ArmorPlate.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/doors.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/init.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/TSMLaserPointer.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/tsm_armor_appendage_fix.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/tsm_poker.lua
+[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/tsm_reload.lua
+[SV] [Lua] - Run LocalMods/PerfFix/Lua/Autorun/init.lua
+[SV] [Lua] - Run LocalMods/PerfFix/Lua/ForcedAutorun/init.lua
+网络生效情况 · 命中/机会 · package audit: T.S.M MISSIONS-问君此去几时还 (code/unknown)
+[实际生效] 位置索引 开关=1 安装=1 窗 1264/1264 回退 0 累计 6036/6038 回退 2
+[部分回退] 发送时间轮 开关=1 安装=1 窗 0/158 回退 158 累计 0/755 回退 755 · package audit: T.S.M MISSIONS-问君此去几时还 (code/unknown)
+[部分回退] 单条载荷 开关=1 安装=1 窗 4728/4888 回退 160 累计 20562/27176 回退 6614
+[部分回退] 连续流 开关=1 安装=1 窗 496/528 回退 32 累计 1680/11808 回退 10128 · package audit: T.S.M MISSIONS-问君此去几时还 (code/unknown)
+[已安装等待负载] 历史写入 开关=1 安装=1 窗 0/0 回退 0 累计 0/0 回退 0
+[已安装等待负载] 实时事件窗口 开关=1 安装=1 窗 0/0 回退 0 累计 0/352 回退 352
+[已安装等待负载] 物品调度 开关=1 安装=1 窗 0/0 回退 0 累计 0/0 回退 0
+[安装受阻] 组件类型 开关=1 安装=0 窗 0/0 回退 0 累计 0/0 回退 0 · ItemComponent.Load owner=tsm.requisition.store
+[实际生效] 属性初始化 开关=1 安装=1 窗 1089/1089 回退 0 累计 10717/10717 回退 0
+[已安装等待负载] 移除队列 开关=1 安装=1 窗 0/0 回退 0 累计 0/0 回退 0
+[部分回退] 实体编号 开关=1 安装=1 窗 137/369 回退 232 累计 2732/3454 回退 722
+[实际生效] 构造属性 开关=1 安装=1 窗 88037/88037 回退 0 累计 407283/407283 回退 0
+[实际生效] 寻路 开关=1 安装=1 窗 2/2 回退 0 累计 11/11 回退 0
+[已安装等待负载] 船员查询 开关=1 安装=1 窗 0/0 回退 0 累计 50/50 回退 0
+[实际生效] 位置索引 开关=1 安装=1 窗 1264/1264 回退 0 累计 6036/6038 回退 2
+[部分回退] 发送时间轮 开关=1 安装=1 窗 0/158 回退 158 累计 0/755 回退 755 · package audit: T.S.M MISSIONS-问君此去几时还 (code/unknown)
+[部分回退] 单条载荷 开关=1 安装=1 窗 4728/4888 回退 160 累计 20562/27176 回退 6614
+[部分回退] 连续流 开关=1 安装=1 窗 496/528 回退 32 累计 1680/11808 回退 10128 · package audit: T.S.M MISSIONS-问君此去几时还 (code/unknown)
+[已安装等待负载] 历史写入 开关=1 安装=1 窗 0/0 回退 0 累计 0/0 回退 0
+[已安装等待负载] 实时事件窗口 开关=1 安装=1 窗 0/0 回退 0 累计 0/352 回退 352
+跨轮清理 · 卸载挂接=True 已清理=1 断线挂接=True 断线=0

@@ -1,14 +1,22 @@
 # Runtime Accelerator 开发交接 · 2026-12-20
 
-## 接续 1.0.0 dev3 · 等待开发批准
+## 1.0.0 dev3 · 开发测试包
 
-- 先读 [dev3 计划](docs/RA-1.0.0-dev3-plan.md) 和 [dev2 实测](docs/RA-1.0.0-dev2.md)。本轮仅授权同步计划。收到明确开发批准后，从 `research/ra-1.0` 最新提交继续，核对工作区和用户改动。计划起点为 `75626ce`，dev2 功能提交为 `ff5ee66`。不要从旧版 main 起步。
-- 批准后先对齐程序集、开关和实测口径，补齐写包安装失败、运行回退与实际命中记录。优先复现第 11、13 轮实体队列短卡和第 14 轮角色持续掉速，再按计划验证跨轮留存及网络覆盖。原始大服包属于 0.5.16 RC4，不能当作 dev2 对照或直接重放。
-- 保留完整 AI、物理、同一步可见性、事件顺序、默认画质与 MOD 回调。仅允许无窗口后台测试，不控制桌面，不启动游戏图形客户端。开发、推送、合并 main 和更新工坊分别按用户授权执行。原始日志、存档、私有程序集及个人配置留在本机。
+从 `research/ra-1.0` 的 `97b81ab` 接续，保留分支与 dev2 的全部功能。公开工坊基线是 `v11540-dev-1000-2`，研发包是 `v11540-dev-1000-3`。不要根据元数据 1.0.0 混用两包。未授权覆盖 main、上传工坊。这里只做无窗口回环专服与离线程序集检查。
 
-## 1.0.0 dev2 · research/ra-1.0
+1. 先查 [dev3 实测](docs/RA-1.0.0-dev3.md)、[验收计划](docs/RA-1.0.0-dev3-plan.md)、[脱敏样本](docs/bench-data/ra-100-dev3/) 和 [复测方法](tools/README.md)。原始大服 18 轮是 0.5.16 RC4，独立对照为同机 Windows 1.15.40.0 上的 dev2。
+2. 实体入口见 [编号、构造与移除](docs/dev3-entities.md)。不要缓存可被前一个 setter 或脚本改写的属性。保留首个空闲 ID、构造、递归入队、回调及同一步完成。
+3. [船员与寻路](docs/dev3-crew.md) 保留全局排序、同分裁决和逐角色回调。当前 12 人类 AI 的射击局未复现第 14 轮，继续查敌对 AI 与脚本。查看 [跨轮回收](docs/dev3-retention.md) 时把旧对象存活、分配速率和进程工作集分开。生产代码不强制 GC。
+4. 查专服 `rg net` 的位置、时间轮、单载荷、连续流、历史与实时窗口。客户端 F7 显示本地数据。混装不默认授信，继续核对 32 人名单告警、历史进度、丢段重传和在线安装的外部补丁。指标定义与负载见实测报告。
+5. [开发包](release/RuntimeAccelerator-1.0.0-dev3.zip) 对应快照 E。运行双端 verify、历史归档校验及打包清单复核。实际开发包以目录中的清单和源码为准。个人日志、游戏程序集、原始存档与配置保留在隔离目录。
 
-- 当前源码基于 `research/ra-1.0` 的 e9d00c4。[开发提交 `ff5ee66`](https://github.com/NewBlackovo/mod-optimization/commit/ff5ee664cf06b5fb3fbf1585eb5c2da01630b72d)已推送到开发分支，main 保持 `149470b`。[Runtime Accelerator 工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)已于 2026-12-19 20:49（北京时间）从 0.5.16 RC4 更新至 1.0.0 dev2。Steam 元数据为 1.0.0，具体构建由清单和加载日志中的 `v11540-dev-1000-2` 区分。[公开测试版更新说明](release/Workshop-1.0.0-dev2.txt)随仓库保存。先看[报告](docs/RA-1.0.0-dev2.md)、[逐段数据](docs/bench-data/ra-100-dev2/)、[开关](ReboundGuard/README.zh-CN.md)和[复核工具](tools/README.md)。用户只允许无窗口后台测试，不操作桌面或启动图形客户端。
+最终 E 在 16 / 32 个协议端重载下的模拟与网络合计耗时为 17.72 / 19.05 ms/步。仅切换实体编号、XML 查找、寻路候选三项时，同局模拟耗时的变化中位数为 -2.13% / +0.28%，主线程分配为 -6.70% / -6.69%。对照条件和限制见实测报告。
+
+后续先复现大服第 14 轮的持续角色压力。保持与时间序列对应的任务、敌对生物、脚本和状态效果分项。32 端名单单独超出预算的问题应与实时事件分开处理。长历史试验、重连及混装两种顺序已做，不重复把安装开关当作命中证据。
+
+## 历史记录 · 1.0.0 dev2 · research/ra-1.0
+
+- 当时源码基于 `research/ra-1.0` 的 e9d00c4。[开发提交 `ff5ee66`](https://github.com/NewBlackovo/mod-optimization/commit/ff5ee664cf06b5fb3fbf1585eb5c2da01630b72d)已推送到开发分支，main 保持 `149470b`。[Runtime Accelerator 工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)已于 2026-12-19 20:49（北京时间）从 0.5.16 RC4 更新至 1.0.0 dev2。Steam 元数据为 1.0.0，具体构建由清单和加载日志中的 `v11540-dev-1000-2` 区分。[公开测试版更新说明](release/Workshop-1.0.0-dev2.txt)随仓库保存。先看[报告](docs/RA-1.0.0-dev2.md)、[逐段数据](docs/bench-data/ra-100-dev2/)、[开关](ReboundGuard/README.zh-CN.md)和[复核工具](tools/README.md)。用户只允许无窗口后台测试，不操作桌面或启动图形客户端。
 - 在仓库根目录运行 `python -I tools/bench/check_100_dev2.py` 和 `python -I release/dev_package.py dist`。公开测试包预期 106 个文件、470,399 字节，SHA-256 见报告。两端 verify 脚本自动运行 dev2check。归档中的 Full16、Full32、Loose32、Mod3、ProfileCrew 是中间版，最终数据用 Crew16、Crew32、Dense32、RepeatDense32、TsmDev2 和 LongDev2。OldDense32 和 RepeatOld32 为 dev1。
 - Steam 返回 OK，重新下载订阅包后所有 106 个文件均与 Git 版本一致。原条目 ID 3848036735、可见性、标题、简介、封面、标签和 LuaCs 依赖均未变更。旧版备份保存在发布机器的 outputs 目录，文件名为 `RA-Workshop-3848036735-0.5.16-rc4-backup.zip`，内含原订阅的 94 个文件。遇到冲突先按模块回退。需要恢复旧包时先在隔离目录复核，避免同时加载多个副本。
 - ItemDispatch 必须保留同一步唤醒、优先级服务和原版密集循环。ItemCreation 的属性写入与类型解析独立退出。RemovalQueue 只排除不可能命中的项。CrewCandidates 逐类处理冲突。绘制只缓存索引和排序，保留不稳定排序的同键结果和阴影优先级。不要以降低画质、延迟物品、跳过事件或放宽冲突检查换取跑分。

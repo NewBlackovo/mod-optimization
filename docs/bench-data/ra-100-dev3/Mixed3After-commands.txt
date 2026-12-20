@@ -1,0 +1,4 @@
+rgstress loose 650
+rgstress fire 34 tsm
+rgstress players
+rgstress report

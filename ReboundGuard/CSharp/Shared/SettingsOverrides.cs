@@ -23,6 +23,7 @@ namespace ReboundGuard
         {
             nameof(Settings.CacheMapGeometry), nameof(Settings.CacheLightGeometry), nameof(Settings.ShareTargetPlans),
             nameof(Settings.IndexPowerDispatch), nameof(Settings.BatchFreeIslands), nameof(Settings.ShareCrewCandidates),
+            nameof(Settings.IndexPathFrontier), nameof(Settings.IndexEntityIds), nameof(Settings.IndexItemAttributes),
             nameof(Settings.ScheduleActiveItems), nameof(Settings.IndexRemovalQueue), nameof(Settings.AccelerateItemCreation),
             nameof(Settings.ReuseBatchOrder), nameof(Settings.CompactShadowLights),
             nameof(Settings.OptimizePositionQueue), nameof(Settings.SkipIrrelevantContainerSearches),
@@ -37,6 +38,7 @@ namespace ReboundGuard
             nameof(Settings.LabHistoryCursor), nameof(Settings.LabLongHistory), nameof(Settings.LabEventCopy), nameof(Settings.StreamHistoryWrites), nameof(Settings.BatchItemPositions),
             nameof(Settings.ScheduleItemPositions), nameof(Settings.DistanceDeadlineMasks), nameof(Settings.TrustNetworkWriters),
             nameof(Settings.ShareEventStream), nameof(Settings.AssembleEventRanges),
+            nameof(Settings.ShareVerifiedRemovals), nameof(Settings.ReuseSpawnFields), nameof(Settings.ClassifyLiveRecipients),
             nameof(Settings.IndexPositionRecipients), nameof(Settings.UseSubmarineCells),
             nameof(Settings.TemplateSpawnEvents), nameof(Settings.PlanEventLengths),
             nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.IndexPendingEntityEvents), nameof(Settings.LabEventIndex), nameof(Settings.LabPendingPrefix), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),

@@ -1,0 +1,28 @@
+[history] frozen=65060 firstLive=1662 pauseMs=0
+[history] consecutive=39 segments=1 elapsedMs=0
+[history] dropSegment=3 start=79 count=18
+[fake] t=10s connected=1 lobby=0 ingame=1 recv_kb=211 sent_kb=5 msgs_in=530 events=78 live=0 history=78 disconnects=0 last_error=none
+[history] consecutive=4113 segments=864 elapsedMs=13829
+[history] consecutive=8201 segments=959 elapsedMs=15375
+[fake] t=20s connected=1 lobby=0 ingame=1 recv_kb=569 sent_kb=9 msgs_in=1320 events=8924 live=0 history=8924 disconnects=0 last_error=none
+[history] consecutive=12306 segments=1055 elapsedMs=16938
+[history] consecutive=16407 segments=1151 elapsedMs=18485
+[history] consecutive=20514 segments=1246 elapsedMs=20063
+[history] consecutive=24610 segments=1341 elapsedMs=21594
+[history] consecutive=28696 segments=1436 elapsedMs=23079
+[history] consecutive=32800 segments=1531 elapsedMs=24610
+[fake] t=30s connected=1 lobby=0 ingame=1 recv_kb=932 sent_kb=14 msgs_in=2115 events=35592 live=0 history=35592 disconnects=0 last_error=none
+[history] consecutive=36874 segments=1626 elapsedMs=26094
+[history] consecutive=40968 segments=1722 elapsedMs=27672
+[history] consecutive=45059 segments=1818 elapsedMs=29204
+[history] consecutive=49171 segments=1914 elapsedMs=30735
+[history] consecutive=53255 segments=2010 elapsedMs=32266
+[history] consecutive=57371 segments=2107 elapsedMs=33766
+[history] consecutive=61454 segments=2203 elapsedMs=35204
+[fake] t=40s connected=1 lobby=0 ingame=1 recv_kb=1305 sent_kb=19 msgs_in=2930 events=62686 live=0 history=62686 disconnects=0 last_error=none
+[history] consecutive=65060 segments=2292 elapsedMs=36610
+[history] transition received=65060 expected=65060 firstLive=1662 elapsedMs=36657
+[fake] t=50s connected=1 lobby=0 ingame=1 recv_kb=1461 sent_kb=24 msgs_in=3269 events=66623 live=1 history=65060 disconnects=0 last_error=none
+[fake] t=60s connected=1 lobby=0 ingame=1 recv_kb=1564 sent_kb=28 msgs_in=3543 events=66965 live=1 history=65060 disconnects=0 last_error=none
+[fake] t=70s connected=1 lobby=0 ingame=1 recv_kb=1670 sent_kb=34 msgs_in=3821 events=67302 live=1 history=65060 disconnects=0 last_error=none
+[fake] done

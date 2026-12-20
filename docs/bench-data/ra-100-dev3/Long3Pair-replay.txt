@@ -1,0 +1,2 @@
+ClientEventReceive: Long3Pair-visit0.csv frozen=65060 firstLive=1662 segments=2293 drops=1 liveLast=1705 dispatcher=ok
+ClientEventReceive: Long3Pair-visit1.csv frozen=65173 firstLive=1843 segments=1542 drops=0 liveLast=1888 dispatcher=ok

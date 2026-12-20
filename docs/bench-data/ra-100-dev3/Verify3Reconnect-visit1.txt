@@ -1,0 +1,10 @@
+[history] frozen=8412 firstLive=9790 pauseMs=0
+[history] consecutive=39 segments=1 elapsedMs=0
+[history] consecutive=4112 segments=111 elapsedMs=1813
+[history] consecutive=8193 segments=205 elapsedMs=3282
+[history] consecutive=8412 segments=210 elapsedMs=3329
+[history] transition received=8412 expected=8412 firstLive=9790 elapsedMs=3407
+[fake] t=10s connected=1 lobby=0 ingame=1 recv_kb=164 sent_kb=4 msgs_in=418 events=9131 live=1 history=8412 disconnects=0 last_error=none
+[fake] t=20s connected=1 lobby=0 ingame=1 recv_kb=322 sent_kb=10 msgs_in=756 events=10347 live=1 history=8412 disconnects=0 last_error=none
+[fake] t=30s connected=1 lobby=0 ingame=1 recv_kb=482 sent_kb=15 msgs_in=1096 events=11592 live=1 history=8412 disconnects=0 last_error=none
+[fake] done

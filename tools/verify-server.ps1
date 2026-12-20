@@ -30,6 +30,7 @@ try {
     if (Test-Path "$src/Shared/PowerDispatch.cs") { $tests += 'campaigncheck' }
     if (Test-Path "$src/Shared/FreeIslandBatch.cs") { $tests += 'freeislandtest' }
     if (Test-Path "$src/Shared/ItemDispatch.cs") { $tests += 'dev2check' }
+    if (Test-Path "$src/Shared/EntityIdPrefix.cs") { $tests += @('entity3check', 'crew3check', 'retention3check') }
     foreach ($tool in @('compilecheck') + $tests) {
         New-Item -ItemType Directory $tool | Out-Null
         Get-ChildItem -LiteralPath "$repo/tools/$tool" -File | Where-Object { $_.Extension -in '.cs','.csproj' } | Copy-Item -Destination $tool
@@ -41,7 +42,9 @@ try {
     if ($LASTEXITCODE -or !($result -match '^SERVER: success=True; errors=0;')) { throw "Inspect $run/compile.log" }
     Get-Content compile.log
     foreach($tool in $tests) {
-        $lines = & $DotNet "out/$tool/$tool.dll" "$run/ReboundGuardCheck_SERVER.dll" $game $plugin
+        $testArgs = @("$run/ReboundGuardCheck_SERVER.dll", $game, $plugin)
+        if ($tool -eq 'retention3check') { $testArgs = @('dev3') + $testArgs }
+        $lines = & $DotNet "out/$tool/$tool.dll" @testArgs
         $lines | Set-Content "$tool.log"
         if ($LASTEXITCODE -or ($lines -match 'EXCEPTION|^FAIL ')) { throw "Inspect $run/$tool.log" }
         Write-Host "$tool passed"

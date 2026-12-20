@@ -42,6 +42,7 @@ static class Program
         string version = typeof(GameServer).Assembly.GetName().Version!.ToString();
         var bots = new List<FakeClient>();
         var start = DateTime.UtcNow; var lastReport = start;
+        int reportEvery = Environment.GetEnvironmentVariable("RA_ROUNDS") == null ? 10 : 1;
         for (int i = 0; i < count; i++) bots.Add(new FakeClient($"{prefix}{i + 1:00}", host, port, version, walk, i));
         int started = 0;
         while ((DateTime.UtcNow - start).TotalSeconds < seconds)
@@ -49,7 +50,7 @@ static class Program
             // stagger connections (200 ms apart) like players joining
             while (started < bots.Count && (DateTime.UtcNow - start).TotalMilliseconds > started * 200) bots[started++].Start();
             foreach (var b in bots) b.Update();
-            if ((DateTime.UtcNow - lastReport).TotalSeconds >= 10)
+            if ((DateTime.UtcNow - lastReport).TotalSeconds >= reportEvery)
             {
                 lastReport = DateTime.UtcNow;
                 Console.WriteLine($"[fake] t={(lastReport - start).TotalSeconds:F0}s " +

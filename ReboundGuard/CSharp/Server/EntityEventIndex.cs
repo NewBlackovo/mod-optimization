@@ -218,6 +218,11 @@ namespace ReboundGuard
             lookups = candidates = mismatches = 0;
             return result;
         }
-        internal static void Reset() { Indexes.Clear(); LiveIndexes.Clear(); referenceEquality.Clear(); Installed = false; lookups = candidates = rebuilds = mismatches = 0; maxUnique = 0; }
+        internal static void ReleaseRound()
+        {
+            RoundRetention.Detach(Indexes);
+            LiveIndexes.Clear();
+        }
+        internal static void Reset() { ReleaseRound(); referenceEquality.Clear(); Installed = false; lookups = candidates = rebuilds = mismatches = 0; maxUnique = 0; }
     }
 }

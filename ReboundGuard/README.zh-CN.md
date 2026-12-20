@@ -1,4 +1,10 @@
-# Runtime Accelerator 1.0.0 dev2 · 公开测试版
+# Runtime Accelerator 1.0.0 dev3 · 开发测试
+
+构建号 `v11540-dev-1000-3`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+
+- 状态包含配置关闭、安装受阻、已安装等待负载、实际生效、部分回退、验证失败停用。分母是该路径的适用机会。首窗前看当前累计值，此后看最近完整 10 秒和本次启动累计。少量回退可能来自索引预热、独立过滤条件或不支持的物品。详情见 `ReboundGuardReports` 的日志与 `effect_*` 列。
+- 新增默认开启 `IndexEntityIds`、`IndexPathFrontier`、`ClassifyLiveRecipients`、`ShareVerifiedRemovals` 和 `ReuseSpawnFields`。实时 XML 属性查询要求 `AccelerateItemCreation` 和 `IndexItemAttributes` 同时开启，默认均开启。混装服保留 `TrustNetworkWriters=false`，无法证明时间戳稳定时读取当前发送表。
+- 跨轮收尾只释放本 MOD 缓存。内存观测用 `DetailedDiagnostics=true`。诊断局可设置 `DetailedProfiling=true`，按需开启 `ProfileItemLifecycle`、`ProfileCharacterUpdates` 或 `ProfileNetworkUpdates`。深度探针与网络双算默认关闭。
 
 只启用一份 Runtime Accelerator，避免同时加载本地版与工坊版。客户端起效需要本地安装并启用 LuaCs 的 C# 支持。专服安装后只能加速服务端工作。
 

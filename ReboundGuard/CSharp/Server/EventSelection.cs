@@ -10,7 +10,7 @@ namespace ReboundGuard
 {
     internal static partial class StatusReport
     {
-        static partial void NetworkReport(ref string text) { text = EventSelection.Report() + "\n" + JoinSafety.Report(); }
+        static partial void NetworkReport(ref string text) { text = NetworkHealth.Read() + "\n" + EventSelection.Report() + "\n" + JoinSafety.Report(); }
     }
 
     // 1.15.38.1 Linux. Only the local search origin and list materialization change.
@@ -22,9 +22,16 @@ namespace ReboundGuard
         private static long hits, rescued, fallback, copies;
         private static string state = "off";
         private static readonly Type Manager = typeof(ServerEntityEventManager);
-        private static bool Matches(string name, string hash)
+        private static bool Matches(string name, string hash, bool diagnose=true)
         {
             var method = AccessTools.Method(Manager, name);
+            if (diagnose && GameVersions.Current == new Version(1,15,40,0))
+            {
+                if (!NetworkHealth.History.Match(method,hash)) return false;
+                if (!PatchSafety.HasForeignPatch(method)) return true;
+                NetworkHealth.History.Block(new PatchSafety.Watch(method).DescribeConflict());
+                return false;
+            }
             return method != null && SemanticFingerprint.Of(method) == hash && !PatchSafety.HasForeignPatch(method);
         }
 
@@ -33,7 +40,7 @@ namespace ReboundGuard
             Reset();
             if (!Settings.LabHistoryCursor && !Settings.LabEventCopy && !Settings.NetworkIntegrity) return;
             state = "unknown selector or conflict";
-            if (!Matches("GetEventsToSync","S9B66946D99824349B1D6577556302FA610C702A3E2965F24053A36F6EDED33F2") &&
+            if (!Matches("GetEventsToSync","S9B66946D99824349B1D6577556302FA610C702A3E2965F24053A36F6EDED33F2",false) &&
                 (GameVersions.Current != new Version(1, 15, 40, 0) || !Matches("GetEventsToSync","S6BF24DBEE2C8DB7006DFD260BECDE74CF4D0CD66B8FF72FFFA60EAE645AADF08"))) return;
             cursor = Settings.LabHistoryCursor &&
                 Matches("CreateEvent","SB8E45DA064E69C6FBEB46D831005A1AC1716394269BC643902292AF378C84137") &&
@@ -54,7 +61,7 @@ namespace ReboundGuard
             if (copy && cursor && Settings.StreamHistoryWrites)
             {
                 try { HistoryWriter.Install(h); }
-                catch (Exception ex) { HistoryWriter.Reset(); Plugin.Log("history stream inactive: "+ex.Message); }
+                catch (Exception ex) { NetworkHealth.History.Block(ex.GetBaseException().Message); HistoryWriter.Reset(); Plugin.Log("history stream inactive: "+ex.Message); }
             }
             state = $"cursor={cursor} copy={copy} observe={Settings.NetworkIntegrity}" +
                 (Settings.LabHistoryCursor && !cursor ? " cursor guard rejected" : "");

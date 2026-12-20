@@ -1,0 +1,226 @@
+[activebodytest.log]
+Add expected_C=1 actual_C=1 total=2
+RemoveFromList expected_C=0 actual_C=0 total=1
+PASS 5120 owned operations without rebuild
+PASS seed=511 operations=10000 off=589 replacements=2000 clear_refill=189 duplicate_or_null=4438
+
+[campaigncheck.log]
+campaign checks passed: targets=1000 crew=256 power=order+reentry+mutation
+late foreign tag patch isolated
+
+[compile.log]
+SERVER: success=True; errors=0; trees=92; refs=200
+
+[crew3check.log]
+DLL=DedicatedServer, Version=1.15.40.0, Culture=neutral, PublicKeyToken=null cases=704
+PathFrontier enabled=True installed=True reason=ready indexed=489/687 fallback=198 rebuilt=67 adjacent=6 nativeFilters=6 custom=3 abandoned=3 scans=70746 candidates=2408832 eliminated=50844480
+PASS native paths, all costs and parents, callbacks, width fallback, round release, 17 probes, late patch and foreign transpiler
+
+[dev2check.log]
+dispatch 8192 items, 745 live, dense fallback, same-step wake/sleep and mutation passed
+removal queue 6000 mixed probes, duplicate/wrap/resize/clear passed
+component index 89 types, 53 writes including 10 XML overrides
+crew items/hulls/gaps/waypoints/walls 1280 independent results passed
+independent fallback for hulls, component load, properties and removal passed
+dev2 late competing patches and teardown passed
+
+[entity3check.log]
+XML lookups=4096 threadBytes disabled=655456 enabled=0
+ItemXmlLookup: 194 native comparisons; attempts=8389 hits=8281 fallback=108 matches=4124
+XML order, live mutation, namespace, invalid input, nested entry, failure and foreign patch passed
+RemovalQueue: 18006 native comparisons, mixed wrap/clear/resize/identity OK, runtime hash collision exercised=True
+EntityIdPrefix: 20007 native comparisons, holes, reinsert, clear, trim, growth, offsets, limit OK
+attempts=20007 hits=17216 skipped=9454357 fallback=2791
+late foreign owner and teardown OK
+itemLoop real map, live ItemDispatch, LuaCs priority full and partial, skipped, off OK
+ProcessAll original vs traced: spawn,done,other,removed,tail,return,fault; exclusive counts and cleanup passed
+
+[eventtest.log]
+game=1.15.40.0 mod=1.0.0
+vanilla=0 selected=32768 NetworkIntegrity cursor=True copy=True observe=True starts=1 halfCrossings=1 fallback=0 copies=1 observerFailed=False longHistory=True sweeps=0 ahead=0 passes=0 nativeProgress=0 maxAttempt=0 invalid=0 restarts=0 pinned=0 continued=0 historyWriter=True views=0 candidates=0 snapshotRefs=0 attempted=0 snapshots=0
+last risk t=2881 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+t=2881 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+partial-history frozen=1 previous=0 first-positive-valid=0 rejected-positive=0
+partial-history frozen=32766 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32767 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32768 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32769 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32770 previous=0 first-positive-valid=2 rejected-positive=1
+partial-history frozen=33000 previous=0 first-positive-valid=232 rejected-positive=231
+partial-history frozen=35000 previous=0 first-positive-valid=2232 rejected-positive=2231
+partial-history frozen=65534 previous=0 first-positive-valid=32766 rejected-positive=32765
+partial-history frozen=65535 previous=0 first-positive-valid=32767 rejected-positive=32766
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+ longHistory=True sweeps=12 ahead=10 passes=8 nativeProgress=9 maxAttempt=32767 invalid=1 restarts=1 pinned=2 continued=3
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream cold n=36640 bytes=295536
+streambench,36640,0,0,128,19.919700,19190112,2294208
+streambench,36640,1,1,128,0.469900,257096,2294208
+streambench,36640,2,1,128,0.404400,257360,2294208
+streambench,36640,3,0,128,22.201200,19182208,2294208
+streambench,36640,4,0,128,20.152700,19197392,2294208
+streambench,36640,5,1,128,0.507100,257096,2294208
+streambench,36640,6,1,128,0.493300,257096,2294208
+streambench,36640,7,0,128,22.776800,19197984,2294208
+stream cold n=65063 bytes=522968
+streambench,65063,0,0,128,37.105000,33872952,4099053
+streambench,65063,1,1,128,0.681800,257096,4099053
+streambench,65063,2,1,128,0.523100,257096,4099053
+streambench,65063,3,0,128,43.434400,33865872,4099053
+streambench,65063,4,0,128,40.361000,33865544,4099053
+streambench,65063,5,1,128,0.536500,257096,4099053
+streambench,65063,6,1,128,0.601900,257096,4099053
+streambench,65063,7,0,128,38.483500,33856976,4099053
+stream: late foreign writer fallback OK
+SetData original=null actual=True unique=True pending=1
+SetData original=Identity actual=True unique=True pending=1
+SetData original=BackgroundSectionsEventData actual=True unique=True pending=1
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+300 native closure cleanup differentials OK (holes, reset, interior edits, wrap)
+pending entity event index: installed; cleanups_run=148; cleanups_skipped=0; appended_checked=0; lookups=20606; candidates=252213; duplicates=18128; rebuilds=6837; prefix_enabled=True; prefix_hits=152; skipped_tail=50638; rank_enabled=True; direct=18128; shadow=0; rejected=0; external_edits=6763
+mode,n,round,operations,elapsed_ms,allocated_bytes
+scan,32,0,312500,25.82090,0
+prefix,32,1,312500,25.14310,0
+prefix,32,2,312500,25.83590,0
+scan,32,3,312500,32.97240,0
+scan,32,4,312500,27.38070,0
+prefix,32,5,312500,29.91510,0
+prefix,32,6,312500,26.67010,0
+scan,32,7,312500,26.83330,0
+scan,32,8,312500,27.00330,0
+prefix,32,9,312500,27.78910,0
+prefix,32,10,312500,25.41280,0
+scan,32,11,312500,30.21690,0
+scan,1024,0,9765,18.21290,0
+prefix,1024,1,9765,0.88340,0
+prefix,1024,2,9765,0.49080,0
+scan,1024,3,9765,17.66390,0
+scan,1024,4,9765,17.40740,0
+prefix,1024,5,9765,0.34770,0
+prefix,1024,6,9765,0.34800,0
+scan,1024,7,9765,17.78180,0
+scan,1024,8,9765,22.03820,0
+prefix,1024,9,9765,0.36770,0
+prefix,1024,10,9765,0.42240,0
+scan,1024,11,9765,17.34540,0
+scan,11684,0,855,23.28660,0
+prefix,11684,1,855,0.04050,0
+prefix,11684,2,855,0.04630,0
+scan,11684,3,855,16.67540,0
+scan,11684,4,855,17.88590,0
+prefix,11684,5,855,0.04210,0
+prefix,11684,6,855,0.04880,0
+scan,11684,7,855,22.22730,0
+scan,11684,8,855,16.33600,0
+prefix,11684,9,855,0.03380,0
+prefix,11684,10,855,0.03030,0
+scan,11684,11,855,18.98200,0
+linear,32,0,125000,15.17680,0
+pending,32,1,125000,5.53350,0
+pending,32,2,125000,4.98220,0
+linear,32,3,125000,16.17370,0
+linear,32,4,125000,16.19780,0
+pending,32,5,125000,4.88040,0
+pending,32,6,125000,7.39930,0
+linear,32,7,125000,15.82780,0
+linear,32,8,125000,12.73020,0
+pending,32,9,125000,4.71120,0
+pending,32,10,125000,4.46920,0
+linear,32,11,125000,12.74040,0
+linear,1024,0,3906,12.21870,0
+pending,1024,1,3906,0.25130,0
+pending,1024,2,3906,0.14980,0
+linear,1024,3,3906,14.88080,0
+linear,1024,4,3906,12.17850,0
+pending,1024,5,3906,0.20830,0
+pending,1024,6,3906,0.14830,0
+linear,1024,7,3906,12.00250,0
+linear,1024,8,3906,11.90480,0
+pending,1024,9,3906,0.20880,0
+pending,1024,10,3906,0.16820,0
+linear,1024,11,3906,14.99620,0
+linear,11684,0,512,9.11100,0
+pending,11684,1,512,0.10630,0
+pending,11684,2,512,0.02210,0
+linear,11684,3,512,8.68340,0
+linear,11684,4,512,9.40820,0
+pending,11684,5,512,0.12520,0
+pending,11684,6,512,0.03060,0
+linear,11684,7,512,8.37270,0
+linear,11684,8,512,8.83050,0
+pending,11684,9,512,0.10110,0
+pending,11684,10,512,0.02360,0
+linear,11684,11,512,9.04830,0
+unrecorded position: 13 controls OK
+position early branch: 11 controls OK (default dictionary, timers, NaN, infinity, switch, custom comparer)
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+pending mask: seed, replacement, dequeue, external clear OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+dev3 states=6 read-only counters, isolated item hook, native serializer callback count, unpatch OK
+
+[freeislandtest.log]
+short hits=0
+minimum hits=320
+alternating hits=3520
+gravity hits=3520
+noGravity hits=3096
+clamp hits=3456
+sleep hits=1188
+noSleep hits=3520
+zeroIterations hits=3520
+mixed hits=2240
+joint hits=3200
+touching hits=3428
+checks=39120 SIMD=31008 mismatches=0 conflict=ok
+
+[lifecycletest.log]
+PASS injected failure after patches and status command installed
+post-failure owner=False, command=False, logger=False, callbacks=0, targets=0
+PASS rollback released owner, status command and logger; failed instance inert
+PASS a second failure during rollback does not block release
+PASS replacement initialized and completed
+PASS replacement owns real Harmony targets: 60
+[ReboundGuard] duplicate plugin instance ignored; the first instance stays active
+PASS duplicate, uninitialized and late notifications leave replacement intact
+PASS idempotent disposal
+
+[profilertest.log]
+Character.UpdateAll service_first=False calls=4 payload_bytes=262144 subsystem_bytes=263392 outpost_bytes=263952 captured=True counts_ok=True order_ok=True
+Character.UpdateAll service_first=True calls=4 payload_bytes=262144 subsystem_bytes=262624 outpost_bytes=263008 captured=True counts_ok=True order_ok=True
+MapEntity.UpdateAll service_first=False calls=4 payload_bytes=262144 subsystem_bytes=262624 outpost_bytes=263008 captured=True counts_ok=True order_ok=True
+MapEntity.UpdateAll service_first=True calls=4 payload_bytes=262144 subsystem_bytes=262624 outpost_bytes=263008 captured=True counts_ok=True order_ok=True
+
+[retention3check.log]
+build=v11540-dev-1000-3 rounds=18 rootsBefore=90/90 rootsAfter=0/90 cleanableCapacity=8419->3 bodyCapacity=3 removedHeadAlive=False disconnectSlots=32 probeRounds=20 externalRootChecked=True
+
+[smoketest.log]
+game=1.15.40.0
+GameVersions.AllowsShapeValidatedPatches: True
+ContainerEffectFastPath.SupportedCodeMatches: True
+ParallelConstraintPreparation.SupportedCodeMatches: True
+NearbyItemIndex.SupportedCodeMatches: True
+BodyMaintenance.SupportedCodeMatches (expected False: retired): False
+NetworkQueuePatch.Transpiler(ClientWriteIngame): 687 instructions
+InputBacklogMonitor.Transpiler(ServerReadInput): 184 instructions
+ColliderUpdateFix.Transpiler(GameScreen.Update): 185 instructions
+ContainerEffectFastPath.Transpiler(ItemContainer.Update): 322 instructions
+LuaFactory fingerprint: True
+LuaClearAll fingerprint: True
+StatusEffect type reader: True
+NearbyItemIndex OnlySameHull accessor present: True
+Harmony.Patch GameServer.ClientWriteIngame: ok
+Harmony.Patch Character.ServerReadInput: ok
+Harmony.Patch ItemContainer.Update: ok
+Harmony.Patch StatusEffect.AddNearbyTargets: ok
+Harmony.Patch GameScreen.Update: ok
+collider smoothing (vanilla 1.15 double update vs fixed): after one tick drawOffset.X: vanilla=0.683 fixed=0.800

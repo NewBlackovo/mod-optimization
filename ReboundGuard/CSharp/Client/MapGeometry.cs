@@ -275,6 +275,7 @@ namespace ReboundGuard
             }
         }
 
+        internal static void ReleaseRound() { RoundRetention.Detach(surfaces); RoundRetention.Detach(orders); }
         internal static void Reset()
         {
             Installed = layersInstalled = false;

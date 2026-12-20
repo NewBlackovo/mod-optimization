@@ -32,9 +32,24 @@ internal static class StepPairs
             var plugin = AppDomain.CurrentDomain.GetData("ReboundGuard.ActiveInstance");
             var type = plugin.GetType().Assembly.GetType("ReboundGuard.Settings", true);
             bool dev2 = Environment.GetEnvironmentVariable("RA_DEV2_PAIRS") == "1";
-            var names = dev2 ? new[] { "ScheduleActiveItems", "IndexRemovalQueue", "ShareCrewCandidates", "AccelerateItemCreation" }
+            bool dev3 = Environment.GetEnvironmentVariable("RA_DEV3_PAIRS") == "1";
+            if (dev2 && dev3) throw new InvalidOperationException("Choose only one comparison");
+            var names = dev3 ? new[] { "IndexEntityIds", "IndexPathFrontier", "IndexItemAttributes" }
+                        : dev2 ? new[] { "ScheduleActiveItems", "IndexRemovalQueue", "ShareCrewCandidates", "AccelerateItemCreation" }
                              : new[] { "ShareTargetPlans", "IndexPowerDispatch", "BatchFreeIslands", "ShareCrewCandidates" };
             flags = names.Select(key => type.GetField(key)).ToArray();
+            if (dev3)
+            {
+                foreach (string name in new[] { "EntityIdPrefix", "PathFrontier", "ItemXmlLookup" })
+                {
+                    var module = type.Assembly.GetType("ReboundGuard." + name,true);
+                    if (!(bool)AccessTools.Field(module,"Installed").GetValue(null))
+                        throw new InvalidOperationException("Inactive module "+name);
+                    Console.WriteLine("[step-pairs] "+name+" installed=True");
+                }
+                if (!(bool)type.GetField("AccelerateItemCreation").GetValue(null))
+                    throw new InvalidOperationException("Missing item creation prerequisite");
+            }
             if (dev2)
                 foreach (string name in new[] { "ItemDispatch", "RemovalQueue", "CrewCandidates", "ItemCreation" })
                 {

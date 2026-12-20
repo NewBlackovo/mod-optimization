@@ -1,0 +1,121 @@
+[compile.log]
+CLIENT: success=True; errors=0; trees=85; refs=200
+
+[crew3check.log]
+DLL=Barotrauma, Version=1.15.40.0, Culture=neutral, PublicKeyToken=null cases=704
+PathFrontier enabled=True installed=True reason=ready indexed=489/687 fallback=198 rebuilt=67 adjacent=6 nativeFilters=6 custom=3 abandoned=3 scans=70746 candidates=2408832 eliminated=50844480
+PASS native paths, all costs and parents, callbacks, width fallback, round release, 17 probes, late patch and foreign transpiler
+
+[dev2check.log]
+dispatch 8192 items, 745 live, dense fallback, same-step wake/sleep and mutation passed
+removal queue 6000 mixed probes, duplicate/wrap/resize/clear passed
+component index 89 types, 53 writes including 10 XML overrides
+crew items/hulls/gaps/waypoints/walls 1280 independent results passed
+native DrawBatch call site passed 8 x 1024 sprites
+native sprite sort 948480 references, ties/changed keys/nonfinite/tail passed
+256 shadow selection cases with duplicates and variable limits passed
+background order passed 100 changing views, external predicate preserved
+independent fallback for structure layers and shadow filtering passed
+client order/lighting IL and late conflict passed
+independent fallback for hulls, component load, properties and removal passed
+dev2 late competing patches and teardown passed
+
+[entity3check.log]
+XML lookups=4096 threadBytes disabled=655456 enabled=0
+ItemXmlLookup: 194 native comparisons; attempts=8389 hits=8281 fallback=108 matches=4124
+XML order, live mutation, namespace, invalid input, nested entry, failure and foreign patch passed
+RemovalQueue: 18006 native comparisons, mixed wrap/clear/resize/identity OK, runtime hash collision exercised=True
+EntityIdPrefix: 20007 native comparisons, holes, reinsert, clear, trim, growth, offsets, limit OK
+attempts=20007 hits=17216 skipped=9454357 fallback=2791
+late foreign owner and teardown OK
+
+[freeislandtest.log]
+short hits=0
+minimum hits=320
+alternating hits=3520
+gravity hits=3520
+noGravity hits=3096
+clamp hits=3456
+sleep hits=1188
+noSleep hits=3520
+zeroIterations hits=3520
+mixed hits=2240
+joint hits=3200
+touching hits=3428
+checks=39120 SIMD=31008 mismatches=0 conflict=ok
+
+[geometrycheck.log]
+installed=True
+depth=0.45000008 drawn=True
+layouts=1280 calls=6400 hits=6400 quads=175778 vertices=703112 bitwise mismatches=0
+damage passes=240 depth hits=240 wall draws=24047 ordering mismatches=0
+fallback cases=7 predicate calls=96 late foreign patch: gate retired
+
+[lightcheck.log]
+(ShadowBatch, Installed)=True
+(LightGeometry, raysActive)=True
+(LightGeometry, sightActive)=True
+FindRaycastHits=Append
+UpdateObstructVision=StableView,ShouldBatch,Calculate,TryAppend,VertexArray,VertexArray
+LOS and batch: avoided=2400 cases=3600 vertices=72000 mismatches=0
+Segments: cases=105 segments=31323 mismatches=0
+Foreign owner: LOS retired independently, segments retired independently, original and foreign calls preserved
+
+[smoke.log]
+game=Barotrauma 1.15.40.0
+ContainerEffectFastPath.SupportedCodeMatches: True
+ParallelConstraintPreparation.SupportedCodeMatches: True
+ConstraintSolverResearch.SupportedCodeMatches: True
+NearbyItemIndex.SupportedCodeMatches: True
+ActiveBodyIndex fingerprints: True/True
+VoltageFastPath fingerprint: True
+ColliderUpdateFix.Transpiler(GameScreen.Update): 466 instructions
+ContainerEffectFastPath.Transpiler(ItemContainer.Update): 322 instructions
+CorrectionPatch.TranspileCorrection(Ragdoll.UpdateNetPlayerPositionProjSpecific): 1017 instructions
+UpgradeSanityFastPath fingerprints: True/True/True/True/True/True
+CleanableItemIndex.CheckTranspiler(Item.CheckCleanable): 34 instructions
+CleanableItemIndex.RemoveTranspiler(Item.RemoveFromLists): 44 instructions
+Harmony.Patch Ragdoll correction: ok
+Harmony.Patch GameScreen.Update collider fix: ok
+Harmony.Patch ItemContainer.Update: ok
+Harmony.Patch StatusEffect.AddNearbyTargets: ok
+Harmony.Patch PhysicsBody.Remove: ok
+Harmony.Patch UpgradeManager.SanityCheckUpgrades: ok
+Harmony.Patch Item.CheckCleanable: ok
+Harmony.Patch Item.RemoveFromLists: ok
+Harmony.Patch DebugConsole.AddToGUIUpdateList (status window): ok
+FpsTradeoffs.BindEffectType: True
+Harmony.Patch StatusEffect.ApplyProjSpecific (trail particles): ok
+Emit overload: Single deltaTime, Vector2 position, Hull hullGuess, Single angle, Single particleRotation, Single velocityMultiplier, Single sizeMultiplier, Single amountMultiplier, Nullable`1 colorMultiplier, ParticlePrefab overrideParticle, Boolean mirrorAngle, Tuple`2 tracerPoints, Vector2 baseVelocity
+Emit overload: Vector2 position, Hull hullGuess, Single angle, Single particleRotation, Single velocityMultiplier, Single sizeMultiplier, Nullable`1 colorMultiplier, ParticlePrefab overrideParticle, Boolean mirrorAngle, Tuple`2 tracerPoints, Vector2 baseVelocity
+FpsTradeoffs.FindEmit: Void Emit(Single, Microsoft.Xna.Framework.Vector2, Barotrauma.Hull, Single, Single, Single, Single, Single, System.Nullable`1[Microsoft.Xna.Framework.Color], Barotrauma.Particles.ParticlePrefab, Boolean, System.Tuple`2[Microsoft.Xna.Framework.Vector2,Microsoft.Xna.Framework.Vector2], Microsoft.Xna.Framework.Vector2)
+Harmony.Patch ParticleEmitter.Emit (trail particles): ok
+Harmony.Patch LightComponent.Update (projectile light shadows): ok
+LosTranspiler shape: 433 instructions
+RagdollTranspiler shape: 237 instructions
+Harmony.Patch LightManager.UpdateObstructVision (LOS arrays): ok
+Harmony.Patch Ragdoll.Draw (joint loop): ok
+Harmony.Patch Limb.Draw (tint floats): ok
+RenderAllocationFixes.SetFloat semantics: reused=True a=-0 negzero_bits=-2147483648
+LimbWearablesFastPath getter fingerprint: True
+LimbWearablesFastPath.Transpiler(Draw): 1390 instructions
+Harmony.Patch Limb.Draw: ok
+LimbWearablesFastPath.Transpiler(DrawWearable): 103 instructions
+Harmony.Patch Limb.DrawWearable: ok
+LimbWearablesFastPath.Transpiler(<Draw>g__ShouldHideLimb|121_0): 54 instructions
+Harmony.Patch Limb.<Draw>g__ShouldHideLimb|121_0: ok
+LimbWearablesFastPath differential test: cases=54924 mismatches=0 views_created=4000
+ClientEventReceive: empty entity; segments=2065 entries=262299 phaseChecks=ok
+ClientEventReceive: LongPair-visit0.csv frozen=62604 firstLive=64700 segments=2180 drops=1 liveLast=64739 dispatcher=ok
+ClientEventReceive: LongPair-visit1.csv frozen=62693 firstLive=64847 segments=1488 drops=0 liveLast=64889 dispatcher=ok
+ClientEventReceive: LongEdge-visit0.csv frozen=65063 firstLive=1683 segments=2293 drops=1 liveLast=1724 dispatcher=ok
+ClientEventReceive: LongRC-visit0.csv frozen=36640 firstLive=38201 segments=969 drops=1 liveLast=38246 dispatcher=ok
+ClientEventReceive: LongBaseA-visit0.csv frozen=36634 firstLive=38249 segments=966 drops=1 liveLast=38289 dispatcher=ok
+ClientEventReceive: LongBaseEdge-visit0.csv frozen=65185 firstLive=1878 segments=2297 drops=1 liveLast=1921 dispatcher=ok
+ClientEventReceive: LongNewEdge-visit0.csv frozen=65057 firstLive=1707 segments=2297 drops=1 liveLast=1762 dispatcher=ok
+ClientEventReceive: LongStreamA-visit0.csv frozen=36637 firstLive=38235 segments=965 drops=1 liveLast=38274 dispatcher=ok
+ClientEventReceive: delayed history last=102 mid=True done=True; after live 103 last=99 mid=False done=True
+Server ID validator 1.15.40.0: 99=False 103=True
+ClientEventReceive: protected last=103
+GuardLateHistory on armed=11 suppressed=5
+ClientEventReceive: adjacent segment, wrap, negative controls, foreign patch, reload and unpatch passed

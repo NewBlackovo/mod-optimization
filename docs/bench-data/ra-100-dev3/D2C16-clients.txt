@@ -1,0 +1,11 @@
+[fake] t=14s connected=16 lobby=0 ingame=0 recv_kb=0 sent_kb=2 msgs_in=106 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=24s connected=16 lobby=16 ingame=0 recv_kb=128 sent_kb=103 msgs_in=3227 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=34s connected=16 lobby=0 ingame=0 recv_kb=184 sent_kb=200 msgs_in=5035 events=0 live=0 history=0 disconnects=0 last_error=none
+[fake] t=44s connected=16 lobby=0 ingame=16 recv_kb=852 sent_kb=281 msgs_in=8653 events=21136 live=16 history=0 disconnects=0 last_error=none
+[fake] t=54s connected=16 lobby=0 ingame=16 recv_kb=1501 sent_kb=354 msgs_in=11912 events=45223 live=16 history=0 disconnects=0 last_error=none
+[fake] t=64s connected=16 lobby=0 ingame=16 recv_kb=5530 sent_kb=428 msgs_in=18700 events=171584 live=16 history=0 disconnects=0 last_error=none
+[fake] t=74s connected=16 lobby=0 ingame=16 recv_kb=8656 sent_kb=504 msgs_in=24780 events=263296 live=16 history=0 disconnects=0 last_error=none
+[fake] t=84s connected=16 lobby=0 ingame=16 recv_kb=12098 sent_kb=578 msgs_in=30412 events=351424 live=16 history=0 disconnects=0 last_error=none
+[fake] t=94s connected=16 lobby=0 ingame=16 recv_kb=16026 sent_kb=654 msgs_in=36876 events=461936 live=16 history=0 disconnects=0 last_error=none
+[fake] t=104s connected=16 lobby=0 ingame=16 recv_kb=19948 sent_kb=728 msgs_in=42652 events=558624 live=16 history=0 disconnects=0 last_error=none
+[fake] t=114s connected=16 lobby=0 ingame=16 recv_kb=24062 sent_kb=802 msgs_in=48220 events=651376 live=16 history=0 disconnects=0 last_error=none

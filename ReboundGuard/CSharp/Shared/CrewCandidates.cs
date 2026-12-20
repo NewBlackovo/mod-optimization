@@ -13,6 +13,9 @@ namespace ReboundGuard
     internal static class CrewCandidates
     {
         internal static bool Installed;
+        internal static long Calls { get; private set; }
+        internal static long Hits { get; private set; }
+        internal static long Fallbacks => Calls-Hits;
         private sealed class Snapshot<T> where T : MapEntity
         {
             private readonly List<T> selected = new();
@@ -122,9 +125,11 @@ namespace ReboundGuard
             {
                 if (!Ready || !Settings.ShareCrewCandidates || !__0 || Thread.CurrentThread != GameMain.MainThread ||
                     GameMain.GameSession == null) return true;
+                Calls++;
                 var list = Source();
                 if (list.Count < 128 || !Gate.Allow(true)) return true;
                 __result = Cache.GetValue(__instance, _ => new Snapshot<T>()).Copy(__instance, list);
+                Hits++;
                 return false;
             }
         }
@@ -132,11 +137,18 @@ namespace ReboundGuard
         internal static void Reset()
         {
             Installed = false;
-            Pool<Item>.Cache.Clear();
-            Pool<Hull>.Cache.Clear();
-            Pool<Gap>.Cache.Clear();
-            Pool<WayPoint>.Cache.Clear();
-            Pool<Structure>.Cache.Clear();
+            Hits = Calls = 0;
+            ReleaseRound();
+        }
+
+        internal static void ReleaseRound()
+        {
+            PathFrontier.ReleaseRound();
+            RoundRetention.Detach(Pool<Item>.Cache);
+            RoundRetention.Detach(Pool<Hull>.Cache);
+            RoundRetention.Detach(Pool<Gap>.Cache);
+            RoundRetention.Detach(Pool<WayPoint>.Cache);
+            RoundRetention.Detach(Pool<Structure>.Cache);
         }
     }
 }

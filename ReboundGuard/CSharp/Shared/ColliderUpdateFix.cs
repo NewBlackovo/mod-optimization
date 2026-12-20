@@ -88,6 +88,11 @@ namespace ReboundGuard
             skipped = updated = 0;
             return text;
         }
-        internal static void Reset() { installed = false; skipped = updated = 0; UpdatedThisStep.Clear(); }
+        internal static void ReleaseRound()
+        {
+            UpdatedThisStep.Clear();
+            if (UpdatedThisStep.EnsureCapacity(0) > RoundRetention.MaxSlots) UpdatedThisStep.TrimExcess();
+        }
+        internal static void Reset() { installed = false; skipped = updated = 0; ReleaseRound(); }
     }
 }

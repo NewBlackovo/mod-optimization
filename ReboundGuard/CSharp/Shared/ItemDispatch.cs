@@ -16,6 +16,7 @@ namespace ReboundGuard
     internal static class ItemDispatch
     {
         internal static bool Installed;
+        internal static long Attempts, Hits;
         private static FeatureGate gate;
         private static MethodInfo loop, priority;
 
@@ -61,10 +62,11 @@ namespace ReboundGuard
 
         private static bool Enabled()
         {
-            if (!Installed || !Settings.ScheduleActiveItems || ItemSamples.Installed || Thread.CurrentThread != GameMain.MainThread)
+            if (!Installed || !Settings.ScheduleActiveItems || (ItemSamples.Installed && CaptureProfiler.Items != null) || Thread.CurrentThread != GameMain.MainThread)
                 return false;
             // Sampling chooses an implementation only. It never decides which
             // items update. Leave dense steps on the untouched native loop.
+            Attempts++;
             var source = Item.ItemList;
             int stride = source.Count / 32;
             if (stride < 8) return false;
@@ -72,7 +74,7 @@ namespace ReboundGuard
             for (int i = 0, at = stride / 2; i < 32; i++, at += stride)
                 if (source[at] is Item x && !x.IsActive) inactive++;
             if (inactive < 16 || !gate.Allow(true)) return false;
-            if (Compatible()) return true;
+            if (Compatible()) { Hits++; return true; }
             gate.Retire("competing map update");
             return false;
         }
@@ -112,6 +114,6 @@ namespace ReboundGuard
             }
         }
 
-        internal static void Reset() { Installed = false; loop = priority = null; }
+        internal static void Reset() { Installed = false; Attempts=Hits=0; loop = priority = null; }
     }
 }

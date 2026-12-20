@@ -26,13 +26,20 @@ namespace ReboundGuard
         private static readonly Slice[] slices=new Slice[Capacity];
         private static readonly WriteOnlyMessage tape=new WriteOnlyMessage();
         private static int used;
-        private static bool enabled, failed, busy;
+        private static bool enabled, failed, busy, removalsOnly;
+        internal static bool Injected;
+        private static long mixedRemovals;
         private static long shortRuns,built,hits,blocks,records,direct,overflows,checkedRecords,mismatches,bytes,full;
         internal static void Begin()
         {
             Clear();
-            enabled=!failed && Settings.ShareEventStream && Settings.TemplateSpawnEvents &&
-                NetworkScope.Known();
+            enabled=!failed && Settings.ShareEventStream && Settings.TemplateSpawnEvents;
+            removalsOnly=enabled && !NetworkScope.Known();
+            if(removalsOnly)
+            {
+                NetworkHealth.Stream.Limit(NetworkScope.Summary);
+                enabled=Settings.ShareVerifiedRemovals;
+            }
         }
         internal static void Clear()
         {
@@ -40,7 +47,7 @@ namespace ReboundGuard
             Array.Clear(slices,0,used);
             used=0; tape.LengthBits=0; tape.BitPosition=0;
         }
-        internal static void Reset() { Clear(); failed=busy=false; ResetStats(); }
+        internal static void Reset() { Clear(); Injected=failed=busy=false; ResetStats(); }
 
         internal static CodeInstruction[] Inject(List<CodeInstruction> code,ILGenerator gen,int make,int budget)
         {
@@ -92,6 +99,7 @@ namespace ReboundGuard
                 shortRuns++;
                 return 0;
             }
+            NetworkHealth.Stream.Attempt();
             int begin=-1, end=-1, n=0;
             bool overflow=false;
             bool combine=Settings.AssembleEventRanges;
@@ -105,6 +113,10 @@ namespace ReboundGuard
                     if(e==null || !(e.Entity is EntitySpawner spawner) ||
                         !ReferenceEquals(e.Serializable,spawner) || e.PluginContentPackageHash.TryUnwrap(out _) ||
                         !(e.Data is EntitySpawner.SpawnOrRemove data)) break;
+                    // Mixed packages: only native removal records. No payload
+                    // callback is speculatively evaluated and no state crosses updates.
+                    if(removalsOnly && (spawner.GetType()!=typeof(EntitySpawner) ||
+                        data.GetType()!=typeof(EntitySpawner.RemoveEntity))) break;
                     if(!Lookup(e,spawner,data,client,out var part)) break;
                     if(n!=0 && part.Start!=end) break;
                     if(n==0) begin=end=part.Start;
@@ -119,6 +131,7 @@ namespace ReboundGuard
             catch(Exception ex)
             {
                 failed=true; enabled=false;
+                NetworkHealth.Stream.Fail(ex.GetType().Name);
                 Plugin.Log("shared event stream disabled before commit: "+ex.GetType().Name);
                 return 0;
             }
@@ -129,6 +142,8 @@ namespace ReboundGuard
                 if(!HistoryWriter.Next(ref iterator,events) || !ReferenceEquals(HistoryWriter.Current(ref iterator,events),HistoryWriter.At(events,count+i)))
                     throw new InvalidOperationException("changed event list during encoding");
             for(int i=0;i<n;i++) sent.Add(HistoryWriter.At(events,count+i));
+            NetworkHealth.Stream.Hit();
+            if(removalsOnly) mixedRemovals+=n;
             blocks++; records+=n; bytes+=end-begin;
             if(combine && count==0 && (overflow || n==HistoryWriter.Length(events)))
             {
@@ -201,6 +216,7 @@ namespace ReboundGuard
                    !wire.Buffer.AsSpan(0,wire.LengthBytes).SequenceEqual(tape.Buffer.AsSpan(part.Start,wire.LengthBytes)))
                 {
                     failed=true; enabled=false; mismatches++;
+                    NetworkHealth.Stream.Fail("record event="+e.ID+" expectedBytes="+wire.LengthBytes+" actualBytes="+(part.End-part.Start));
                     Plugin.Log("shared event stream disabled: record mismatch");
                     return false;
                 }
@@ -208,9 +224,10 @@ namespace ReboundGuard
             return true;
         }
         private static void ResetStats() =>
-            shortRuns=built=hits=blocks=records=direct=overflows=checkedRecords=mismatches=bytes=full=0;
+            mixedRemovals=shortRuns=built=hits=blocks=records=direct=overflows=checkedRecords=mismatches=bytes=full=0;
         internal static string Report()
         {
+            MetricsCsv.Record("ev_mixed_removes",mixedRemovals);
             HistoryWriter.ReportLive();
             MetricsCsv.Record("es_single",shortRuns);
             MetricsCsv.Record("es_built",built); MetricsCsv.Record("es_hits",hits);

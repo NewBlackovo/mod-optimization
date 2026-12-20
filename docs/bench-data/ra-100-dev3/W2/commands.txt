@@ -1,0 +1,72 @@
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end
+seed rgstress
+start
+rgstress loose 300
+end

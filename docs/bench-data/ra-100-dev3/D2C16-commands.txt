@@ -1,0 +1,7 @@
+rgstress protectcrew
+[RGStress] crew protection enabled
+rgstress loose 4500
+rgstress humans 12
+rgstress fire 155
+rgstress players
+rgstress report

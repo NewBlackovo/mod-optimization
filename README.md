@@ -1,6 +1,6 @@
-# Runtime Accelerator · 1.0.0 dev2
+# Runtime Accelerator · 1.0.0 dev3 开发测试版
 
-**下一版**　[1.0.0 dev3 开发计划（待批准）](docs/RA-1.0.0-dev3-plan.md) 汇总大服实测、dev2 覆盖范围、四项重构及验收目标。当前发布版仍为 dev2。
+[下载 dev3 测试包](release/RuntimeAccelerator-1.0.0-dev3.zip) · [dev3 进展与实测](docs/RA-1.0.0-dev3.md) · [原始数据](docs/bench-data/ra-100-dev3/) · [研发计划](docs/RA-1.0.0-dev3-plan.md)。本轮聚焦大服突发生成、角色更新、跨轮内存和网络写包，支持专服 `rg net` 检查实际命中。
 
 [GitHub 开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 面向潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[工坊 1.0.0 dev2 公开测试版](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) · [dev2 更新说明](release/Workshop-1.0.0-dev2.txt) · [0.5.16 RC4 记录](docs/RA-0.5.16.md)。
 

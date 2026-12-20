@@ -10,6 +10,8 @@ namespace ReboundGuard
     internal sealed class FeatureGate
     {
         private static readonly List<FeatureGate> All = new List<FeatureGate>();
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string,string> reasons = new();
+        internal static string Reason(string name) => reasons.TryGetValue(name,out var why) ? why : null;
         private readonly string name;
         private readonly PatchSafety.Watch watch;
         private long due;
@@ -27,9 +29,14 @@ namespace ReboundGuard
 
         internal static FeatureGate Prepare(string name, bool audited, params MethodBase[] methods)
         {
-            if (!audited) { Plugin.Log(name + ": native (version or IL changed)"); return null; }
+            if (!audited) { reasons[name]="version or IL changed"; Plugin.Log(name + ": native (version or IL changed)"); return null; }
             var gate = new FeatureGate(name, methods);
-            if (gate.watch.ForeignNow()) { Plugin.Log(name + ": native (missing or patched dependency)"); return null; }
+            if (gate.watch.ForeignNow())
+            {
+                reasons[name]=gate.watch.DescribeConflict();
+                Plugin.Log(name + ": native (" + reasons[name] + ")");
+                return null;
+            }
             return gate;
         }
 
@@ -37,6 +44,7 @@ namespace ReboundGuard
         {
             disable = () => setInstalled(false);
             All.Add(this);
+            reasons.TryRemove(name,out _);
             enabled = true;
             setInstalled(true);
             Plugin.Log(name + ": installed");
@@ -49,7 +57,7 @@ namespace ReboundGuard
             if (!immediate && now < due) return true;
             due = now + 16;
             if (!watch.ForeignNow()) return true;
-            Retire("foreign patch");
+            Retire(watch.DescribeConflict());
             return false;
         }
 
@@ -57,6 +65,7 @@ namespace ReboundGuard
         {
             if (!enabled) return;
             enabled = false;
+            reasons[name]=reason;
             disable();
             Plugin.Log(name + ": returning to native (" + reason + ")");
         }
@@ -70,6 +79,7 @@ namespace ReboundGuard
         {
             foreach (var gate in All) { gate.enabled = false; gate.disable(); }
             All.Clear();
+            reasons.Clear();
         }
     }
 }

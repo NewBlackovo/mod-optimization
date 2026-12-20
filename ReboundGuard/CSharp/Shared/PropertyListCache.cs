@@ -172,6 +172,7 @@ namespace ReboundGuard
             hits = builds = bypasses = 0;
             return text;
         }
-        internal static void Reset() { Installed = false; hits = builds = bypasses = mismatches = 0; }
+        internal static void ReleaseRound() => RoundRetention.Detach(cache);
+        internal static void Reset() { Installed = false; ReleaseRound(); hits = builds = bypasses = mismatches = 0; }
     }
 }

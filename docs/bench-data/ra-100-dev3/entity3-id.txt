@@ -1,0 +1,18 @@
+started=2026-12-20T19:24:41.4556587+08:00
+EntityIdPrefix: 20007 native comparisons, holes, reinsert, clear, trim, growth, offsets, limit OK
+idBurst,0,False,222.0432
+idBurst,1,True,0.6010
+idBurst,2,True,0.5830
+idBurst,3,False,232.2727
+idBurst,4,False,222.4090
+idBurst,5,True,0.5847
+idBurst,6,True,0.5247
+idBurst,7,False,236.0745
+idBurst,8,False,235.9351
+idBurst,9,True,0.4351
+idBurst,10,True,0.3965
+idBurst,11,False,233.5634
+attempts=84007 hits=81208 skipped=348547965 fallback=2799
+late foreign owner and teardown OK
+ProcessAll original vs traced: spawn,done,other,removed,tail,return,fault; exclusive counts and cleanup passed
+ended=2026-12-20T19:24:45.0570589+08:00

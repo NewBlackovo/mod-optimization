@@ -24,6 +24,8 @@ namespace ReboundGuard
             TryInstall("position interval shortcut", () => PositionIntervalShortcut.Install(patcher));
             TryInstall("recipient position index", () => RecipientIndex.Install(patcher));
             TryInstall("live event templates", () => LiveWriter.Install(patcher));
+            if (Settings.DetailedProfiling && Settings.ProfileNetworkUpdates)
+                TryInstall("network diagnosis", () => NetworkTimings.Install(patcher));
             if (Settings.DetailedProfiling && Settings.ProfileItemLifecycle)
                 TryInstall("item lifecycle diagnostics", () => ItemLifecycleProbe.Install(patcher));
             if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)}));
@@ -102,6 +104,7 @@ namespace ReboundGuard
             return e;
         }
         public static void Finish() { unique=null; indexes?.Finish(); }
+        internal static void ReleaseQueues() { unique=null; indexes?.Clear(); indexes=null; }
         internal static void Reset() { unique=null; HistoryWriter.ClearSnapshots(); NetworkScope.Reset(); RecipientIndex.Clear(); LiveWriter.Clear(); indexes?.Clear(); indexes = null; lookups = 0; indexedLookups = 0; maxPending = 0; }
         internal static string Report()
         {

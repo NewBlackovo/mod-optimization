@@ -75,6 +75,7 @@ namespace ReboundGuard
         private static PatchSafety.Watch guard;
         private static long pending, builds, scans, clientsServed, considered, cold, distant, candidates, checkedRows, bad, fallbacks, stamps, groupCount;
         private static MethodInfo Method(string name) => AccessTools.Method(typeof(RecipientIndex),name);
+        internal static bool Installed => installed;
         internal static void Install(Harmony h)
         {
             if (!Settings.IndexPositionRecipients || !Settings.BatchItemPositions ||
@@ -87,23 +88,23 @@ namespace ReboundGuard
             var boat=AccessTools.PropertyGetter(typeof(Submarine),"Position");
             var character=AccessTools.PropertyGetter(typeof(Character),"Position");
             var body=AccessTools.PropertyGetter(typeof(PhysicsBody),"Position");
-            if (SemanticFingerprint.Of(update)!="SBBC1E6500E72AB7E7FC2A3822A01BB298590045DB3C4D69911242D9585082CFF" ||
-                SemanticFingerprint.Of(world)!="S976C71A2677694E8C3024D7BDEBEE2FD7666B5DC7518B00B99CBC72ADD646E67" ||
-                SemanticFingerprint.Of(pos)!="SAD76A2A3CEF27AFD9C97AA878EB88A7F7200ED98DC9AB27255DDAE4A8E314654" ||
-                SemanticFingerprint.Of(boat)!="S2EFB0C25B65788F429E6618D2E31BEB7D1D31A8A1BC7456F67C2DE303B67210F" ||
-                SemanticFingerprint.Of(character)!="S0332C7FC39D70986E4CD00EE13233ABC0E93CDA0B4BD151D2886440E638F3FCF" ||
-                SemanticFingerprint.Of(body)!="S07B4477980ADA07F31DACE910E2DA9B35BFF1F36B5FAD8207D169D3716998E10" ||
-                SemanticFingerprint.Of(inventory)!="S13A4C7DA89D43DFDE72A5C1E2400495BCFD498086543F278E53A10F5788542F8") return;
+            if (!NetworkHealth.Recipients.Match(update,"SBBC1E6500E72AB7E7FC2A3822A01BB298590045DB3C4D69911242D9585082CFF") ||
+                !NetworkHealth.Recipients.Match(world,"S976C71A2677694E8C3024D7BDEBEE2FD7666B5DC7518B00B99CBC72ADD646E67") ||
+                !NetworkHealth.Recipients.Match(pos,"SAD76A2A3CEF27AFD9C97AA878EB88A7F7200ED98DC9AB27255DDAE4A8E314654") ||
+                !NetworkHealth.Recipients.Match(boat,"S2EFB0C25B65788F429E6618D2E31BEB7D1D31A8A1BC7456F67C2DE303B67210F") ||
+                !NetworkHealth.Recipients.Match(character,"S0332C7FC39D70986E4CD00EE13233ABC0E93CDA0B4BD151D2886440E638F3FCF") ||
+                !NetworkHealth.Recipients.Match(body,"S07B4477980ADA07F31DACE910E2DA9B35BFF1F36B5FAD8207D169D3716998E10") ||
+                !NetworkHealth.Recipients.Match(inventory,"S13A4C7DA89D43DFDE72A5C1E2400495BCFD498086543F278E53A10F5788542F8")) return;
             var basis=AccessTools.PropertySetter(typeof(Item),"PositionUpdateInterval");
             var delay=AccessTools.PropertySetter(typeof(Item),"DelayPositionUpdatesUntil");
             var parent=AccessTools.PropertySetter(typeof(Item),"ParentInventory");
-            if (SemanticFingerprint.Of(basis)!="S96C71EDF10B93674D648B47C2A2D2D6E88965A495209357FB9935BF9597C5A99" ||
-                SemanticFingerprint.Of(delay)!="S1D6287402755E21D043BE8D4ED6BB643F3E28A3B4E131E2A5A204142E36F5DFE" ||
-                SemanticFingerprint.Of(parent)!="S49EAE31754D6AA1ADEDB96E5DB6796B7D57C49B08432D6CCDBEE0F2084FB26BE") return;
+            if (!NetworkHealth.Recipients.Match(basis,"S96C71EDF10B93674D648B47C2A2D2D6E88965A495209357FB9935BF9597C5A99") ||
+                !NetworkHealth.Recipients.Match(delay,"S1D6287402755E21D043BE8D4ED6BB643F3E28A3B4E131E2A5A204142E36F5DFE") ||
+                !NetworkHealth.Recipients.Match(parent,"S49EAE31754D6AA1ADEDB96E5DB6796B7D57C49B08432D6CCDBEE0F2084FB26BE")) return;
             guard=new PatchSafety.Watch(world,pos,inventory,boat,character,body,basis,delay,parent,
                 AccessTools.Method(typeof(GameServer),"ClientWriteIngame"),
                 AccessTools.Method(typeof(Item),"GetPositionUpdateInterval",new[]{typeof(Client)}));
-            if(guard.Foreign()) return;
+            if(guard.Foreign()) { NetworkHealth.Recipients.Block(guard.DescribeConflict()); return; }
             listVersion=AccessTools.FieldRefAccess<List<Item>,int>("_version");
             h.Patch(update,prefix:new HarmonyMethod(Method(nameof(Begin))),finalizer:new HarmonyMethod(Method(nameof(End))));
             foreach(var m in new[]{basis,delay,parent}) h.Patch(m,postfix:new HarmonyMethod(Method(nameof(Invalidate))));
@@ -158,7 +159,19 @@ namespace ReboundGuard
         private static readonly Vector256<float>[] xs=new Vector256<float>[4], ys=new Vector256<float>[4];
         private static int lanes;
         private static uint observers;
-        private static bool vectorized;
+        private static bool vectorized, liveMasks;
+        // Each mixed-package peer re-reads its entire native timestamp table.
+        // Share only the current pass's geometry, never an old send deadline.
+        private struct Distance
+        {
+            internal uint Middle, Far;
+            internal float Basis;
+            internal float Minimum(uint bit) =>
+                (Middle&bit)!=0 ? Basis*2f : (Far&bit)!=0 ? Basis*10f : Basis;
+        }
+        private static Distance[] tiers=Array.Empty<Distance>();
+        private static ulong[] visible=Array.Empty<ulong>();
+        private static long livePasses;
         private static long vectorRows, allSleeping;
 
         private static void CaptureViewers()
@@ -235,7 +248,15 @@ namespace ReboundGuard
                 Array.Clear(cell.Words,0,words);
             }
             scheduled=Settings.ScheduleItemPositions && !guard.ForeignNow() && PositionWheel.Prepare(clients,peers);
-            vectorized=scheduled && Settings.DistanceDeadlineMasks && Settings.UseSubmarineCells && Vector256.IsHardwareAccelerated;
+            vectorized=(scheduled || Settings.ClassifyLiveRecipients) && Settings.DistanceDeadlineMasks &&
+                Settings.UseSubmarineCells && Vector256.IsHardwareAccelerated;
+            liveMasks=vectorized && !scheduled;
+            if(liveMasks)
+            {
+                if(tiers.Length<size) Array.Resize(ref tiers,size+512);
+                if(visible.Length<words) Array.Resize(ref visible,words+16);
+                Array.Clear(visible,0,words);
+            }
             if(vectorized) CaptureViewers();
             indexedPending=scheduled && PendingRecipients.Prepare(clients,peers);
             if(!scheduled) PendingRecipients.Clear();
@@ -272,7 +293,20 @@ namespace ReboundGuard
                 }
                 bool spatial=Settings.UseSubmarineCells && !inactive && basis>=0 && (vectorized || groups<=8);
                 var point=spatial ? item.WorldPosition : default;
-                if(vectorized && spatial)
+                if(liveMasks)
+                {
+                    if(spatial)
+                    {
+                        Classify(point,all,out near,out middle,out far);
+                        mask=near|middle|far;
+                    }
+                    else if(!inactive) mask=all;
+                    tiers[count]=new Distance{Basis=basis,Middle=middle,Far=far};
+                    // Missing dictionary entries always reach native interval
+                    // evaluation. A future stamp can also wake an inactive row.
+                    if(mask!=0) visible[count>>6]|=1UL<<(count&63);
+                }
+                else if(vectorized && spatial)
                 {
                     Classify(point,all,out near,out middle,out far);
                     mask=near|middle|far;
@@ -323,7 +357,8 @@ namespace ReboundGuard
                 return ready;
             }
             Cell cell=byPeer[slot];
-            Array.Copy(cell.Words,bits,words);
+            Array.Copy(liveMasks?visible:cell.Words,bits,words);
+            if(liveMasks) livePasses++;
             double through=now+0.012;
             long skipped=0;
             future=false;
@@ -349,7 +384,8 @@ namespace ReboundGuard
                     future|=last>now;
                     bits[i>>6]|=1UL<<(i&63);
                 }
-                else if ((rows[i].Recipients&viewer)!=0 && last>through-cell.Lower[i])
+                else if (liveMasks ? (rows[i].Recipients&viewer)==0 || last>through-tiers[i].Minimum(viewer)
+                                    : (rows[i].Recipients&viewer)!=0 && last>through-cell.Lower[i])
                 {
                     bits[i>>6]&=~(1UL<<(i&63));
                     skipped++;
@@ -410,8 +446,9 @@ namespace ReboundGuard
 
         internal static bool TryWrite(Client client)
         {
-            if (!installed || stopped || passDepth!=1 || server==null || Item.ItemList.Count<512 ||
-                guard.Foreign()) return false;
+            if (!installed || stopped || passDepth!=1 || server==null || Item.ItemList.Count<512) return false;
+            NetworkHealth.Recipients.Attempt();
+            if (guard.Foreign()) { NetworkHealth.Recipients.Conflict(guard); return false; }
             var times=client.PositionUpdateLastSent;
             var queue=client.PendingPositionUpdates;
             int slot;
@@ -443,6 +480,7 @@ namespace ReboundGuard
                 {
                     if(elapsed) { ready=false; late++; fallbacks++; return false; }
                     bad++; stopped=true;
+                    NetworkHealth.Recipients.Fail("missed position decision slot="+slot);
                     Plugin.Log("recipient index disabled: missed position decision");
                     return false;
                 }
@@ -454,6 +492,7 @@ namespace ReboundGuard
             catch(Exception ex)
             {
                 stopped=true;
+                NetworkHealth.Recipients.Fail(ex.GetType().Name);
                 Plugin.Log("recipient index disabled before queue edits: "+ex.GetType().Name);
                 return false;
             }
@@ -484,6 +523,7 @@ namespace ReboundGuard
                     else if(!NetworkQueuePatch.Contains(queue,item)) NetworkQueuePatch.Enqueue(queue,item);
                 }
             }
+            NetworkHealth.Recipients.Hit();
             clientsServed++;
             considered+=count;
             candidates+=visits;
@@ -507,10 +547,11 @@ namespace ReboundGuard
             guard=null; ResetStats();
         }
         private static void ResetStats() =>
-            late=directAdds=expired=vectorRows=allSleeping=pending=builds=scans=clientsServed=considered=cold=distant=candidates=checkedRows=bad=fallbacks=stamps=groupCount=0;
+            livePasses=late=directAdds=expired=vectorRows=allSleeping=pending=builds=scans=clientsServed=considered=cold=distant=candidates=checkedRows=bad=fallbacks=stamps=groupCount=0;
         internal static string Report()
         {
             PendingRecipients.Report();
+            MetricsCsv.Record("ri_live_passes",livePasses);
             MetricsCsv.Record("ri_late",late);
             MetricsCsv.Record("ri_expired",expired); MetricsCsv.Record("ri_direct",directAdds);
             MetricsCsv.Record("ri_builds",builds); MetricsCsv.Record("ri_scans",scans);

@@ -25,6 +25,18 @@ for tag in sys.argv[3:]:
     server = read(run / "server.txt")
     (metrics,) = run.glob("*_metrics.csv")
     save(tag+".csv", read(metrics))
+    if tag.startswith("Profile3Items"):
+        for glob, suffix, header in (
+                ("rg_capture_*.items.csv","items","entity_id,prefab,content_package,"),
+                ("rg_capture_*.context.csv","context","sample,items,characters,"),
+                ("rg_capture_*.csv","capture","sample,utc,source,")):
+            (file,) = [f for f in run.glob(glob) if read(f)[0].startswith(header)]
+            save(tag+"-"+suffix+".csv",read(file))
+    if (run/"source.sha256").is_file():
+        digest = read(run/"source.sha256")
+        if len(digest)!=1 or not re.fullmatch("[a-f0-9]{64}",digest[0]):
+            raise ValueError("Invalid source digest")
+        save(tag+"-source.sha256",digest)
     timed=(run / "period.txt").is_file()
     if timed:
         period=read(run / "period.txt")
@@ -33,6 +45,9 @@ for tag in sys.argv[3:]:
             raise ValueError("Invalid timed run")
         save(tag+"-period.txt",period)
     if "[step-pairs] done" in server:
+        if (run/"steady.txt").is_file():
+            save(tag+"-steady.txt",read(run/"steady.txt"))
+            save(tag+"-activation.txt",[s for s in server if s.startswith("[step-pairs]")])
         blocks = [s.removeprefix("[step-block] ") for s in server if s.startswith("[step-block] ")]
         save(tag+"-steps.csv", ["period,block,mode,steps,total_ms,bytes"] + blocks)
     if tag in {"Crew16", "Crew32", "Dense32", "Loose32", "OldDense32", "RepeatOld32", "RepeatDense32",
@@ -102,6 +117,20 @@ for tag in sys.argv[3:]:
         "[RGStress] history target reached", "[RGStress] position ", "[RGStress] paired ", "[RGStress] characters=", "[RGStress] bodies=",
         "WARNING: event count very high", "WARNING: Entity events have been created during level generation",
         "Error loading item -", "WARNING: Running slowly", "WARNING: Received a REQUEST_STARTGAMEFINALIZE"))])
+    if re.fullmatch(r"(?:D[23]|Verify3|Mixed3|Long3|Profile3|Pair3|RC4Crew|Off3Crew)[a-zA-Z0-9_-]+", tag):
+        (log,) = run.glob("*.log")
+        events = ("step health:", "ItemLifecycle ", "PathFrontier ", "RoundRetention ",
+                  "position interval shortcut:", "component types:", "item property defaults:",
+                  "removal queue:", "subsystem timings (", "worst step subsystem ms:",
+                  "crew item selection:", "CharacterTiming", "effect_", "network scope:",
+                  "NetworkIntegrity ", "item XML", "attribute scan:", "entity ID prefix:")
+        save(tag+"-paths.txt", [s for s in read(log) if " " in s and s.split(" ",1)[1].startswith(events)])
+        save(tag+"-commands.txt", [line for line in server if line.startswith(("rgstress ", "[RGStress] crew protection"))])
+        status = [s for s in server if s.startswith(("[实际生效]", "[部分回退]", "[安装受阻]", "[已安装等待负载]",
+                  "[配置关闭]", "[验证失败停用]", "网络生效情况 ·", "跨轮清理 ·", "[SV] [Lua] - Run LocalMods/TSM/Lua/Autorun/",
+                  "[SV] [Lua] - Run LocalMods/PerfFix/Lua/"))]
+        if status:
+            save(tag+"-status.txt", status)
     if tag in ("LongBase2","LongRC"):
         save(tag+"-teardown.txt",server[server.index("exit")-int(tag=="LongRC"):])
     if timed:

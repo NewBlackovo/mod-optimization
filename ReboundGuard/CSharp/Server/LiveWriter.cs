@@ -32,9 +32,12 @@ namespace ReboundGuard
         private static readonly ConditionalWeakTable<ServerEntityEvent,Record> records=new();
         [ThreadStatic] private static WriteOnlyMessage removal;
         private static bool installed,failed,guardChecked,foreign;
-        private static PatchSafety.Watch watch;
+        private static PatchSafety.Watch watch, itemWatch;
+        private static bool itemConflict;
+        private static long fieldUpdates, nativeExamples;
         private static long spawns,removals,templates,hits,shared,planned,blocked,verified,mismatch,native;
         private static MethodInfo Find(Type t,string name)=>AccessTools.Method(t,name);
+        internal static bool Installed => installed;
         internal static void Install(Harmony h)
         {
             if ((!Settings.TemplateSpawnEvents && !Settings.PlanEventLengths) ||
@@ -45,23 +48,30 @@ namespace ReboundGuard
             var spawn=Find(typeof(EntitySpawner),"ServerEventWrite");
             var item=Find(typeof(Item),"WriteSpawnData");
             var log=AccessTools.Method(typeof(DebugConsole),"Log",new[]{typeof(string)});
-            if(SemanticFingerprint.Of(serializer)!="S8B4CBDC8E398AD116C3D63C5E9CE89A57F319AE5811F0A6412F775B8CF01063E" ||
-               SemanticFingerprint.Of(dispatch)!="S560211FE1419AE2A57D267549248CAA3DC76BA6068A2AE474FE98A133DD84956" ||
-               SemanticFingerprint.Of(write)!="S034A6865BB63F9335543BDC486010C1326DDFD40C379684078CCD7D00F6C02C0" ||
-               SemanticFingerprint.Of(spawn)!="S57B844DCBEE68E1F42398668483664D3509AB3244A4A1C7BB59D6434FE1FF00D" ||
-               SemanticFingerprint.Of(item)!="SEF1437336833FBC678441FC75C70222F00D232D7ACE4E5344B8C59FB92C52CEC" ||
-               SemanticFingerprint.Of(log)!="SA8F0781CEF3D84DDC7285F142194E6C0C55116890310D4E4957F6920AADB987D") return;
-            watch=new PatchSafety.Watch(serializer,dispatch,write,spawn,item,log,Find(typeof(Item),"ToString"),
+            if(!NetworkHealth.Payload.Match(serializer,"S8B4CBDC8E398AD116C3D63C5E9CE89A57F319AE5811F0A6412F775B8CF01063E") ||
+               !NetworkHealth.Payload.Match(dispatch,"S560211FE1419AE2A57D267549248CAA3DC76BA6068A2AE474FE98A133DD84956") ||
+               !NetworkHealth.Payload.Match(write,"S034A6865BB63F9335543BDC486010C1326DDFD40C379684078CCD7D00F6C02C0") ||
+               !NetworkHealth.Payload.Match(spawn,"S57B844DCBEE68E1F42398668483664D3509AB3244A4A1C7BB59D6434FE1FF00D") ||
+               !NetworkHealth.Payload.Match(item,"SEF1437336833FBC678441FC75C70222F00D232D7ACE4E5344B8C59FB92C52CEC") ||
+               !NetworkHealth.Payload.Match(log,"SA8F0781CEF3D84DDC7285F142194E6C0C55116890310D4E4957F6920AADB987D")) return;
+            watch=new PatchSafety.Watch(serializer,dispatch,write,spawn,
+                AccessTools.PropertyGetter(typeof(EntitySpawner.SpawnOrRemove),"ID"),
+                AccessTools.Method(typeof(WriteOnlyMessage),"WriteBoolean",new[]{typeof(bool)}),
+                AccessTools.Method(typeof(WriteOnlyMessage),"WriteUInt16",new[]{typeof(ushort)}));
+            // A mod that changes item serialization must see every spawn. Its
+            // item-specific hooks do not participate in the removal branch.
+            itemWatch=new PatchSafety.Watch(item,log,Find(typeof(Item),"ToString"),
                 AccessTools.PropertyGetter(typeof(Item),"Description"),AccessTools.PropertyGetter(typeof(Item),"Position"),
                 AccessTools.PropertyGetter(typeof(Item),"Quality"),AccessTools.PropertyGetter(typeof(Item),"ParentInventory"),
                 AccessTools.PropertyGetter(typeof(Item),"AllowStealing"),Find(typeof(MathUtils),"WrapAngleTwoPi"));
-            if(watch.Foreign()) return;
+            if(watch.Foreign()) { NetworkHealth.Payload.Block(watch.DescribeConflict()); return; }
             var update=AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)});
-            if(SemanticFingerprint.Of(update)!="SBBC1E6500E72AB7E7FC2A3822A01BB298590045DB3C4D69911242D9585082CFF") return;
+            if(!NetworkHealth.Payload.Match(update,"SBBC1E6500E72AB7E7FC2A3822A01BB298590045DB3C4D69911242D9585082CFF")) return;
             h.Patch(update,prefix:new HarmonyMethod(Find(typeof(LiveWriter),nameof(Begin))));
             try { h.Patch(serializer,transpiler:new HarmonyMethod(Find(typeof(LiveWriter),nameof(Rewrite)))); }
             catch(Exception ex)
             {
+                NetworkHealth.Payload.Block(ex.GetBaseException().Message);
                 Plugin.Log("event stream integration: "+ex.GetBaseException().Message);
                 throw;
             }
@@ -83,6 +93,12 @@ namespace ReboundGuard
             if(!guardChecked)
             {
                 foreign=watch.ForeignNow();
+                itemConflict=itemWatch.ForeignNow();
+                if(foreign || itemConflict)
+                {
+                    NetworkHealth.Payload.Conflict(foreign?watch:itemWatch);
+                    NetworkHealth.Stream.Conflict(foreign?watch:itemWatch);
+                }
                 guardChecked=true;
             }
             return foreign;
@@ -117,6 +133,7 @@ namespace ReboundGuard
                 new CodeInstruction(OpCodes.Stloc,tmp),new CodeInstruction(OpCodes.Br,use)
             });
             code.InsertRange(make,injection);
+            EventStream.Injected=injection.Length>0;
             return code;
         }
 
@@ -141,9 +158,12 @@ namespace ReboundGuard
                !(owner is ServerEntityEventManager) || !(entry is ServerEntityEvent e) ||
                !(e.Entity is EntitySpawner spawner) || !ReferenceEquals(e.Serializable,spawner) ||
                e.PluginContentPackageHash.TryUnwrap(out _) || GameMain.Server==null ||
-               !(e.Data is EntitySpawner.SpawnOrRemove data) || Conflict()) return null;
+               !(e.Data is EntitySpawner.SpawnOrRemove data)) return null;
+            NetworkHealth.Payload.Attempt();
+            if(Conflict()) return null;
             try
             {
+                long learned=nativeExamples;
                 var payload=Produce(e,spawner,data,client,count,output,block,out bool exceeds);
                 if(payload==null) { native++; return null; }
                 if(Settings.VerifyNetworkWrites)
@@ -155,16 +175,22 @@ namespace ReboundGuard
                         exceeds==Fits(count,output.LengthBytes,block.LengthBytes,reference.LengthBytes)))
                     {
                         mismatch++;
+                        NetworkHealth.Payload.Fail("payload or budget event="+e.ID+" expectedBits="+reference.LengthBits+" actualBits="+payload.LengthBits);
                         failed=true;
                         Plugin.Log("live writer disabled: payload or budget mismatch");
                         return reference;
                     }
                 }
+                // The first packet that taught us a template ran through
+                // ServerEventWrite. Count it as warm-up, not as a saved write.
+                if(nativeExamples==learned) NetworkHealth.Payload.Hit();
+                else NetworkHealth.Payload.Limit("native template warm-up");
                 return payload;
             }
             catch(Exception ex)
             {
                 failed=true;
+                NetworkHealth.Payload.Fail(ex.GetType().Name);
                 Plugin.Log("live writer disabled before commit: "+ex.GetType().Name);
                 return null;
             }
@@ -191,7 +217,7 @@ namespace ReboundGuard
                 buffer.WriteUInt16(data.ID);
                 return buffer;
             }
-            if(!(data.Entity is Item item) || item.Removed || item.body==null ||
+            if(itemConflict || !(data.Entity is Item item) || item.Removed || item.body==null ||
                item.ParentInventory!=null || item.tags==null || GameSettings.CurrentConfig.VerboseLogging ||
                item.GetComponent<WifiComponent>()!=null || item.GetComponent<IdCard>()!=null ||
                item.GetComponent<NameTag>()!=null) return null;
@@ -205,6 +231,7 @@ namespace ReboundGuard
             if(!patterns.TryGetValue(prefab,out var pattern) || pattern.Name!=prefab.OriginalName ||
                 pattern.Description!=description || pattern.DefaultDescription!=standard)
             {
+                nativeExamples++;
                 var example=new WriteOnlyMessage();
                 spawner.ServerEventWrite(example,client,data);
                 int offset=example.LengthBits-Tail;
@@ -239,8 +266,34 @@ namespace ReboundGuard
                 shared++;
                 return record.Payload;
             }
-            record.Pattern=null;
             var msg=record.Payload;
+            // Reuse verified identity and item sections while the transform
+            // changes. Offsets are relative to this prefab's learned prefix.
+            // Leave the old buffer invalid on any partial write.
+            bool patchTransform=Settings.ReuseSpawnFields && record.Pattern==pattern &&
+                record.Id==id && record.Boat==boat && record.Flags==flags &&
+                msg.LengthBits==pattern.Example.LengthBits;
+            record.Pattern=null;
+            if(patchTransform)
+            {
+                if(record.X!=x || record.Y!=y)
+                {
+                    msg.BitPosition=pattern.Offset+32;
+                    msg.WriteSingle(p.X); msg.WriteSingle(p.Y);
+                }
+                if(record.Angle!=a)
+                {
+                    msg.BitPosition=pattern.Offset+96;
+                    msg.WriteRangedSingle(MathUtils.WrapAngleTwoPi(angle),0f,MathHelper.TwoPi,8);
+                }
+                if(msg.LengthBits==pattern.Example.LengthBits)
+                {
+                    msg.BitPosition=msg.LengthBits;
+                    record.X=x; record.Y=y; record.Angle=a; record.Pattern=pattern;
+                    fieldUpdates++;
+                    return msg;
+                }
+            }
             msg.LengthBits=pattern.Example.LengthBits;
             Buffer.BlockCopy(pattern.Example.Buffer,0,msg.Buffer,0,pattern.Example.LengthBytes);
             msg.BitPosition=pattern.Offset;
@@ -264,12 +317,13 @@ namespace ReboundGuard
         }
         internal static void Reset()
         {
-            Clear(); EventStream.Reset(); installed=failed=false; watch=null; ResetStats();
+            Clear(); EventStream.Reset(); installed=failed=itemConflict=false; watch=itemWatch=null; ResetStats();
         }
         private static void ResetStats() =>
-            spawns=removals=templates=hits=shared=planned=blocked=verified=mismatch=native=0;
+            fieldUpdates=nativeExamples=spawns=removals=templates=hits=shared=planned=blocked=verified=mismatch=native=0;
         internal static string Report()
         {
+            MetricsCsv.Record("lw_field_updates",fieldUpdates);
             MetricsCsv.Record("lw_spawns",spawns); MetricsCsv.Record("lw_removes",removals);
             MetricsCsv.Record("lw_templates",templates); MetricsCsv.Record("lw_fills",hits);
             MetricsCsv.Record("lw_shared",shared); MetricsCsv.Record("lw_planned",planned);

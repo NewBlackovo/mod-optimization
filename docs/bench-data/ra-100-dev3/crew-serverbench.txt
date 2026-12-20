@@ -1,0 +1,16 @@
+DLL=DedicatedServer, Version=1.15.40.0, Culture=neutral, PublicKeyToken=null cases=704
+PathFrontier enabled=True installed=True reason=ready indexed=489/687 fallback=198 rebuilt=67 adjacent=6 nativeFilters=6 custom=3 abandoned=3 scans=70746 candidates=2408832 eliminated=50844480
+nodes=96 width=96 end=1 n=1000 on=False median_us=0.64 bytes=264 raw_us=0.46,0.80,0.79,0.52,0.47,0.47,0.48,1.08,0.84,0.75
+nodes=96 width=96 end=1 n=1000 on=True median_us=0.59 bytes=264 raw_us=0.81,0.79,0.80,0.79,0.46,0.46,0.46,0.47,0.59,0.60
+nodes=96 width=96 end=95 n=180 on=False median_us=19.72 bytes=4472 raw_us=19.20,24.44,23.51,13.80,14.30,24.79,20.24,21.28,14.59,15.03
+nodes=96 width=96 end=95 n=180 on=True median_us=15.35 bytes=4872 raw_us=15.75,15.28,12.62,13.68,10.91,15.42,17.04,17.06,12.90,15.64
+nodes=256 width=16 end=255 n=50 on=False median_us=115.22 bytes=1304 raw_us=139.02,109.74,135.45,101.99,121.47,138.04,103.74,120.71,87.38,106.94
+nodes=256 width=16 end=255 n=50 on=True median_us=58.54 bytes=1704 raw_us=47.56,51.97,64.42,53.77,57.33,64.84,61.17,59.74,47.34,63.72
+nodes=512 width=32 end=511 n=20 on=False median_us=412.90 bytes=2376 raw_us=408.54,381.88,516.12,524.54,402.44,487.68,476.09,399.87,393.81,417.26
+nodes=512 width=32 end=511 n=20 on=True median_us=151.85 bytes=2776 raw_us=138.10,153.81,135.23,152.91,168.49,114.05,144.52,150.80,160.73,154.24
+nodes=1024 width=1024 end=1023 n=6 on=False median_us=1575.51 bytes=33288 raw_us=1341.08,1439.95,1653.48,1790.15,1582.20,1771.15,1516.85,1621.35,1062.62,1568.82
+nodes=1024 width=1024 end=1023 n=6 on=True median_us=155.14 bytes=33688 raw_us=147.60,198.07,172.67,174.30,112.05,158.92,151.35,141.52,153.40,156.88
+nodes=2048 width=64 end=2047 n=3 on=False median_us=7211.53 bytes=4472 raw_us=7339.53,7271.73,7151.33,6562.47,7825.67,6162.70,5943.40,8132.87,7840.40,6917.10
+nodes=2048 width=64 end=2047 n=3 on=True median_us=1150.05 bytes=4872 raw_us=959.23,761.07,1148.87,1133.60,908.77,1317.73,1152.10,1210.50,1151.23,1287.57
+PathFrontier enabled=False installed=True reason=ready indexed=3722/15945 fallback=12223 rebuilt=72 adjacent=12031 nativeFilters=6 custom=3 abandoned=3 scans=764719 candidates=16232849 eliminated=502786095
+PASS native paths, all costs and parents, callbacks, width fallback, round release, 17 probes, late patch

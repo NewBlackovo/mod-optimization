@@ -1,0 +1,2 @@
+build=v11540-dev-1000-2 rounds=18 rootsBefore=90/90 rootsAfter=90/90 cleanableCapacity=8419->8419 bodyCapacity=8419 removedHeadAlive=True disconnectSlots=0 probeRounds=0 externalRootChecked=False
+build=v11540-dev-1000-3 rounds=18 rootsBefore=90/90 rootsAfter=0/90 cleanableCapacity=8419->3 bodyCapacity=3 removedHeadAlive=False disconnectSlots=32 probeRounds=20 externalRootChecked=True

@@ -1,0 +1,72 @@
+Selected sub: Azimuth
+WARNING: Entity events have been created during level generation. Events should not be created until the round is fully initialized.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+WARNING: Received a REQUEST_STARTGAMEFINALIZE message. Game not started, ignoring the message.
+[RGStress] bodies=2306 awake=597 dynamic_awake=3 joints=464 contacts=0 touching=0
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=64 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1718
+[RGStress] bodies=2363 awake=625 dynamic_awake=1 joints=464 contacts=6 touching=3
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=64 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1739
+[RGStress] bodies=2363 awake=625 dynamic_awake=1 joints=464 contacts=6 touching=3
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=64 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1739
+Error loading item - item prefab "" (identifier "morphine") not found.
+[RGStress] loose: queued 4500 loose items in 16 hulls
+[RGStress] bodies=2363 awake=625 dynamic_awake=1 joints=464 contacts=6 touching=3
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=64 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=1739
+[RGStress] bodies=6870 awake=4870 dynamic_awake=4244 joints=464 contacts=5790 touching=2005
+[RGStress] characters=16 alive=16 enabled=0 humans=16 monsters=0 afflictions=64 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=6503
+[RGStress] fire: 155/s, cap 400, zone in, ids spear,riflebullet (missing: )
+[RGStress] bodies=7342 awake=1162 dynamic_awake=378 joints=812 contacts=8315 touching=4467
+[RGStress] characters=28 alive=28 enabled=12 humans=28 monsters=0 afflictions=112 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=6591
+WARNING: Running slowly (47 updates/s)!
+[RGStress] bodies=7534 awake=1286 dynamic_awake=505 joints=838 contacts=8357 touching=4504
+[RGStress] characters=28 alive=28 enabled=12 humans=28 monsters=0 afflictions=112 active_projectiles=83 max_projectiles=83 fired_alive=192 fired_spawned=369 items=6783
+WARNING: Running slowly (55 updates/s)!
+[RGStress] bodies=7742 awake=1450 dynamic_awake=688 joints=925 contacts=8511 touching=4631
+[RGStress] characters=28 alive=28 enabled=12 humans=28 monsters=0 afflictions=112 active_projectiles=236 max_projectiles=236 fired_alive=400 fired_spawned=1922 items=6991
+WARNING: Running slowly (49 updates/s)!
+[RGStress] bodies=7740 awake=1838 dynamic_awake=1079 joints=893 contacts=8277 touching=4459
+[RGStress] characters=28 alive=28 enabled=12 humans=28 monsters=0 afflictions=112 active_projectiles=208 max_projectiles=236 fired_alive=398 fired_spawned=3474 items=6989
+WARNING: Running slowly (52 updates/s)!
+[RGStress] bodies=7740 awake=2403 dynamic_awake=1647 joints=852 contacts=7994 touching=4407
+[RGStress] characters=28 alive=28 enabled=12 humans=28 monsters=0 afflictions=112 active_projectiles=169 max_projectiles=236 fired_alive=398 fired_spawned=5027 items=6989
+WARNING: Running slowly (55 updates/s)!
+[RGStress] bodies=7794 awake=4310 dynamic_awake=3539 joints=890 contacts=7849 touching=4163
+[RGStress] characters=28 alive=28 enabled=12 humans=28 monsters=0 afflictions=112 active_projectiles=199 max_projectiles=236 fired_alive=398 fired_spawned=6579 items=6989
+WARNING: Running slowly (47 updates/s)!
+[RGStress] bodies=7784 awake=2101 dynamic_awake=1327 joints=901 contacts=8563 touching=4757
+[RGStress] characters=28 alive=28 enabled=12 humans=28 monsters=0 afflictions=112 active_projectiles=222 max_projectiles=236 fired_alive=398 fired_spawned=8132 items=6989
+WARNING: Running slowly (50 updates/s)!
+[RGStress] bodies=7775 awake=2088 dynamic_awake=1316 joints=912 contacts=8332 touching=4631
+[RGStress] characters=28 alive=28 enabled=12 humans=28 monsters=0 afflictions=112 active_projectiles=229 max_projectiles=236 fired_alive=397 fired_spawned=9036 items=6988
+[RGStress] bodies=7775 awake=2088 dynamic_awake=1316 joints=912 contacts=8332 touching=4631
+[RGStress] characters=28 alive=28 enabled=12 humans=28 monsters=0 afflictions=112 active_projectiles=229 max_projectiles=236 fired_alive=397 fired_spawned=9036 items=6988

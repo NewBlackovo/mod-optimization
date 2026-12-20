@@ -1,0 +1,9 @@
+[history] frozen=4199 firstLive=4894 pauseMs=0
+[history] consecutive=39 segments=1 elapsedMs=0
+[history] consecutive=4098 segments=112 elapsedMs=1719
+[history] consecutive=4199 segments=115 elapsedMs=1797
+[history] transition received=4199 expected=4199 firstLive=4894 elapsedMs=1859
+[fake] t=10s connected=1 lobby=0 ingame=1 recv_kb=135 sent_kb=5 msgs_in=349 events=4955 live=1 history=4199 disconnects=0 last_error=none
+[fake] t=20s connected=1 lobby=0 ingame=1 recv_kb=295 sent_kb=9 msgs_in=683 events=6288 live=1 history=4199 disconnects=0 last_error=none
+[fake] t=30s connected=1 lobby=0 ingame=1 recv_kb=458 sent_kb=14 msgs_in=1021 events=7594 live=1 history=4199 disconnects=0 last_error=none
+[fake] done

@@ -1,0 +1,36 @@
+started,dev2.dll,2026-12-20T19:27:01.6248934+08:00
+RemovalQueue: 18006 native comparisons, mixed wrap/clear/resize/identity OK, runtime hash collision exercised=True
+rotate1024,0,48.9267
+rotate1024,1,50.5517
+rotate1024,2,50.4203
+rotate1024,3,53.1890
+rotate1024,4,49.4624
+rotate1024,5,50.0983
+ended,dev2.dll,2026-12-20T19:27:03.5290573+08:00
+started,ReboundGuardCheck_SERVER.dll,2026-12-20T19:27:03.5297800+08:00
+RemovalQueue: 18006 native comparisons, mixed wrap/clear/resize/identity OK, runtime hash collision exercised=True
+rotate1024,0,0.5092
+rotate1024,1,0.6109
+rotate1024,2,0.4445
+rotate1024,3,0.4149
+rotate1024,4,0.3865
+rotate1024,5,0.4063
+ended,ReboundGuardCheck_SERVER.dll,2026-12-20T19:27:04.8558182+08:00
+started,ReboundGuardCheck_SERVER.dll,2026-12-20T19:27:04.8568338+08:00
+RemovalQueue: 18006 native comparisons, mixed wrap/clear/resize/identity OK, runtime hash collision exercised=True
+rotate1024,0,0.6847
+rotate1024,1,4.4042
+rotate1024,2,0.5336
+rotate1024,3,0.4006
+rotate1024,4,0.3790
+rotate1024,5,0.3958
+ended,ReboundGuardCheck_SERVER.dll,2026-12-20T19:27:06.1638648+08:00
+started,dev2.dll,2026-12-20T19:27:06.1644031+08:00
+RemovalQueue: 18006 native comparisons, mixed wrap/clear/resize/identity OK, runtime hash collision exercised=True
+rotate1024,0,52.0314
+rotate1024,1,54.9527
+rotate1024,2,58.0130
+rotate1024,3,50.5495
+rotate1024,4,58.3192
+rotate1024,5,60.3615
+ended,dev2.dll,2026-12-20T19:27:08.0233322+08:00

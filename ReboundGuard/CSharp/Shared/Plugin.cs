@@ -23,7 +23,7 @@ namespace ReboundGuard
     {
         internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
         internal const string ModVersion = "1.0.0";
-        internal const string BuildLabel = "v11540-dev-1000-2";
+        internal const string BuildLabel = "v11540-dev-1000-3";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -69,6 +69,8 @@ namespace ReboundGuard
                 CrashEvidence.Start();
                 NativeModHotPaths.Start();
                 ResetServerCaches();
+                StatusReport.ResetEffects();
+                TryInstall("round cache lifetime", () => RoundRetention.Install(harmony));
                 GcPacing.Reset();
                 ResetWindow();
                 SubsystemProfiler.Reset();
@@ -91,6 +93,9 @@ namespace ReboundGuard
                 TryInstall("target plans", () => TargetPlans.Install(harmony));
                 TryInstall("power dispatch", () => PowerDispatch.Install(harmony));
                 TryInstall("crew candidates", () => CrewCandidates.Install(harmony));
+                TryInstall("path frontier", () => PathFrontier.Install(harmony));
+                if (Settings.DetailedProfiling && Settings.ProfileCharacterUpdates)
+                    TryInstall("character diagnosis", () => CrewTimings.Install(harmony));
                 TryInstall("item dispatch", () => ItemDispatch.Install(harmony));
                 TryInstall("removal queue", () => RemovalQueue.Install(harmony));
                 TryInstall("item creation", () => ItemCreation.Install(harmony));
@@ -177,6 +182,8 @@ namespace ReboundGuard
             Safely("Lua bridge", LuaBridgeOptimizer.Stop);
             if (Settings.OutpostDiagnostics) Safely("outpost observer", OutpostDiagnostics.Stop);
             Safely("feature gates", FeatureGate.Reset);
+            Safely("path frontier", PathFrontier.Reset);
+            Safely("round cache lifetime", RoundRetention.Reset);
             Safely("harmony", () => harmony?.UnpatchSelf());
             if (Settings.CaptureProfiler) Safely("capture profiler", CaptureProfiler.EndOnUnload);
             Safely("background work", () => ModWorkScope.Shutdown());
@@ -281,6 +288,7 @@ namespace ReboundGuard
             MetricsCsv.Record("correction_large", LargeCorrections);
             MetricsCsv.Record("correction_adjusted", AdjustedCorrections);
             if (!GameVersions.IsServer && ClientPatchInstalled) CorrectionTelemetry.RecordWindow();
+            StatusReport.CaptureEffects();
             if (Settings.FullDiagnostics) ReportDiagnosticWindow(now);
             else GcPacing.RecordWindow();
             if (DiagnosticLog.Failure != null) DebugConsole.NewMessage("[ReboundGuard] report file error: " + DiagnosticLog.Failure);
@@ -290,6 +298,8 @@ namespace ReboundGuard
 
         private static void ReportDiagnosticWindow(long now)
         {
+            RoundRetention.Sample();
+            Log(PathFrontier.Report());
             Log("body maintenance: " + BodyMaintenance.Report());
             Log(ContainerEffectFastPath.Report());
             Log(GcPacing.Report());

@@ -45,7 +45,8 @@ namespace ReboundGuard
 
         // Called by features while composing their window report (values are pre-reset).
         internal static void Record(string name, double value) => Counters[name] = value;
-        private static bool IsGauge(string name) => name.Contains("max") || name == "active_body_rebuilds_now";
+        private static bool IsGauge(string name) => name.Contains("max") || name == "active_body_rebuilds_now" ||
+            name.StartsWith("ret_", StringComparison.Ordinal);
 
         internal static void BeginWindow()
         {

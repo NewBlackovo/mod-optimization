@@ -1,0 +1,4 @@
+end
+exit
+[fake] t=124s connected=16 lobby=0 ingame=16 recv_kb=25404 sent_kb=864 msgs_in=48269 events=589824 live=16 history=0 disconnects=0 last_error=none
+[fake] t=134s connected=0 lobby=0 ingame=0 recv_kb=25883 sent_kb=955 msgs_in=49532 events=597040 live=0 history=0 disconnects=16 last_error=Lab16: ServerShutdown}Separator[

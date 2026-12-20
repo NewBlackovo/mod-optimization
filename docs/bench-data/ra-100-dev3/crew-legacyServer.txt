@@ -1,0 +1,6 @@
+dispatch 8192 items, 745 live, dense fallback, same-step wake/sleep and mutation passed
+removal queue 6000 mixed probes, duplicate/wrap/resize/clear passed
+component index 89 types, 53 writes including 10 XML overrides
+crew items/hulls/gaps/waypoints/walls 1280 independent results passed
+independent fallback for hulls, component load, properties and removal passed
+dev2 late competing patches and teardown passed

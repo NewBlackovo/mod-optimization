@@ -1,0 +1,5 @@
+[step-pairs] EntityIdPrefix installed=True
+[step-pairs] PathFrontier installed=True
+[step-pairs] ItemXmlLookup installed=True
+[step-pairs] started
+[step-pairs] done

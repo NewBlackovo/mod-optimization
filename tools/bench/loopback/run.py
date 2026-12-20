@@ -1,4 +1,5 @@
 """Run a private, disposable native dedicated server and local protocol clients."""
+from hashlib import sha256
 import os
 import re
 import shutil
@@ -10,6 +11,10 @@ from pathlib import Path
 
 root = Path(os.environ["RA_LAB_ROOT"]).resolve()
 lab = root / "lab"
+port = int(os.environ.get("RA_LAB_PORT","42751"))
+if not 1024 <= port < 65535:
+    raise ValueError("Invalid loopback port")
+creation_flags = sp.CREATE_NO_WINDOW | (sp.BELOW_NORMAL_PRIORITY_CLASS if os.getenv("RA_ROUNDS") else 0)
 tag, n, duration = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 commands = sys.argv[4:]
 if not re.fullmatch(r"[a-zA-Z0-9_-]+", tag) or not (1 <= n <= 32 and duration > 0):
@@ -18,6 +23,17 @@ if not (lab / ".ra-isolated-lab").is_file() or not (root / "bin/loopback/loopbac
     raise ValueError("Prepare a private lab first")
 out = root / tag
 out.mkdir()
+def source_id():
+    # Keep the filename and source of every DLL-bound script in the digest.
+    source = lab / "LocalMods" / "RA" / "CSharp"
+    digest = sha256()
+    for file in sorted(source.rglob("*.cs"), key=lambda f:f.as_posix().lower()):
+        digest.update(file.relative_to(source).as_posix().encode("utf-8")+b"\0")
+        digest.update(sha256(file.read_bytes().replace(b"\r\n",b"\n")).digest())
+    return digest.hexdigest()
+
+
+before = source_id()
 previous = set((lab / "ReboundGuardReports").glob("*"))
 env = dict(os.environ, BARO_DIR=str(lab), LOCALAPPDATA=str(lab / "local"),
            APPDATA=str(lab / "roaming"), USERPROFILE=str(lab / "user"))
@@ -28,7 +44,7 @@ for name in ("REBOUNDGUARD_SETTINGS", "REBOUNDGUARD_PROFILE", "FAKE_JOIN_ONGOING
 def proc(args, filename, **extra):
     with (out / filename).open("wb") as log:
         return sp.Popen(list(map(str, args)), cwd=lab, stdin=sp.PIPE, stdout=log,
-                        stderr=sp.STDOUT, env=dict(env, **extra), creationflags=sp.CREATE_NO_WINDOW)
+                        stderr=sp.STDOUT, env=dict(env, **extra), creationflags=creation_flags)
 
 
 def read(name):
@@ -41,11 +57,15 @@ def send(cmd):
     server.stdin.flush()
 
 
-def wait_for(text, seconds, name="server.txt"):
+def wait_for(text, seconds, name="server.txt", offset=0):
     for _ in range(2*seconds):
         if server.poll() is not None:
             raise RuntimeError(f"Server stopped with code {server.returncode}")
-        if text.lower() in read(name).lower():
+        content = read(name).lower()
+        if name == "server.txt" and ("duplicate plugin instance ignored" in content or
+                                     "compilation failed" in content or content.count("test harness loaded") > 1):
+            raise RuntimeError("Invalid LuaCs plugin load")
+        if text.lower() in content[offset:]:
             return
         time.sleep(.5)
     raise TimeoutError(text)
@@ -53,7 +73,7 @@ def wait_for(text, seconds, name="server.txt"):
 
 def clients(count, seconds, nickname, filename, **settings):
     process = proc(["dotnet", root / "bin/fakeclients/fakeclients.dll", "127.0.0.1",
-                    "42751", count, seconds, nickname, "0"], filename, **settings)
+                    str(port), count, seconds, nickname, "0"], filename, **settings)
     bots.append(process)
     return process
 
@@ -67,14 +87,31 @@ def check(name, count):
 
 start = None
 bots = []
-server = proc([lab / "DedicatedServer.exe", "-name", "RALab", "-port", "42751",
-               "-queryport", "42752", "-public", "false", "-enableupnp", "false", "-simpleio"],
+server = proc([lab / "DedicatedServer.exe", "-name", "RALab", "-port", str(port),
+               "-queryport", str(port+1), "-public", "false", "-enableupnp", "false", "-simpleio"],
               "server.txt", DOTNET_STARTUP_HOOKS=str(root / "bin/loopback/loopback.dll"))
 try:
     wait_for("[lab] loopback only", 75)
     wait_for("LuaCs running state", 90)
     wait_for("test harness loaded", 45)
-    main = clients(n, max(duration, 110)+100, "Lab", "bots.txt")
+    # Fail before generating load if LuaCs skipped a package or loaded a different build.
+    if os.getenv("RA_EXPECT_BUILD"):
+        if read("server.txt").count("[RGStress] test harness loaded") != 1:
+            raise RuntimeError("Not exactly one stress harness")
+        wanted = "build=" + os.environ["RA_EXPECT_BUILD"] + ";"
+        for attempt in range(45):
+            if server.poll() is not None or "Runtime Accelerator: Compilation failed" in read("server.txt"):
+                raise RuntimeError("Dedicated server or RA compilation failed")
+            if any(wanted in f.read_text(encoding="utf-8", errors="replace")
+                   for f in (lab/"ReboundGuardReports").glob("*.log") if f not in previous):
+                break
+            time.sleep(.5)
+        else:
+            raise RuntimeError("Missing expected build " + wanted)
+    rounds = int(os.getenv("RA_ROUNDS", "1"))
+    if not 1 <= rounds <= 100:
+        raise ValueError("RA_ROUNDS must be in [1,100]")
+    main = clients(n, max(duration, 110)+100+(rounds-1)*(duration+90), "Lab", "bots.txt")
     time.sleep(12)
     wait_for(f"lobby={n} ", 32, "bots.txt")
     send("seed rgstress")
@@ -85,7 +122,39 @@ try:
     for cmd in commands:
         send(cmd)
         time.sleep(3)
-    if os.getenv("RA_LONG_HISTORY") == "1":
+    if os.getenv("RA_CAPTURE_SECONDS"):
+        seconds = int(os.environ["RA_CAPTURE_SECONDS"])
+        if not 1 <= seconds <= min(duration-2, 30):
+            raise ValueError("Allow at least two seconds to flush the trace")
+        send(f"rg capture start {seconds}")
+    if rounds > 1:
+        # Reuse the same dedicated process and transport connections. Require fresh
+        # ENDGAME and STARTGAMEFINALIZE observations at every boundary.
+        with (out/"rounds.csv").open("w", encoding="ascii") as table:
+            print("round,start,end,bots", file=table)
+            for number in range(1, rounds+1):
+                if number > 1:
+                    offset = len(read("bots.txt"))
+                    transition = len(read("server.txt"))
+                    send("end")
+                    wait_for("GameServer.EndGame/4", 60, offset=transition)
+                    wait_for(f"lobby={n} ", 60, "bots.txt", offset)
+                    time.sleep(3)
+                    offset = len(read("bots.txt"))
+                    send("seed rgstress")
+                    time.sleep(.8)
+                    send("start")
+                    wait_for(f"ingame={n} ", 90, "bots.txt", offset)
+                    time.sleep(3)
+                    for cmd in commands:
+                        send(cmd)
+                        time.sleep(3)
+                begin = datetime.now(timezone.utc)
+                time.sleep(duration)
+                check("bots.txt", n)
+                print(f"{number},{begin.isoformat()},{datetime.now(timezone.utc).isoformat()},{n}",
+                      file=table, flush=True)
+    elif os.getenv("RA_LONG_HISTORY") == "1":
         wait_for("[RGStress] history target reached", 180)
         send("rgstress fire 6")
         seconds = int(os.getenv("RA_VISIT_SECONDS","54"))
@@ -126,7 +195,16 @@ try:
         start = datetime.now(timezone.utc)
         sequence = os.getenv("RA_CAMPAIGN_AB")
         if os.getenv("RA_STEP_PAIRS") == "1":
-            time.sleep(12)
+            if os.getenv("RA_DEV3_PAIRS") == "1":
+                # Standalone measurement with all paths enabled, before any
+                # toggles. Never mix the later ABBA blocks into this period.
+                time.sleep(64)
+                check("bots.txt", n)
+                (out/"steady.txt").write_text(
+                    f"{start.isoformat()}\n{datetime.now(timezone.utc).isoformat()}\n{n}\n"
+                    f"{len(read('bots.txt').splitlines())}\n",encoding="ascii")
+            else:
+                time.sleep(12)
             send("ra-step-pairs")
             wait_for("[step-pairs] done", duration)
         elif not sequence:
@@ -158,9 +236,15 @@ try:
             finally:
                 settings.write_bytes(backup)
         stop = datetime.now(timezone.utc)
+    if os.getenv("RA_EXPECT_BUILD") and (read("server.txt").count("[RGStress] test harness loaded") != 1 or
+            "duplicate plugin instance ignored" in read("server.txt")):
+        raise RuntimeError("More than one harness or RA plugin instance")
     if main.poll() is not None:
         raise RuntimeError("Clients exited prematurely")
     check("bots.txt", n)
+    if rounds > 1:
+        (out/"rounds-complete.txt").write_text(
+            f"{rounds}\n{n}\n{len(read('bots.txt').splitlines())}\n",encoding="ascii")
     if any(cmd.startswith(("rgstress positionpairs ", "rgstress missingpairs ", "rgstress batchpairs ", "rgstress networkpairs ", "rgstress wheelpairs ")) for cmd in commands):
         wait_for("[RGStress] paired complete", 10)
     if start is not None:
@@ -169,6 +253,9 @@ try:
                                         f"{n}\n{len(read('bots.txt').splitlines())}\n", encoding="ascii")
     send("rgstress players")
     send("rgstress report")
+    if os.getenv("RA_STATUS") == "1":
+        send("rg net")
+        send("rg text")
     time.sleep(2)
     send("end")
     time.sleep(4)
@@ -187,5 +274,8 @@ finally:
     for file in set((lab / "ReboundGuardReports").glob("*")) - previous:
         if file.is_file():
             shutil.copy2(file, out)
+if source_id() != before:
+    raise RuntimeError("Source changed during run")
+(out/"source.sha256").write_text(before+"\n",encoding="ascii")
 if not any(out.glob("*_metrics.csv")):
     raise RuntimeError("No measurements captured")

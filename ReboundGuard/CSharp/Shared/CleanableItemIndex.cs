@@ -117,6 +117,14 @@ namespace ReboundGuard
             lookups = scansAvoided = 0;
             return text;
         }
-        internal static void Reset() { Installed = false; counts.Clear(); syncedVersion = int.MinValue; lookups = scansAvoided = rebuilds = 0; }
+        internal static int Entries => counts.Count;
+        internal static void ReleaseRound()
+        {
+            list = null;
+            syncedVersion = int.MinValue;
+            counts.Clear();
+            if (counts.EnsureCapacity(0) > RoundRetention.MaxSlots) counts.TrimExcess();
+        }
+        internal static void Reset() { Installed = false; ReleaseRound(); lookups = scansAvoided = rebuilds = 0; }
     }
 }

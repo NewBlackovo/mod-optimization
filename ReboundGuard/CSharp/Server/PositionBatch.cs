@@ -13,17 +13,19 @@ namespace ReboundGuard
     {
         private static PatchSafety.Watch batchWatch;
         private static bool batchInstalled, batchFailed;
+        internal static bool BatchReady => batchInstalled && !batchFailed;
         private static long batchClients,batchVisited,batchChecked,batchMismatches;
         private static void PrepareBatch(MethodInfo target,MethodInfo clock)
         {
             if (!Settings.BatchItemPositions || Settings.LabPositionEarlyOut ||
                 GameVersions.Current!=new Version(1,15,40,0)) return;
             var delay=AccessTools.PropertyGetter(typeof(Item),"DelayPositionUpdatesUntil");
-            if (SemanticFingerprint.Of(target)!="S1C217BFAA4CE6092942C3DC24CF010A9A291DA136980FF21F495DB9A168336E8" ||
-                SemanticFingerprint.Of(clock)!="S2CD1662B1A3BE887B9C12890356A3E3FB70447C2CC85A635C532ED747748F4B4" ||
-                SemanticFingerprint.Of(delay)!="SD6DDF4301F2F32216B59E9B06EC6936CEAF79457581FFCA5D7BB0E6229A01747") return;
+            if (!NetworkHealth.Recipients.Match(target,"S1C217BFAA4CE6092942C3DC24CF010A9A291DA136980FF21F495DB9A168336E8") ||
+                !NetworkHealth.Recipients.Match(clock,"S2CD1662B1A3BE887B9C12890356A3E3FB70447C2CC85A635C532ED747748F4B4") ||
+                !NetworkHealth.Recipients.Match(delay,"SD6DDF4301F2F32216B59E9B06EC6936CEAF79457581FFCA5D7BB0E6229A01747")) return;
             var guard=new PatchSafety.Watch(target,clock,delay,itemInterval,intervalGetter);
             if (!guard.Foreign()) batchWatch=guard;
+            else NetworkHealth.Recipients.Block(guard.DescribeConflict());
         }
 
         // Leave the existing loop and its try/finally intact. Enter the new
@@ -53,8 +55,13 @@ namespace ReboundGuard
         internal static bool TryBatch(Client client)
         {
             if (!Settings.BatchItemPositions || !Settings.ShortcutPositionIntervals || batchFailed ||
-                batchWatch==null || batchWatch.Foreign() || !NetworkQueuePatch.Installed ||
+                batchWatch==null || !NetworkQueuePatch.Installed ||
                 client.NeedsMidRoundSync || Item.ItemList.Count<128) return false;
+            if (batchWatch.Foreign())
+            {
+                NetworkHealth.Recipients.Conflict(batchWatch);
+                return false;
+            }
             var times=client.PositionUpdateLastSent;
             if (times==null || !ReferenceEquals(times.Comparer,EqualityComparer<Entity>.Default)) return false;
             if (Settings.IndexPositionRecipients && RecipientIndex.TryWrite(client)) return true;
@@ -79,6 +86,7 @@ namespace ReboundGuard
                     batchChecked++;
                     if (last>now-item.GetPositionUpdateInterval(client)) continue;
                     mismatches++; batchMismatches++; batchFailed=true;
+                    NetworkHealth.Recipients.Fail("position interval item="+item.ID);
                 }
                 else
                 {
@@ -91,6 +99,7 @@ namespace ReboundGuard
                         batchChecked++;
                         if (last>NetTime.Now-interval) continue;
                         batchMismatches++; batchFailed=true;
+                        NetworkHealth.Recipients.Fail("infinite interval item="+item.ID);
                     }
                     else if (last>NetTime.Now-interval) continue;
                 }

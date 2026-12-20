@@ -104,6 +104,6 @@ namespace ReboundGuard
             return activeIndex;
         }
         public void Finish() { activeQueue = null; activeIndex = null; }
-        public void Clear() { Finish(); entries.Clear(); }
+        public void Clear() { Finish(); RoundRetention.Detach(entries); }
     }
 }

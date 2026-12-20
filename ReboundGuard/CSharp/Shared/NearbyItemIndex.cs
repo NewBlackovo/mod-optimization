@@ -690,7 +690,21 @@ namespace ReboundGuard
         }
         internal static void Reset()
         {
-            installed = false; ResetCache(); reason = "not installed";
+            installed = false; ReleaseRound(); reason = "not installed";
+        }
+        internal static int Entries => Nodes.Count;
+        internal static void ReleaseRound()
+        {
+            ResetCache();
+            if (Nodes.EnsureCapacity(0) > RoundRetention.MaxSlots) Nodes.TrimExcess();
+            if (Buckets.EnsureCapacity(0) > RoundRetention.MaxSlots) Buckets.TrimExcess();
+            if (ScratchItems.EnsureCapacity(0) > RoundRetention.MaxSlots) ScratchItems.TrimExcess();
+            if (ScratchKeys.EnsureCapacity(0) > RoundRetention.MaxSlots) ScratchKeys.TrimExcess();
+            if (OrderedNodes.Capacity > RoundRetention.MaxSlots) OrderedNodes.TrimExcess();
+            if (NextNodes.Capacity > RoundRetention.MaxSlots) NextNodes.TrimExcess();
+            if (RemovedNodes.Capacity > RoundRetention.MaxSlots) RemovedNodes.TrimExcess();
+            foreach (var changed in ChangedByWorker)
+                if (changed.Capacity > RoundRetention.MaxSlots) changed.TrimExcess();
         }
         internal static void ResetCache()
         {
@@ -699,7 +713,7 @@ namespace ReboundGuard
             safetyChecked = safetyAllowed = false;
             reason = installed ? "installed; awaiting applicable query" : "not installed";
             calls = mixedFallbacks = poweredFallbacks = identifierFallbacks = smallFallbacks = safetyChecks = 0; maximumItems = 0;
-            Nodes.Clear(); OrderedNodes.Clear(); NextNodes.Clear(); RemovedNodes.Clear(); Buckets.Clear(); ScratchKeys.Clear(); ScratchItems.Clear(); Candidates.Clear(); nextOrder = 0;
+            Nodes.Clear(); OrderedNodes.Clear(); NextNodes.Clear(); RemovedNodes.Clear(); Buckets.Clear(); ScratchKeys.Clear(); ScratchItems.Clear(); RoundRetention.Detach(Candidates); nextOrder = 0;
             foreach (var changed in ChangedByWorker) changed.Clear();
             tailAppends = middleRemovals = unchangedSequences = prefixItemsChecked = staleBuildsAdopted = 0;
             generation++; structureGeneration++; queries = scannedCandidates = avoidedCandidates = rebuilds = tagUpdates = parallelAudits = backgroundBuilds = denseFallbacks = spatialFallbacks = candidateRebuilds = candidateReuses = 0;

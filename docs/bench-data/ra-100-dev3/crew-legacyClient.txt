@@ -1,0 +1,12 @@
+dispatch 8192 items, 745 live, dense fallback, same-step wake/sleep and mutation passed
+removal queue 6000 mixed probes, duplicate/wrap/resize/clear passed
+component index 89 types, 53 writes including 10 XML overrides
+crew items/hulls/gaps/waypoints/walls 1280 independent results passed
+native DrawBatch call site passed 8 x 1024 sprites
+native sprite sort 948480 references, ties/changed keys/nonfinite/tail passed
+256 shadow selection cases with duplicates and variable limits passed
+background order passed 100 changing views, external predicate preserved
+independent fallback for structure layers and shadow filtering passed
+client order/lighting IL and late conflict passed
+independent fallback for hulls, component load, properties and removal passed
+dev2 late competing patches and teardown passed

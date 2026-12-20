@@ -71,6 +71,9 @@ namespace ReboundGuard
             new Feature("绘制顺序复用", "绘制批次的全部排序键一致时复用原版排列", "BatchOrder", "Installed", nameof(Settings.ReuseBatchOrder), "client"),
             new Feature("阴影光源筛选", "一次移除超出原有画质上限的投影光源，保留顺序", "ShadowLights", "Installed", nameof(Settings.CompactShadowLights), "client"),
             new Feature("物品生成", "索引原生组件类型并直接检查序列化标记，保留构造及属性写入", "ItemCreation", "Installed", nameof(Settings.AccelerateItemCreation), "both"),
+            new Feature("实体编号", "复用已验证的连续占用区间，保持首个可用编号", "EntityIdPrefix", "Installed", nameof(Settings.IndexEntityIds), "both"),
+            new Feature("寻路候选", "维持原生代价和同分顺序", "PathFrontier", "Installed", nameof(Settings.IndexPathFrontier), "both"),
+            new Feature("构造属性读取", "物品生成时按当前 XML 顺序查找属性，依赖物品生成优化", "ItemXmlLookup", "Installed", nameof(Settings.IndexItemAttributes), "both"),
         };
 
         internal static List<Line> Build()
@@ -79,7 +82,7 @@ namespace ReboundGuard
             void Add(string text, Kind kind = Kind.Text) => lines.Add(new Line(text, kind));
             bool server = GameVersions.IsServer;
 
-            Add("深渊不卡 Rebound Guard " + Plugin.ModVersion, Kind.Title);
+            Add("Runtime Accelerator 深渊不卡 " + Plugin.ModVersion + " · " + Plugin.BuildLabel, Kind.Title);
             Add("游戏 " + GameVersions.Current + " · " + (server ? "服务端 Server" : "客户端 Client") +
                 " · 配置 profile: " + (SettingsOverrides.Profile == "baseline" ? "baseline（全部优化已关闭，对照用）" : "optimized") +
                 " · 已运行 " + Duration(MetricsCsv.Uptime), Kind.Note);
@@ -144,7 +147,8 @@ namespace ReboundGuard
             Gain(lines, last, totals, "correction_adjusted", "回弹投影修正", "本地角色被拉回时保留后续移动");
             if (lines[lines.Count - 1].Kind == Kind.Header) Add(Settings.FullDiagnostics ? "暂无计数：进入联机对局后开始累计。" : "要查看逐功能计数，在配置文件中开启 DetailedDiagnostics 后重启。", Kind.Note);
 
-            Add("功能状态", Kind.Header);
+            Effects(lines);
+            Add("功能安装与配置", Kind.Header);
             foreach (Feature feature in Features)
             {
                 if (feature.Role == "server" && !server || feature.Role == "client" && server || feature.Display) continue;
@@ -192,7 +196,7 @@ namespace ReboundGuard
                 all++; if (Installed(feature) && (feature.Setting == null || Setting(feature.Setting))) on++;
             }
             var suffix = frames != null && last.Count != 0 ? frames : "profile " + SettingsOverrides.Profile;
-            lines.Add(new Line($"功能 {on}/{all} 已启用 · {suffix}", on == all ? Kind.Good : Kind.Off));
+            lines.Add(new Line($"功能 {on}/{all} 已安装并打开 · {suffix}", on == all ? Kind.Good : Kind.Off));
             return lines;
         }
 
@@ -218,7 +222,7 @@ namespace ReboundGuard
         {
             bool installed = Installed(feature);
             bool enabled = feature.Setting == null || Setting(feature.Setting);
-            if (installed && enabled) return ("[已启用]", feature.Hint, true);
+            if (installed && enabled) return ("[已安装]", feature.Hint, true);
             if (installed) return ("[已关闭]", "已在开关里关闭，随时可以再打开（立即生效）", false);
             if (!enabled) return ("[已关闭]", "设置中已关闭" + (Settings.LiveToggles ? "" : "（profile=baseline：重启后才能打开）"), false);
             if (feature.Setting == nameof(Settings.OptimizeLuaEvents) && LuaEventFastPath.FallbackReason is string reason)
@@ -292,7 +296,7 @@ namespace ReboundGuard
             command = new DebugConsole.Command("rg|reboundguard", "rg: 深渊不卡 Rebound Guard 状态窗口 / status (rg text: 输出到控制台; rg list: 开关列表; rg set <编号或名称> on|off: 实时开关)", args =>
             {
                 string sub = args.Length > 0 ? args[0].ToLowerInvariant() : "";
-                if (sub == "network")
+                if (sub == "network" || sub == "net")
                 {
                     string text = "请在专服控制台执行 rg network / server console only";
                     NetworkReport(ref text);

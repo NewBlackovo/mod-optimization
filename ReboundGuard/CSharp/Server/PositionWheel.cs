@@ -17,7 +17,8 @@ namespace ReboundGuard
         // Inspect once per loaded content-package object. Never execute or
         // parse mod code. A new package instance or round forces a new audit.
         private static readonly Dictionary<ContentPackage,bool> passive=new();
-        internal static void Reset() => passive.Clear();
+        internal static string Summary { get; private set; } = "not sampled";
+        internal static void Reset() { passive.Clear(); blocking=null; cached=null; Summary="not sampled"; }
         internal static bool DataOnly(string root)
         {
             if(string.IsNullOrWhiteSpace(root)) return false;
@@ -57,8 +58,8 @@ namespace ReboundGuard
         }
         internal static bool Known()
         {
-            if (Settings.TrustNetworkWriters) return true;
-            if (GameMain.Server==null) return false;
+            if (Settings.TrustNetworkWriters) { Summary="operator trust"; return true; }
+            if (GameMain.Server==null) { Summary="server unavailable"; return false; }
             foreach (var package in ContentPackageManager.EnabledPackages.All)
             {
                 string name=package.Name;
@@ -71,10 +72,23 @@ namespace ReboundGuard
                     Plugin.Log(ok ? "network scope: additional data-only package" :
                         "network scope: script, unsupported file or unreadable package, using compatibility paths");
                 }
-                if(!ok) return false;
+                if(!ok)
+                {
+                    if(blocking!=package)
+                    {
+                        blocking=package;
+                        Summary="package audit: " + name.Replace('\n',' ').Replace('\r',' ') + " (code/unknown)";
+                        cached=Summary;
+                    }
+                    else Summary=cached;
+                    return false;
+                }
             }
+            Summary="audited package set";
             return true;
         }
+        private static ContentPackage blocking;
+        private static string cached;
     }
 
     // Negative certificates: a set bit only proves that a deadline CANNOT
@@ -117,6 +131,7 @@ namespace ReboundGuard
         private static long cursor;
         private static double previous, maxLast;
         private static bool hooked, broken;
+        internal static bool Hooked => hooked;
         private static long partialReads, reads, pushed, popped, passes, avoided, remote, rebuilds, limitHits, refused;
         private static int peak;
         internal static double Through { get; private set; }
@@ -162,7 +177,7 @@ namespace ReboundGuard
         }
         private static void Disable(Exception ex)
         {
-            broken=true;
+            broken=true; NetworkHealth.Wheel.Fail(ex.GetType().Name);
             Clear();
             Plugin.Log("position wheel disabled: "+ex.GetType().Name);
         }
@@ -245,7 +260,8 @@ namespace ReboundGuard
             if(!hooked || broken || !Settings.ScheduleItemPositions) return false;
             try
             {
-                if(!NetworkScope.Known()) { refused++; Clear(); return false; }
+                NetworkHealth.Wheel.Attempt();
+                if(!NetworkScope.Known()) { NetworkHealth.Wheel.Limit(NetworkScope.Summary); refused++; Clear(); return false; }
                 var now=NetTime.Now;
                 Through=now+0.045;
                 long end=(long)Math.Floor(Through*Frequency);
@@ -272,6 +288,7 @@ namespace ReboundGuard
                     }
                 }
                 else Advance(end);
+                NetworkHealth.Wheel.Hit();
                 return true;
             }
             catch(Exception ex) { Disable(ex); return false; }
@@ -358,6 +375,7 @@ namespace ReboundGuard
             Array.Clear(gates,0,gates.Length);
             foreach(var list in wheel) list?.Clear();
         }
+        internal static void ReleaseCapacity() { Clear(); Array.Clear(wheel,0,wheel.Length); }
         internal static void Reset()
         {
             Clear(); hooked=broken=false; ResetStats();

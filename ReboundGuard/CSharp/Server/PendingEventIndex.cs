@@ -55,7 +55,13 @@ namespace ReboundGuard
             internal readonly List<(long seq, ServerEntityEvent ev)> items = new List<(long, ServerEntityEvent)>(2);
             internal int head;
             internal int Live => items.Count - head;
-            internal void PopHead() { head++; if (head == items.Count) { items.Clear(); head = 0; } else if (head > 32 && head * 2 > items.Count) { items.RemoveRange(0, head); head = 0; } }
+            internal void PopHead()
+            {
+                // Logical removal must release the event before compaction.
+                items[head++] = default;
+                if (head == items.Count) { items.Clear(); head = 0; }
+                else if (head > 32 && head * 2 > items.Count) { items.RemoveRange(0, head); head = 0; }
+            }
         }
         // Per entity. Equals(e.Data, d) for a non-null d of a new event can only hold for: e.Data the same instance,
         // or e.Data of a type that overrides Equals (scanned one by one). Null d matches only null Data.
@@ -387,7 +393,12 @@ namespace ReboundGuard
             s.last = e;
         }
 
-        private static void Clear(State s) { s.byEntity.Clear(); s.mirror.Clear(); s.stamps?.Clear(); s.last = null; s.seq = 0; s.ordered = true; s.lastStamp = double.NegativeInfinity; rebuilds++; }
+        private static void Clear(State s)
+        {
+            s.byEntity.Clear(); s.mirror.Clear(); s.stamps?.Clear();
+            s.cacheValid = false; s.checkedFirst = s.checkedLast = s.last = null;
+            s.seq = 0; s.ordered = true; s.lastStamp = double.NegativeInfinity; rebuilds++;
+        }
 
         private static void Sync(State s, List<ServerEntityEvent> events)
         {
@@ -419,6 +430,7 @@ namespace ReboundGuard
             int kept = s.mirror.Count;
             bool prefixOk = kept <= n && (kept == 0 || (ReferenceEquals(events[0], s.mirror.Peek().ev) && ReferenceEquals(events[kept - 1], s.last)));
             if (!prefixOk) { Clear(s); kept = 0; }
+            if (kept == 0) s.last = null;
             for (int i = kept; i < n; i++) AddToIndex(s, events[i]);
         }
 
@@ -446,6 +458,7 @@ namespace ReboundGuard
             removeAllRun = removeAllSkipped = appendedChecked = lookups = found = rebuilds = candidates = 0;
             return text;
         }
-        internal static void Reset() { states.Clear(); rankEnabled = prefixEnabled = false; cleanupWatch = null; prefixHits = prefixSaved = prefixFallback = prefixVerified = windowMismatches = 0; direct = shadowChecks = rejected = invalidations = 0; Installed = false; removeAllRun = removeAllSkipped = appendedChecked = lookups = found = rebuilds = mismatches = 0; }
+        internal static void ReleaseRound() => RoundRetention.Detach(states);
+        internal static void Reset() { ReleaseRound(); rankEnabled = prefixEnabled = false; cleanupWatch = null; prefixHits = prefixSaved = prefixFallback = prefixVerified = windowMismatches = 0; direct = shadowChecks = rejected = invalidations = 0; Installed = false; removeAllRun = removeAllSkipped = appendedChecked = lookups = found = rebuilds = mismatches = 0; }
     }
 }

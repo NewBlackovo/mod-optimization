@@ -140,6 +140,12 @@ namespace ReboundGuard
             return text;
         }
         private static void Invalidate() { indexedList = null; degraded = false; Positions.Clear(); }
-        internal static void Reset() { installed = false; Invalidate(); operations = rebuilds = 0; }
+        internal static int Entries => Positions.Count;
+        internal static void ReleaseRound()
+        {
+            Invalidate();
+            if (Positions.EnsureCapacity(0) > RoundRetention.MaxSlots) Positions.TrimExcess();
+        }
+        internal static void Reset() { installed = false; ReleaseRound(); operations = rebuilds = 0; }
     }
 }

@@ -14,6 +14,9 @@ static class NetworkRegression
         if(!ok) throw new InvalidOperationException(note);
     }
 
+    private static int callbacks;
+    private static void Observe() => callbacks++;
+
     private delegate void Packet(NetEntityEventManager manager,IWriteMessage output,
         List<NetEntityEvent> events,out List<NetEntityEvent> sent,Client recipient);
 
@@ -359,12 +362,15 @@ static class NetworkRegression
                 Console.WriteLine("live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK");
             }
             int packets=0;
+            bool dev3=mod.GetType("ReboundGuard.NetworkHealth")!=null;
+            foreach(bool mixed in dev3?new[]{false,true}:new[]{false})
             foreach(bool verify in new[]{true,false})
             foreach(bool ranges in new[]{false,true})
             {
                 Set("AssembleEventRanges",ranges);
                 Set("VerifyNetworkWrites",verify);
                 Call(live,"Begin");
+                if(mixed) tape.GetField("removalsOnly",All).SetValue(null,true);
                 foreach(int first in new[]{0,1,16,87})
                 foreach(int offset in new[]{0,1,5,127,500,986,1000,1011,1021,1024,1030})
                 {
@@ -388,6 +394,52 @@ static class NetworkRegression
                 Require((long)tape.GetField(f,All).GetValue(null)>0,"stream path "+f);
             Require(!(bool)tape.GetField("failed",All).GetValue(null),"stream fallback");
             Console.WriteLine($"shared stream: {packets} native packets incl starts, budgets, partial byte, wrap and sent order OK");
+            if(dev3)
+            {
+                Require((long)tape.GetField("mixedRemovals",All).GetValue(null)>0,"no mixed removals");
+                var other=new Harmony("ra.tests.other");
+                var health=mod.GetType("ReboundGuard.NetworkHealth");
+                var observe=new HarmonyMethod(typeof(NetworkRegression),nameof(Observe));
+                try
+                {
+                    // Changing only item serialization must not retire removal sharing.
+                    other.Patch(AccessTools.Method(typeof(Item),"WriteSpawnData"),prefix:observe);
+                    Call(live,"Begin");
+                    long before=(long)tape.GetField("records",All).GetValue(null);
+                    write(manager,new WriteOnlyMessage(),entries,out var first,peers[0]);
+                    Require((long)tape.GetField("records",All).GetValue(null)>before &&
+                        (bool)live.GetField("itemConflict",All).GetValue(null),"item patch isolation");
+                    string status=(string)Call(health,"Read");
+                    Require(status.Contains("ra.tests.other") && status==(string)Call(health,"Read"),"status read changed counters");
+                    other.Patch(AccessTools.Method(typeof(EntitySpawner),"ServerEventWrite"),prefix:observe);
+                    Call(live,"Begin");
+                    before=(long)tape.GetField("records",All).GetValue(null);
+                    callbacks=0;
+                    write(manager,new WriteOnlyMessage(),entries,out var second,peers[1]);
+                    // Native also probes the first event that crosses the packet budget.
+                    Require((long)tape.GetField("records",All).GetValue(null)==before &&
+                        second.SequenceEqual(first,ReferenceEqualityComparer.Instance) &&
+                        callbacks==second.Count+(second.Count<entries.Count?1:0),"serializer patch or callbacks skipped");
+                }
+                finally { other.UnpatchSelf(); }
+                Call(live,"Begin");
+                Require((bool)Call(live,"Available"),"late patch removal recovery");
+                // Exercise state transitions independently of the real gates.
+                var pulseType=mod.GetType("ReboundGuard.FeaturePulse");
+                bool on=false, ready=false;
+                object pulse=Activator.CreateInstance(pulseType,All,null,new object[]{"test","test",
+                    (Func<bool>)(()=>on),(Func<bool>)(()=>ready),null,null},null);
+                object Invoke(string name,params object[] args)=>pulseType.GetMethod(name,All).Invoke(pulse,args);
+                void State(string state) => Require(((string)Invoke("Describe",false)).Contains(state),state);
+                State("配置关闭");
+                on=true; State("安装受阻");
+                ready=true; State("已安装等待负载");
+                Invoke("Attempt"); Invoke("Hit"); Invoke("Capture"); State("实际生效");
+                Invoke("Attempt"); Invoke("Capture"); State("部分回退");
+                Invoke("Capture"); State("已安装等待负载");
+                Invoke("Fail","mismatch 1"); Invoke("Fail","mismatch 2"); State("验证失败停用"); State("mismatch 1");
+                Console.WriteLine("dev3 states=6 read-only counters, isolated item hook, native serializer callback count, unpatch OK");
+            }
             // Optional offline cost study. Timed calls include the writer's per-update reset,
             // the complete native Write invocation and the native sent list, but no network I/O.
             if(Environment.GetEnvironmentVariable("RA_WIRE_BENCH")=="1")

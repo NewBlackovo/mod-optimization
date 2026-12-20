@@ -76,6 +76,7 @@ namespace ReboundGuard
             finally { excess.Clear(); }
         }
 
-        internal static void Reset() { Installed = false; excess.Clear(); }
+        internal static void ReleaseRound() => excess.Clear();
+        internal static void Reset() { Installed = false; ReleaseRound(); }
     }
 }

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants Condition="'$(Role)'=='Client'">CLIENT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Condition="'$(Role)'=='Client'" Include="Barotrauma" HintPath="$(PubDir)/Barotrauma.dll" Private="false"/>
+    <Reference Condition="'$(Role)'=='Client'" Include="MonoGame.Framework.Windows.NetStandard" HintPath="$(GameDir)/MonoGame.Framework.Windows.NetStandard.dll"/>
+    <Reference Condition="'$(Role)'=='Server'" Include="DedicatedServer" HintPath="$(PubDir)/DedicatedServer.dll" Private="false"/>
+    <Reference Include="BarotraumaCore" HintPath="$(GameDir)/BarotraumaCore.dll" Private="false"/>
+    <Reference Include="XNATypes" HintPath="$(GameDir)/XNATypes.dll"/>
+    <Reference Include="0Harmony" HintPath="$(GameDir)/0Harmony.dll"/>
+    <Reference Include="System.Collections.Immutable" HintPath="$(GameDir)/System.Collections.Immutable.dll"/>
+    <Reference Include="System.Reflection.Metadata" HintPath="$(GameDir)/System.Reflection.Metadata.dll"/>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,3 @@
+rgstress loose 8000
+rgstress players
+rgstress report

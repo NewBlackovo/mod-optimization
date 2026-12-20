@@ -36,8 +36,10 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (GameVersions.Current != new Version(1,15,38,1)) return;
             var method = AccessTools.DeclaredMethod(typeof(Item), "Update", new[] { typeof(float), typeof(Camera) });
+            if (GameVersions.Current != new Version(1,15,38,1) && !FeatureGate.Audited(method,
+                "SFE7A0A0E520699A5CE0758EA191A989A6D7A71DF10F091D325C77AC7302156C1",
+                "S78E1566B8F091E2BB3CA421159D2309C15BFB00AEE423E3A2488C169C246DC73")) return;
             if (method?.GetMethodBody() == null || PatchSafety.HasForeignPatch(method))
             {
                 Plugin.Log("Item trace unavailable: missing or patched Update");

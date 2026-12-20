@@ -167,6 +167,7 @@ namespace ReboundGuard
             entry.Valid = true;
         }
 
+        internal static void ReleaseRound() { RoundRetention.Detach(cache); lastView = default; }
         internal static void Reset()
         {
             cache = new();

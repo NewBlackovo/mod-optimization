@@ -32,6 +32,7 @@ try {
     if (Test-Path "$source/Client/LightGeometry.cs") { $checks += 'lightcheck' }
     if (Test-Path "$source/Shared/FreeIslandBatch.cs") { $checks += 'freeislandtest' }
     if (Test-Path "$source/Shared/ItemDispatch.cs") { $checks += 'dev2check' }
+    if (Test-Path "$source/Shared/EntityIdPrefix.cs") { $checks += @('entity3check', 'crew3check') }
     foreach ($tool in @('compilecheck','clientsmoke') + $checks) {
         $src = Join-Path $Repo "tools/$tool"
         New-Item -ItemType Directory $tool | Out-Null

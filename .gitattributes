@@ -5,5 +5,7 @@ docs/bench-data/ra-0513/** text eol=lf
 docs/bench-data/ra-0514/** text eol=lf
 docs/bench-data/ra-0515/** text eol=lf
 docs/bench-data/ra-100-dev2/** text eol=lf
+docs/bench-data/ra-100-dev3/** text eol=lf
+release/RuntimeAccelerator-*.zip binary
 docs/benchmark-archive/** text eol=lf
 tools/bench/atlas.* text eol=lf

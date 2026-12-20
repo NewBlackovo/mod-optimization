@@ -9,11 +9,12 @@ using Entry = Barotrauma.Either<Barotrauma.EntitySpawner.IEntitySpawnInfo, Barot
 namespace ReboundGuard
 {
     // During recursive inventory removal every enqueue would scan all preceding
-    // spawns and removals. Prove misses only. Hash collisions and hits always
-    // use the original reference check. No removed entities kept alive.
+    // spawns and removals. Store slot numbers only. A hit needs a live entry
+    // and exact reference identity, a collision goes through the native loop.
     internal static class RemovalQueue
     {
         internal static bool Installed;
+        internal static long Attempts, Hits;
         private static FeatureGate gate;
         private static readonly AccessTools.FieldRef<Queue<Entry>, int> Version = AccessTools.FieldRefAccess<Queue<Entry>, int>("_version");
         private static readonly AccessTools.FieldRef<Queue<Entry>, int> Head = AccessTools.FieldRefAccess<Queue<Entry>, int>("_head");
@@ -22,36 +23,60 @@ namespace ReboundGuard
 
         private sealed class Index
         {
-            private readonly HashSet<int> hashes = new();
+            private readonly Dictionary<int,int> slots = new();
             private int version, count, head;
 
-            internal bool Possible(Queue<Entry> queue, Entity entity)
+            internal bool TryFind(Queue<Entry> queue, Entity entity, out bool found)
             {
-                int size = queue.Count, start = Head(queue), stamp = Version(queue);
-                // In Queue<T> every enqueue increments count and version. Any
-                // clear, dequeue or resize invalidates this equality or head.
-                if (start != head || size < count || unchecked(stamp - version) != size - count)
+                found=false;
+                int size=queue.Count, start=Head(queue), stamp=Version(queue);
+                int popped=start-head, kept=count-popped;
+                // .NET 8 Queue: deltaVersion - deltaCount is twice the
+                // number of dequeues, PLUS at least one per Clear or resize.
+                // Both reset head to zero. Without wrapping, a head advance
+                // cannot exceed the number of dequeues, so equality proves
+                // no such reset. Rebuild on wrap and bound stale slots.
+                if (popped<0 || kept<0 || kept>size || (long)stamp-version != (long)size-count+2L*popped ||
+                    slots.Count>size*2+128)
                 {
-                    hashes.Clear();
-                    count = 0;
+                    slots.Clear();
+                    kept=0;
                 }
-                Entry[] buffer = Buffer(queue);
-                for (int i = count; i < size; i++)
+                Entry[] buffer=Buffer(queue);
+                for (int i=kept;i<size;i++)
                 {
-                    int slot = start + i;
-                    if (slot >= buffer.Length) slot -= buffer.Length;
-                    var entry = buffer[slot];
-                    if (entry == null) return true;
+                    int slot=start+i;
+                    if (slot>=buffer.Length) slot-=buffer.Length;
+                    var entry=buffer[slot];
+                    if (entry==null) return Invalidate();
                     if (entry.TryGet(out EntitySpawner.EntityRemoveInfo removal))
                     {
-                        if (removal == null) return true;
-                        hashes.Add(RuntimeHelpers.GetHashCode(removal.Entity));
+                        if (removal==null) return Invalidate();
+                        slots[RuntimeHelpers.GetHashCode(removal.Entity)]=slot;
                     }
                 }
-                head = start;
-                version = stamp;
-                count = size;
-                return hashes.Contains(RuntimeHelpers.GetHashCode(entity));
+                head=start;
+                version=stamp;
+                count=size;
+                if (!slots.TryGetValue(RuntimeHelpers.GetHashCode(entity),out int candidate)) return true;
+
+                // The slot recorded for a hash is its most recent enqueue.
+                // If it has already left, FIFO implies every earlier entry
+                // with that hash left too. Reuse or collision goes native.
+                int position=candidate-start;
+                if (position<0) position+=buffer.Length;
+                if (position>=size) return true;
+                if (!buffer[candidate].TryGet(out EntitySpawner.EntityRemoveInfo match) ||
+                    !ReferenceEquals(match.Entity,entity)) return false;
+                found=true;
+                return true;
+            }
+
+            private bool Invalidate()
+            {
+                slots.Clear();
+                head=count=version=0;
+                return false;
             }
         }
 
@@ -72,11 +97,14 @@ namespace ReboundGuard
         {
             if (!Installed || !Settings.IndexRemovalQueue || Thread.CurrentThread != GameMain.MainThread) return true;
             var queue = __instance.spawnOrRemoveQueue;
-            if (queue.Count < 32 || !gate.Allow() || tables.GetValue(queue, _ => new Index()).Possible(queue, __0)) return true;
-            __result = false;
+            if (queue.Count < 32 || queue.Count > 65536 || !gate.Allow()) return true;
+            Attempts++;
+            if (!tables.GetValue(queue, _ => new Index()).TryFind(queue, __0, out __result)) return true;
+            Hits++;
             return false;
         }
 
-        internal static void Reset() { Installed = false; tables = new(); }
+        internal static void ReleaseRound() { tables = new(); }
+        internal static void Reset() { Installed = false; Attempts=Hits=0; ReleaseRound(); }
     }
 }

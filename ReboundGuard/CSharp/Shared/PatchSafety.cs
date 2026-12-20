@@ -28,6 +28,20 @@ namespace ReboundGuard
             private bool foreign;
             internal Watch(params MethodBase[] methods) { this.methods = methods; }
             // A history window must never escape to another mod's serializer.
+            // Diagnostic queries run only on a conflict, never per object.
+            internal string DescribeConflict()
+            {
+                foreach (var method in methods)
+                {
+                    if (method == null) return "missing patch dependency";
+                    var info = Harmony.GetPatchInfo(method);
+                    if (info == null) continue;
+                    foreach (string owner in info.Owners)
+                        if (owner != Plugin.HarmonyId)
+                            return method.DeclaringType?.Name + "." + method.Name + " owner=" + owner;
+                }
+                return "patch changed";
+            }
             internal bool ForeignNow()
             {
                 foreach (var method in methods) if (HasForeignPatch(method)) return true;

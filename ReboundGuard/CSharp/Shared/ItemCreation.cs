@@ -15,6 +15,9 @@ namespace ReboundGuard
     internal static class ItemCreation
     {
         internal static bool Installed;
+        internal static bool TypesReady => typesActive;
+        internal static bool DefaultsReady => defaultsActive;
+        internal static long ComponentCalls, ComponentHits, DefaultCalls, DefaultHits;
         private static bool typesActive, defaultsActive;
         private static FeatureGate types, defaults;
         private static ImmutableArray<Type> revision;
@@ -22,7 +25,9 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
+            Plugin.TryInstall("entity ID prefix", () => EntityIdPrefix.Install(harmony));
             if (!Settings.Wanted(Settings.AccelerateItemCreation)) return;
+            Plugin.TryInstall("item XML lookup", () => ItemXmlLookup.Install(harmony));
             Plugin.TryInstall("component types", () => InstallTypes(harmony));
             Plugin.TryInstall("item property defaults", () => InstallDefaults(harmony));
         }
@@ -43,8 +48,9 @@ namespace ReboundGuard
         // The original constructor and all callbacks run on both paths.
         private static Type Builtin(IEnumerable<Type> source, Identifier name)
         {
-            if (!typesActive || !Settings.AccelerateItemCreation || Thread.CurrentThread != GameMain.MainThread ||
-                !types.Allow() || !(source is ImmutableArray<Type> all) || all.IsDefaultOrEmpty)
+            if (!typesActive || !Settings.AccelerateItemCreation || Thread.CurrentThread != GameMain.MainThread) return null;
+            ComponentCalls++;
+            if (!types.Allow() || !(source is ImmutableArray<Type> all) || all.IsDefaultOrEmpty)
                 return null;
             if (all != revision)
             {
@@ -57,7 +63,9 @@ namespace ReboundGuard
                 foreach (Type t in all) builtins.TryAdd(t.Name.ToIdentifier(), t);
                 revision = all;
             }
-            return builtins.TryGetValue(name, out Type type) && type.Name == name ? type : null;
+            if (!builtins.TryGetValue(name, out Type type) || type.Name != name) return null;
+            ComponentHits++;
+            return type;
         }
 
         private static IEnumerable<CodeInstruction> Rewrite(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
@@ -106,8 +114,10 @@ namespace ReboundGuard
         private static bool BeforeDefaults(object __0, XElement __1, ref Dictionary<Identifier, SerializableProperty> __result)
         {
             if (!defaultsActive || !Settings.AccelerateItemCreation || !(__0 is Item || __0 is ItemComponent) ||
-                __0.GetType().Assembly != typeof(Item).Assembly || Thread.CurrentThread != GameMain.MainThread || !defaults.Allow())
+                Thread.CurrentThread != GameMain.MainThread)
                 return true;
+            DefaultCalls++;
+            if (__0.GetType().Assembly != typeof(Item).Assembly || !defaults.Allow()) return true;
             var properties = SerializableProperty.GetProperties(__0);
             foreach (var property in properties.Values)
             {
@@ -119,12 +129,16 @@ namespace ReboundGuard
                 foreach (var attribute in __1.Attributes())
                     if (properties.TryGetValue(attribute.NameAsIdentifier(), out var property) && First(property) != null)
                         property.TrySetValue(__0, attribute.Value);
+            DefaultHits++;
             __result = properties;
             return false;
         }
 
         internal static void Reset()
         {
+            EntityIdPrefix.Reset();
+            ItemXmlLookup.Reset();
+            ComponentCalls=ComponentHits=DefaultCalls=DefaultHits=0;
             typesActive = defaultsActive = Installed = false;
             revision = default;
             builtins.Clear();

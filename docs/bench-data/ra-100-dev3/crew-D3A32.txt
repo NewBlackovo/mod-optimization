@@ -1,0 +1,1 @@
+2026-12-20T11:31:30.1257945Z PathFrontier enabled=True installed=True reason=ready indexed=315/351 fallback=36 rebuilt=13 nativeFilters=301 custom=36 abandoned=0 scans=9141 candidates=50852 eliminated=10249336

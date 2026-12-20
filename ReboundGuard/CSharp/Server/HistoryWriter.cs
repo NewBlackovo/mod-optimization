@@ -27,21 +27,32 @@ namespace ReboundGuard
         {
             internal ServerEntityEvent[] Entries;
             internal int First, End, At;
+            internal Window() : base(1) { }
+        }
+
+        // Most writes in a long round have an empty or small unsent suffix.
+        // Keep only the bounds on this stack. Allocate a snapshot view (and
+        // its identity-preserving list) only after the selector asks for one.
+        private struct Selection
+        {
+            internal int End;
             internal List<ServerEntityEvent> Live;
             internal List<NetEntityEvent> Result;
-            internal Window() : base(1) { }
+            internal Window View;
         }
 
         private static readonly ConditionalWeakTable<List<ServerEntityEvent>, Snapshot> snapshots = new();
         private static AccessTools.FieldRef<List<ServerEntityEvent>, int> version;
         private static Func<ServerEntityEventManager, Client, List<NetEntityEvent>> select;
         private static PatchSafety.Watch watch;
-        [ThreadStatic] private static Window active;
+        [ThreadStatic] private static Selection active;
+        private static long deferred;
         private static long windows, candidates, copied, read, builds;
         private static long liveViews, liveAvoided, liveStarts;
         internal static void ReportLive()
         {
             MetricsCsv.Record("ev_views",liveViews);
+            MetricsCsv.Record("ev_deferred",deferred); deferred=0;
             MetricsCsv.Record("ev_saved",liveAvoided);
             MetricsCsv.Record("ev_starts",liveStarts);
             liveViews=liveAvoided=liveStarts=0;
@@ -49,6 +60,7 @@ namespace ReboundGuard
         private static bool installed;
         private static MethodInfo Helper(string name) => AccessTools.Method(typeof(HistoryWriter),name);
 
+        internal static bool Installed => installed;
         internal static void Install(Harmony h)
         {
             if (GameVersions.Current != new Version(1,15,40,0)) return;
@@ -58,12 +70,12 @@ namespace ReboundGuard
             var writer = Array.Find(type.GetMethods(BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.DeclaredOnly),
                 m => m.Name == "Write" && m.GetParameters().Length == 4);
             var serializer = AccessTools.Method(typeof(NetEntityEventManager),"Write");
-            if (SemanticFingerprint.Of(selector)!="S6BF24DBEE2C8DB7006DFD260BECDE74CF4D0CD66B8FF72FFFA60EAE645AADF08" ||
-                SemanticFingerprint.Of(creator)!="SB8E45DA064E69C6FBEB46D831005A1AC1716394269BC643902292AF378C84137" ||
-                SemanticFingerprint.Of(writer)!="S837859790E5DEAFB24DA6BC05EC010FED5E84B697E51843FC157BF7A1336E80F" ||
-                SemanticFingerprint.Of(serializer)!="S8B4CBDC8E398AD116C3D63C5E9CE89A57F319AE5811F0A6412F775B8CF01063E") return;
+            if (!NetworkHealth.History.Match(selector,"S6BF24DBEE2C8DB7006DFD260BECDE74CF4D0CD66B8FF72FFFA60EAE645AADF08") ||
+                !NetworkHealth.History.Match(creator,"SB8E45DA064E69C6FBEB46D831005A1AC1716394269BC643902292AF378C84137") ||
+                !NetworkHealth.History.Match(writer,"S837859790E5DEAFB24DA6BC05EC010FED5E84B697E51843FC157BF7A1336E80F") ||
+                !NetworkHealth.History.Match(serializer,"S8B4CBDC8E398AD116C3D63C5E9CE89A57F319AE5811F0A6412F775B8CF01063E")) return;
             watch = new PatchSafety.Watch(selector, creator, writer, serializer, AccessTools.Method(type,"InitClientMidRoundSync"));
-            if (watch.Foreign()) return;
+            if (watch.Foreign()) { NetworkHealth.History.Block(watch.DescribeConflict()); return; }
             version = AccessTools.FieldRefAccess<List<ServerEntityEvent>,int>("_version");
             select = (Func<ServerEntityEventManager, Client, List<NetEntityEvent>>)selector.CreateDelegate(
                 typeof(Func<ServerEntityEventManager, Client, List<NetEntityEvent>>));
@@ -145,7 +157,7 @@ namespace ReboundGuard
         internal static int LiveStart(List<ServerEntityEvent> list,ushort ack)
         {
             int n=list.Count;
-            if(active?.Live!=list || n<256 || n>=32768) return n;
+            if(active.Live!=list || n<256 || n>=32768) return n;
             int v=version(list);
             if(!ReferenceEquals(list,sequence) || revision!=v)
             {
@@ -162,38 +174,54 @@ namespace ReboundGuard
         internal static List<NetEntityEvent> SelectForWrite(ServerEntityEventManager manager, Client client)
         {
             var previous=active;
-            active=null;
+            var pulse=client.NeedsMidRoundSync ? NetworkHealth.History : NetworkHealth.LiveView;
+            bool opportunity=installed && Settings.StreamHistoryWrites &&
+                (client.NeedsMidRoundSync ? client.UnreceivedEntityEventCount>=256 :
+                    Settings.ShareEventStream && manager.Events.Count>=256);
+            active=default;
             try
             {
                 if (installed && Settings.StreamHistoryWrites && client.NeedsMidRoundSync &&
                     client.UnreceivedEntityEventCount>=256 && manager.UniqueEvents.Count>=client.UnreceivedEntityEventCount &&
                     (manager.UniqueEvents.Count<=ushort.MaxValue || LongHistory.KnownPrefix(manager.UniqueEvents,client)) &&
                     !watch.ForeignNow())
-                    active=new Window { End=client.UnreceivedEntityEventCount };
+                    active.End=client.UnreceivedEntityEventCount;
                 else if(installed && Settings.StreamHistoryWrites && Settings.ShareEventStream &&
                     !client.NeedsMidRoundSync && manager.Events.Count>=256 &&
                     NetworkScope.Known() && !watch.ForeignNow())
-                    active=new Window { Live=manager.Events,End=manager.Events.Count };
+                    active=new Selection { Live=manager.Events,End=manager.Events.Count };
                 var result=select(manager,client);
-                return active?.Entries!=null && ReferenceEquals(result,active.Result) ? active : result;
+                bool selected=active.View!=null && ReferenceEquals(result,active.Result);
+                if(active.End!=0 && active.View==null) deferred++;
+                // A long global list need not produce a long send range. Already
+                // acknowledged and retry-delayed entries are not opportunities.
+                if(opportunity && (selected || result?.Count>=256))
+                {
+                    pulse.Attempt();
+                    if(selected) pulse.Hit();
+                    else if(watch.ForeignNow()) pulse.Conflict(watch);
+                    else if(!client.NeedsMidRoundSync && active.End==0) pulse.Limit(NetworkScope.Summary);
+                    else pulse.Limit("range not eligible");
+                }
+                return selected ? active.View : result;
             }
             finally { active=previous; }
         }
 
         internal static int Count(List<NetEntityEvent> result) =>
-            active?.Entries!=null && ReferenceEquals(result,active.Result) ? active.End-active.First : result.Count;
+            active.View!=null && ReferenceEquals(result,active.Result) ? active.End-active.View.First : result.Count;
 
         internal static bool TrySelect(List<NetEntityEvent> result,List<ServerEntityEvent> source,int index,int length)
         {
-            var view=active;
-            if (view==null || view.Entries!=null || length<256 || index+length!=view.End) return false;
-            if(view.Live!=null)
+            if (active.End==0 || active.View!=null || length<256 || index+length!=active.End) return false;
+            if(active.Live!=null)
             {
-                if(!ReferenceEquals(view.Live,source) || source.Count!=view.End) return false;
+                if(!ReferenceEquals(active.Live,source) || source.Count!=active.End) return false;
                 liveViews++;
                 liveAvoided+=length;
             }
-            else if(source[0]?.ID!=1 || source[index]?.ID!=index+1 || source[view.End-1]?.ID!=view.End) return false;
+            else if(source[0]?.ID!=1 || source[index]?.ID!=index+1 || source[active.End-1]?.ID!=active.End) return false;
+            var view=new Window { End=active.End };
             var snapshot=snapshots.GetValue(source,_=>new Snapshot());
             int v=version(source);
             if (snapshot.Entries==null || snapshot.Entries.Length<view.End || snapshot.Version!=v)
@@ -204,12 +232,13 @@ namespace ReboundGuard
                 snapshot.Version=v;
                 builds++;
                 copied+=entries.Length;
-                if(view.Live!=null) liveAvoided-=entries.Length;
+                if(active.Live!=null) liveAvoided-=entries.Length;
             }
             view.Entries=snapshot.Entries;
             view.First=index;
             view.At=index-1;
-            view.Result=result;
+            active.View=view;
+            active.Result=result;
             view.Add(view.Entries[index]);
             candidates+=length;
             windows++;
@@ -247,13 +276,18 @@ namespace ReboundGuard
         }
 
         internal static string Report() => $" historyWriter={installed} views={windows} candidates={candidates} snapshotRefs={copied} attempted={read} snapshots={builds}";
-        internal static void ClearSnapshots() { sequence=null; snapshots.Clear(); }
+        internal static void ClearSnapshots()
+        {
+            sequence=null;
+            RoundRetention.Detach(snapshots);
+        }
         internal static void Reset()
         {
             installed=false;
             ClearSnapshots();
             liveViews=liveAvoided=liveStarts=0;
-            active=null;
+            active=default;
+            deferred=0;
             windows=candidates=copied=read=builds=0;
         }
     }

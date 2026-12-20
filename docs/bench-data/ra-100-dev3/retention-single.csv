@@ -1,0 +1,5 @@
+test,run,build,round,bots,seconds,endpoints,complete_windows,gen2_windows,gen2_measured_windows,managed_gen2_low_mib,managed_last_mib,working_set_last_mib,heap_last_mib,fragmented_last_mib,alloc_mib_per_s,updates_per_s,process_alloc_mib_per_update,event_index_lookups,source,ret_round,ret_old_total,ret_old_alive,ret_old_after_gen2,ret_old_level_after_gen2,ret_old_character_after_gen2,ret_old_item_after_gen2,ret_old_body_after_gen2,ret_old_alive_after_gen2
+D2A16,baseline,v11540-dev-1000-2,1,16,64.00044,6,5,0,0,,477.2,208.4531,520.2,47.4,40.87251,35.80917,1.1414,20678,log,,,,,,,,,
+D3A16,candidate,v11540-dev-1000-3,1,16,64.00041,6,5,0,0,,545.2,332.1133,574.0,36.7,57.93987,48.33542,1.1987,28277,log,1.0,0.0,0.0,0.0,,,,,0.0
+D2B32,baseline,v11540-dev-1000-2,1,32,64.00035,6,5,0,0,,609.8,691.3789,618.9,11.6,60.32698,38.37073,1.57221,22049,log,,,,,,,,,
+D3A32,candidate,v11540-dev-1000-3,1,32,64.00023,6,5,0,0,,608.5,376.5391,615.8,12.0,59.04722,37.16462,1.5888,21388,log,1.0,0.0,0.0,0.0,,,,,0.0

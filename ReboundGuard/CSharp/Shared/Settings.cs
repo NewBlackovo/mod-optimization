@@ -16,6 +16,11 @@ namespace ReboundGuard
         public static bool IndexPowerDispatch = true;
         public static bool BatchFreeIslands = true;
         public static bool ShareCrewCandidates = true;
+        public static bool IndexPathFrontier = true;
+        public static bool IndexEntityIds = true;
+        public static bool IndexItemAttributes = true;
+        public static bool ProfileNetworkUpdates = false; // dedicated, requires DetailedProfiling
+        public static bool ProfileCharacterUpdates = false; // requires DetailedProfiling
         public static bool ScheduleActiveItems = true;
         public static bool IndexRemovalQueue = true;
         public static bool AccelerateItemCreation = true;
@@ -110,6 +115,9 @@ namespace ReboundGuard
         public static bool ScheduleItemPositions = true;
         public static bool DistanceDeadlineMasks = true;
         public static bool ShareEventStream = true;
+        public static bool ShareVerifiedRemovals = true;
+        public static bool ReuseSpawnFields = true;
+        public static bool ClassifyLiveRecipients = true;
         public static bool AssembleEventRanges = true;
         // Opt in only after auditing additional script packages for network mutations.
         public static bool TrustNetworkWriters = false;

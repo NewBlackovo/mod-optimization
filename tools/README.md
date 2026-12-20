@@ -8,6 +8,52 @@
 python -I release/dev_package.py dist
 ```
 
+## 1.0.0 dev3 后台验证
+
+[实测和快照](../docs/RA-1.0.0-dev3.md) · [脱敏记录](../docs/bench-data/ra-100-dev3/)。Windows、PowerShell 7、Python 3.12、.NET 8。服务端及客户端验证脚本包含三组新增检查。客户端仅加载程序集，不打开窗口。每次执行使用独立输出目录。以下第一组命令用于归档复核。
+
+```powershell
+$b = 'docs/bench-data/ra-100-dev3'
+python -I -B tools/bench/check_100_dev2.py
+python -I -B tools/bench/compare_100_dev3.py
+python -I -B tools/bench/dev3_profile.py
+python -I -B tools/bench/dev3_pairs.py
+python -I -B tools/retention3check/test_rounds.py
+python -I -B tools/retention3check/rounds.py "$b/W2" "$b/W3" -o $b
+python -I -B tools/bench/check_100_dev3.py
+$env:RA_HISTORY_REPLAY = (Resolve-Path docs/bench-data/ra-0512).Path
+$env:RA_NETWORK_REPLAY = (Resolve-Path $b).Path
+./tools/verify-client.ps1 -GameDir $game -LuaCsDir $lua -Scratch $scratch
+```
+
+在未使用的新目录准备专服。每个构建用独立目录，$package 指向解压后含 filelist.xml 的目录。dev2 使用 v11540-dev-1000-2，dev3 使用 v11540-dev-1000-3。驱动仅启动无窗口进程，限制回环地址，检查构建与压测插件。服务端的 DOTNET_PROCESSOR_COUNT 设为 2，非硬件绑核。每次测试使用唯一名称。单次运行成功才导出。存档内的 Profile3、Mixed3、Long3 及 W3 是中间构建，按 snapshots.csv 辨别。
+
+```powershell
+python -I -B tools/bench/loopback/prepare.py $game $lua $newLab $package
+$env:RA_LAB_ROOT = $newLab
+$env:DOTNET_PROCESSOR_COUNT = '2'
+$env:RA_EXPECT_BUILD = 'v11540-dev-1000-3'
+$env:RA_STATUS = '1'
+$settings = "$newLab/lab/ReboundGuardSettings.txt"
+'DetailedDiagnostics=true' | Set-Content $settings
+$run = 'tools/bench/loopback/run.py'
+$load = @('rgstress protectcrew','rgstress loose 4500','rgstress humans 12','rgstress fire 155')
+python -I -B $run D3Check16 16 64 @load
+python -I -B $run D3Check32 32 64 @load
+$env:RA_STEP_PAIRS = '1'
+$env:RA_DEV3_PAIRS = '1'
+python -I -B $run Pair3Crew16 16 210 @load
+python -I -B $run Pair3Crew32 32 210 @load
+Remove-Item Env:RA_STEP_PAIRS,Env:RA_DEV3_PAIRS
+python -I -B tools/bench/loopback/export.py $newLab $scratch Pair3Crew16 Pair3Crew32
+```
+
+- 相同负载不开双算。两个 Pair3 场景从 steady.txt 取前 64 秒。随后同局 ABBA 每段 12 步，每周期 48 步，共 48 周期，仅切换 IndexEntityIds、IndexPathFrontier、IndexItemAttributes。激活检查及触发记录在 activation.txt 和 paths.txt。每步耗时仅含模拟，分配量只计当前线程。
+- 另一个进程中的集中生成使用 32 端、rgstress loose 8000。检查最重单步的 ItemLifecycle 和构造数量。细分探针用于独立场次。Profile3Map 开 DetailedProfiling、ProfileNetworkUpdates、ProfileItemLifecycle。Profile3Items 另开 ProfileCharacterUpdates、TraceItems、CaptureProfiler，RA_CAPTURE_SECONDS 为 15。
+- 每项特殊负载各用干净会话，避免残留开关。RA_LONG_HISTORY=1、RA_PAIR=1、RA_VISIT_DROP=3、RA_VISIT_SECONDS=72，传入 Long3Pair 3 320、rgstress historytarget 64950 和 rgstress fire 190。重连使用 RA_REJOIN=1，传入 Verify3Reconnect 4 125、rgstress loose 500、rgstress fire 28。
+- 双算打开 VerifyNetworkWrites 和 VerifyBatchItemPositions。混装测试将本机订阅的 T.S.M 与 Performance Fix 复制到隔离目录的 LocalMods 下，按两种顺序在隔离配置启用，8 端、32 秒、rgstress loose 650 和 rgstress fire 34 tsm。勿把这些包写入发行目录。
+- 连续换轮用 RA_ROUNDS=18、2 端、22 秒、rgstress loose 300。不同隔离目录使用不同的 RA_LAB_PORT 及相邻查询端口。tools/retention3check/archive.py 先后接收一次运行目录和独立归档目录。对照方法见[跨轮观测](../docs/dev3-retention.md)。
+
 ## 1.0.0 dev2 复核
 
 用 `python -I tools/bench/check_100_dev2.py` 离线核验[本次归档](../docs/bench-data/ra-100-dev2/)。[报告](../docs/RA-1.0.0-dev2.md)区分开发中间版、最终代码与 dev1 对照。校验解压包时给上方两条 verify 命令加 `-ModDir $package`。保留 RA_HISTORY_REPLAY 指向 docs/bench-data/ra-0512，RA_NETWORK_REPLAY 指向 docs/bench-data/ra-0513。校验完成后可以改用 dev2 的历史记录目录再跑客户端校验。

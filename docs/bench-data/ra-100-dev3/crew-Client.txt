@@ -1,0 +1,3 @@
+DLL=Barotrauma, Version=1.15.40.0, Culture=neutral, PublicKeyToken=null cases=704
+PathFrontier enabled=True installed=True reason=ready indexed=489/687 fallback=198 rebuilt=67 adjacent=6 nativeFilters=6 custom=3 abandoned=3 scans=70746 candidates=2408832 eliminated=50844480
+PASS native paths, all costs and parents, callbacks, width fallback, round release, 17 probes, late patch and foreign transpiler
