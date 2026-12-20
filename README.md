@@ -1,5 +1,7 @@
 # Runtime Accelerator · 1.0.0 dev2
 
+**下一版**　[1.0.0 dev3 开发计划（待批准）](docs/RA-1.0.0-dev3-plan.md) 汇总大服实测、dev2 覆盖范围、四项重构及验收目标。当前发布版仍为 dev2。
+
 [GitHub 开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 面向潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[工坊 1.0.0 dev2 公开测试版](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) · [dev2 更新说明](release/Workshop-1.0.0-dev2.txt) · [0.5.16 RC4 记录](docs/RA-0.5.16.md)。
 
 2026-12-19 已更新原工坊条目，订阅副本的全部 106 个文件与开发分支的发布包一致。dev2 调整地图绘制、阴影光源筛选、物品调度、生成与移除、船员候选查询。客户端只做后台 DLL 差分与 CPU 计时，尚未验收 GPU、最终画面和游戏帧率。
