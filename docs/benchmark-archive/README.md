@@ -1,8 +1,8 @@
 # 潜渊症 · Runtime Accelerator 性能测试档案
 
-[下载单文件交互档案](https://github.com/NewBlackovo/mod-optimization/raw/refs/heads/research/benchmark-archive/docs/benchmark-archive/index.html) · [指标 CSV](comparisons.csv) · [证据清单与 SHA-256](manifest.csv) · [全部测试记录](../bench-data/) · [0.5.15 报告](../RA-0.5.15.md)
+[下载单文件交互档案](https://github.com/NewBlackovo/mod-optimization/raw/refs/heads/main/docs/benchmark-archive/index.html) · [指标 CSV](comparisons.csv) · [证据清单与 SHA-256](manifest.csv) · [全部测试记录](../bench-data/) · [0.5.15 报告](../RA-0.5.15.md)
 
-截至 2026-12-18，覆盖 0.4 系列至 0.5.15 dev5。共 **747 份证据文件、485 条指标**，其中 436 条可计算变化。文件数、指标数和独立开局次数是三种不同的计数。云端档案分支只存放文档、数据和分析工具。
+截至 2026-12-18，覆盖 0.4 系列至 0.5.15 dev5。共 **747 份证据文件、485 条指标**，其中 436 条可计算变化。文件数、指标数和独立开局次数是三种不同的计数。旧档案分支已归档，记录保存在仓库的 `docs/` 与 `tools/` 下。
 
 将 index.html 下载到电脑，用浏览器直接打开。页面不需要联网。可按版本、领域和变好或变差筛选，点每行的「证据」阅读、下载原始记录。0.5.14 和 0.5.15 有同局 50 个区块的对照图，点选区块可读出两组毫秒数。可把当前筛选结果导出为 CSV。
 
@@ -37,4 +37,4 @@ python -I tools/bench/check_0515.py
 python -I tools/bench/atlas.py
 ```
 
-[开发基线](https://github.com/NewBlackovo/mod-optimization/tree/research/network-0514)　[档案分支](https://github.com/NewBlackovo/mod-optimization/tree/research/benchmark-archive)
+[开发基线](https://github.com/NewBlackovo/mod-optimization/tree/1189e7280c2f404848f1e7a5b33b944857f59658)　[主分支档案](https://github.com/NewBlackovo/mod-optimization/tree/main/docs/benchmark-archive)

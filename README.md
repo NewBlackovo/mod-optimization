@@ -1,5 +1,9 @@
 # Runtime Accelerator · 1.0.0 dev7
 
+**研发分支**　从 `research/ra-1.0` 接续[正式 dev7](https://github.com/NewBlackovo/mod-optimization/commit/3b7e4edb1c30017cdc1bd1630a2d9ec92f672302)。本次 `main` 按指定范围保留 dev6。下次工坊发布并核验后，再将对应版本同步到 `main`。
+
+[研发状态](PROJECT_STATUS.md) · [交接记录](HANDOFF.md) · [文档与发布核对](docs/DEVELOPMENT.md)
+
 ## dev7 · 1.15.41.0 兼容更新
 
 [下载 dev7](release/1.15.41/RuntimeAccelerator-1.0.0-dev7.zip) · [工坊更新日志](release/Workshop-1.0.0-dev7.txt) · [改动与验证](docs/RA-1.0.0-dev7.md) · [测试数据](docs/bench-data/ra-100-dev7-compat/)
@@ -10,7 +14,7 @@
 
 [dev6 下载](release/RuntimeAccelerator-1.0.0-dev6.zip) · [工坊更新日志](release/Workshop-1.0.0-dev6.txt) · [实现与回归记录](docs/RA-1.0.0-dev6.md) · [匿名实测数据](docs/bench-data/ra-100-dev6/)
 
-从 dev5 `6b34b7a` 继续。开局 3 秒后，专服把模拟主线程单核占用和专服进程内存占比发给当轮在线玩家。dev6 客户端用原版字幕显示 5 秒，其他客户端保留聊天提示。默认开启，设置 `RoundLoadBroadcast=false` 并重启可关闭。工坊条目 [3848036735](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) 和 ZIP 共用构建号 `v11540-dev-1000-6`。
+从 dev5 `6b34b7a` 继续。开局 3 秒后，专服把模拟主线程单核占用和专服进程内存占比发给当轮在线玩家。dev6 客户端用原版字幕显示 5 秒，其他客户端保留聊天提示。默认开启，设置 `RoundLoadBroadcast=false` 并重启可关闭。该版 ZIP 构建号为 `v11540-dev-1000-6`。
 
 ## dev5 大服与长局
 
@@ -26,7 +30,7 @@
 
 [下载 dev3 测试包](release/RuntimeAccelerator-1.0.0-dev3.zip) · [dev3 进展与实测](docs/RA-1.0.0-dev3.md) · [原始数据](docs/bench-data/ra-100-dev3/) · [研发计划](docs/RA-1.0.0-dev3-plan.md)。本轮聚焦大服突发生成、角色更新、跨轮内存和网络写包，支持专服 `rg net` 检查实际命中。
 
-[GitHub 开发分支 `research/ra-1.0`](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0) 面向潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[工坊 1.0.0 dev2 公开测试版](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) · [dev2 更新说明](release/Workshop-1.0.0-dev2.txt) · [0.5.16 RC4 记录](docs/RA-0.5.16.md)。
+当时的 dev2 面向潜渊症 Windows 1.15.40.0 和 LuaCsForBarotrauma 1.0.125。[工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) · [dev2 更新说明](release/Workshop-1.0.0-dev2.txt) · [0.5.16 RC4 记录](docs/RA-0.5.16.md)。
 
 2026-12-19 已更新原工坊条目，订阅副本的全部 106 个文件与开发分支的发布包一致。dev2 调整地图绘制、阴影光源筛选、物品调度、生成与移除、船员候选查询。客户端只做后台 DLL 差分与 CPU 计时，尚未验收 GPU、最终画面和游戏帧率。
 

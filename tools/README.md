@@ -6,6 +6,10 @@
 - fakeclients 使用实际引用程序集生成协议版本。1.15.40.0 和 1.15.41.0 均读取回合时长。按目标版本重编协议端，保留原版握手版本检查。
 - 在仓库根运行 `python -I release/dev_package.py dist`，核对 [dev7 记录](../docs/RA-1.0.0-dev7.md) 的包摘要。再次验证时用解压后的 ModDir。
 
+## 主分支文档与归档
+
+运行 `python -I -B tools/check_release_docs.py`。使用 Python 3.11 以上和标准库即可，无需安装游戏。检查范围及更新顺序见[文档工作流](../docs/DEVELOPMENT.md)。历史 dev3 的源码摘要以对应 ZIP 内的 C# 树为准，当前分支仍核查旧配置和菜单兼容性。
+
 ## dev6 · 巡回开局广播
 
 - `python -I tools/bench/check_100_dev6.py` 核对 ZIP、源码、游戏哈希、专服样本与每位测试接收者的两轮记录。使用 `verify-server.ps1` 复测百分比换算、线程时钟和轮末释放。使用 `verify-client.ps1` 离线回放原版 `ChatMessage.ClientRead`，拦截聊天与字幕控件，检查 5 秒静音调用、玩家同文、越界值、重复包和关闭开关。

@@ -1,5 +1,9 @@
 # Runtime Accelerator 研发状态 · 2026-12-21
 
+**研发分支**　从 `research/ra-1.0` 接续[正式 dev7](https://github.com/NewBlackovo/mod-optimization/commit/3b7e4edb1c30017cdc1bd1630a2d9ec92f672302)。本次 `main` 按指定范围保留 dev6。下次工坊发布并核验后，再将对应版本同步到 `main`。
+
+**验证范围**　.40 和 .41 共 64 组离线检查。.41 的 16 与 32 端回环只检查混装兼容性。原生 Linux 长局、高负载重连尖峰和跨轮内存仍需复测。详见[交接记录](HANDOFF.md)和[文档流程](docs/DEVELOPMENT.md)。
+
 ## dev7 · 1.15.41.0 兼容更新
 
 [下载 dev7](release/1.15.41/RuntimeAccelerator-1.0.0-dev7.zip) · [工坊更新日志](release/Workshop-1.0.0-dev7.txt) · [改动与验证](docs/RA-1.0.0-dev7.md) · [测试数据](docs/bench-data/ra-100-dev7-compat/)
@@ -10,7 +14,7 @@
 
 [dev6 下载](release/RuntimeAccelerator-1.0.0-dev6.zip) · [工坊更新日志](release/Workshop-1.0.0-dev6.txt) · [实现与回归记录](docs/RA-1.0.0-dev6.md) · [匿名实测数据](docs/bench-data/ra-100-dev6/)
 
-从 dev5 `6b34b7a` 继续。开局 3 秒后，专服把模拟主线程单核占用和专服进程内存占比发给当轮在线玩家。dev6 客户端用原版字幕显示 5 秒，其他客户端保留聊天提示。默认开启，设置 `RoundLoadBroadcast=false` 并重启可关闭。工坊条目 [3848036735](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) 和 ZIP 共用构建号 `v11540-dev-1000-6`。
+从 dev5 `6b34b7a` 继续。开局 3 秒后，专服把模拟主线程单核占用和专服进程内存占比发给当轮在线玩家。dev6 客户端用原版字幕显示 5 秒，其他客户端保留聊天提示。默认开启，设置 `RoundLoadBroadcast=false` 并重启可关闭。该版 ZIP 构建号为 `v11540-dev-1000-6`。
 
 ## dev5 大服与长局
 
