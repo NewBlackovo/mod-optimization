@@ -29,8 +29,8 @@ namespace ReboundGuard
             ()=> Settings.StreamHistoryWrites && Settings.ShareEventStream, ()=> HistoryWriter.Installed,
             ()=> HistoryWriter.Installed ? null : "history writer unavailable");
         internal static readonly FeaturePulse[] Paths = { Recipients, Wheel, Payload, Stream, History, LiveView };
-        private static string VersionReason() => GameVersions.Current == new Version(1,15,40,0) ?
-            null : "expected 1.15.40.0 actual=" + GameVersions.Current;
+        private static string VersionReason() => GameVersions.SupportsMethodAudit ?
+            null : "requires 1.15.40+ in 1.15 series, actual=" + GameVersions.Current;
         internal static string Read()
         {
             var text = new System.Text.StringBuilder("网络生效情况 · 命中/机会 · " + NetworkScope.Summary);

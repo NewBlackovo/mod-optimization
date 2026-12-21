@@ -1,0 +1,125 @@
+1a61b21876cf0d3374902b1960beeb1928219383082d393f327293c62e0226c6
+2026-12-21T12:38:29.815793+00:00
+2026-12-21T12:39:05.815950+00:00
+32
+92
+2026-12-21T12:37:32.3115351Z environment: mod=1.0.0; role=server; build=v11541-dev-1000-7; runtime=8.0.0; processors=2; max_workers=4
+2026-12-21T12:37:33.1132524Z free island SIMD: installed
+2026-12-21T12:37:33.2881385Z loaded; version=1.0.0; build=v11541-dev-1000-7; game=1.15.41.0; role=server; profile=optimized
+2026-12-21T12:38:21.5166245Z round load sample CPU 单核 51%  内存 6% recipients=32
+Barotrauma Dedicated Server 1.15.41.0 (ReleaseWindows, branch release/ninja-fix, revision c2f136acb6)
+[lab] loopback only
+[RGStress] characters=32 alive=32 enabled=0 humans=32 monsters=0 afflictions=128 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=2341
+[RGStress] loose: queued 650 loose items in 16 hulls
+[RGStress] characters=32 alive=32 enabled=0 humans=32 monsters=0 afflictions=128 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=2398
+[RGStress] fire: 34/s, cap 400, zone in, ids tsm_12gflare1,tsm_12gflare2,tsm_12gflare3,tsm_chaingunbolt_bg,tsm_coilgunbolt_bg,Boss_Fireballprojectile,Boss_FireballprojectileMax,Boss_Spike,tsm_kep_spear,tsm_guard_d,minitoothspike (missing: )
+[RGStress] characters=32 alive=32 enabled=0 humans=32 monsters=0 afflictions=128 active_projectiles=0 max_projectiles=0 fired_alive=0 fired_spawned=0 items=3083
+WARNING: Running slowly (54 updates/s)!
+[RGStress] characters=32 alive=32 enabled=0 humans=32 monsters=0 afflictions=128 active_projectiles=48 max_projectiles=48 fired_alive=59 fired_spawned=77 items=3144
+[RGStress] characters=32 alive=32 enabled=0 humans=32 monsters=0 afflictions=128 active_projectiles=106 max_projectiles=106 fired_alive=172 fired_spawned=418 items=3265
+[RGStress] characters=32 alive=32 enabled=0 humans=32 monsters=0 afflictions=128 active_projectiles=121 max_projectiles=121 fired_alive=188 fired_spawned=758 items=3276
+[RGStress] characters=32 alive=32 enabled=0 humans=32 monsters=0 afflictions=128 active_projectiles=143 max_projectiles=143 fired_alive=235 fired_spawned=1099 items=3328
+[RGStress] characters=32 alive=32 enabled=0 humans=32 monsters=0 afflictions=128 active_projectiles=172 max_projectiles=172 fired_alive=260 fired_spawned=1325 items=3347
+[实际生效] 位置索引 开关=1 安装=1 窗 4832/4832 回退 0 累计 22039/22039 回退 0
+[部分回退] 发送时间轮 开关=1 安装=1 窗 0/151 回退 151 累计 0/695 回退 695 · package audit: T.S.M MISSIONS-问君此去几时还 (code/unknown)
+[部分回退] 单条载荷 开关=1 安装=1 窗 18656/19424 回退 768 累计 90463/148657 回退 58194
+[部分回退] 连续流 开关=1 安装=1 窗 1824/1920 回退 96 累计 7328/75228 回退 67900 · package audit: T.S.M MISSIONS-问君此去几时还 (code/unknown)
+roster installed=True reason=ready attempts=0 inline=0 separate=0 inFlight=0 retries=0 native=0 envelopeMax=0 over1170=0 totalSent=275 totalHeld=7 totalInline=0 largestEnvelope=415 totalOver=0
+[部分回退] 组件类型 开关=1 安装=1 窗 682/1080 回退 398 累计 9074/19272 回退 10198
+[实际生效] 属性初始化 开关=1 安装=1 窗 1085/1085 回退 0 累计 13798/13798 回退 0
+[部分回退] 实体编号 开关=1 安装=1 窗 147/372 回退 225 累计 3727/4533 回退 806
+[实际生效] 构造属性 开关=1 安装=1 窗 86355/86355 回退 0 累计 517358/517358 回退 0
+[实际生效] 寻路 开关=1 安装=1 窗 2/2 回退 0 累计 11/11 回退 0
+WARNING: Running slowly (56 updates/s)!
+[fake] t=28s connected=32 lobby=0 ingame=0 recv_kb=0 sent_kb=11 msgs_in=427 events=0 live=0 history=0 roster=0 separate=0 minRoster=0 badRoster=0 disconnects=0 last_error=none
+[fake] t=29s connected=32 lobby=32 ingame=0 recv_kb=191 sent_kb=28 msgs_in=2091 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=30s connected=32 lobby=32 ingame=0 recv_kb=233 sent_kb=48 msgs_in=2699 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=31s connected=32 lobby=32 ingame=0 recv_kb=249 sent_kb=68 msgs_in=3275 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=32s connected=32 lobby=32 ingame=0 recv_kb=265 sent_kb=89 msgs_in=3851 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=33s connected=32 lobby=32 ingame=0 recv_kb=281 sent_kb=110 msgs_in=4427 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=34s connected=32 lobby=32 ingame=0 recv_kb=297 sent_kb=130 msgs_in=5003 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=35s connected=32 lobby=0 ingame=0 recv_kb=318 sent_kb=150 msgs_in=5547 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=36s connected=32 lobby=0 ingame=0 recv_kb=318 sent_kb=169 msgs_in=5547 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=37s connected=32 lobby=0 ingame=0 recv_kb=318 sent_kb=187 msgs_in=5547 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=38s connected=32 lobby=0 ingame=0 recv_kb=318 sent_kb=205 msgs_in=5547 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=39s connected=32 lobby=0 ingame=0 recv_kb=318 sent_kb=224 msgs_in=5547 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=40s connected=32 lobby=0 ingame=0 recv_kb=318 sent_kb=243 msgs_in=5547 events=0 live=0 history=0 roster=49 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=41s connected=32 lobby=0 ingame=0 recv_kb=326 sent_kb=261 msgs_in=5579 events=0 live=0 history=0 roster=81 separate=0 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=42s connected=32 lobby=0 ingame=20 recv_kb=928 sent_kb=279 msgs_in=6892 events=15790 live=20 history=0 roster=345 separate=105 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=43s connected=32 lobby=0 ingame=32 recv_kb=1534 sent_kb=295 msgs_in=8542 events=45071 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=44s connected=32 lobby=0 ingame=32 recv_kb=1840 sent_kb=310 msgs_in=9751 events=65760 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[round-load] slot=21 id=12 text=CPU 单核 51%  内存 6%
+[round-load] slot=22 id=11 text=CPU 单核 51%  内存 6%
+[round-load] slot=23 id=10 text=CPU 单核 51%  内存 6%
+[round-load] slot=24 id=9 text=CPU 单核 51%  内存 6%
+[round-load] slot=25 id=8 text=CPU 单核 51%  内存 6%
+[round-load] slot=26 id=7 text=CPU 单核 51%  内存 6%
+[round-load] slot=27 id=6 text=CPU 单核 51%  内存 6%
+[round-load] slot=28 id=5 text=CPU 单核 51%  内存 6%
+[round-load] slot=29 id=4 text=CPU 单核 51%  内存 6%
+[round-load] slot=30 id=3 text=CPU 单核 51%  内存 6%
+[round-load] slot=31 id=2 text=CPU 单核 51%  内存 6%
+[round-load] slot=0 id=33 text=CPU 单核 51%  内存 6%
+[round-load] slot=1 id=32 text=CPU 单核 51%  内存 6%
+[round-load] slot=2 id=31 text=CPU 单核 51%  内存 6%
+[round-load] slot=3 id=30 text=CPU 单核 51%  内存 6%
+[round-load] slot=4 id=29 text=CPU 单核 51%  内存 6%
+[round-load] slot=5 id=28 text=CPU 单核 51%  内存 6%
+[round-load] slot=6 id=27 text=CPU 单核 51%  内存 6%
+[round-load] slot=7 id=26 text=CPU 单核 51%  内存 6%
+[round-load] slot=8 id=25 text=CPU 单核 51%  内存 6%
+[round-load] slot=9 id=24 text=CPU 单核 51%  内存 6%
+[round-load] slot=10 id=23 text=CPU 单核 51%  内存 6%
+[round-load] slot=11 id=22 text=CPU 单核 51%  内存 6%
+[round-load] slot=12 id=21 text=CPU 单核 51%  内存 6%
+[round-load] slot=13 id=20 text=CPU 单核 51%  内存 6%
+[round-load] slot=14 id=19 text=CPU 单核 51%  内存 6%
+[round-load] slot=15 id=18 text=CPU 单核 51%  内存 6%
+[round-load] slot=16 id=17 text=CPU 单核 51%  内存 6%
+[round-load] slot=17 id=16 text=CPU 单核 51%  内存 6%
+[round-load] slot=18 id=15 text=CPU 单核 51%  内存 6%
+[round-load] slot=19 id=14 text=CPU 单核 51%  内存 6%
+[round-load] slot=20 id=13 text=CPU 单核 51%  内存 6%
+[fake] t=45s connected=32 lobby=0 ingame=32 recv_kb=1881 sent_kb=326 msgs_in=10423 events=65888 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=46s connected=32 lobby=0 ingame=32 recv_kb=1921 sent_kb=341 msgs_in=11127 events=66016 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=47s connected=32 lobby=0 ingame=32 recv_kb=2072 sent_kb=354 msgs_in=11671 events=73472 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=48s connected=32 lobby=0 ingame=32 recv_kb=2612 sent_kb=370 msgs_in=12787 events=90976 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=49s connected=32 lobby=0 ingame=32 recv_kb=2763 sent_kb=385 msgs_in=13427 events=91072 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=50s connected=32 lobby=0 ingame=32 recv_kb=2900 sent_kb=401 msgs_in=14387 events=93760 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=51s connected=32 lobby=0 ingame=32 recv_kb=3088 sent_kb=416 msgs_in=15411 events=98912 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=52s connected=32 lobby=0 ingame=32 recv_kb=3293 sent_kb=432 msgs_in=16499 events=105088 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=53s connected=32 lobby=0 ingame=32 recv_kb=3510 sent_kb=447 msgs_in=17587 events=112640 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=54s connected=32 lobby=0 ingame=32 recv_kb=3741 sent_kb=462 msgs_in=18611 events=120928 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=55s connected=32 lobby=0 ingame=32 recv_kb=3951 sent_kb=478 msgs_in=19571 events=128704 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=56s connected=32 lobby=0 ingame=32 recv_kb=4176 sent_kb=494 msgs_in=20597 events=137682 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=57s connected=32 lobby=0 ingame=32 recv_kb=4431 sent_kb=509 msgs_in=21683 events=149760 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=58s connected=32 lobby=0 ingame=32 recv_kb=4649 sent_kb=525 msgs_in=22707 events=158592 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=59s connected=32 lobby=0 ingame=32 recv_kb=4889 sent_kb=540 msgs_in=23795 events=168448 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=60s connected=32 lobby=0 ingame=32 recv_kb=5122 sent_kb=555 msgs_in=24819 events=178208 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=61s connected=32 lobby=0 ingame=32 recv_kb=5353 sent_kb=571 msgs_in=25843 events=188128 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=62s connected=32 lobby=0 ingame=32 recv_kb=5593 sent_kb=586 msgs_in=26899 events=199936 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=63s connected=32 lobby=0 ingame=32 recv_kb=5841 sent_kb=602 msgs_in=27923 events=210784 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=64s connected=32 lobby=0 ingame=32 recv_kb=6082 sent_kb=617 msgs_in=29011 events=221056 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=65s connected=32 lobby=0 ingame=32 recv_kb=6305 sent_kb=633 msgs_in=30035 events=230432 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=66s connected=32 lobby=0 ingame=32 recv_kb=6550 sent_kb=648 msgs_in=31123 events=240992 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=67s connected=32 lobby=0 ingame=32 recv_kb=6796 sent_kb=663 msgs_in=32147 events=253408 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=69s connected=32 lobby=0 ingame=32 recv_kb=7015 sent_kb=679 msgs_in=33171 events=262208 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=70s connected=32 lobby=0 ingame=32 recv_kb=7264 sent_kb=694 msgs_in=34259 events=272480 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=71s connected=32 lobby=0 ingame=32 recv_kb=7473 sent_kb=710 msgs_in=35283 events=280736 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=72s connected=32 lobby=0 ingame=32 recv_kb=7695 sent_kb=725 msgs_in=36307 events=289888 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=73s connected=32 lobby=0 ingame=32 recv_kb=7939 sent_kb=740 msgs_in=37392 events=300474 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=74s connected=32 lobby=0 ingame=32 recv_kb=8166 sent_kb=756 msgs_in=38419 events=309888 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=75s connected=32 lobby=0 ingame=32 recv_kb=8402 sent_kb=771 msgs_in=39443 events=319616 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=76s connected=32 lobby=0 ingame=32 recv_kb=8632 sent_kb=787 msgs_in=40467 events=329344 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=77s connected=32 lobby=0 ingame=32 recv_kb=8873 sent_kb=803 msgs_in=41491 events=339392 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=78s connected=32 lobby=0 ingame=32 recv_kb=9123 sent_kb=818 msgs_in=42515 events=350816 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=79s connected=32 lobby=0 ingame=32 recv_kb=9527 sent_kb=833 msgs_in=43539 events=361376 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=80s connected=32 lobby=0 ingame=32 recv_kb=9829 sent_kb=849 msgs_in=44627 events=372480 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=81s connected=32 lobby=0 ingame=32 recv_kb=10066 sent_kb=864 msgs_in=45651 events=382144 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=82s connected=32 lobby=0 ingame=32 recv_kb=10303 sent_kb=879 msgs_in=46675 events=391904 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=83s connected=32 lobby=0 ingame=32 recv_kb=10565 sent_kb=895 msgs_in=47731 events=403904 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=84s connected=32 lobby=0 ingame=32 recv_kb=10801 sent_kb=911 msgs_in=48755 events=413856 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=85s connected=32 lobby=0 ingame=32 recv_kb=11048 sent_kb=926 msgs_in=49779 events=424256 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=86s connected=32 lobby=0 ingame=32 recv_kb=11276 sent_kb=941 msgs_in=50867 events=433472 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=87s connected=32 lobby=0 ingame=32 recv_kb=11503 sent_kb=957 msgs_in=51891 events=442880 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=88s connected=32 lobby=0 ingame=32 recv_kb=11738 sent_kb=972 msgs_in=52947 events=454080 live=32 history=0 roster=537 separate=275 minRoster=32 badRoster=0 disconnects=0 last_error=none

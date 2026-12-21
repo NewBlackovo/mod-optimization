@@ -81,7 +81,7 @@ namespace ReboundGuard
         {
             if (!Settings.IndexPositionRecipients || !Settings.BatchItemPositions ||
                 !PositionIntervalShortcut.Installed || !NetworkQueuePatch.Installed ||
-                GameVersions.Current!=new Version(1,15,40,0)) return;
+                !GameVersions.SupportsMethodAudit) return;
             var update=AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)});
             var world=AccessTools.PropertyGetter(typeof(Entity),"WorldPosition");
             var pos=AccessTools.PropertyGetter(typeof(Item),"Position");

@@ -41,7 +41,7 @@ namespace ReboundGuard
         {
             Reset();
             if (!Settings.Diagnostics || !Settings.MeasureNetworkPeaks || !NetUpdateTimer.Installed ||
-                !GameVersions.IsServer || GameVersions.Current != new Version(1,15,40,0)) return;
+                !GameVersions.IsServer || !GameVersions.SupportsMethodAudit) return;
             var server = typeof(GameServer);
             var file = server.Assembly.GetType("Barotrauma.Networking.FileSender");
             Attach(server.Assembly.GetType("Barotrauma.Networking.LidgrenServerPeer"), "Update", Phase.Peer);
@@ -68,6 +68,11 @@ namespace ReboundGuard
                         ? type.GetMethod(name,flags,null,new[] { typeof(int),typeof(string),typeof(Barotrauma.GameSession),typeof(Client),typeof(bool) },null)
                         : type.GetMethod(name,flags);
                     if (method==null || method.IsAbstract || method.GetMethodBody()==null) return;
+                    if (phase==Phase.Dispatch)
+                    {
+                        var parameters=method.GetParameters();
+                        if (parameters.Length<2 || parameters[1].ParameterType!=typeof(IReadMessage)) return;
+                    }
                     harmony.Patch(method, prefix:new HarmonyMethod(typeof(NetworkPeak),phase==Phase.Dispatch ? nameof(BeforeDispatch) : nameof(Before)),
                         postfix:new HarmonyMethod(typeof(NetworkPeak),"After"+phase));
                     installed |= Mask(phase);

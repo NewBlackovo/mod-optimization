@@ -22,7 +22,7 @@ namespace ReboundGuard
         {
             Reset();
             if (!Settings.Wanted(Settings.SingleTransferRead) ||
-                !GameVersions.IsServer || GameVersions.Current != new Version(1,15,40,0)) return;
+                !GameVersions.IsServer || !GameVersions.SupportsMethodAudit) return;
             var nested=typeof(GameServer).Assembly.GetType("Barotrauma.Networking.FileSender+FileTransferOut");
             var ctor=nested==null ? null : AccessTools.Constructor(nested,
                 new[] { typeof(NetworkConnection),typeof(FileTransferType),typeof(string) });

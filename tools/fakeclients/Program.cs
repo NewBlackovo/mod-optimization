@@ -104,7 +104,7 @@ sealed class FakeClient
         return lastAcked;
     }
     ushort lastAcked;
-    // Only for a separate process joining an ongoing sandbox on 1.15.40.0.
+    // Only for a separate process joining an ongoing sandbox on 1.15.40/41.
     static readonly bool JoinOngoing = Environment.GetEnvironmentVariable("FAKE_JOIN_ONGOING") == "1";
     DateTime requestAt = DateTime.MaxValue;
     bool gameStarted, finalized; DateTime nextSend = DateTime.MinValue, finalizeAt = DateTime.MaxValue;
@@ -175,7 +175,7 @@ sealed class FakeClient
             finalizeAt = DateTime.UtcNow.AddSeconds(2); // the real client re-requests every 2 s
         }
         if (finalized) SendIngame(); else SendLobby();
-        if (JoinOngoing && version == "1.15.40.0" && !gameStarted && DateTime.UtcNow >= requestAt)
+        if (JoinOngoing && (version is "1.15.40.0" or "1.15.41.0") && !gameStarted && DateTime.UtcNow >= requestAt)
         {
             requestAt = DateTime.MaxValue;
             IWriteMessage join = new WriteOnlyMessage();
@@ -377,8 +377,8 @@ sealed class FakeClient
     void ReadIngame(IReadMessage msg)
     {
         msg.ReadSingle(); msg.ReadSingle(); // send time, end round timer
-        // 1.15.40.0 writes GameSession.RoundDuration before the segment table.
-        if (version == "1.15.40.0") msg.ReadSingle();
+        // 1.15.40/41 write GameSession.RoundDuration before the segment table.
+        if (version is "1.15.40.0" or "1.15.41.0") msg.ReadSingle();
         ReadSegments(msg, true);
     }
 

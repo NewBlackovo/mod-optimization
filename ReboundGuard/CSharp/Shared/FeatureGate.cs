@@ -25,7 +25,7 @@ namespace ReboundGuard
         }
 
         internal static bool Audited(MethodBase method, string client, string server = null) =>
-            GameVersions.Current == new Version(1, 15, 40, 0) && method != null &&
+            GameVersions.SupportsMethodAudit && method != null &&
             SemanticFingerprint.Of(method) == (GameVersions.IsServer && server != null ? server : client);
 
         internal static FeatureGate Prepare(string name, bool audited, params MethodBase[] methods)

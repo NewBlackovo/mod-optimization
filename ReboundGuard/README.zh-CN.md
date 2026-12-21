@@ -1,8 +1,9 @@
-# Runtime Accelerator 1.0.0 dev6 · 大服与长局
+# Runtime Accelerator 1.0.0 dev7 · 大服与长局
 
-构建号 `v11540-dev-1000-6`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+构建号 `v11541-dev-1000-7`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
 
-- dev6 默认在每个巡回开局采样 3 秒，全服收到同一行，例如 `CPU 单核 17%  内存 4%`。CPU 为专服模拟主线程占一个逻辑核的时间比例，内存为专服进程驻留内存占运行时可用内存上限的比例。两个值均由专服计算。启用 dev6 客户端时另有 5 秒原版静音滚动字幕，其他客户端可在原版聊天栏查看。专服在 ReboundGuardSettings.txt 中写入 `RoundLoadBroadcast=false` 并重启可关闭全服广播，客户端同项控制本地字幕。
+- dev7 支持 1.15.40.0 和 1.15.41.0。后续 1.15 系列热修复按功能检查方法指纹、指令结构和其他 MOD 补丁。依赖变化时仅相关路径交还原版。安装后请完整重启。
+- dev6 默认在每个巡回开局采样 3 秒，全服收到同一行，例如 `CPU 单核 17%  内存 4%`。CPU 为专服模拟主线程占一个逻辑核的时间比例，内存为专服进程驻留内存占运行时可用内存上限的比例。两个值均由专服计算。启用 dev6 或更新的客户端时另有 5 秒原版静音滚动字幕，其他客户端可在原版聊天栏查看。专服在 ReboundGuardSettings.txt 中写入 `RoundLoadBroadcast=false` 并重启可关闭全服广播，客户端同项控制本地字幕。
 - 状态包含配置关闭、安装受阻、已安装等待负载、实际生效、部分回退、验证失败停用。分母是该路径的适用机会。首窗前看当前累计值，此后看最近完整 10 秒和本次启动累计。少量回退可能来自索引预热、独立过滤条件或不支持的物品。详情见 `ReboundGuardReports` 的日志与 `effect_*` 列。
 - dev5 在 1.15.40.0 的 Lidgren 专服上检查局内名单大小。装得下时沿用原包，超出预算时用游戏自带的可靠消息发送该接收者的完整名单。客户端无需安装新协议。输入 `rg net` 查看 `roster` 行，`totalSent` 是独立发送次数，`totalInline` 是随原包发送次数，`largestEnvelope` 是原生封装后峰值字节数。原生压缩和分片保持开启。
 - 新增三个独立设置 `RouteLargeRosters`、`SingleTransferRead`、`ReuseCampaignMetadata`，默认开启。依次用于大名单、发送文件时跳过成功后的重复读取，以及战役设置清单校验后复用。仅在对应位置发生冲突时保留该处原有逻辑。无需改旧配置。要单独排查时将对应项设为 `false` 并重启。
@@ -38,10 +39,10 @@
 
 ## 安装与联机
 
-目标为 Windows 版潜渊症 1.15.40.0、LuaCsForBarotrauma 1.0.125。包内服务端与客户端源码由 LuaCs 在启动时编译。请先备份配置，在隔离副本验证。
+目标为潜渊症 1.15.40.0 或 1.15.41.0、LuaCsForBarotrauma 1.0.125。包内服务端与客户端源码由 LuaCs 在启动时编译。请先备份配置，在隔离副本验证。
 
 1. 更换版本后完全重启游戏与专服。手动安装时才将含 filelist.xml 的整个目录放进 LocalMods。按 LuaCs 要求允许 C#，只启用一份 RA。避免同时加载旧版本、工坊副本或测试包。
-2. 核对启动日志中的 `v11540-rc-0516-4`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
+2. 核对启动日志中的 `v11541-dev-1000-7`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
 3. 若需追踪中途加入，在专服程序旁的 ReboundGuardSettings.txt 中单独写入 `DetailedDiagnostics=true` 并重启。检查 ReboundGuardReports 日志的 NetworkIntegrity。应看到 `cursor=True` 和 `longHistory=True`。追赶期间看 sweeps、passes 和 nativeProgress，再核对相同 frozen、firstLive 对应的 mid=False 与实时 ack 持续前进。计数单独增长不代表玩家已同步成功。
 4. 撤销本次长历史变更可写入 `LabLongHistory=false` 并重启。完整回退需停服、禁用本包并恢复原版本与配置备份。
 
@@ -59,7 +60,7 @@
 - ShareEventStream 和 AssembleEventRanges 控制同一次网络更新的事件记录共享与连续区间装配，依赖 TemplateSpawnEvents。只对支持的散落物品和移除事件启用。实时流保留原版容量上限、首项例外、事件顺序和逐玩家确认。
 - 脚本包默认使用兼容路径。包名和目录无法保证第三方代码的写入行为，不要在未检查网络改写的环境中打开 TrustNetworkWriters。直接原位覆盖同键时间戳、反射或脚本直接改写数据可能绕过检查。
 - 在专服程序旁的 ReboundGuardSettings.txt 中每行一项，写入 ScheduleItemPositions=false 和 ShareEventStream=false 后重启，可回退两条新路径。开启 DetailedDiagnostics=true 查看 pw_passes、pw_boot、pw_partial、ri_stamps、es_hits、es_records、es_direct。校验仍用 VerifyBatchItemPositions 和 VerifyNetworkWrites，检查 ri_checked、es_checked、ri_mismatch、es_mismatch，校验期间不可用来比较性能。
-- Windows 1.15.40.0 开发包，建议先在副本中做多人测试。尚未完成公网、真实战役或大型混装服长期验收。
+- Windows 1.15.40.0 与 1.15.41.0 开发包，建议先在副本中做多人测试。尚未完成公网、真实战役或大型混装服长期验收。
 
 ## 0.5.14 多人同步与实时事件
 

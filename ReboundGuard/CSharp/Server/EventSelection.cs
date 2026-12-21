@@ -25,7 +25,7 @@ namespace ReboundGuard
         private static bool Matches(string name, string hash, bool diagnose=true)
         {
             var method = AccessTools.Method(Manager, name);
-            if (diagnose && GameVersions.Current == new Version(1,15,40,0))
+            if (diagnose && GameVersions.SupportsMethodAudit)
             {
                 if (!NetworkHealth.History.Match(method,hash)) return false;
                 if (!PatchSafety.HasForeignPatch(method)) return true;
@@ -41,7 +41,7 @@ namespace ReboundGuard
             if (!Settings.LabHistoryCursor && !Settings.LabEventCopy && !Settings.NetworkIntegrity) return;
             state = "unknown selector or conflict";
             if (!Matches("GetEventsToSync",NetworkShapes.SelectorLegacy,false) &&
-                (GameVersions.Current != new Version(1, 15, 40, 0) || !Matches("GetEventsToSync",NetworkShapes.SelectorWindows))) return;
+                (!GameVersions.SupportsMethodAudit || !Matches("GetEventsToSync",NetworkShapes.SelectorWindows))) return;
             cursor = Settings.LabHistoryCursor &&
                 Matches("CreateEvent","SB8E45DA064E69C6FBEB46D831005A1AC1716394269BC643902292AF378C84137") &&
                 Matches("InitClientMidRoundSync","SDE3CD0288B7175E82C6B61D86FCBD1AED226645C38ADEC477A6613B975F61337");

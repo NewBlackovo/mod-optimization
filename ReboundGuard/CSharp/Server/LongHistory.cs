@@ -40,7 +40,7 @@ namespace ReboundGuard
 
         internal static void Prepare(Harmony harmony)
         {
-            if (!Settings.LabLongHistory || GameVersions.Current != new Version(1,15,40,0)) return;
+            if (!Settings.LabLongHistory || !GameVersions.SupportsMethodAudit) return;
             const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
             var manager = typeof(ServerEntityEventManager);
             MethodInfo writer = null;

@@ -37,14 +37,30 @@ namespace ReboundGuard
                 watch.Add(AccessTools.PropertyGetter(typeof(Body), key));
             watch.AddRange(AccessTools.GetDeclaredMethods(typeof(ContactSolver)));
             gate = FeatureGate.Prepare("free island SIMD",
-                typeof(World).Module.ModuleVersionId == new Guid("d32c8946-a127-40dd-acb2-4e08c0c8bfd2") &&
-                typeof(Vector2).Module.ModuleVersionId == new Guid("188054e7-f3b4-45c4-8a15-8cae72781c89") &&
                 FeatureGate.Audited(solve, "SA006618C5F800B7813A415C559F4286472491F1E08F62F316D3BB393AE0EC214") &&
-                FeatureGate.Audited(island, "S395D34F72CE3C831ADA61BA85638FC331A958AEEF0C7A7EEE9B19228C074C007"), watch.ToArray());
+                FeatureGate.Audited(island, "S395D34F72CE3C831ADA61BA85638FC331A958AEEF0C7A7EEE9B19228C074C007") &&
+                SolverMatches(solve, island), watch.ToArray());
             if (gate == null) return;
             matched = false;
             harmony.Patch(solve, transpiler: new HarmonyMethod(typeof(FreeIslandBatch), nameof(Insert)));
             if (matched) gate.Activate(value => Installed = value);
+        }
+
+        // A rebuild can change both module IDs. Check the actual solver call
+        // graphs and the private fields used by UnsafeAccessor once at install.
+        private static bool SolverMatches(MethodBase solve, MethodBase island)
+        {
+            var libraries = new[] { typeof(World).Assembly, typeof(Vector2).Assembly };
+            return Field("_island", typeof(bool)) && Field("_invMass", typeof(float)) &&
+                Field("_invI", typeof(float)) && Field("_force", typeof(Vector2)) &&
+                Field("_torque", typeof(float)) && Field("_sweep", typeof(Sweep)) &&
+                Field("_linearVelocity", typeof(Vector2)) && Field("_angularVelocity", typeof(float)) &&
+                Field("_sleepTime", typeof(float)) &&
+                SemanticFingerprint.OfClosure(solve, libraries) == "CABEBD934346C7D19CA1AA95737709AFCA38964AE5D99DD4E952399E325B1941D" &&
+                SemanticFingerprint.OfClosure(island, libraries) == "C3468D3C8C6136C3EC78BC7BD79BF40B9461ED16041A4BDD2813032C22C8142AC";
+
+            static bool Field(string name, Type type) => typeof(Body).GetField(name,
+                BindingFlags.Instance | BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic)?.FieldType == type;
         }
 
         private static bool Enabled(World world) => Installed && Settings.BatchFreeIslands && world.BodyList.Count >= 5 && gate.Allow(true);

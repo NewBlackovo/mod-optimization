@@ -12,7 +12,7 @@ namespace ReboundGuard
 
         private static bool IsServerBuild()
         {
-            if (!GameVersions.IsServer || GameVersions.Current != new Version(1, 15, 40, 0)) return false;
+            if (!GameVersions.IsServer || !GameVersions.SupportsMethodAudit) return false;
             try
             {
                 foreach (var reference in typeof(Item).Assembly.GetReferencedAssemblies())

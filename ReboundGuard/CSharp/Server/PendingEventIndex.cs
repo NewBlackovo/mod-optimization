@@ -106,10 +106,10 @@ namespace ReboundGuard
                 if (PatchSafety.HasForeignPatch(target)) { reason = "foreign CreateEvent patch"; return; }
                 EventDataRevision.Install(harmony);
                 listVersion = AccessTools.FieldRefAccess<List<ServerEntityEvent>, int>("_version");
-                bool known40 = GameVersions.Current == new Version(1,15,40,0) &&
+                bool knownCreate = GameVersions.SupportsMethodAudit &&
                     SemanticFingerprint.Of(target) == "SB8E45DA064E69C6FBEB46D831005A1AC1716394269BC643902292AF378C84137";
-                rankEnabled = Settings.LabEventIndex && (GameVersions.Current == new Version(1,15,38,1) || known40);
-                prefixEnabled = known40 && Settings.LabPendingPrefix;
+                rankEnabled = Settings.LabEventIndex && (GameVersions.Current == new Version(1,15,38,1) || knownCreate);
+                prefixEnabled = knownCreate && Settings.LabPendingPrefix;
                 harmony.Patch(target, transpiler: new HarmonyMethod(typeof(PendingEventIndex), nameof(Transpiler)));
                 Installed = true; reason = "installed";
                 Plugin.Log("pending entity event index installed: CreateEvent's per-event cleanup runs once per state change, duplicate scan per entity; same list, same ids");

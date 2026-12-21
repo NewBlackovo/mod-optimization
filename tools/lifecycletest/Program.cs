@@ -28,6 +28,11 @@ void Require(bool condition, string label)
     Console.WriteLine((condition ? "PASS " : "FAIL ") + label);
     if (!condition) throw new InvalidOperationException(label);
 }
+bool CanAudit(Version v) => (bool)T("GameVersions").GetMethod("CanAudit",all).Invoke(null,new object[]{v});
+Require(CanAudit(new Version(1,15,40,0)) && CanAudit(new Version(1,15,41,0)) &&
+    CanAudit(new Version(1,15,42,1)) && !CanAudit(null) && !CanAudit(new Version(1,15,39,9)) &&
+    !CanAudit(new Version(1,16,0,0)) && !CanAudit(new Version(2,15,41,0)),
+    "method audit eligible for 1.15.40+ hotfixes only; no automatic minor or major upgrade");
 var harmony = AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName("0Harmony"));
 var ht = harmony.GetType("HarmonyLib.Harmony", true);
 var hm = harmony.GetType("HarmonyLib.HarmonyMethod", true);

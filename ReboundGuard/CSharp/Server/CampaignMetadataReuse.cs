@@ -46,7 +46,7 @@ namespace ReboundGuard
         {
             Reset();
             if (!Settings.Wanted(Settings.ReuseCampaignMetadata) ||
-                !GameVersions.IsServer || GameVersions.Current != new Version(1,15,40,0)) return;
+                !GameVersions.IsServer || !GameVersions.SupportsMethodAudit) return;
             var setup = AccessTools.Method(typeof(GameServer),"TrySendCampaignSetupInfo");
             var saves = typeof(SaveUtil);
             list = AccessTools.Method(saves,"GetSaveFiles");

@@ -18,7 +18,7 @@ namespace ReboundGuard
         private static void PrepareBatch(MethodInfo target,MethodInfo clock)
         {
             if (!Settings.BatchItemPositions || Settings.LabPositionEarlyOut ||
-                GameVersions.Current!=new Version(1,15,40,0)) return;
+                !GameVersions.SupportsMethodAudit) return;
             var delay=AccessTools.PropertyGetter(typeof(Item),"DelayPositionUpdatesUntil");
             if (!NetworkHealth.Recipients.Match(target,"S1C217BFAA4CE6092942C3DC24CF010A9A291DA136980FF21F495DB9A168336E8") ||
                 !NetworkHealth.Recipients.Match(clock,"S2CD1662B1A3BE887B9C12890356A3E3FB70447C2CC85A635C532ED747748F4B4") ||

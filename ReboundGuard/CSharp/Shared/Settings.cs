@@ -105,17 +105,17 @@ namespace ReboundGuard
         public static bool IndexPendingEntityEvents = true;
         public static bool VerifyPendingEventIndex = false;
         public static bool LabEventIndex = true;
-        public static bool LabPendingPrefix = false; // 1.15.40.0, opt in before server startup
+        public static bool LabPendingPrefix = false; // opt in before server startup
         public static bool LabValueBuckets = true;
         public static bool GuardLateHistory = false; // Client-only experiment, restart required.
         public static bool GuardHistoryCapacity = true; // Prevent a truncated initial sync on verified servers.
         public static bool GuardStalledJoin = false;
         public static bool LabHistoryCursor = true;
-        public static bool LabLongHistory = true; // 1.15.40 only, requires LabHistoryCursor
+        public static bool LabLongHistory = true; // requires an audited selector and LabHistoryCursor
         public static bool LabEventCopy = true;
-        public static bool StreamHistoryWrites = true; // audited 1.15.40 dedicated server only
+        public static bool StreamHistoryWrites = true; // audited dedicated server methods only
         public static bool BatchItemPositions = true;
-        // 1.15.40 dedicated server. Startup switches. Disable independently for comparisons.
+        // Dedicated server. Startup switches. Disable independently for comparisons.
         public static bool IndexPositionRecipients = true;
         public static bool ScheduleItemPositions = true;
         public static bool DistanceDeadlineMasks = true;
@@ -153,7 +153,7 @@ namespace ReboundGuard
         // Server: skip Item.GetPositionUpdateInterval in the per-client item loop when the item's base
         // interval has not elapsed (the skip decision is certain). Verify = also compute and compare.
         public static bool ShortcutPositionIntervals = true;
-        public static bool LabPositionEarlyOut = false; // start enabled to install the 1.15.40.0 branch
+        public static bool LabPositionEarlyOut = false; // enable before startup to install the audited branch
         public static bool LabPositionUnrecorded = false; // requires LabPositionEarlyOut at startup
         public static bool VerifyPositionIntervalShortcut = false;
         // Per-item editable-property lists inside Item.WritePropertyChange (one write per event, per

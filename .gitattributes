@@ -10,6 +10,9 @@ docs/bench-data/ra-100-dev4/** text eol=lf
 docs/bench-data/ra-100-dev5/** text eol=lf
 docs/bench-data/ra-100-dev6/** text eol=lf
 release/Workshop-1.0.0-dev6.txt text eol=lf
+release/Workshop-1.0.0-dev7.txt text eol=lf
+release/1.15.41/*.zip binary
+docs/bench-data/ra-100-dev7-compat/** text eol=lf
 release/RuntimeAccelerator-*.zip binary
 docs/benchmark-archive/** text eol=lf
 tools/bench/atlas.* text eol=lf

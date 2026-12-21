@@ -41,7 +41,7 @@ namespace ReboundGuard
         internal static void Install(Harmony h)
         {
             if ((!Settings.TemplateSpawnEvents && !Settings.PlanEventLengths) ||
-                GameVersions.Current!=new Version(1,15,40,0)) return;
+                !GameVersions.SupportsMethodAudit) return;
             var serializer=Find(typeof(NetEntityEventManager),"Write");
             var dispatch=Find(typeof(ServerEntityEventManager),"WriteEvent");
             var write=Find(typeof(ServerEntityEvent),"Write");

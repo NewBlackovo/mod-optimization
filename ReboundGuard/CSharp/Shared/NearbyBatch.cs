@@ -19,7 +19,7 @@ namespace ReboundGuard
             byte[] samples = null;
             RangeGrid grid = null;
             if (centers.Length >= 16 && Settings.AdaptiveNearbyQueries && Settings.UseNearbyItemIndex &&
-                (GameVersions.Current == new Version(1,15,38,1) || (GameVersions.Current == new Version(1,15,40,0) && NearbyItemIndex.AdaptiveIndexReady)) &&
+                (GameVersions.Current == new Version(1,15,38,1) || (GameVersions.SupportsMethodAudit && NearbyItemIndex.AdaptiveIndexReady)) &&
                 n >= 512 && n <= OrderedSlots.Limit)
             {
                 samples = new byte[centers.Length];

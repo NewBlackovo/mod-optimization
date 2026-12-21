@@ -1,0 +1,177 @@
+SERVER: success=True; errors=0; trees=99; refs=200
+Windows-Server lifecycletest code=0
+Windows-Server rejoincheck code=0
+Windows-Server eventtest code=0
+
+[eventtest]
+game=1.15.41.0 mod=1.0.0
+vanilla=0 selected=32768 NetworkIntegrity cursor=True copy=True observe=True starts=1 halfCrossings=1 fallback=0 copies=1 observerFailed=False longHistory=True sweeps=0 ahead=0 passes=0 nativeProgress=0 maxAttempt=0 invalid=0 restarts=0 pinned=0 continued=0 historyWriter=True views=0 candidates=0 snapshotRefs=0 attempted=0 snapshots=0
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+partial-history frozen=1 previous=0 first-positive-valid=0 rejected-positive=0
+partial-history frozen=32766 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32767 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32768 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32769 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32770 previous=0 first-positive-valid=2 rejected-positive=1
+partial-history frozen=33000 previous=0 first-positive-valid=232 rejected-positive=231
+partial-history frozen=35000 previous=0 first-positive-valid=2232 rejected-positive=2231
+partial-history frozen=65534 previous=0 first-positive-valid=32766 rejected-positive=32765
+partial-history frozen=65535 previous=0 first-positive-valid=32767 rejected-positive=32766
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+ longHistory=True sweeps=12 ahead=10 passes=8 nativeProgress=9 maxAttempt=32767 invalid=1 restarts=1 pinned=2 continued=3
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream cold n=36640 bytes=295536
+streambench,36640,0,0,128,30.862000,19190216,2294208
+streambench,36640,1,1,128,0.498800,257096,2294208
+streambench,36640,2,1,128,0.392500,257360,2294208
+streambench,36640,3,0,128,32.514200,19183096,2294208
+streambench,36640,4,0,128,29.197500,19190336,2294208
+streambench,36640,5,1,128,0.474000,257096,2294208
+streambench,36640,6,1,128,0.439200,257096,2294208
+streambench,36640,7,0,128,31.362400,19197880,2294208
+stream cold n=65063 bytes=522968
+streambench,65063,0,0,128,59.115300,33848520,4099053
+streambench,65063,1,1,128,0.670700,257096,4099053
+streambench,65063,2,1,128,0.755300,257096,4099053
+streambench,65063,3,0,128,51.960500,33873120,4099053
+streambench,65063,4,0,128,52.078000,33851808,4099053
+streambench,65063,5,1,128,0.767200,257096,4099053
+streambench,65063,6,1,128,0.689800,257096,4099053
+streambench,65063,7,0,128,57.354600,33849784,4099053
+stream: late foreign writer fallback OK
+SetData original=null actual=True unique=True pending=1
+SetData original=Identity actual=True unique=True pending=1
+SetData original=BackgroundSectionsEventData actual=True unique=True pending=1
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+300 native closure cleanup differentials OK (holes, reset, interior edits, wrap)
+pending entity event index: installed; cleanups_run=148; cleanups_skipped=0; appended_checked=0; lookups=20606; candidates=252213; duplicates=18128; rebuilds=6837; prefix_enabled=True; prefix_hits=152; skipped_tail=50638; rank_enabled=True; direct=18128; shadow=0; rejected=0; external_edits=6763
+mode,n,round,operations,elapsed_ms,allocated_bytes
+scan,32,0,312500,30.82550,0
+prefix,32,1,312500,27.32660,0
+prefix,32,2,312500,31.83300,0
+scan,32,3,312500,28.91560,0
+scan,32,4,312500,22.26890,0
+prefix,32,5,312500,30.24420,0
+prefix,32,6,312500,28.73610,0
+scan,32,7,312500,29.58500,0
+scan,32,8,312500,30.01000,0
+prefix,32,9,312500,29.27960,0
+prefix,32,10,312500,33.04640,0
+scan,32,11,312500,30.23790,0
+scan,1024,0,9765,24.52120,0
+prefix,1024,1,9765,0.87320,0
+prefix,1024,2,9765,0.61710,0
+scan,1024,3,9765,20.28240,0
+scan,1024,4,9765,21.50880,0
+prefix,1024,5,9765,0.54420,0
+prefix,1024,6,9765,0.54010,0
+scan,1024,7,9765,21.18450,0
+scan,1024,8,9765,20.61810,0
+prefix,1024,9,9765,0.43800,0
+prefix,1024,10,9765,0.48440,0
+scan,1024,11,9765,22.81490,0
+scan,11684,0,855,23.42850,0
+prefix,11684,1,855,0.05110,0
+prefix,11684,2,855,0.04350,0
+scan,11684,3,855,23.08400,0
+scan,11684,4,855,19.81680,0
+prefix,11684,5,855,0.03890,0
+prefix,11684,6,855,0.04520,0
+scan,11684,7,855,19.87930,0
+scan,11684,8,855,21.04580,0
+prefix,11684,9,855,0.05240,0
+prefix,11684,10,855,0.04590,0
+scan,11684,11,855,20.31080,0
+linear,32,0,125000,18.51700,0
+pending,32,1,125000,5.60140,0
+pending,32,2,125000,5.09680,0
+linear,32,3,125000,13.99170,0
+linear,32,4,125000,14.67530,0
+pending,32,5,125000,7.15520,0
+pending,32,6,125000,7.34620,0
+linear,32,7,125000,17.28960,0
+linear,32,8,125000,15.54300,0
+pending,32,9,125000,5.40990,0
+pending,32,10,125000,6.24850,0
+linear,32,11,125000,17.25840,0
+linear,1024,0,3906,13.65250,0
+pending,1024,1,3906,0.29030,0
+pending,1024,2,3906,0.34900,0
+linear,1024,3,3906,17.17650,0
+linear,1024,4,3906,18.39690,0
+pending,1024,5,3906,0.34410,0
+pending,1024,6,3906,0.24490,0
+linear,1024,7,3906,14.88610,96
+linear,1024,8,3906,7.56470,0
+pending,1024,9,3906,0.19220,0
+pending,1024,10,3906,0.17550,0
+linear,1024,11,3906,7.82120,0
+linear,11684,0,512,11.66060,0
+pending,11684,1,512,0.14410,0
+pending,11684,2,512,0.03830,0
+linear,11684,3,512,12.95570,0
+linear,11684,4,512,15.66810,0
+pending,11684,5,512,0.12770,0
+pending,11684,6,512,0.03910,0
+linear,11684,7,512,12.76910,0
+linear,11684,8,512,13.84350,0
+pending,11684,9,512,0.12820,0
+pending,11684,10,512,0.03470,0
+linear,11684,11,512,13.97590,0
+unrecorded position: 13 controls OK
+position early branch: 11 controls OK (default dictionary, timers, NaN, infinity, switch, custom comparer)
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK
+pending mask: seed, replacement, dequeue, external clear OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=False, wrong body rejected, ingress conflict and disconnect observer OK
+scripted live: verified suffix reuse, unchanged list version edit, stable in-flight references, bytes and cleanup OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+dev3 states=6 read-only counters, isolated item hook, native serializer callback count, unpatch OK
+cold spawn: 6 native comparisons, 1023/1024/1025, first and later events OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+
+[lifecycletest]
+PASS method audit eligible for 1.15.40+ hotfixes only; no automatic minor or major upgrade
+PASS injected failure after patches and status command installed
+post-failure owner=False, command=False, logger=False, callbacks=0, targets=0
+PASS rollback released owner, status command and logger; failed instance inert
+PASS a second failure during rollback does not block release
+PASS replacement initialized and completed
+PASS replacement owns real Harmony targets: 76
+PASS server thread and working set percentages
+PASS host thread clock
+PASS notice delivery state released at round boundary
+PASS roster, setup listing and file read active
+PASS suppress only identical in-flight roster before deadline
+PASS roster boundary
+PASS all network timing points, single-recipient start overload mask=16383
+PASS independent network paths coexist with passive timings
+PASS single worst update, no mixed frames
+PASS extended timing does not mix peak and window
+PASS cleared network window
+PASS timing opt out
+[ReboundGuard] duplicate plugin instance ignored; the first instance stays active
+PASS duplicate, uninitialized and late notifications leave replacement intact
+PASS idempotent disposal
+PASS dev5 routes detached
+PASS peak state disposed
+
+[rejoincheck]
+Game ContentPackage.CalculateHash PASS expectedhash=C72BB432CBD1D9D6AF667D4C82C920CC
+transfer 8x4MiB single=False reads=40 ms=54.755 threadBytes=167779960
+transfer 8x4MiB single=True reads=8 ms=12.165 threadBytes=33562792
+transfer PASS native=5 optimized=1 retry=2 exhausted=5 foreign=5 resumed=1 fresh=1 empty=1
+setup listing synthetic 8x4MiB archiveBytes=18438 reuse=False ms=31.784 threadBytes=84060192
+setup listing synthetic 8x4MiB archiveBytes=18438 reuse=True ms=5.608 threadBytes=69672
+setup listing synthetic 8x4MiB archiveBytes=4195106 reuse=True ms=59.201 threadBytes=75384
+setup listing synthetic 8x4MiB archiveBytes=4195106 reuse=False ms=64.575 threadBytes=134857864
+rejoincheck PASS reads=29 hits=22 changes=3

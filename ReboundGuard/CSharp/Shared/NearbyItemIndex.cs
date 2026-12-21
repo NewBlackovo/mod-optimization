@@ -145,7 +145,7 @@ namespace ReboundGuard
                 reason = "not installed: unsupported binary"; Plugin.Log("nearby item index not installed: unaudited " + GameVersions.Role + " binary " + GameVersions.Current);
                 return;
             }
-            adaptiveSupported = GameVersions.Current == new Version(1,15,38,1) || GameVersions.Current == new Version(1,15,40,0);
+            adaptiveSupported = GameVersions.Current == new Version(1,15,38,1) || GameVersions.SupportsMethodAudit;
             var protect = new List<MethodBase> { Original, AccessTools.Method(typeof(Item), "GetTags"),
                 AccessTools.PropertyGetter(typeof(Item), "Prefab"), AccessTools.PropertyGetter(typeof(ItemPrefab), "Tags"),
                 AccessTools.Method(typeof(StatusEffect), "HasTargetType") };

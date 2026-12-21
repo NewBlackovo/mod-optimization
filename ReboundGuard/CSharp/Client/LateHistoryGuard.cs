@@ -53,7 +53,7 @@ namespace ReboundGuard
             Reset();
             if (!Settings.GuardLateHistory) return;
             status = "unsupported";
-            if (GameVersions.Current != new Version(1, 15, 40, 0)) return;
+            if (!GameVersions.SupportsMethodAudit) return;
             var manager = typeof(ClientEntityEventManager);
             read = AccessTools.Method(manager, "Read");
             clear = AccessTools.Method(manager, "Clear");

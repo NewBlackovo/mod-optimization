@@ -36,7 +36,7 @@ namespace ReboundGuard
         internal static void Install(Harmony h)
         {
             if (!Settings.Wanted(Settings.RouteLargeRosters) || !GameVersions.IsServer ||
-                GameVersions.Current != new Version(1,15,40,0)) return;
+                !GameVersions.SupportsMethodAudit) return;
             var target=AccessTools.Method(typeof(GameServer),"ClientWriteIngame",new[]{typeof(Client)});
             original=AccessTools.Method(typeof(GameServer),"WriteClientList",new[]{typeof(Table).MakeByRefType(),typeof(Client),typeof(IWriteMessage)});
             var peer=typeof(GameServer).Assembly.GetType("Barotrauma.Networking.LidgrenServerPeer");

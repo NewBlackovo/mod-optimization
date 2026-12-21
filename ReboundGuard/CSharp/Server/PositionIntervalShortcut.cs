@@ -52,7 +52,7 @@ namespace ReboundGuard
             if (problem != null) { Plugin.Log("position interval shortcut not installed: " + problem); return; }
             watch = new PatchSafety.Watch(itemInterval, intervalGetter);
             var clock = AccessTools.PropertyGetter(typeof(NetTime), nameof(NetTime.Now));
-            if (Settings.LabPositionEarlyOut && GameVersions.Current == new Version(1,15,40,0) &&
+            if (Settings.LabPositionEarlyOut && GameVersions.SupportsMethodAudit &&
                 SemanticFingerprint.Of(target) == "S1C217BFAA4CE6092942C3DC24CF010A9A291DA136980FF21F495DB9A168336E8" &&
                 SemanticFingerprint.Of(clock) == "S2CD1662B1A3BE887B9C12890356A3E3FB70447C2CC85A635C532ED747748F4B4" &&
                 !PatchSafety.HasForeignPatch(target) && !PatchSafety.HasForeignPatch(clock))

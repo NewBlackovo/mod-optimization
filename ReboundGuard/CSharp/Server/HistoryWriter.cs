@@ -69,7 +69,7 @@ namespace ReboundGuard
         internal static bool Installed => installed;
         internal static void Install(Harmony h)
         {
-            if (GameVersions.Current != new Version(1,15,40,0)) return;
+            if (!GameVersions.SupportsMethodAudit) return;
             var type = typeof(ServerEntityEventManager);
             var selector = AccessTools.Method(type,"GetEventsToSync");
             var creator = AccessTools.Method(type,"CreateEvent");

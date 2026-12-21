@@ -1,0 +1,201 @@
+SERVER: success=True; errors=0; trees=99; refs=200
+Windows-Server activebodytest code=0
+Windows-Server campaigncheck code=0
+Windows-Server crew3check code=0
+Windows-Server dev2check code=0
+Windows-Server entity3check code=0
+Windows-Server eventtest code=0
+Windows-Server freeislandtest code=0
+Windows-Server lifecycletest code=0
+Windows-Server profilertest code=0
+Windows-Server rejoincheck code=0
+Windows-Server retention3check code=0
+Windows-Server smoketest code=0
+
+[eventtest]
+game=1.15.41.0 mod=1.0.0
+vanilla=0 selected=32768 NetworkIntegrity cursor=True copy=True observe=True starts=1 halfCrossings=1 fallback=0 copies=1 observerFailed=False longHistory=True sweeps=0 ahead=0 passes=0 nativeProgress=0 maxAttempt=0 invalid=0 restarts=0 pinned=0 continued=0 historyWriter=True views=0 candidates=0 snapshotRefs=0 attempted=0 snapshots=0
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+partial-history frozen=1 previous=0 first-positive-valid=0 rejected-positive=0
+partial-history frozen=32766 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32767 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32768 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32769 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32770 previous=0 first-positive-valid=2 rejected-positive=1
+partial-history frozen=33000 previous=0 first-positive-valid=232 rejected-positive=231
+partial-history frozen=35000 previous=0 first-positive-valid=2232 rejected-positive=2231
+partial-history frozen=65534 previous=0 first-positive-valid=32766 rejected-positive=32765
+partial-history frozen=65535 previous=0 first-positive-valid=32767 rejected-positive=32766
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+ longHistory=True sweeps=12 ahead=10 passes=8 nativeProgress=9 maxAttempt=32767 invalid=1 restarts=1 pinned=2 continued=3
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream cold n=36640 bytes=295536
+streambench,36640,0,0,128,34.346600,19182504,2294208
+streambench,36640,1,1,128,0.697000,257096,2294208
+streambench,36640,2,1,128,0.710100,257360,2294208
+streambench,36640,3,0,128,40.286700,19182336,2294208
+streambench,36640,4,0,128,34.780300,19197896,2294208
+streambench,36640,5,1,128,0.750500,257096,2294208
+streambench,36640,6,1,128,0.654800,257096,2294208
+streambench,36640,7,0,128,29.257400,19197920,2294208
+stream cold n=65063 bytes=522968
+streambench,65063,0,0,128,47.471400,33849608,4099053
+streambench,65063,1,1,128,2.128800,257096,4099053
+streambench,65063,2,1,128,0.959000,257096,4099053
+streambench,65063,3,0,128,49.489400,33856784,4099053
+streambench,65063,4,0,128,39.132100,33865096,4099053
+streambench,65063,5,1,128,0.510700,257096,4099053
+streambench,65063,6,1,128,0.475400,257096,4099053
+streambench,65063,7,0,128,44.486300,33848872,4099053
+stream: late foreign writer fallback OK
+SetData original=null actual=True unique=True pending=1
+SetData original=Identity actual=True unique=True pending=1
+SetData original=BackgroundSectionsEventData actual=True unique=True pending=1
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+300 native closure cleanup differentials OK (holes, reset, interior edits, wrap)
+pending entity event index: installed; cleanups_run=148; cleanups_skipped=0; appended_checked=0; lookups=20606; candidates=252213; duplicates=18128; rebuilds=6837; prefix_enabled=True; prefix_hits=152; skipped_tail=50638; rank_enabled=True; direct=18128; shadow=0; rejected=0; external_edits=6763
+mode,n,round,operations,elapsed_ms,allocated_bytes
+scan,32,0,312500,44.05310,0
+prefix,32,1,312500,47.84740,0
+prefix,32,2,312500,49.67220,0
+scan,32,3,312500,50.36640,0
+scan,32,4,312500,46.71700,0
+prefix,32,5,312500,40.45690,0
+prefix,32,6,312500,37.65540,0
+scan,32,7,312500,44.07590,0
+scan,32,8,312500,39.01530,0
+prefix,32,9,312500,39.09720,0
+prefix,32,10,312500,34.29280,0
+scan,32,11,312500,45.06550,0
+scan,1024,0,9765,29.96930,0
+prefix,1024,1,9765,1.26180,0
+prefix,1024,2,9765,1.04910,0
+scan,1024,3,9765,24.45620,0
+scan,1024,4,9765,22.50680,0
+prefix,1024,5,9765,1.39220,0
+prefix,1024,6,9765,0.97420,0
+scan,1024,7,9765,23.85080,0
+scan,1024,8,9765,24.85750,0
+prefix,1024,9,9765,0.90240,0
+prefix,1024,10,9765,0.87700,0
+scan,1024,11,9765,25.72160,0
+scan,11684,0,855,28.78180,0
+prefix,11684,1,855,0.06270,0
+prefix,11684,2,855,0.06150,0
+scan,11684,3,855,37.57950,0
+scan,11684,4,855,30.38150,0
+prefix,11684,5,855,0.06120,0
+prefix,11684,6,855,0.06100,0
+scan,11684,7,855,26.93570,0
+scan,11684,8,855,22.36200,0
+prefix,11684,9,855,0.04140,0
+prefix,11684,10,855,0.05820,0
+scan,11684,11,855,32.33690,0
+linear,32,0,125000,26.94080,0
+pending,32,1,125000,10.00690,0
+pending,32,2,125000,9.78220,0
+linear,32,3,125000,26.10330,0
+linear,32,4,125000,25.76170,0
+pending,32,5,125000,9.29050,0
+pending,32,6,125000,9.59020,0
+linear,32,7,125000,16.45080,0
+linear,32,8,125000,18.69660,0
+pending,32,9,125000,10.94490,0
+pending,32,10,125000,7.51940,0
+linear,32,11,125000,17.30950,0
+linear,1024,0,3906,11.08700,0
+pending,1024,1,3906,0.34540,0
+pending,1024,2,3906,0.20590,0
+linear,1024,3,3906,6.49780,0
+linear,1024,4,3906,6.68840,0
+pending,1024,5,3906,0.44600,0
+pending,1024,6,3906,0.34960,0
+linear,1024,7,3906,13.82300,0
+linear,1024,8,3906,8.20110,0
+pending,1024,9,3906,0.27110,0
+pending,1024,10,3906,0.28900,0
+linear,1024,11,3906,10.32430,0
+linear,11684,0,512,17.48100,0
+pending,11684,1,512,0.74280,0
+pending,11684,2,512,0.06700,0
+linear,11684,3,512,20.39650,0
+linear,11684,4,512,20.22640,0
+pending,11684,5,512,0.16710,0
+pending,11684,6,512,0.04540,0
+linear,11684,7,512,16.44210,0
+linear,11684,8,512,18.81670,0
+pending,11684,9,512,0.13260,0
+pending,11684,10,512,0.04710,0
+linear,11684,11,512,21.11800,0
+unrecorded position: 13 controls OK
+position early branch: 11 controls OK (default dictionary, timers, NaN, infinity, switch, custom comparer)
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK
+pending mask: seed, replacement, dequeue, external clear OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=False, wrong body rejected, ingress conflict and disconnect observer OK
+scripted live: verified suffix reuse, unchanged list version edit, stable in-flight references, bytes and cleanup OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+dev3 states=6 read-only counters, isolated item hook, native serializer callback count, unpatch OK
+cold spawn: 6 native comparisons, 1023/1024/1025, first and later events OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+
+[lifecycletest]
+PASS method audit eligible for 1.15.40+ hotfixes only; no automatic minor or major upgrade
+PASS injected failure after patches and status command installed
+post-failure owner=False, command=False, logger=False, callbacks=0, targets=0
+PASS rollback released owner, status command and logger; failed instance inert
+PASS a second failure during rollback does not block release
+PASS replacement initialized and completed
+PASS replacement owns real Harmony targets: 76
+PASS server thread and working set percentages
+PASS host thread clock
+PASS notice delivery state released at round boundary
+PASS roster, setup listing and file read active
+PASS suppress only identical in-flight roster before deadline
+PASS roster boundary
+PASS all network timing points, single-recipient start overload mask=16383
+PASS independent network paths coexist with passive timings
+PASS single worst update, no mixed frames
+PASS extended timing does not mix peak and window
+PASS cleared network window
+PASS timing opt out
+[ReboundGuard] duplicate plugin instance ignored; the first instance stays active
+PASS duplicate, uninitialized and late notifications leave replacement intact
+PASS idempotent disposal
+PASS dev5 routes detached
+PASS peak state disposed
+
+[freeislandtest]
+short hits=0
+minimum hits=320
+alternating hits=3520
+gravity hits=3520
+noGravity hits=3096
+clamp hits=3456
+sleep hits=1188
+noSleep hits=3520
+zeroIterations hits=3520
+mixed hits=2240
+joint hits=3200
+touching hits=3428
+checks=39120 SIMD=31008 mismatches=0 conflict=ok
+
+[rejoincheck]
+Game ContentPackage.CalculateHash PASS expectedhash=C72BB432CBD1D9D6AF667D4C82C920CC
+transfer 8x4MiB single=False reads=40 ms=76.827 threadBytes=167778960
+transfer 8x4MiB single=True reads=8 ms=15.727 threadBytes=33562792
+transfer PASS native=5 optimized=1 retry=2 exhausted=5 foreign=5 resumed=1 fresh=1 empty=1
+setup listing synthetic 8x4MiB archiveBytes=18438 reuse=False ms=39.559 threadBytes=84035080
+setup listing synthetic 8x4MiB archiveBytes=18438 reuse=True ms=9.196 threadBytes=69544
+setup listing synthetic 8x4MiB archiveBytes=4195106 reuse=True ms=74.349 threadBytes=70824
+setup listing synthetic 8x4MiB archiveBytes=4195106 reuse=False ms=73.550 threadBytes=134848456
+rejoincheck PASS reads=29 hits=22 changes=3

@@ -1,4 +1,10 @@
-# Runtime Accelerator · 1.0.0 dev6 巡回开局广播
+# Runtime Accelerator · 1.0.0 dev7
+
+## dev7 · 1.15.41.0 兼容更新
+
+[下载 dev7](release/1.15.41/RuntimeAccelerator-1.0.0-dev7.zip) · [工坊更新日志](release/Workshop-1.0.0-dev7.txt) · [改动与验证](docs/RA-1.0.0-dev7.md) · [测试数据](docs/bench-data/ra-100-dev7-compat/)
+
+构建 `v11541-dev-1000-7` 从 dev6 `0a37bce` 延续。1.15.40 起的同系列热修复按功能检查代码。Windows 客户端、专服和 Linux 专服目标均验证 .40 与 .41。已在 .41 混装专服核对 16 与 32 个协议端的完整名单和开局广播。脚本服的写入信任保持关闭。未合入旧实验包 `v11540-dev-1000-7`，同名实验 ZIP 请按构建号区分。
 
 ## dev6 双端开发版
 

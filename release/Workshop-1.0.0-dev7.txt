@@ -1,0 +1,11 @@
+Runtime Accelerator 1.0.0 dev7 · Barotrauma 1.15.41.0 / 1.15.40.0
+
+• Restores long-round event syncing, large player lists, file transfers and campaign save listing optimizations on 1.15.41.0.
+• Future 1.15 hotfixes can keep compatible features active after individual code checks. Third-party patch checks stay in place.
+• Keeps SIMD physics active across compatible library rebuilds. Verified against the original solver in 39,120 comparisons per target.
+• Tested on a dedicated server with 16 and 32 protocol clients, T.S.M and Performance Fix. Restart the game and dedicated server after updating.
+
+• 适配 1.15.41.0，继续支持 1.15.40.0。恢复长局历史同步、大服名单、文件传输和战役存档列表优化。
+• 后续 1.15 热修复按功能核对代码，保留第三方 MOD 冲突检查。
+• 物理库重新编译后仍可使用通过校验的 SIMD 优化。每个测试目标完成 39,120 次物理对照，结果一致。
+• 通过 T.S.M 与 Performance Fix 混装专服 16、32 个协议端验证。更新后请完整重启游戏和专服。

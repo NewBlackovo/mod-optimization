@@ -97,7 +97,7 @@ namespace ReboundGuard
 
         internal static void Install(Harmony harmony)
         {
-            if (GameVersions.Current!=new Version(1,15,40,0)) { Plugin.Log("ItemLifecycle inactive version"); return; }
+            if (!GameVersions.SupportsMethodAudit) { Plugin.Log("ItemLifecycle inactive version"); return; }
             MethodBase[] methods={
                 AccessTools.DeclaredMethod(typeof(EntitySpawner),"ProcessAll",new[]{typeof(bool)}),
                 AccessTools.Constructor(typeof(Item),new[]{typeof(Rectangle),typeof(ItemPrefab),typeof(Submarine),typeof(bool),typeof(ushort)}),
