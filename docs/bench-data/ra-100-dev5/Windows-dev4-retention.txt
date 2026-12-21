@@ -1,0 +1,3 @@
+keysHeld=2048 matchesAfterFirstGC=2048 matchesAfterThreeGC=2048 payloadsAfterFirstGC=2048 payloadsAfterThreeGC=0 refill=False
+recipientSlots=1085440->1085440 releasedBytes=0
+build=v11540-dev-1000-4 rounds=18 rootsBefore=90/90 rootsAfter=0/90 cleanableCapacity=8419->3 bodyCapacity=3 removedHeadAlive=False disconnectSlots=32 probeRounds=20 externalRootChecked=True

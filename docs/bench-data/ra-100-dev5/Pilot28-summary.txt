@@ -1,0 +1,11 @@
+source.sha256  3d10b5d178805e14623ca0c6a40535e7a2401a4e1d2d69716e7f633bc08f3d0f
+clients=28 packets=0 over_roster=0 highest_roster=0 finalize_early=56 dropped=0 not_connected=0 slow_alerts=0 exceptions=0 morphine=1 loose=1
+bots: samples=63 shutdown=2
+[fake] t=36s connected=28 lobby=0 ingame=28 recv_kb=1112 sent_kb=241 msgs_in=7199 events=28286 live=28 history=0 roster=481 separate=183 minRoster=28 badRoster=0 disconnects=0 last_error=none
+[fake] t=80s connected=28 lobby=0 ingame=28 recv_kb=10207 sent_kb=834 msgs_in=47380 events=394352 live=28 history=0 roster=481 separate=183 minRoster=28 badRoster=0 disconnects=0 last_error=none
+roster installed=True reason=ready attempts=0 inline=0 separate=0 inFlight=0 retries=0 native=0 envelopeMax=0 over1170=0
+2026-12-21T06:10:44.1542943Z roster route: ready
+2026-12-21T06:10:44.3140925Z network peak observation mask=2047 of 2047
+2026-12-21T06:11:17.6929154Z RoundRetention phase=unload releases=1 round=0 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=64
+2026-12-21T06:12:09.2322493Z RoundRetention phase=end releases=1 round=1 nearby_entries=0 cleanable_entries=1345 body_entries=902 gen2=64
+2026-12-21T06:12:09.8456911Z RoundRetention phase=unload releases=2 round=1 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=65

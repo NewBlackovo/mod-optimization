@@ -95,6 +95,10 @@ namespace ReboundGuard
             return false;
         }
 
+        // Drop per-item answers even when a mod keeps the old item alive.
+        // Immutable query plans remain reusable and contain no world objects.
+        internal static void ReleaseRound() => RoundRetention.TargetsReleased += RoundRetention.Detach(items);
+
         internal static void Reset() { plans = new(); items = new(); Installed = false; }
     }
 }

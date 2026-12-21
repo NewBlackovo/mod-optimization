@@ -1,0 +1,1 @@
+Game ContentPackage.CalculateHash PASS expectedhash=C72BB432CBD1D9D6AF667D4C82C920CC

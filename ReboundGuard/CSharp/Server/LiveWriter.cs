@@ -171,11 +171,13 @@ namespace ReboundGuard
                     var reference=new WriteOnlyMessage();
                     spawner.ServerEventWrite(reference,client,data);
                     verified++;
-                    if(!Same(payload,reference) || (Settings.PlanEventLengths &&
-                        exceeds==Fits(count,output.LengthBytes,block.LengthBytes,reference.LengthBytes)))
+                    bool different=!Same(payload,reference);
+                    bool budget=Settings.PlanEventLengths &&
+                        exceeds==Fits(count,output.LengthBytes,block.LengthBytes,reference.LengthBytes);
+                    if(different || budget)
                     {
                         mismatch++;
-                        NetworkHealth.Payload.Fail("payload or budget event="+e.ID+" expectedBits="+reference.LengthBits+" actualBits="+payload.LengthBits);
+                        NetworkHealth.Payload.Fail("payload="+different+" budget="+budget+" event="+e.ID+" expectedBits="+reference.LengthBits+" actualBits="+payload.LengthBits);
                         failed=true;
                         Plugin.Log("live writer disabled: payload or budget mismatch");
                         return reference;
@@ -234,6 +236,10 @@ namespace ReboundGuard
                 nativeExamples++;
                 var example=new WriteOnlyMessage();
                 spawner.ServerEventWrite(example,client,data);
+                // A cold native sample is still a candidate for the original
+                // packet budget. Omitting it trips validation on the first
+                // over-budget spawn even when all serialized bytes agree.
+                exceeds=Overflow(count,output,block,example.LengthBytes);
                 int offset=example.LengthBits-Tail;
                 if(offset<10 || example.LengthBytes>256) return example;
                 pattern=new Template {Name=prefab.OriginalName,Description=description,DefaultDescription=standard,
@@ -313,7 +319,9 @@ namespace ReboundGuard
         }
         internal static void Clear()
         {
-            EventStream.Clear(); patterns.Clear(); records.Clear(); removal=null; guardChecked=foreign=false;
+            EventStream.Clear(); patterns.Clear();
+            RoundRetention.PayloadsReleased += RoundRetention.Detach(records);
+            removal=null; guardChecked=foreign=false;
         }
         internal static void Reset()
         {

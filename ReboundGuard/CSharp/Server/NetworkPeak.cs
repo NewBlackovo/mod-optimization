@@ -7,13 +7,14 @@ using HarmonyLib;
 namespace ReboundGuard
 {
     // Capture children of ONE real GameServer.Update, not the independent maxima
-    // of unrelated calls. Never read a message, name, endpoint, save or client id.
+    // of unrelated calls. Window maxima use separate keys. No message contents,
+    // name, endpoint, save or client id are recorded.
     // All child timings are inclusive. Missing hooks are represented by -1.
     internal static class NetworkPeak
     {
-        private enum Phase { Peer, Dispatch, Lobby, Ingame, Request, Transfer, FileUpdate, Start, FinalizeRound, History, Write, Count }
+        private enum Phase { Peer, Dispatch, Lobby, Ingame, Request, Transfer, FileUpdate, Start, FinalizeRound, History, Write, LobbyWrite, EntityRead, PluginRead, Count }
         private static readonly string[] labels = { "peer", "dispatch", "lobby", "ingame", "request", "transfer",
-            "files", "start", "finalize", "history", "write" };
+            "files", "start", "finalize", "history", "write", "lobby_write", "entity_read", "plugin_read" };
         private struct Stat { internal long Ticks, Longest; internal int Calls; }
         private sealed class Frame
         {
@@ -29,6 +30,10 @@ namespace ReboundGuard
         [ThreadStatic] private static int stalls;
         [ThreadStatic] private static int generation;
         [ThreadStatic] private static bool active;
+        // Window-wide single-call maxima are separate from the slowest frame.
+        // No per-client state or changes to the game's accounting.
+        [ThreadStatic] private static Stat[] window;
+        [ThreadStatic] private static double decompressionMax;
         private static int epoch;
         private static int Mask(Phase phase) => 1 << (int)phase;
 
@@ -50,17 +55,20 @@ namespace ReboundGuard
             Attach(server,"SendRoundStartFinalize",Phase.FinalizeRound);
             Attach(typeof(ServerEntityEventManager),"InitClientMidRoundSync",Phase.History);
             Attach(server,"ClientWriteIngame",Phase.Write);
+            Attach(server,"ClientWriteLobby",Phase.LobbyWrite);
+            Attach(typeof(ServerEntityEventManager),"ReadEvent",Phase.EntityRead);
+            Attach(server.Assembly.GetType("Barotrauma.PluginData"),"ReadServerEvent",Phase.PluginRead);
             Plugin.Log("network peak observation mask="+installed+" of "+((1<<N)-1));
             void Attach(Type type,string name,Phase phase)
             {
                 if (type==null) return;
                 Plugin.TryInstall("network peak "+name,() => {
-                    const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+                    const BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
                     var method=phase==Phase.Start
                         ? type.GetMethod(name,flags,null,new[] { typeof(int),typeof(string),typeof(Barotrauma.GameSession),typeof(Client),typeof(bool) },null)
                         : type.GetMethod(name,flags);
                     if (method==null || method.IsAbstract || method.GetMethodBody()==null) return;
-                    harmony.Patch(method, prefix:new HarmonyMethod(typeof(NetworkPeak),nameof(Before)),
+                    harmony.Patch(method, prefix:new HarmonyMethod(typeof(NetworkPeak),phase==Phase.Dispatch ? nameof(BeforeDispatch) : nameof(Before)),
                         postfix:new HarmonyMethod(typeof(NetworkPeak),"After"+phase));
                     installed |= Mask(phase);
                 });
@@ -72,6 +80,7 @@ namespace ReboundGuard
             installed=0;
             epoch++;
             current=worst=null;
+            window=null;
             ResetWindow();
         }
 
@@ -79,6 +88,8 @@ namespace ReboundGuard
         {
             active=false;
             stalls=0;
+            decompressionMax=0;
+            if (window!=null) Array.Clear(window,0,N);
             if (worst!=null) worst.Milliseconds=0;
         }
 
@@ -86,6 +97,7 @@ namespace ReboundGuard
         {
             active=false;
             if (installed==0 || !Settings.MeasureNetworkPeaks) return;
+            window ??= new Stat[N];
             current ??= new Frame();
             worst ??= new Frame();
             if (generation!=epoch) { ResetWindow(); generation=epoch; }
@@ -96,6 +108,15 @@ namespace ReboundGuard
         }
 
         private static void Before(out long __state) => __state=active ? Stopwatch.GetTimestamp() : 0;
+        private static void BeforeDispatch(IReadMessage __1,out long __state)
+        {
+            if (active && __1 is ReadOnlyMessage message)
+                decompressionMax=Math.Max(decompressionMax,message.DecompressionTime.TotalMilliseconds);
+            Before(out __state);
+        }
+        private static void AfterLobbyWrite(long __state) => Sample(Phase.LobbyWrite,__state);
+        private static void AfterEntityRead(long __state) => Sample(Phase.EntityRead,__state);
+        private static void AfterPluginRead(long __state) => Sample(Phase.PluginRead,__state);
         private static void AfterPeer(long __state) => Sample(Phase.Peer,__state);
         private static void AfterDispatch(long __state) => Sample(Phase.Dispatch,__state);
         private static void AfterLobby(long __state) => Sample(Phase.Lobby,__state);
@@ -115,6 +136,9 @@ namespace ReboundGuard
             row.Ticks+=ticks;
             if (ticks>row.Longest) row.Longest=ticks;
             row.Calls++;
+            ref Stat all=ref window[(int)phase];
+            if (ticks>all.Longest) all.Longest=ticks;
+            if (ticks>=Stopwatch.Frequency/20) all.Calls++;
         }
 
         internal static void End(double ms)
@@ -132,7 +156,9 @@ namespace ReboundGuard
         {
             if (installed==0 || !Settings.MeasureNetworkPeaks) return;
             bool measured=worst!=null && worst.Milliseconds>0;
-            MetricsCsv.Record("np_mask",installed);
+            MetricsCsv.Record("np_mask",installed & 2047);
+            MetricsCsv.Record("np_aux_mask",installed>>11);
+            MetricsCsv.Record("np_w_decompress_max_ms",(installed & Mask(Phase.Dispatch))!=0 ? decompressionMax : -1);
             MetricsCsv.Record("np_over50",stalls);
             MetricsCsv.Record("np_ms",measured ? worst.Milliseconds : 0);
             MetricsCsv.Record("np_thread_bytes",measured ? worst.Bytes : 0);
@@ -140,6 +166,9 @@ namespace ReboundGuard
             {
                 bool hooked=(installed & (1<<i))!=0;
                 Stat row=measured ? worst.Stats[i] : default;
+                Stat summary=window==null ? default : window[i];
+                MetricsCsv.Record("np_w_"+labels[i]+"_max_ms",hooked ? summary.Longest*TickMs : -1);
+                MetricsCsv.Record("np_w_"+labels[i]+"_over50",hooked ? summary.Calls : -1);
                 MetricsCsv.Record("np_"+labels[i]+"_ms",hooked ? row.Ticks*TickMs : -1);
                 MetricsCsv.Record("np_"+labels[i]+"_calls",hooked ? row.Calls : -1);
                 if (i==(int)Phase.Dispatch || i==(int)Phase.Write)

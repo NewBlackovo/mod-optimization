@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="DedicatedServer" HintPath="$(PubDir)/DedicatedServer.dll" Private="false"/>
+    <Reference Include="BarotraumaCore" HintPath="$(PubDir)/BarotraumaCore.dll" Private="false"/>
+    <Reference Include="0Harmony" HintPath="$(GameDir)/0Harmony.dll" Private="false"/>
+    <Reference Include="Lidgren.NetStandard" HintPath="$(GameDir)/Lidgren.NetStandard.dll" Private="false"/>
+    <Reference Include="XNATypes" HintPath="$(GameDir)/XNATypes.dll" Private="false"/>
+    <Reference Include="System.Collections.Immutable" HintPath="$(GameDir)/System.Collections.Immutable.dll"/>
+    <Reference Include="System.Reflection.Metadata" HintPath="$(GameDir)/System.Reflection.Metadata.dll"/>
+  </ItemGroup>
+</Project>

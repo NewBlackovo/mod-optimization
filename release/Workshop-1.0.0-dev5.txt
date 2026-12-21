@@ -1,0 +1,12 @@
+Runtime Accelerator 1.0.0 dev5 · 大服与长局 / Large servers and long campaigns
+Barotrauma 1.15.40.0 · LuaCsForBarotrauma 1.0.125
+
+• 大服名单超出局内包预算时，改用游戏自带的可靠消息发送完整名单。28 人混装专服回环五轮，名单超包警告从 dev4 的 1,331 次降到 0，1,271 份独立名单全部送达。
+• 减少重连时的文件读取和战役清单解压。同一文件读成功后由五次降为一次，保留失败重试。
+• 跨轮释放物品、事件和名单缓存，修复首次生成物品时的包长误判。扩展 Linux 专服适配及网络耗时诊断。
+• 更新后请重启游戏与专服，只启用一份 RA。服主可输入 rg net 检查实际命中。
+
+• Large rosters now travel intact in a native reliable message when they exceed the in-game budget. Across five mixed-mod dedicated rounds with 28 loopback clients, roster size warnings fell from 1,331 in dev4 to zero. All 1,271 separate lists arrived.
+• Transfers now stop after the first successful read, down from five. Retries stay intact. Repeated campaign listings avoid redundant decompression.
+• Retires round-owned caches, fixes a false packet-budget mismatch on first spawns, and extends Linux server support and network diagnostics.
+• Restart clients and servers after updating. Enable one copy of RA. Use rg net on the server to see active paths.

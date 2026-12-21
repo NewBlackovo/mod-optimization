@@ -67,7 +67,32 @@ Require(count > 0, "replacement owns real Harmony targets: " + count);
 if (mod.GetType("ReboundGuard.NetworkPeak") != null)
 {
     bool Enabled(string type, string key) => (bool)T(type).GetProperty(key, all).GetValue(null);
-    Require((int)Field("NetworkPeak","installed") == 2047, "all network timing points, single-recipient start overload");
+    bool dev5=mod.GetType("ReboundGuard.TransferRead") != null;
+    if(dev5)
+    {
+        Require(Enabled("RosterPackets","Installed") && (bool)Field("CampaignMetadataReuse","installed") &&
+            (bool)Field("TransferRead","installed"), "roster, setup listing and file read active");
+        bool Fits(int a,int b) => (bool)T("RosterPackets").GetMethod("Fits",all).Invoke(null,new object[]{a,b});
+        var flight=T("RosterPackets").GetNestedType("Flight",all);
+        object row=Activator.CreateInstance(flight,true);
+        var body=new byte[]{0,1,2,3};
+        flight.GetField("Data",all).SetValue(row,body);
+        flight.GetField("Version",all).SetValue(row,(ushort)0);
+        flight.GetField("Ack",all).SetValue(row,ushort.MaxValue);
+        flight.GetField("Time",all).SetValue(row,1d);
+        var isDuplicate=T("RosterPackets").GetMethod("Duplicate",all);
+        var connection=System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(
+            isDuplicate.GetParameters()[1].ParameterType.Assembly.GetType("Barotrauma.Networking.LidgrenConnection",true));
+        flight.GetField("Owner",all).SetValue(row,connection);
+        bool Duplicate(object owner,int v,int ack,double now,byte[] data) => (bool)isDuplicate.Invoke(null,
+            new object[]{row,owner,(ushort)v,(ushort)ack,now,data,data.Length});
+        Require(Duplicate(connection,0,65535,1.2,body.ToArray()) && !Duplicate(connection,0,65535,1.2,new byte[]{0,1,2,4}) &&
+            !Duplicate(null,0,65535,1.2,body) && !Duplicate(connection,1,65535,1.2,body) &&
+            !Duplicate(connection,0,0,1.2,body) && !Duplicate(connection,0,65535,0.9,body) &&
+            !Duplicate(connection,0,65535,1.36,body),"suppress only identical in-flight roster before deadline");
+        Require(Fits(20,1150) && !Fits(20,1151) && !Fits(-1,0) && !Fits(1,int.MaxValue), "roster boundary");
+    }
+    Require((int)Field("NetworkPeak","installed") == (dev5 ? 16383 : 2047), "all network timing points, single-recipient start overload mask=" + Field("NetworkPeak","installed"));
     Require(Enabled("LongHistory","Enabled") && Enabled("HistoryWriter","Installed") &&
         Enabled("LiveWriter","Installed") && Enabled("RecipientIndex","Installed") &&
         Enabled("PositionIntervalShortcut","BatchReady") && (bool)Field("EventStream","Injected") &&
@@ -80,10 +105,14 @@ if (mod.GetType("ReboundGuard.NetworkPeak") != null)
     Peak("AfterDispatch", start);
     Peak("End",123.0);
     Peak("Begin");
+    if(dev5) Peak("AfterEntityRead",System.Diagnostics.Stopwatch.GetTimestamp());
     Peak("End",65.0);
     Peak("Capture");
     Require(metrics["np_ms"] == 123 && metrics["np_over50"] == 2 && metrics["np_dispatch_calls"] == 1 &&
         metrics["np_write_calls"] == 0 && metrics["np_thread_bytes"] >= 0, "single worst update, no mixed frames");
+    if(dev5) Require(metrics["np_mask"]==2047 && metrics["np_aux_mask"]==7 && metrics["np_entity_read_calls"]==0 &&
+        metrics["np_w_entity_read_max_ms"]>=0 && metrics["np_w_dispatch_max_ms"]==metrics["np_dispatch_max_ms"],
+        "extended timing does not mix peak and window");
     Peak("ResetWindow");
     Peak("Capture");
     Require(metrics["np_ms"] == 0 && metrics["np_over50"] == 0 && metrics["np_dispatch_calls"] == 0,
@@ -111,6 +140,9 @@ Call(active, "Dispose");
 Require(Owner() == null && Field("StatusReport", "command") == null && Field("DiagnosticLog", "writer") == null && PatchedTargets() == 0, "idempotent disposal");
 
 if (mod.GetType("ReboundGuard.NetworkPeak") != null)
+    if(mod.GetType("ReboundGuard.TransferRead")!=null)
+        Require(!(bool)Field("RosterPackets","installed") && !(bool)Field("TransferRead","installed") &&
+            !(bool)Field("CampaignMetadataReuse","installed"),"dev5 routes detached");
     Require((int)Field("NetworkPeak","installed")==0 && Field("NetworkPeak","worst")==null, "peak state disposed");
 
 public static class Fault

@@ -1,0 +1,21 @@
+source.sha256  8a73f0d48fd3d28338bcb775d72c2e6e1da2d397bcc0d13753813f7ea753f540
+clients=28 packets=0 over_roster=0 highest_roster=0 finalize_early=56 dropped=0 not_connected=0 slow_alerts=0 exceptions=0 morphine=1 loose=1
+bots: samples=127 shutdown=1
+[fake] t=36s connected=28 lobby=0 ingame=28 recv_kb=1240 sent_kb=243 msgs_in=7340 events=34557 live=28 history=0 roster=604 separate=237 minRoster=28 badRoster=0 disconnects=0 last_error=none
+[fake] t=144s connected=28 lobby=0 ingame=28 recv_kb=24156 sent_kb=1685 msgs_in=106494 events=965879 live=28 history=0 roster=772 separate=405 minRoster=29 badRoster=0 disconnects=0 last_error=none
+visit0: samples=33 shutdown=0
+[fake] t=9s connected=1 lobby=0 ingame=1 recv_kb=175 sent_kb=4 msgs_in=423 events=8928 live=1 history=7505 roster=2 separate=1 minRoster=29 badRoster=0 disconnects=0 last_error=none
+[fake] t=33s connected=1 lobby=0 ingame=1 recv_kb=592 sent_kb=15 msgs_in=1223 events=16528 live=1 history=7505 roster=2 separate=1 minRoster=29 badRoster=0 disconnects=0 last_error=none
+[history] transition received=7505 expected=7505 firstLive=11682 elapsedMs=3641
+visit1: samples=33 shutdown=0
+[fake] t=11s connected=1 lobby=0 ingame=1 recv_kb=273 sent_kb=5 msgs_in=608 events=14730 live=1 history=13695 roster=3 separate=1 minRoster=29 badRoster=0 disconnects=0 last_error=none
+[fake] t=33s connected=1 lobby=0 ingame=1 recv_kb=719 sent_kb=15 msgs_in=1350 events=23029 live=1 history=13695 roster=3 separate=1 minRoster=29 badRoster=0 disconnects=0 last_error=none
+[history] transition received=13695 expected=13695 firstLive=23503 elapsedMs=6203
+roster installed=True reason=ready attempts=31 inline=0 separate=28 inFlight=3 retries=0 native=0 envelopeMax=375 over1170=0 totalSent=407 totalHeld=52 totalInline=0 largestEnvelope=399 totalOver=0
+2026-12-21T06:40:03.4572377Z roster route: ready
+2026-12-21T06:40:03.4813501Z campaign setup metadata reuse installed
+2026-12-21T06:40:03.4879548Z single transfer read installed=True
+2026-12-21T06:40:03.5816060Z network peak observation mask=16383 of 16383
+2026-12-21T06:40:36.9467715Z RoundRetention phase=unload releases=1 round=0 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=66
+2026-12-21T06:42:32.3646045Z RoundRetention phase=end releases=1 round=1 nearby_entries=0 cleanable_entries=1497 body_entries=1033 gen2=67
+2026-12-21T06:42:32.9967744Z RoundRetention phase=unload releases=2 round=1 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=68

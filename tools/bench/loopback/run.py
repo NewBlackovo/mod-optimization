@@ -8,6 +8,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from xml.etree import ElementTree
 
 root = Path(os.environ["RA_LAB_ROOT"]).resolve()
 lab = root / "lab"
@@ -21,6 +22,13 @@ if not re.fullmatch(r"[a-zA-Z0-9_-]+", tag) or not (1 <= n <= 32 and duration > 
     raise ValueError("Expected a new test name, 1..32 clients and positive duration")
 if not (lab / ".ra-isolated-lab").is_file() or not (root / "bin/loopback/loopback.dll").is_file():
     raise ValueError("Prepare a private lab first")
+# A launch without LuaCs can persist a 16-slot limit. Do not classify
+# ServerFull during setup as a mid-round disconnect or a rejoin regression.
+config = ElementTree.parse(lab / "serversettings.xml").getroot()
+slots = int(next((v for k, v in config.attrib.items() if k.lower() == "maxplayers"), "16"))
+needed = n + (os.environ.get("RA_REJOIN") == "1" and int(os.getenv("RA_ROUNDS", "1")) == 1)
+if slots < needed:
+    raise ValueError(f"Lab MaxPlayers={slots}, need {needed} slots including rejoin visitors")
 out = root / tag
 out.mkdir()
 def source_id():
@@ -80,6 +88,9 @@ def clients(count, seconds, nickname, filename, **settings):
 
 def check(name, count):
     samples = [s for s in read(name).splitlines() if " last_error=" in s]
+    if os.getenv("FAKE_ROSTER_AUDIT") and (not samples or any("badRoster=0 " not in line for line in samples)
+            or int(re.search(r"minRoster=(\d+)", samples[-1])[1]) < count):
+        raise RuntimeError("Incomplete or invalid roster: " + name)
     if (not samples or f" live={count} " not in samples[-1] or
             any("disconnects=0 last_error=none" not in s for s in samples)):
         raise RuntimeError("Client progress or connection check failed: " + name)

@@ -10,7 +10,7 @@ using Event = Barotrauma.Networking.ServerEntityEvent;
 [assembly: IgnoresAccessChecksTo("DedicatedServer")]
 [assembly: IgnoresAccessChecksTo("BarotraumaCore")]
 
-static class Program
+static partial class Program
 {
     static void Main(string[] args)
     {
@@ -144,6 +144,15 @@ static class Program
         for (int i = 1; i <= 20; i++)
         {
             RecordAndUnload();
+            if (OwnsRoundCaches)
+            {
+                Check(metrics["ret_target_entries_released"] == 4096 &&
+                    metrics["ret_payload_entries_released"] == 4096 &&
+                    metrics["ret_recipient_bytes_released"] == 4980736, "cumulative release accounting");
+                Check(metrics["ret_full_gc_index"] > 0 && metrics["ret_full_used_mb"] > 0 &&
+                    metrics["ret_full_loh_used_mb"] >= 0 && metrics["ret_full_fragmented_mb"] >= 0 &&
+                    metrics["ret_full_committed_mb"] >= metrics["ret_full_used_mb"], "full collection snapshot");
+            }
             Survivors(Array.Empty<WeakReference>());
             Check(metrics["ret_round"] == i && metrics["ret_window"] == 1, "repeated unload inflated rounds");
             Check(metrics["ret_old_after_gen2"] == Math.Min(i - 1, 18) &&
@@ -161,6 +170,9 @@ static class Program
             metrics["ret_old_level_after_gen2"] == 0, "external item not observed");
         GC.KeepAlive(externallyRooted);
         Call("RoundRetention", "Reset");
+        if (OwnsRoundCaches) Check((long)Field("RoundRetention", "TargetsReleased") == 0 &&
+            (long)Field("RoundRetention", "PayloadsReleased") == 0 &&
+            (long)Field("RoundRetention", "RecipientBytesReleased") == 0, "plugin reset retained counters");
         Check(Field("RoundRetention", "current") == null && ((Array)Field("RoundRetention", "previous"))
             .Cast<object>().All(x => x == null), "diagnostics still retained");
     }
@@ -231,7 +243,11 @@ static class Program
         var roots = CheckHeadRemoval(liveEvents);
         Check(Survivors(roots) == (dev3 ? 1 : 2) && roots[1].IsAlive, "pending prefix retention");
         GC.KeepAlive(liveEvents);
-        if (dev3) CheckDiagnostics();
+        if (dev3)
+        {
+            CheckRoundCaches();
+            CheckDiagnostics();
+        }
         GC.KeepAlive(items);
         GC.KeepAlive(bodies);
         GC.KeepAlive(unique);

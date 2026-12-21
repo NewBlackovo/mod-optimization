@@ -1,0 +1,20 @@
+GameClient 1.15.40.0 headless
+baseline id=65534 bytes=769 incoming=16 ack=65534 players=16 teams=8+8
+large id=65535 bytes=1521 incoming=32 ack=65535 players=32 teams=16+16
+same-id id=65535 bytes=111 incoming=2 ack=65535 players=32 teams=1+1
+wrap id=0 bytes=1521 incoming=32 ack=0 players=32 teams=16+16
+late id=65535 bytes=205 incoming=4 ack=0 players=32 teams=2+2
+partial-replaces id=1 bytes=393 incoming=8 ack=1 players=8 teams=4+4
+recovered id=2 bytes=1521 incoming=32 ack=2 players=32 teams=16+16
+incomplete declared=32 present=16 rejected ack=2 players=32
+capture-001 id=100 bytes=1700 incoming=32 ack=100 players=32 teams=32+0
+capture-002 id=107 bytes=1700 incoming=32 ack=107 players=32 teams=32+0
+capture-003 id=108 bytes=1700 incoming=32 ack=108 players=32 teams=32+0
+capture-004 id=111 bytes=1700 incoming=32 ack=111 players=32 teams=32+0
+capture-005 id=112 bytes=1700 incoming=32 ack=112 players=32 teams=32+0
+capture-006 id=114 bytes=1700 incoming=32 ack=114 players=32 teams=32+0
+capture-007 id=116 bytes=1700 incoming=32 ack=116 players=32 teams=32+0
+capture-008 id=118 bytes=1700 incoming=32 ack=118 players=32 teams=32+0
+capture-009 id=119 bytes=1700 incoming=32 ack=119 players=32 teams=32+0
+capture-010 id=120 bytes=1700 incoming=32 ack=120 players=32 teams=32+0
+PASS

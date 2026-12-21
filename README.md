@@ -1,10 +1,14 @@
-# Runtime Accelerator · 1.0.0 dev4 专服兼容测试版
+# Runtime Accelerator · 1.0.0 dev5 大服与长局
 
-[dev4 测试包](release/RuntimeAccelerator-1.0.0-dev4.zip) · [实测与边界](docs/RA-1.0.0-dev4.md) · [Linux 模拟](docs/dev4-linux-simulation.md) · [Linux 网络](docs/dev4-linux-network.md) · [合成测试数据](docs/bench-data/ra-100-dev4/) · [复核工具](tools/README.md)
+[dev5 下载](release/RuntimeAccelerator-1.0.0-dev5.zip) · [代码与实测](docs/RA-1.0.0-dev5.md) · [跨轮内存](docs/dev5-retention.md) · [存档与重连](docs/dev5-rejoin.md) · [原始数据](docs/bench-data/ra-100-dev5/) · [复核工具](tools/README.md)
 
-**当前研发基线**为 dev3 `567b47c` 之上的 `v11540-dev-1000-4`。支持 1.15.40.0，新增 Linux 专服精确指纹、混装组件查询、逐项验证的实时事件窗口及最慢网络更新分项。保留协议、保护和完整模拟。Windows 做了真实回环专服，Linux 做了公开化托管程序集验证。仅单份启用，实服用 `rg net` 和 `rg text` 查实际命中。工坊公开包与研发包分开。
+**本轮基线**为研发分支 `research/ra-1.0` 的 dev4 `d31ec2a`。dev5 构建号 `v11540-dev-1000-5`，游戏 1.15.40.0。大名单单独可靠发送，发送文件成功后跳过多余读取，战役清单按文件内容复用，跨轮解除旧引用。保留原版确认、保护、AI、物理和画质。28 人混装回环五轮中，名单超包警告从 1,331 次降为 0。通过 Windows 专服、客户端 DLL 和 Linux 目标程序集检查。
+
+[原工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) · [双语更新说明](release/Workshop-1.0.0-dev5.txt)。使用一份 RA，更新后完整重启专服和客户端。服主输入 `rg net` 查名单路由，`rg text` 查其他路径。
 
 ## 历史版本与资料
+
+[dev4 测试包](release/RuntimeAccelerator-1.0.0-dev4.zip) · [实测与边界](docs/RA-1.0.0-dev4.md) · [Linux 模拟](docs/dev4-linux-simulation.md) · [Linux 网络](docs/dev4-linux-network.md) · [合成测试数据](docs/bench-data/ra-100-dev4/) · [复核工具](tools/README.md)
 
 [下载 dev3 测试包](release/RuntimeAccelerator-1.0.0-dev3.zip) · [dev3 进展与实测](docs/RA-1.0.0-dev3.md) · [原始数据](docs/bench-data/ra-100-dev3/) · [研发计划](docs/RA-1.0.0-dev3-plan.md)。本轮聚焦大服突发生成、角色更新、跨轮内存和网络写包，支持专服 `rg net` 检查实际命中。
 

@@ -1,0 +1,13 @@
+source.sha256  c7028773ccaea1fa5f4f88cc996b81a206a6622238c14644e15fceee558c4fe6
+clients=32 packets=0 over_roster=0 highest_roster=0 finalize_early=64 dropped=0 not_connected=0 slow_alerts=0 exceptions=0 morphine=1 loose=1
+bots: samples=74 shutdown=1
+[fake] t=40s connected=32 lobby=0 ingame=32 recv_kb=1288 sent_kb=279 msgs_in=7844 events=29437 live=32 history=0 roster=579 separate=269 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=95s connected=32 lobby=0 ingame=32 recv_kb=14447 sent_kb=1125 msgs_in=64915 events=567552 live=32 history=0 roster=579 separate=269 minRoster=32 badRoster=0 disconnects=0 last_error=none
+roster installed=True reason=ready attempts=0 inline=0 separate=0 inFlight=0 retries=0 native=0 envelopeMax=0 over1170=0 totalSent=269 totalHeld=12 totalInline=0 largestEnvelope=410 totalOver=0
+2026-12-21T06:15:15.7027156Z roster route: ready
+2026-12-21T06:15:15.7188758Z campaign setup metadata reuse installed
+2026-12-21T06:15:15.7847386Z network peak observation mask=2047 of 2047
+2026-12-21T06:15:51.9268010Z RoundRetention phase=unload releases=1 round=0 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=69
+2026-12-21T06:16:02.3361170Z live writer disabled: payload or budget mismatch
+2026-12-21T06:16:53.9384361Z RoundRetention phase=end releases=1 round=1 nearby_entries=0 cleanable_entries=1442 body_entries=928 gen2=69
+2026-12-21T06:16:54.6368663Z RoundRetention phase=unload releases=2 round=1 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=70

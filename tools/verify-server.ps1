@@ -17,7 +17,7 @@ $plugin = (Resolve-Path -LiteralPath "$LuaCsDir/$Target/Server").Path
 $pub = (Resolve-Path -LiteralPath "$LuaCsDir/Content/Publicized/$Target").Path
 $run = (New-Item -ItemType Directory -Path (Join-Path $Scratch ('server-' + $Target.ToLowerInvariant() + '-' + [guid]::NewGuid())) -Force).FullName
 $old = @{}
-foreach ($key in 'TEMP','TMP','DOTNET_CLI_HOME','REBOUNDGUARD_SETTINGS','REBOUNDGUARD_PROFILE') {
+foreach ($key in 'TEMP','TMP','DOTNET_CLI_HOME','REBOUNDGUARD_SETTINGS','REBOUNDGUARD_PROFILE','RA_PACKAGE_FILELIST') {
     $old[$key] = [Environment]::GetEnvironmentVariable($key)
 }
 Push-Location -LiteralPath $run
@@ -26,12 +26,16 @@ try {
     $env:DOTNET_CLI_HOME = "$run/cli"
     $env:REBOUNDGUARD_SETTINGS = "$run/isolated.txt"
     $env:REBOUNDGUARD_PROFILE = 'optimized'
+    if (Test-Path "$src/Server/TransferRead.cs") {
+        $env:RA_PACKAGE_FILELIST = (Resolve-Path -LiteralPath "$src/../filelist.xml").Path
+    }
     '<configuration><packageSources><clear /></packageSources></configuration>' | Set-Content NuGet.Config
     $tests = @('smoketest','lifecycletest','profilertest','activebodytest','eventtest')
     if (Test-Path "$src/Shared/PowerDispatch.cs") { $tests += 'campaigncheck' }
     if (Test-Path "$src/Shared/FreeIslandBatch.cs") { $tests += 'freeislandtest' }
     if (Test-Path "$src/Shared/ItemDispatch.cs") { $tests += 'dev2check' }
     if (Test-Path "$src/Shared/EntityIdPrefix.cs") { $tests += @('entity3check', 'crew3check', 'retention3check') }
+    if (Test-Path "$src/Server/CampaignMetadataReuse.cs") { $tests += 'rejoincheck' }
     foreach ($tool in @('compilecheck') + $tests) {
         New-Item -ItemType Directory $tool | Out-Null
         Get-ChildItem -LiteralPath "$repo/tools/$tool" -File | Where-Object { $_.Extension -in '.cs','.csproj' } | Copy-Item -Destination $tool

@@ -1,0 +1,4 @@
+Pre-fix package SHA256 e58dbc592e5d8c6482da3976c2480020e07e1bc1cac1da09abc18b7ebd00ece8
+Unhandled exception. System.InvalidOperationException: cold sample budget count=1 extra=1 mismatch=1
+Release SHA256 aac2e122b51cf550bb496e739aacfea75945347d7b141b611939e9e3ab150c9f
+cold spawn: 6 native comparisons, 1023/1024/1025, first and later events OK

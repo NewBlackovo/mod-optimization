@@ -12,6 +12,7 @@ namespace ReboundGuard
         internal const int MaxSlots = 4096;
         internal static bool Installed, ConnectionHook;
         internal static int Releases, Disconnects;
+        internal static long TargetsReleased;
         private static int round, window;
         private static Cohort current;
         private static readonly Cohort[] previous = new Cohort[18];
@@ -24,11 +25,14 @@ namespace ReboundGuard
 
         // A detached table can keep its dependent handles until finalization.
         // Retire live keys first, without mutating any object currently in use.
-        internal static void Detach<TKey, TValue>(ConditionalWeakTable<TKey, TValue> table)
+        internal static int Detach<TKey, TValue>(ConditionalWeakTable<TKey, TValue> table)
             where TKey : class where TValue : class
         {
-            foreach (var pair in table) table.Remove(pair.Key);
+            int detached = 0;
+            foreach (var pair in table)
+                if (table.Remove(pair.Key)) detached++;
             table.Clear();
+            return detached;
         }
 
         internal static void Install(Harmony harmony)
@@ -53,6 +57,7 @@ namespace ReboundGuard
             Plugin.Safely("active bodies", ActiveBodyIndex.ReleaseRound);
             Plugin.Safely("colliders", ColliderUpdateFix.ReleaseRound);
             Plugin.Safely("item properties", PropertyListCache.ReleaseRound);
+            Plugin.Safely("target plans", TargetPlans.ReleaseRound);
             Plugin.Safely("crew", CrewCandidates.ReleaseRound);
             Plugin.Safely("removal queue", RemovalQueue.ReleaseRound);
             ReleaseServer();
@@ -152,6 +157,21 @@ namespace ReboundGuard
             MetricsCsv.Record("ret_old_body_after_gen2", bodies);
             MetricsCsv.Record("ret_old_alive_after_gen2", survivors);
             MetricsCsv.Record("ret_disconnects", Disconnects);
+            MetricsCsv.Record("ret_target_entries_released", TargetsReleased);
+            RecordServer();
+
+            // A young collection need not reclaim LOH. Compare only distinct
+            // completed full collections, never force or wait for a collection.
+            var full = GC.GetGCMemoryInfo(GCKind.FullBlocking);
+            var background = GC.GetGCMemoryInfo(GCKind.Background);
+            if (background.Index > full.Index) full = background;
+            MetricsCsv.Record("ret_full_gc_index", full.Index);
+            MetricsCsv.Record("ret_full_used_mb", (full.HeapSizeBytes - full.FragmentedBytes) / 1048576.0);
+            MetricsCsv.Record("ret_full_fragmented_mb", full.FragmentedBytes / 1048576.0);
+            MetricsCsv.Record("ret_full_committed_mb", full.TotalCommittedBytes / 1048576.0);
+            var generations = full.GenerationInfo;
+            var loh = generations.Length > 3 ? generations[3] : default;
+            MetricsCsv.Record("ret_full_loh_used_mb", (loh.SizeAfterBytes - loh.FragmentationAfterBytes) / 1048576.0);
         }
 
         internal static void Reset()
@@ -159,12 +179,14 @@ namespace ReboundGuard
             current = null;
             Array.Clear(previous, 0, previous.Length);
             round = window = Releases = Disconnects = 0;
+            TargetsReleased = 0;
             Installed = ConnectionHook = false;
             ResetServer();
         }
 
         static partial void ReleaseClient();
         static partial void ReleaseServer();
+        static partial void RecordServer();
         static partial void ResetServer();
         static partial void InstallServer(Harmony harmony);
     }

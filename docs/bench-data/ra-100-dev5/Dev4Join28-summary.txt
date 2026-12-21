@@ -1,0 +1,17 @@
+source.sha256  7c75b02fd23f0609108ee41dea0813418009fe909d30f35696bb0552398a39b1
+clients=28 packets=433 over_roster=433 highest_roster=1538 finalize_early=56 dropped=0 not_connected=0 slow_alerts=0 exceptions=0 morphine=1 loose=1
+bots: samples=127 shutdown=1
+[fake] t=36s connected=28 lobby=0 ingame=28 recv_kb=1189 sent_kb=243 msgs_in=6838 events=33836 live=28 history=0 roster=510 separate=0 minRoster=28 badRoster=0 disconnects=0 last_error=none
+[fake] t=145s connected=28 lobby=0 ingame=28 recv_kb=24209 sent_kb=1698 msgs_in=105497 events=973552 live=28 history=0 roster=715 separate=0 minRoster=29 badRoster=0 disconnects=0 last_error=none
+visit0: samples=33 shutdown=0
+[fake] t=9s connected=1 lobby=0 ingame=1 recv_kb=175 sent_kb=4 msgs_in=425 events=8945 live=1 history=7521 roster=3 separate=0 minRoster=29 badRoster=0 disconnects=0 last_error=none
+[fake] t=33s connected=1 lobby=0 ingame=1 recv_kb=592 sent_kb=15 msgs_in=1221 events=16533 live=1 history=7521 roster=3 separate=0 minRoster=29 badRoster=0 disconnects=0 last_error=none
+[history] transition received=7521 expected=7521 firstLive=11716 elapsedMs=3641
+visit1: samples=33 shutdown=0
+[fake] t=12s connected=1 lobby=0 ingame=1 recv_kb=293 sent_kb=5 msgs_in=642 events=15869 live=1 history=13709 roster=3 separate=0 minRoster=29 badRoster=0 disconnects=0 last_error=none
+[fake] t=33s connected=1 lobby=0 ingame=1 recv_kb=706 sent_kb=15 msgs_in=1320 events=23004 live=1 history=13709 roster=3 separate=0 minRoster=29 badRoster=0 disconnects=0 last_error=none
+[history] transition received=13709 expected=13709 firstLive=23533 elapsedMs=6375
+2026-12-21T06:17:46.2627122Z network peak observation mask=2047 of 2047
+2026-12-21T06:18:19.8761831Z RoundRetention phase=unload releases=1 round=0 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=68
+2026-12-21T06:20:15.6139945Z RoundRetention phase=end releases=1 round=1 nearby_entries=0 cleanable_entries=1486 body_entries=1035 gen2=69
+2026-12-21T06:20:16.4262647Z RoundRetention phase=unload releases=2 round=1 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=70

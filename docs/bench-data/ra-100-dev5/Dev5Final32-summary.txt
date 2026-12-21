@@ -1,0 +1,19 @@
+source.sha256  8a73f0d48fd3d28338bcb775d72c2e6e1da2d397bcc0d13753813f7ea753f540
+clients=32 packets=0 over_roster=0 highest_roster=0 finalize_early=99 dropped=0 not_connected=0 slow_alerts=0 exceptions=0 morphine=3 loose=3
+bots: samples=158 shutdown=1
+[fake] t=36s connected=32 lobby=0 ingame=32 recv_kb=1704 sent_kb=256 msgs_in=9904 events=59066 live=32 history=0 roster=673 separate=334 minRoster=32 badRoster=0 disconnects=0 last_error=none
+[fake] t=176s connected=32 lobby=0 ingame=32 recv_kb=33016 sent_kb=2522 msgs_in=142845 events=1303872 live=32 history=0 roster=2164 separate=909 minRoster=32 badRoster=0 disconnects=0 last_error=none
+roster installed=True reason=ready attempts=0 inline=0 separate=0 inFlight=0 retries=0 native=0 envelopeMax=0 over1170=0 totalSent=909 totalHeld=98 totalInline=0 largestEnvelope=422 totalOver=0
+2026-12-21T06:42:57.4574897Z roster route: ready
+2026-12-21T06:42:57.4770271Z campaign setup metadata reuse installed
+2026-12-21T06:42:57.4888483Z single transfer read installed=True
+2026-12-21T06:42:57.5801533Z network peak observation mask=16383 of 16383
+2026-12-21T06:43:31.3032763Z RoundRetention phase=unload releases=1 round=0 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=64
+2026-12-21T06:44:13.5215196Z RoundRetention phase=end releases=1 round=1 nearby_entries=0 cleanable_entries=1375 body_entries=870 gen2=64
+2026-12-21T06:44:14.3833202Z RoundRetention phase=unload releases=2 round=1 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=65
+2026-12-21T06:44:23.6534847Z RoundRetention phase=unload releases=3 round=1 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=66
+2026-12-21T06:45:04.8478557Z RoundRetention phase=end releases=3 round=2 nearby_entries=0 cleanable_entries=1426 body_entries=898 gen2=66
+2026-12-21T06:45:05.3536454Z RoundRetention phase=unload releases=4 round=2 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=67
+2026-12-21T06:45:14.9983723Z RoundRetention phase=unload releases=5 round=2 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=68
+2026-12-21T06:45:58.1744021Z RoundRetention phase=end releases=5 round=3 nearby_entries=0 cleanable_entries=1433 body_entries=910 gen2=68
+2026-12-21T06:45:58.9168798Z RoundRetention phase=unload releases=6 round=3 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=69

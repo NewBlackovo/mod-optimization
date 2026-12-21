@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
 using Barotrauma;
 using Barotrauma.Networking;
@@ -70,7 +71,7 @@ namespace ReboundGuard
         private static int count, words, peers, groups, epoch, passDepth, version;
         private static GameServer server;
         private static List<Item> source;
-        private static bool ready, installed, stopped;
+        private static bool ready, installed, stopped, trimPending;
         private static AccessTools.FieldRef<List<Item>,int> listVersion;
         private static PatchSafety.Watch guard;
         private static long pending, builds, scans, clientsServed, considered, cold, distant, candidates, checkedRows, bad, fallbacks, stamps, groupCount;
@@ -119,7 +120,11 @@ namespace ReboundGuard
         private static void End()
         {
             ready=false;
-            if (--passDepth==0) server=null;
+            if (--passDepth==0)
+            {
+                server=null;
+                if (trimPending) ReleaseCapacity();
+            }
         }
         internal static void Invalidate() => ready=false;
 
@@ -217,6 +222,30 @@ namespace ReboundGuard
             vectorRows++;
         }
 
+        // Filter reads due masks on the wheel path, and visible/tiers on the
+        // live path. Per-cell masks and lower bounds belong only to the scalar
+        // fallback. Re-evaluate every pass so switching modes remains safe.
+        private static void PrepareBuffers(int size)
+        {
+            if(liveMasks)
+            {
+                if(tiers.Length<size) Array.Resize(ref tiers,size+512);
+                if(visible.Length<words) Array.Resize(ref visible,words+16);
+                Array.Clear(visible,0,words);
+                return;
+            }
+            for(int g=0;g<groups;g++)
+            {
+                var cell=buckets[g];
+                cell.WorldLow=cell.Low+cell.Origin;
+                cell.WorldHigh=cell.High+cell.Origin;
+                if(scheduled) continue;
+                if(cell.Lower.Length<size) Array.Resize(ref cell.Lower,size+512);
+                if(cell.Words.Length<words) Array.Resize(ref cell.Words,words+16);
+                Array.Clear(cell.Words,0,words);
+            }
+        }
+
         private static bool Build(IReadOnlyList<Client> connected)
         {
             ready=false;
@@ -238,25 +267,11 @@ namespace ReboundGuard
             if(rows.Length<size) Array.Resize(ref rows,size+512);
             if(bits.Length<words) Array.Resize(ref bits,words+16);
             if(++epoch==0) { Array.Clear(generations,0,generations.Length); epoch=1; }
-            for(int g=0;g<groups;g++)
-            {
-                var cell=buckets[g];
-                cell.WorldLow=cell.Low+cell.Origin;
-                cell.WorldHigh=cell.High+cell.Origin;
-                if(cell.Lower.Length<size) Array.Resize(ref cell.Lower,size+512);
-                if(cell.Words.Length<words) Array.Resize(ref cell.Words,words+16);
-                Array.Clear(cell.Words,0,words);
-            }
             scheduled=Settings.ScheduleItemPositions && !guard.ForeignNow() && PositionWheel.Prepare(clients,peers);
             vectorized=(scheduled || Settings.ClassifyLiveRecipients) && Settings.DistanceDeadlineMasks &&
                 Settings.UseSubmarineCells && Vector256.IsHardwareAccelerated;
             liveMasks=vectorized && !scheduled;
-            if(liveMasks)
-            {
-                if(tiers.Length<size) Array.Resize(ref tiers,size+512);
-                if(visible.Length<words) Array.Resize(ref visible,words+16);
-                Array.Clear(visible,0,words);
-            }
+            PrepareBuffers(size);
             if(vectorized) CaptureViewers();
             indexedPending=scheduled && PendingRecipients.Prepare(clients,peers);
             if(!scheduled) PendingRecipients.Clear();
@@ -315,7 +330,7 @@ namespace ReboundGuard
                 {
                     var cell=buckets[g];
                     float lower=inactive?float.PositiveInfinity:spatial?cell.Bound(point,basis):basis;
-                    cell.Lower[count]=lower;
+                    if (!scheduled) cell.Lower[count]=lower;
                     if (!float.IsPositiveInfinity(lower))
                     {
                         mask|=cell.Peers;
@@ -540,10 +555,29 @@ namespace ReboundGuard
             foreach(var cell in buckets) if(cell!=null) cell.Boat=null;
             count=groups=peers=0;
         }
+        private static void Trim<T>(ref T[] buffer)
+        {
+            // Keep normal map capacities and Build's 512-slot growth margin.
+            if(buffer.Length<=RoundRetention.MaxSlots*2+512) return;
+            RoundRetention.RecipientBytesReleased+=(long)buffer.Length*Unsafe.SizeOf<T>();
+            buffer=Array.Empty<T>();
+        }
+
+        internal static void ReleaseCapacity()
+        {
+            // A callback can end the round inside GameServer.Update. Wait for
+            // the outer finalizer and leave a subsequent rebuild untouched.
+            trimPending=passDepth!=0;
+            if(trimPending || source!=null) return;
+            Trim(ref rows);
+            Trim(ref tiers);
+            foreach(var cell in buckets) if(cell!=null) Trim(ref cell.Lower);
+        }
+
         internal static void Reset()
         {
             Clear(); PositionWheel.Reset();
-            passDepth=0; server=null; installed=stopped=false;
+            passDepth=0; server=null; trimPending=installed=stopped=false;
             guard=null; ResetStats();
         }
         private static void ResetStats() =>

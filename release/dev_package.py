@@ -1,5 +1,5 @@
 """Build a local LuaCs development package. No game files or publishing steps."""
-from hashlib import sha256
+from hashlib import md5, sha256
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from xml.etree import ElementTree
@@ -40,6 +40,14 @@ def build(out, refresh):
     if (version, label, version, meta["file_id"]) != (meta["mod_version"], meta["build"],
                                                        xml.get("modversion"), xml.get("steamworkshopid")):
         raise ValueError("Plugin, filelist and package metadata disagree")
+    # This LuaCs package declares dependencies only. In 1.15.40.0 there are
+    # no registered ContentFile hashes before the UTF-8 name and ModVersion.
+    if any(entry.tag != "Dependency" for entry in xml):
+        raise ValueError("Content files require the game content hash calculation")
+    expected = md5((xml.attrib["name"] + version).encode("utf-8"), usedforsecurity=False).hexdigest().upper()
+    if xml.get("expectedhash") != expected:
+        raise ValueError("Wrong Barotrauma expectedhash, calculated " + expected)
+    print("Barotrauma expectedhash", expected)
     revision = re.fullmatch(r"v\d+-(dev|rc)-\d+-(\d+)", label)
     if not revision:
         raise ValueError("Expected a development build or release candidate")

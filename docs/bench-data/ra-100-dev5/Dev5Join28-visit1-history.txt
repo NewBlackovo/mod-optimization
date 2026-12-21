@@ -1,0 +1,7 @@
+[history] frozen=13695 firstLive=23503 pauseMs=0
+[history] consecutive=39 segments=1 elapsedMs=15
+[history] consecutive=4118 segments=135 elapsedMs=2140
+[history] consecutive=8223 segments=240 elapsedMs=3796
+[history] consecutive=12317 segments=345 elapsedMs=5515
+[history] consecutive=13695 segments=381 elapsedMs=6062
+[history] transition received=13695 expected=13695 firstLive=23503 elapsedMs=6203

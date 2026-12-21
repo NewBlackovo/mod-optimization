@@ -1,5 +1,21 @@
 # 1.15.40.0 研发工具
 
+## dev5 · 大名单、重连与跨轮内存
+
+- 在仓库根运行 `python -I tools/bench/check_100_dev5.py`。Python 3.11 以上，仅标准库。检查两版 ZIP、逐文件清单、游戏哈希、源码签名、实测窗、历史转换、原版名单回放和独立路径命中。历史 dev4 脚本固定审查 dev4 发布物，当前源码由 dev5 脚本核对。
+- 服务端验证增加 `rejoincheck`。包括游戏方法计算清单哈希、真实发送器构造函数的读取次数与失败重试、战役目录变化、同尺寸同时间替换、访问失败、缓存和卸载。新增 `eventtest` 冷样本边界和生命周期检查。独立验证请分别使用新目录。
+- Windows 客户端 DLL 验证增加 `rosterclientcheck`。环境变量 `RA_ROSTER_REPLAY` 可指向一个绝对路径，内含同一模拟接收方按顺序编号的原生独立名单。未提供时仅跑合成边界测试。无图形客户端。回放原始包只存隔离测试目录。
+- `FAKE_ROSTER_AUDIT` 指向隔离目录时，协议端完整读取每条 TempClient，校验名称与会话 ID，在 Lab01 记录至多 10 个解封装后的独立名单。用不同空目录区分运行。压缩后长度在专服 `ForwardToLidgren` 入口统计，和回放包字节不是同一层。
+- 在已准备好的混装回环目录设置 `RA_EXPECT_BUILD=v11540-dev-1000-5`、`RA_STATUS=1`。保留诊断与双算，`TrustNetworkWriters=false`。每组取新名称，依次设 `RA_ROUNDS=5`、`1`、`3`。只有第二组设置 `RA_REJOIN=1`。服务端最多 32 个槽位，重连组另需一个空位。`run.py` 会核对服务器人数设置和测试端名单有效性。不要对在用的服做这些操作。
+
+```powershell
+python -I tools/bench/loopback/run.py Long28 28 27 "rgstress loose 650" "rgstress fire 34 tsm"
+python -I tools/bench/loopback/run.py Join28 28 135 "rgstress loose 650" "rgstress fire 34 tsm"
+python -I tools/bench/loopback/run.py Final32 32 27 "rgstress loose 650" "rgstress fire 34 tsm"
+```
+
+同进程轮次由 `rounds.csv` 界定。专服启动、开局、换轮均在原始 CSV 中。多轮比较每轮取完全落在计时区间内的最后一个完整窗。禁止同时对同一实验目录运行两个专服。使用进程快照后，等分析进程完全退出才可复用该目录。
+
 ## dev4 专服兼容与采样
 
 - `python -I tools/bench/check_100_dev4.py` 使用 Python 3.11 以上，仅依赖标准库。逐项比对当前 C# 与包内容、两版运行摘要源码指纹、带脚本的双算差异、历史和实时命中、时间轮保护、最慢网络分项与完整计时窗。数据见 [dev4](../docs/bench-data/ra-100-dev4/)。

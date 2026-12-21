@@ -113,6 +113,34 @@ static class NetworkRegression
         Compare();
         Require(Field(live,"fieldUpdates")>=before+4 && Field(tape,"records")>blocks &&
             Field(live,"mismatch")==0 && Field(tape,"mismatches")==0,"spawn stream or transform reuse");
+        // A prefab's first native sample may already be the event that cannot
+        // fit after earlier segments. Test budget and content independently.
+        if(mod.GetType("ReboundGuard.TransferRead")!=null)
+        {
+            var encode=live.GetMethod("Encode",All);
+            var reference=new WriteOnlyMessage();
+            spawner.ServerEventWrite(reference,peers[1],(EntitySpawner.SpawnOrRemove)ev.Data);
+            mod.GetType("ReboundGuard.Settings").GetField("PlanEventLengths",All).SetValue(null,true);
+            foreach(int count in new[]{0,1})
+            foreach(int extra in new[]{-1,0,1})
+            {
+                live.GetMethod("Clear",All).Invoke(null,null);
+                var output=new WriteOnlyMessage();
+                var block=new WriteOnlyMessage();
+                output.WriteBytes(new byte[128],0,128);
+                int n=1024-128-reference.LengthBytes+extra;
+                block.WriteBytes(new byte[n],0,n);
+                long errors=Field(live,"mismatch"), limits=Field(live,"blocked"), learned=Field(live,"nativeExamples");
+                var payload=(WriteOnlyMessage)encode.Invoke(null,new object[]{manager,ev,peers[1],count,output,block});
+                Require(payload!=null && payload.LengthBits==reference.LengthBits &&
+                    payload.Buffer.AsSpan(0,payload.LengthBytes).SequenceEqual(reference.Buffer.AsSpan(0,reference.LengthBytes)) &&
+                    Field(live,"nativeExamples")==learned+1,"cold sample payload");
+                Require(Field(live,"mismatch")==errors && !(bool)live.GetField("failed",All).GetValue(null) &&
+                    Field(live,"blocked")==limits+(count>0 && extra>0 ? 1 : 0),
+                    "cold sample budget count="+count+" extra="+extra+" mismatch="+Field(live,"mismatch"));
+            }
+            Console.WriteLine("cold spawn: 6 native comparisons, 1023/1024/1025, first and later events OK");
+        }
         Console.WriteLine($"spawn serializer: {samples} packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK");
     }
 

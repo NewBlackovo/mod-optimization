@@ -6,6 +6,7 @@ namespace ReboundGuard
 {
     internal static partial class RoundRetention
     {
+        internal static long PayloadsReleased, RecipientBytesReleased;
         private static int pendingDisconnect;
 
         static partial void InstallServer(Harmony harmony)
@@ -47,6 +48,9 @@ namespace ReboundGuard
         static partial void ReleaseServer()
         {
             ReleaseConnections();
+            Plugin.Safely("recipient buffers", RecipientIndex.ReleaseCapacity);
+            Plugin.Safely("campaign metadata", CampaignMetadataReuse.Clear);
+            Plugin.Safely("roster snapshots", RosterPackets.Clear);
             Plugin.Safely("position wheel", PositionWheel.ReleaseCapacity);
             Plugin.Safely("event histories", HistoryWriter.ClearSnapshots);
             Plugin.Safely("event templates", LiveWriter.Clear);
@@ -55,6 +59,16 @@ namespace ReboundGuard
             Plugin.Safely("pending event mirrors", PendingEventIndex.ReleaseRound);
         }
 
-        static partial void ResetServer() => pendingDisconnect = 0;
+        static partial void RecordServer()
+        {
+            MetricsCsv.Record("ret_payload_entries_released", PayloadsReleased);
+            MetricsCsv.Record("ret_recipient_bytes_released", RecipientBytesReleased);
+        }
+
+        static partial void ResetServer()
+        {
+            pendingDisconnect = 0;
+            PayloadsReleased = RecipientBytesReleased = 0;
+        }
     }
 }

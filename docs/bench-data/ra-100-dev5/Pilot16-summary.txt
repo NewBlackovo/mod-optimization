@@ -1,0 +1,13 @@
+source.sha256  3149d4b7396f1517503fafec097f0b3a8b6da45e5091eadd26fbb246e787255e
+clients=16 packets=0 over_roster=0 highest_roster=0 finalize_early=32 dropped=0 not_connected=0 slow_alerts=0 exceptions=0 morphine=1 loose=1
+bots: samples=72 shutdown=1
+[fake] t=24s connected=16 lobby=0 ingame=16 recv_kb=633 sent_kb=137 msgs_in=3590 events=17653 live=16 history=0 roster=212 separate=0 minRoster=16 badRoster=0 disconnects=0 last_error=none
+[fake] t=78s connected=16 lobby=0 ingame=16 recv_kb=6846 sent_kb=544 msgs_in=31518 events=264280 live=16 history=0 roster=212 separate=0 minRoster=16 badRoster=0 disconnects=0 last_error=none
+roster installed=True reason=ready attempts=0 inline=0 separate=0 inFlight=0 retries=0 native=0 envelopeMax=0 over1170=0 totalSent=0 totalHeld=0 totalInline=85 largestEnvelope=0 totalOver=0
+2026-12-21T06:20:50.3745060Z roster route: ready
+2026-12-21T06:20:50.4014232Z campaign setup metadata reuse installed
+2026-12-21T06:20:50.4076724Z single transfer read installed=True
+2026-12-21T06:20:50.4877593Z network peak observation mask=2047 of 2047
+2026-12-21T06:21:12.4965244Z RoundRetention phase=unload releases=1 round=0 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=61
+2026-12-21T06:22:12.3963455Z RoundRetention phase=end releases=1 round=1 nearby_entries=0 cleanable_entries=1180 body_entries=905 gen2=61
+2026-12-21T06:22:13.0101080Z RoundRetention phase=unload releases=2 round=1 nearby_entries=0 cleanable_entries=0 body_entries=0 gen2=62

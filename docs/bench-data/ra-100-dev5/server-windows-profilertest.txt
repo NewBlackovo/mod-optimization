@@ -1,0 +1,4 @@
+Character.UpdateAll service_first=False calls=4 payload_bytes=262144 subsystem_bytes=263392 outpost_bytes=264000 captured=True counts_ok=True order_ok=True
+Character.UpdateAll service_first=True calls=4 payload_bytes=262144 subsystem_bytes=262624 outpost_bytes=263008 captured=True counts_ok=True order_ok=True
+MapEntity.UpdateAll service_first=False calls=4 payload_bytes=262144 subsystem_bytes=262624 outpost_bytes=263008 captured=True counts_ok=True order_ok=True
+MapEntity.UpdateAll service_first=True calls=4 payload_bytes=262144 subsystem_bytes=262624 outpost_bytes=263008 captured=True counts_ok=True order_ok=True

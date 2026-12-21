@@ -10,7 +10,7 @@ namespace ReboundGuard
 {
     internal static partial class StatusReport
     {
-        static partial void NetworkReport(ref string text) { text = NetworkHealth.Read() + "\n" + EventSelection.Report() + "\n" + JoinSafety.Report(); }
+        static partial void NetworkReport(ref string text) { text = NetworkHealth.Read() + "\n" + EventSelection.Report() + "\n" + JoinSafety.Report() + "\n" + RosterPackets.Report(); }
     }
 
     // 1.15.38.1 Linux. Only the local search origin and list materialization change.

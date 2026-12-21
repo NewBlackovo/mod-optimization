@@ -1,0 +1,5 @@
+installed=True
+depth=0.45000008 drawn=True
+layouts=1280 calls=6400 hits=6400 quads=175778 vertices=703112 bitwise mismatches=0
+damage passes=240 depth hits=240 wall draws=24047 ordering mismatches=0
+fallback cases=7 predicate calls=96 late foreign patch: gate retired

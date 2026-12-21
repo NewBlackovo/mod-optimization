@@ -20,11 +20,16 @@ def source(version):
     with ZipFile(REPO / f"release/RuntimeAccelerator-1.0.0-dev{version}.zip") as archive:
         check(archive.testzip() is None, "archive CRC")
         contents = {name.split("/", 1)[1]: archive.read(name) for name in archive.namelist()}
+    if version == 4:
+        check(sha256((REPO / "release/RuntimeAccelerator-1.0.0-dev4.zip").read_bytes()).hexdigest() ==
+              "1ccfe41d01df4ed1a429a062819a1eecc06221c80b2e6d0954cdfd3ae5675a43", "dev4 release changed")
+    compare_tree = version == 4 and 'BuildLabel = "v11540-dev-1000-4"' in (
+        REPO / "ReboundGuard/CSharp/Shared/Plugin.cs").read_text(encoding="utf-8-sig")
     for path, buf in sorted(contents.items(), key=lambda i: i[0].lower()):
         if not path.startswith("CSharp/") or not path.endswith(".cs"):
             continue
         normalized = buf.replace(b"\r\n", b"\n")
-        if version == 4:
+        if compare_tree:
             check(normalized == (REPO / "ReboundGuard" / path).read_bytes().replace(b"\r\n", b"\n"),
                   f"source drift since dev4 in {path}")
         digest.update(path.removeprefix("CSharp/").encode() + b"\0")

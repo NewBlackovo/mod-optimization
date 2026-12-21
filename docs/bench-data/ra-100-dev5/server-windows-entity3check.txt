@@ -1,0 +1,9 @@
+XML lookups=4096 threadBytes disabled=655456 enabled=0
+ItemXmlLookup: 194 native comparisons; attempts=8389 hits=8281 fallback=108 matches=4124
+XML order, live mutation, namespace, invalid input, nested entry, failure and foreign patch passed
+RemovalQueue: 18006 native comparisons, mixed wrap/clear/resize/identity OK, runtime hash collision exercised=True
+EntityIdPrefix: 20007 native comparisons, holes, reinsert, clear, trim, growth, offsets, limit OK
+attempts=20007 hits=17216 skipped=9454357 fallback=2791
+late foreign owner and teardown OK
+itemLoop real map, verified ItemDispatch hits, LuaCs priority full and partial, skipped, off OK
+ProcessAll original vs traced: spawn,done,other,removed,tail,return,fault; exclusive counts and cleanup passed

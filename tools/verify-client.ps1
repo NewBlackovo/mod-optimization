@@ -33,6 +33,7 @@ try {
     if (Test-Path "$source/Shared/FreeIslandBatch.cs") { $checks += 'freeislandtest' }
     if (Test-Path "$source/Shared/ItemDispatch.cs") { $checks += 'dev2check' }
     if (Test-Path "$source/Shared/EntityIdPrefix.cs") { $checks += @('entity3check', 'crew3check') }
+    if (Test-Path "$source/Server/RosterPackets.cs") { $checks += 'rosterclientcheck' }
     foreach ($tool in @('compilecheck','clientsmoke') + $checks) {
         $src = Join-Path $Repo "tools/$tool"
         New-Item -ItemType Directory $tool | Out-Null
@@ -45,7 +46,12 @@ try {
     $compile | Where-Object { $_ -notmatch '^emitted ' } | Set-Content compile.log
     if ($LASTEXITCODE -ne 0 -or !($compile -match '^CLIENT: success=True; errors=0;') -or !(Test-Path ReboundGuardCheck_CLIENT.dll)) { throw "Inspect $run/compile.log" }
     foreach ($tool in $checks) {
-        $result = & $DotNet "out/$tool/$tool.dll" "$run/ReboundGuardCheck_CLIENT.dll" $game $plugin
+        $testArgs = @("$run/ReboundGuardCheck_CLIENT.dll", $game, $plugin)
+        if ($tool -eq 'rosterclientcheck') {
+            $testArgs = @($game)
+            if ($env:RA_ROSTER_REPLAY) { $testArgs += (Resolve-Path -LiteralPath $env:RA_ROSTER_REPLAY).Path }
+        }
+        $result = & $DotNet "out/$tool/$tool.dll" @testArgs
         $result | Set-Content "$tool.log"
         if ($LASTEXITCODE) { throw "Inspect $run/$tool.log" }
         Write-Host "$tool passed"

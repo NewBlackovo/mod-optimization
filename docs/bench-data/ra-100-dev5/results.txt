@@ -1,0 +1,38 @@
+dev4 files=119 expectedhash=C72BB432CBD1D9D6AF667D4C82C920CC source=7c75b02fd23f0609108ee41dea0813418009fe909d30f35696bb0552398a39b1
+dev5 files=122 expectedhash=C72BB432CBD1D9D6AF667D4C82C920CC source=8a73f0d48fd3d28338bcb775d72c2e6e1da2d397bcc0d13753813f7ea753f540
+Dev4Long28 warnings 1331 validation [60352758, 140631, 16661] live-mismatch 1
+  last complete 10 s per round n=5 s=50.05 tps=60.036 net-ms/s=135.620 alloc-MiB/s=28.973 net-max-ms=19.141 sim-max-ms=11.456
+  ret_managed_mb 568.97, 593.36, 602.84, 606.20, 616.04
+  working_set_mb 997.65, 1006.25, 1013.64, 994.18, 1025.42
+  ret_old_alive_after_gen2 0.00, 2.00, 2.00, 2.00, 1.00
+  ret_old_after_gen2 0.00, 4.00, 8.00, 12.00, 16.00
+Dev5Long28 warnings 0 validation [56743731, 361030, 42690] live-mismatch 0
+  sent-in-CSV=1271 observed-by-bots=1271 held=68 raw-max=1495 envelope-max=381
+  last complete 10 s per round n=5 s=50.06 tps=60.031 net-ms/s=131.991 alloc-MiB/s=28.992 net-max-ms=22.952 sim-max-ms=26.777
+  ret_managed_mb 572.15, 596.85, 597.93, 609.28, 614.90
+  working_set_mb 1020.27, 684.18, 697.21, 143.07, 677.13
+  ret_full_gc_index 402.00, 652.00, 912.00, 1171.00, 1429.00
+  ret_full_used_mb 271.39, 321.66, 330.92, 338.64, 350.31
+  ret_full_loh_used_mb 26.43, 38.26, 38.39, 38.39, 40.98
+  ret_old_alive_after_gen2 0.00, 1.00, 1.00, 1.00, 2.00
+  ret_old_after_gen2 0.00, 4.00, 8.00, 12.00, 16.00
+Dev4Join28 warnings 433 validation [34917856, 185164, 28852] live-mismatch 0
+  visit0 history-to-live-ms=3641 first-live-s=9 history=7521 events=16533
+  visit1 history-to-live-ms=6375 first-live-s=12 history=13709 events=23004
+  all CSV windows incl. startup n=11 s=110.19 tps=59.688 net-ms/s=141.899 alloc-MiB/s=33.105 net-max-ms=67.753 sim-max-ms=402.414
+Dev5Join28 warnings 0 validation [35366928, 185774, 28331] live-mismatch 0
+  visit0 history-to-live-ms=3641 first-live-s=9 history=7505 events=16528
+  visit1 history-to-live-ms=6203 first-live-s=11 history=13695 events=23029
+  sent-in-CSV=407 observed-by-bots=407 held=52 raw-max=1530 envelope-max=399
+  all CSV windows incl. startup n=11 s=110.11 tps=59.851 net-ms/s=132.481 alloc-MiB/s=33.055 net-max-ms=57.025 sim-max-ms=387.130
+Dev5Final32 warnings 0 validation [41730978, 255247, 29920] live-mismatch 0
+  sent-in-CSV=909 observed-by-bots=909 held=98 raw-max=1721 envelope-max=422
+  last complete 10 s per round n=3 s=30.03 tps=60.012 net-ms/s=145.106 alloc-MiB/s=31.247 net-max-ms=41.267 sim-max-ms=33.217
+  ret_managed_mb 579.98, 601.13, 609.74
+  working_set_mb 143.25, 697.55, 705.52
+  ret_full_gc_index 398.00, 665.00, 943.00
+  ret_full_used_mb 271.54, 324.77, 334.10
+  ret_full_loh_used_mb 26.43, 39.87, 39.99
+  ret_old_alive_after_gen2 0.00, 2.00, 2.00
+  ret_old_after_gen2 0.00, 4.00, 8.00
+dev5 PASS

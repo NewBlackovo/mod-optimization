@@ -1,8 +1,11 @@
-# Runtime Accelerator 1.0.0 dev4 · 开发测试
+# Runtime Accelerator 1.0.0 dev5 · 大服与长局
 
-构建号 `v11540-dev-1000-4`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+构建号 `v11540-dev-1000-5`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
 
 - 状态包含配置关闭、安装受阻、已安装等待负载、实际生效、部分回退、验证失败停用。分母是该路径的适用机会。首窗前看当前累计值，此后看最近完整 10 秒和本次启动累计。少量回退可能来自索引预热、独立过滤条件或不支持的物品。详情见 `ReboundGuardReports` 的日志与 `effect_*` 列。
+- dev5 在 1.15.40.0 的 Lidgren 专服上检查局内名单大小。装得下时沿用原包，超出预算时用游戏自带的可靠消息发送该接收者的完整名单。客户端无需安装新协议。输入 `rg net` 查看 `roster` 行，`totalSent` 是独立发送次数，`totalInline` 是随原包发送次数，`largestEnvelope` 是原生封装后峰值字节数。原生压缩和分片保持开启。
+- 新增三个独立设置 `RouteLargeRosters`、`SingleTransferRead`、`ReuseCampaignMetadata`，默认开启。依次用于大名单、发送文件时跳过成功后的重复读取，以及战役设置清单校验后复用。仅在对应位置发生冲突时保留该处原有逻辑。无需改旧配置。要单独排查时将对应项设为 `false` 并重启。
+- 跨轮释放物品匹配、事件快照、名单和存档清单缓存。观察 `ret_full_gc_index` 变化后的 `ret_full_used_mb`，与进程工作集分开看。重连卡顿时请保留对应的服务端 CSV 和日志，`np_w_*_max_ms` 反映整段时间内的单次调用峰值。
 - dev4 增加 Linux 1.15.40.0 专服方法校验，恢复已核对的模拟和长历史网络路径。不同代码、不同指令布局、其他 MOD 冲突仍由各自的兼容检查处理。T.S.M 等前置组件加载器保留优先权。对 LuaCs 混合类型表逐次核对命中前的类型顺序，自定义类型仍由原加载器处理。沿用 dev3 配置，无需改动存档或玩家协议。
 - 服务端默认在每个诊断窗口（默认 10 秒）记录耗时最高一次网络更新的分项。查 CSV 的 `np_ms`、`np_mask`、`np_over50` 和 `np_*_ms`。父子耗时包含彼此，不能相加。缺少的分项为 -1。可在 ReboundGuardSettings.txt 中设置 `MeasureNetworkPeaks=false` 并重启关闭。不会改变踢人规则。
 - dev3 起默认开启 `IndexEntityIds`、`IndexPathFrontier`、`ClassifyLiveRecipients`、`ShareVerifiedRemovals` 和 `ReuseSpawnFields`。实时 XML 属性查询要求 `AccelerateItemCreation` 和 `IndexItemAttributes` 同时开启，默认均开启。混装服的实时长事件窗口保留原生起点搜索，按当前顺序逐项核对事件对象，重复范围可共享快照。CSV 的 ev_verified_views 与 ev_reused_views 分别统计核验路径使用次数与实际复用次数。混装服保留 `TrustNetworkWriters=false`，无法证明时间戳稳定时读取当前发送表。
@@ -10,7 +13,7 @@
 
 只启用一份 Runtime Accelerator，避免同时加载本地版与工坊版。客户端起效需要本地安装并启用 LuaCs 的 C# 支持。专服安装后只能加速服务端工作。
 
-更新后请完全重启游戏和专服，建议先备份战役和配置。本版已做客户端离线差分和专服回环测试。实际帧率与长时间混装战役尚未验证。集中生成数千件物品时仍可能卡顿，32 人时仍可能出现玩家列表超长警告。
+更新后请完全重启游戏和专服，建议先备份战役和配置。本版已做客户端离线差分和专服回环测试。实际帧率与长时间混装战役尚未验证。集中生成数千件物品时仍可能卡顿。非 Lidgren 连接、版本或补丁冲突及其他超长消息仍可能出现原版警告。
 
 按 F7 或用 F3 输入 rg 查看安装状态。客户端前台、未暂停的对局会显示游戏提供的近 10 帧平均 FPS。它是实时参考值，不能代替长时间帧率对比。完整单人模拟统计需在游戏程序旁的 ReboundGuardSettings.txt 写入 DetailedProfiling=true 并重启，详细采样会增加开销。
 

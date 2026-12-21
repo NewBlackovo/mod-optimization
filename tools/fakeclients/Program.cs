@@ -56,7 +56,7 @@ static class Program
                 Console.WriteLine($"[fake] t={(lastReport - start).TotalSeconds:F0}s " +
                     $"connected={bots.Count(b => b.Connected)} lobby={bots.Count(b => b.State == "lobby")} ingame={bots.Count(b => b.State == "ingame")} " +
                     $"recv_kb={bots.Sum(b => b.BytesIn) / 1024} sent_kb={bots.Sum(b => b.BytesOut) / 1024} " +
-                    $"msgs_in={bots.Sum(b => b.MessagesIn)} events={bots.Sum(b => b.EventsAccepted)} live={bots.Count(b => b.Live)} history={bots.Sum(b => b.HistoryAccepted)} disconnects={bots.Sum(b => b.Disconnects)} last_error={bots.Select(b => b.LastError).LastOrDefault(e => e != null) ?? "none"}");
+                    $"msgs_in={bots.Sum(b => b.MessagesIn)} events={bots.Sum(b => b.EventsAccepted)} live={bots.Count(b => b.Live)} history={bots.Sum(b => b.HistoryAccepted)} roster={bots.Sum(b=>b.CompleteLists)} separate={bots.Sum(b=>b.ReliableLists)} minRoster={bots.Min(b=>b.LargestRoster)} badRoster={bots.Sum(b=>b.RosterErrors)} disconnects={bots.Sum(b => b.Disconnects)} last_error={bots.Select(b => b.LastError).LastOrDefault(e => e != null) ?? "none"}");
             }
             Thread.Sleep(5);
         }
@@ -241,10 +241,14 @@ sealed class FakeClient
         }
     }
 
+    public int CompleteLists, ReliableLists, LargestRoster, RosterErrors;
+    static readonly string AuditPath=Environment.GetEnvironmentVariable("FAKE_ROSTER_AUDIT");
     void ReadSegments(IReadMessage msg, bool ingame)
     {
+        int rosterCount=-1, segments=0;
         SegmentTableReader<ServerNetSegment>.Read(msg, (segment, seg) =>
         {
+            segments++;
             switch (segment)
             {
                 case ServerNetSegment.SyncIds:
@@ -254,7 +258,24 @@ sealed class FakeClient
                 case ServerNetSegment.EntityEvent:
                     ReadEvents(segment, seg);
                     break;
-                case ServerNetSegment.ClientList: clientListId = seg.ReadUInt16(); break;
+                case ServerNetSegment.ClientList:
+                    ushort list=seg.ReadUInt16();
+                    if (AuditPath!=null)
+                    {
+                        seg.ReadByte(); seg.ReadByte();
+                        rosterCount=seg.ReadByte();
+                        var ids=new HashSet<byte>();
+                        for (int i=0; i<rosterCount; i++)
+                        {
+                            TempClient entry=INetSerializableStruct.Read<TempClient>(seg);
+                            seg.ReadPadBits();
+                            if (!ids.Add(entry.SessionId) || string.IsNullOrEmpty(entry.Name)) RosterErrors++;
+                        }
+                        CompleteLists++;
+                        LargestRoster=Math.Max(rosterCount,LargestRoster);
+                    }
+                    if (NetIdUtils.IdMoreRecent(list,clientListId)) clientListId=list;
+                    break;
                 case ServerNetSegment.ChatMessage:
                     ushort id = seg.ReadUInt16();
                     if (NetIdUtils.IdMoreRecent(id, chatId)) chatId = id;
@@ -262,6 +283,15 @@ sealed class FakeClient
             }
             return SegmentTableReader<ServerNetSegment>.BreakSegmentReading.No;
         });
+        if (!ingame && finalized && rosterCount>=0 && segments==1 && AuditPath!=null)
+        {
+            ReliableLists++;
+            if (index==0 && name.StartsWith("Lab") && ReliableLists<=10)
+            {
+                Directory.CreateDirectory(AuditPath);
+                File.WriteAllBytes(Path.Combine(AuditPath,$"{ReliableLists:D3}.bin"),msg.Buffer.AsSpan(0,msg.LengthBytes).ToArray());
+            }
+        }
     }
 
     ushort? firstNewId;
