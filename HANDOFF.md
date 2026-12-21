@@ -1,10 +1,16 @@
 # Runtime Accelerator 开发交接 · 2026-12-21
 
+**主分支基线**为 [dev6 提交 `0a37bce`](https://github.com/NewBlackovo/mod-optimization/commit/0a37bce99b055a1f259a6360c8fe73ed9d165bbf)，对应游戏 1.15.40.0，构建号 `v11540-dev-1000-6`。需要 1.15.41.0 兼容更新时请查看[研发分支](https://github.com/NewBlackovo/mod-optimization/tree/research/ra-1.0)和[工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)。本次主分支同步不包含正式 dev7。
+
+**接手顺序**　先读[分支与文档流程](docs/DEVELOPMENT.md)，再读[状态记录](PROJECT_STATUS.md)。沿用正式版开发时从远端研发分支建独立工作树。旧混装网络实验保留单独评估，禁止按同名 ZIP 判断版本。
+
+**下一轮**　优先对齐重连处理耗时、驻留内存、容器限额和交换记录。脚本服时间轮、连续流、单条载荷按独立开关比较 16 与 32 协议端，先核对事件字节、顺序、确认和重传，再关闭双算测耗时、分配和长帧。缺少稳定净收益的实验继续隔离。
+
 ## dev6 双端开发版
 
 [dev6 下载](release/RuntimeAccelerator-1.0.0-dev6.zip) · [工坊更新日志](release/Workshop-1.0.0-dev6.txt) · [实现与回归记录](docs/RA-1.0.0-dev6.md) · [匿名实测数据](docs/bench-data/ra-100-dev6/)
 
-从 dev5 `6b34b7a` 继续。开局 3 秒后，专服把模拟主线程单核占用和专服进程内存占比发给当轮在线玩家。dev6 客户端用原版字幕显示 5 秒，其他客户端保留聊天提示。默认开启，设置 `RoundLoadBroadcast=false` 并重启可关闭。工坊条目 [3848036735](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735) 和 ZIP 共用构建号 `v11540-dev-1000-6`。
+从 dev5 `6b34b7a` 继续。开局 3 秒后，专服把模拟主线程单核占用和专服进程内存占比发给当轮在线玩家。dev6 客户端用原版字幕显示 5 秒，其他客户端保留聊天提示。默认开启，设置 `RoundLoadBroadcast=false` 并重启可关闭。该版 ZIP 构建号为 `v11540-dev-1000-6`。
 
 ## dev5 大服与长局
 

@@ -1,6 +1,7 @@
 """Integrity checks for the dev3 loopback archive. Requires only Python 3.11+."""
 from pathlib import Path
 from hashlib import sha256
+from zipfile import ZipFile
 import csv
 import json
 import re
@@ -30,12 +31,16 @@ def records(name):
     return result
 
 
-def source_id(source):
+def source_digest(entries):
     digest=sha256()
-    for file in sorted(source.rglob("*.cs"), key=lambda f:f.as_posix().lower()):
-        digest.update(file.relative_to(source).as_posix().encode("utf-8")+b"\0")
-        digest.update(sha256(file.read_bytes().replace(b"\r\n",b"\n")).digest())
+    for name,content in sorted(entries, key=lambda pair:pair[0].lower()):
+        digest.update(name.encode("utf-8")+b"\0")
+        digest.update(sha256(content.replace(b"\r\n",b"\n")).digest())
     return digest.hexdigest()
+
+
+def source_id(source):
+    return source_digest((f.relative_to(source).as_posix(), f.read_bytes()) for f in source.rglob("*.cs"))
 
 
 def legacy():
@@ -121,7 +126,6 @@ def history():
 
 def sessions():
     digests={r["snapshot"]:r["source_sha256"] for r in csv.DictReader((DATA/"snapshots.csv").open(encoding="ascii"))}
-    require(source_id(ROOT/"ReboundGuard/CSharp")==digests["e"],"package source version")
     for tag,snapshot in (("Long3Pair","d"),("Verify3Reconnect","e"),("Mixed3After","d"),
                          ("Profile3Map","d"),("Profile3Items","d"),("D2RepeatDense","dev2")):
         require((DATA/(tag+"-source.sha256")).read_text().strip()==digests[snapshot],tag+" source")
@@ -158,6 +162,15 @@ def paired_checks():
     package=ROOT/"release/RuntimeAccelerator-1.0.0-dev3.zip"
     current=next(r for r in csv.DictReader((DATA/"snapshots.csv").open(encoding="ascii")) if r["snapshot"]=="e")
     require(sha256(package.read_bytes()).hexdigest()==current["zip_sha256"],"packaged archive")
+    # Validate snapshot e against the code shipped in that ZIP on every branch.
+    prefix="Runtime Accelerator 1.0.0-dev3/CSharp/"
+    with ZipFile(package) as archive:
+        digest=source_digest((p[len(prefix):],archive.read(p)) for p in archive.namelist()
+                             if p.startswith(prefix) and p.endswith(".cs"))
+    require(digest==current["source_sha256"],"dev3 archive source version")
+    source=ROOT/"ReboundGuard/CSharp"
+    if 'BuildLabel = "v11540-dev-1000-3"' in (source/"Shared/Plugin.cs").read_text(encoding="utf-8-sig"):
+        require(source_id(source)==digest,"dev3 working source version")
     read=runpy.run_path(str(HERE/"dev3_pairs.py"))["read"]
     table=list(csv.DictReader((DATA/"pairs.csv").open(encoding="ascii")))
     require(len(table)==96,"paired summary length")
