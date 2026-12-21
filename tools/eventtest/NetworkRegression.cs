@@ -14,11 +14,107 @@ static class NetworkRegression
         if(!ok) throw new InvalidOperationException(note);
     }
 
+    // Use a real package scan in addition to the isolated stream-mode tests.
+    private static ContentPackage scripted;
+    private static bool MixedPackages(ref IEnumerable<ContentPackage> __result)
+    {
+        __result=new[]{scripted};
+        return false;
+    }
+
     private static int callbacks;
     private static void Observe() => callbacks++;
 
     private delegate void Packet(NetEntityEventManager manager,IWriteMessage output,
         List<NetEntityEvent> events,out List<NetEntityEvent> sent,Client recipient);
+
+    // Exercise the native item serializer without a graphical game or network.
+    private static void CheckSpawns(Assembly mod,ServerEntityEventManager manager,EntitySpawner spawner,Client[] peers)
+    {
+        var live=mod.GetType("ReboundGuard.LiveWriter");
+        var tape=mod.GetType("ReboundGuard.EventStream");
+        var installed=live.GetField("installed",All);
+        var write=AccessTools.Method(typeof(NetEntityEventManager),"Write").CreateDelegate<Packet>();
+        long Field(Type type,string key)=>(long)type.GetField(key,All).GetValue(null);
+        void Set(object target,string key,object value)=>AccessTools.Field(target.GetType(),key).SetValue(target,value);
+        var prefab=Blank<ItemPrefab>();
+        Set(prefab,"Identifier",new Identifier("ra_spawn_probe"));
+        Set(prefab,"<OriginalName>k__BackingField","RA test");
+        Set(prefab,"name",(LocalizedString)"RA test");
+        Set(prefab,"<Description>k__BackingField",(LocalizedString)"Test only");
+        Set(prefab,"tags",System.Collections.Immutable.ImmutableHashSet<Identifier>.Empty);
+        var body=Blank<PhysicsBody>();
+        var farseer=typeof(PhysicsBody).GetField("<FarseerBody>k__BackingField",All);
+        var actual=RuntimeHelpers.GetUninitializedObject(farseer.FieldType);
+        farseer.SetValue(body,actual);
+        var item=Blank<Item>();
+        Set(item,"ID",(ushort)1234);
+        Set(item,"Prefab",prefab);
+        Set(item,"body",body);
+        Set(item,"componentsByType",Activator.CreateInstance(typeof(Item).GetField("componentsByType",All).FieldType));
+        var tags=new HashSet<Identifier>();
+        Set(item,"tags",tags);
+        var ev=new ServerEntityEvent(spawner,65535,default);
+        ev.SetData(new EntitySpawner.SpawnEntity(item));
+        var events=new List<NetEntityEvent>{ev};
+        var sweep=actual.GetType().GetField("_sweep",All);
+        var transform=actual.GetType().GetField("_xf",All);
+        var before=Field(live,"fieldUpdates");
+        var blocks=Field(tape,"records");
+        int samples=0;
+        void Compare()
+        {
+            var expected=new WriteOnlyMessage();
+            var output=new WriteOnlyMessage();
+            expected.WriteBoolean(true);
+            output.WriteBoolean(true);
+            installed.SetValue(null,false);
+            write(manager,expected,events,out var a,peers[0]);
+            installed.SetValue(null,true);
+            write(manager,output,events,out var b,peers[1]);
+            Require(a.Count==events.Count && a.SequenceEqual(b,ReferenceEqualityComparer.Instance) &&
+                expected.LengthBits==output.LengthBits && expected.Buffer.AsSpan(0,expected.LengthBytes)
+                .SequenceEqual(output.Buffer.AsSpan(0,output.LengthBytes)),"spawn data sample "+samples);
+            samples++;
+        }
+        live.GetMethod("Begin",All).Invoke(null,null);
+        Compare(); Compare(); Compare();
+        var removal=new ServerEntityEvent(spawner,0,default);
+        removal.SetData(new EntitySpawner.RemoveEntity(item));
+        events.Add(removal);
+        foreach(float angle in new[]{0.1f,0.5f,-1.375f,8.0f})
+        {
+            object pose=transform.GetValue(actual);
+            Set(pose,"p",new Microsoft.Xna.Framework.Vector2(2*angle,-3*angle));
+            transform.SetValue(actual,pose);
+            object state=sweep.GetValue(actual);
+            Set(state,"A",angle);
+            sweep.SetValue(actual,state);
+            Compare(); Compare();
+        }
+        Set(item,"allowStealing",true);
+        Compare();
+        tags.Add(new Identifier("changed"));
+        Compare();
+        tags.Clear();
+        Compare();
+        var observer=new Harmony("ra.tests.spawn");
+        try
+        {
+            observer.Patch(AccessTools.Method(typeof(Item),"WriteSpawnData"),
+                prefix:new HarmonyMethod(typeof(NetworkRegression),nameof(Observe)));
+            live.GetMethod("Begin",All).Invoke(null,null);
+            callbacks=0;
+            Compare();
+            Require(callbacks==2,"native and optimized spawn callbacks");
+        }
+        finally { observer.UnpatchSelf(); }
+        live.GetMethod("Begin",All).Invoke(null,null);
+        Compare();
+        Require(Field(live,"fieldUpdates")>=before+4 && Field(tape,"records")>blocks &&
+            Field(live,"mismatch")==0 && Field(tape,"mismatches")==0,"spawn stream or transform reuse");
+        Console.WriteLine($"spawn serializer: {samples} packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK");
+    }
 
     internal static void Run(Assembly mod,Harmony h)
     {
@@ -26,6 +122,7 @@ static class NetworkRegression
         if(index==null) return;
         Type settings=mod.GetType("ReboundGuard.Settings");
         Type live=mod.GetType("ReboundGuard.LiveWriter");
+        bool dev4=mod.GetType("ReboundGuard.NetworkShapes")!=null;
         object Call(Type t,string name,params object[] args)=>t.GetMethod(name,All).Invoke(null,args);
         void Set(string f,bool value)=>settings.GetField(f,All).SetValue(null,value);
         var srv=Blank<GameServer>();
@@ -185,6 +282,42 @@ static class NetworkRegression
                 Directory.CreateDirectory(Path.Combine(root,"LuA"));
                 Require(!(bool)Call(scope,"DataOnly",root),"script directory");
                 Console.WriteLine("content scope: data, nested code, mixed-case Lua directory OK");
+                if(dev4)
+                {
+                    var packages=new Harmony("ra.tests.packages");
+                    try
+                    {
+                        scripted=Blank<RegularPackage>();
+                        typeof(ContentPackage).GetField("<Name>k__BackingField",All).SetValue(scripted,"ra.tests.scripted");
+                        typeof(ContentPackage).GetField("<Path>k__BackingField",All).SetValue(scripted,Path.Combine(root,"filelist.xml"));
+                        packages.Patch(AccessTools.PropertyGetter(typeof(ContentPackageManager.EnabledPackages),"All"),
+                            prefix:new HarmonyMethod(typeof(NetworkRegression),nameof(MixedPackages)));
+                        Set("TrustNetworkWriters",false);
+                        Set("TemplateSpawnEvents",true);
+                        Set("VerifyNetworkWrites",true);
+                        Call(live,"Begin");
+                        Require(!(bool)Call(scope,"Known") &&
+                            ((string)scope.GetProperty("Summary",All).GetValue(null)).Contains("ra.tests.scripted") &&
+                            (bool)tape.GetField("removalsOnly",All).GetValue(null),"scripted content was trusted");
+                        Require(!(bool)Call(wheel,"Prepare",peers.ToArray(),32),"untrusted timestamp cache");
+                        Call(index,"Begin",srv);
+                        try { Require(tryWrite(peers[0]),"mixed packages lost recipient index"); }
+                        finally { Call(index,"End"); }
+                        long before=(long)tape.GetField("mixedRemovals",All).GetValue(null);
+                        native=new WriteOnlyMessage();
+                        opt=new WriteOnlyMessage();
+                        live.GetField("installed",All).SetValue(null,false);
+                        write(manager,native,entries,out var a,peers[0]);
+                        live.GetField("installed",All).SetValue(null,true);
+                        write(manager,opt,entries,out var b,peers[1]);
+                        Require(a.Count>0 && a.SequenceEqual(b,ReferenceEqualityComparer.Instance) &&
+                            native.LengthBits==opt.LengthBits && native.Buffer.AsSpan(0,native.LengthBytes)
+                            .SequenceEqual(opt.Buffer.AsSpan(0,opt.LengthBytes)) &&
+                            (long)tape.GetField("mixedRemovals",All).GetValue(null)>before,"scripted package bytes or order");
+                        Console.WriteLine("mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK");
+                    }
+                    finally { packages.UnpatchSelf(); scripted=null; Call(scope,"Reset"); }
+                }
             }
             Set("TrustNetworkWriters",true);
             Set("ScheduleItemPositions",true);
@@ -325,9 +458,44 @@ static class NetworkRegression
             if(hw?.GetMethod("LiveStart",All)!=null)
             {
                 Call(mod.GetType("ReboundGuard.EventSelection"),"Install",h);
-                Call(mod.GetType("ReboundGuard.JoinSafety"),"Install",h,true);
+                var join=mod.GetType("ReboundGuard.JoinSafety");
+                if(dev4)
+                {
+                    var platform=mod.GetType("ReboundGuard.Linux11540");
+                    var update=AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)});
+                    var signature=(string)Call(mod.GetType("ReboundGuard.SemanticFingerprint"),"Of",update);
+                    bool linux=typeof(Item).Assembly.GetReferencedAssemblies().Any(a=>a.Name=="Facepunch.Steamworks.Posix64");
+                    Require((bool)platform.GetField("Server",All).GetValue(null)==linux &&
+                        (bool)Call(platform,"Match",update,signature)==linux &&
+                        !(bool)Call(platform,"Match",update,"S"+new string('0',64)) &&
+                        !(bool)Call(platform,"Match",null,signature) &&
+                        !(bool)Call(mod.GetType("ReboundGuard.NetworkShapes"),"AckReader",update),"invalid Linux permit");
+                    Require((bool)positions.GetProperty("BatchReady",All).GetValue(null) &&
+                        (bool)wheel.GetProperty("Hooked",All).GetValue(null) &&
+                        (bool)tape.GetField("Injected",All).GetValue(null) &&
+                        (bool)mod.GetType("ReboundGuard.LongHistory").GetProperty("Enabled",All).GetValue(null) &&
+                        !((string)Call(mod.GetType("ReboundGuard.NetworkHealth"),"Read")).Contains(" expected="),
+                        "inactive network hook or false fingerprint warning");
+                    var other=new Harmony("ra.tests.join");
+                    var observe=new HarmonyMethod(typeof(NetworkRegression),nameof(Observe));
+                    try
+                    {
+                        other.Patch(AccessTools.Method(typeof(GameServer),"ClientReadIngame"),prefix:observe);
+                        Call(join,"Install",h,true);
+                        Require(Call(join,"Report").ToString().Contains("capacityGuard=False"),"foreign ingress ignored");
+                        other.UnpatchSelf();
+                        var disconnect=AccessTools.Method(typeof(GameServer),"DisconnectClient",
+                            new[]{typeof(Client),typeof(PeerDisconnectPacket)});
+                        other.Patch(disconnect,prefix:observe);
+                        Call(join,"Install",h,true);
+                        Require(Harmony.GetPatchInfo(disconnect).Owners.Contains(other.Id),"disconnect observer lost");
+                        Console.WriteLine($"network compatibility: Linux={linux}, wrong body rejected, ingress conflict and disconnect observer OK");
+                    }
+                    finally { other.UnpatchSelf(); }
+                }
+                else Call(join,"Install",h,true);
                 Require((bool)hw.GetField("installed",All).GetValue(null),"live writer route");
-                Require(Call(mod.GetType("ReboundGuard.JoinSafety"),"Report").ToString().Contains("capacityGuard=True"),"capacity hook");
+                Require(Call(join,"Report").ToString().Contains("capacityGuard=True"),"capacity hook");
                 srv.ServerSettings=Blank<ServerSettings>();
                 srv.ServerSettings.TickRate=20;
                 var runtime=new ServerEntityEventManager(srv);
@@ -359,6 +527,60 @@ static class NetworkRegression
                     .SequenceEqual(opt.Buffer.AsSpan(0,opt.LengthBytes)),"live view bytes and sent order");
                 var gap=(List<NetEntityEvent>)Call(hw,"SelectForWrite",runtime,c);
                 Require(ReferenceEquals(Call(hw,"At",gap,0),runtime.Events[82]),"gap fallback");
+                if(hw.GetMethod("CurrentRange",All)!=null)
+                {
+                    var external=new Harmony("ra.tests.live.scripted");
+                    try
+                    {
+                        scripted=Blank<RegularPackage>();
+                        typeof(ContentPackage).GetField("<Name>k__BackingField",All).SetValue(scripted,"ra.tests.scripted");
+                        typeof(ContentPackage).GetField("<Path>k__BackingField",All).SetValue(scripted,
+                            Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString(),"filelist.xml"));
+                        external.Patch(AccessTools.PropertyGetter(typeof(ContentPackageManager.EnabledPackages),"All"),
+                            prefix:new HarmonyMethod(typeof(NetworkRegression),nameof(MixedPackages)));
+                        Set("TrustNetworkWriters",false);
+                        Call(scope,"Reset");
+                        Require(!(bool)Call(scope,"Known"),"script must be untrusted");
+                        c.EntityEventLastSent.Clear();
+                        var selector=AccessTools.Method(typeof(ServerEntityEventManager),"GetEventsToSync");
+                        List<NetEntityEvent> CheckLive()
+                        {
+                            var expected=(List<NetEntityEvent>)selector.Invoke(runtime,new object[]{c});
+                            var actual=(List<NetEntityEvent>)Call(hw,"SelectForWrite",runtime,c);
+                            Require(expected.Count>=256 && actual.Count==1 &&
+                                ((IEnumerable<NetEntityEvent>)Call(hw,"ForWarning",actual)).SequenceEqual(expected,ReferenceEqualityComparer.Instance),
+                                "mixed live selection references");
+                            return actual;
+                        }
+                        var firstView=CheckLive();
+                        c.LastRecvEntityEventID=65520;
+                        var nextView=CheckLive();
+                        Require((long)hw.GetField("reusedViews",All).GetValue(null)>0,"shorter suffix reuse");
+                        var saved=runtime.Events[180];
+                        var replacement=new ServerEntityEvent(spawner,saved.ID,default);
+                        replacement.SetData(new EntitySpawner.RemoveEntity(items[10]));
+                        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(runtime.Events)[180]=replacement;
+                        var edited=CheckLive();
+                        Require(((IEnumerable<NetEntityEvent>)Call(hw,"ForWarning",nextView)).Any(e=>ReferenceEquals(e,saved)) &&
+                            ((IEnumerable<NetEntityEvent>)Call(hw,"ForWarning",edited)).Any(e=>ReferenceEquals(e,replacement)),
+                            "unversioned edit must not affect the in-flight window");
+                        var wanted=(List<NetEntityEvent>)selector.Invoke(runtime,new object[]{c});
+                        native=new WriteOnlyMessage();
+                        opt=new WriteOnlyMessage();
+                        live.GetField("installed",All).SetValue(null,false);
+                        write(runtime,native,wanted,out var aa,c);
+                        live.GetField("installed",All).SetValue(null,true);
+                        write(runtime,opt,edited,out var bb,c);
+                        Require(aa.Count>1 && aa.SequenceEqual(bb,ReferenceEqualityComparer.Instance) &&
+                            native.LengthBits==opt.LengthBits && native.Buffer.AsSpan(0,native.LengthBytes)
+                            .SequenceEqual(opt.Buffer.AsSpan(0,opt.LengthBytes)), "mixed snapshot bytes");
+                        Call(hw,"ClearSnapshots");
+                        Require(hw.GetField("lastRange",All).GetValue(null)==null,"round cleanup");
+                        GC.KeepAlive(firstView);
+                        Console.WriteLine("scripted live: verified suffix reuse, unchanged list version edit, stable in-flight references, bytes and cleanup OK");
+                    }
+                    finally { external.UnpatchSelf(); scripted=null; Set("TrustNetworkWriters",true); Call(scope,"Reset"); }
+                }
                 Console.WriteLine("live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK");
             }
             int packets=0;
@@ -439,6 +661,12 @@ static class NetworkRegression
                 Invoke("Capture"); State("已安装等待负载");
                 Invoke("Fail","mismatch 1"); Invoke("Fail","mismatch 2"); State("验证失败停用"); State("mismatch 1");
                 Console.WriteLine("dev3 states=6 read-only counters, isolated item hook, native serializer callback count, unpatch OK");
+            }
+            if(dev4)
+            {
+                Set("VerifyNetworkWrites",true);
+                Set("AssembleEventRanges",true);
+                CheckSpawns(mod,manager,spawner,peers.ToArray());
             }
             // Optional offline cost study. Timed calls include the writer's per-update reset,
             // the complete native Write invocation and the native sent list, but no network I/O.

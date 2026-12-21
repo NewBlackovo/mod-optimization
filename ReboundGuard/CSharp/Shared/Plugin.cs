@@ -23,7 +23,7 @@ namespace ReboundGuard
     {
         internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
         internal const string ModVersion = "1.0.0";
-        internal const string BuildLabel = "v11540-dev-1000-3";
+        internal const string BuildLabel = "v11540-dev-1000-4";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -84,6 +84,9 @@ namespace ReboundGuard
                 }
                 InstallClientPatch(harmony);
                 InstallServerPatch(harmony);
+#if SERVER
+                TryInstall("network peaks", () => NetworkPeak.Install(harmony));
+#endif
                 LuaBridgeOptimizer.Install(harmony);
                 LoadingLifecyclePatch.Install(harmony);
                 BodyMaintenance.Install(harmony);
@@ -189,6 +192,9 @@ namespace ReboundGuard
             Safely("background work", () => ModWorkScope.Shutdown());
             Safely("status command", StatusReport.RemoveCommand);
             Safely("crash handler", CrashEvidence.Stop);
+#if SERVER
+            Safely("network peaks", NetworkPeak.Reset);
+#endif
             Safely("server caches", () => ResetServerCaches());
             Safely("client network", () => ResetClientNetwork());
             ClientPatchInstalled = false;
@@ -289,6 +295,9 @@ namespace ReboundGuard
             MetricsCsv.Record("correction_adjusted", AdjustedCorrections);
             if (!GameVersions.IsServer && ClientPatchInstalled) CorrectionTelemetry.RecordWindow();
             StatusReport.CaptureEffects();
+#if SERVER
+            NetworkPeak.Capture();
+#endif
             if (Settings.FullDiagnostics) ReportDiagnosticWindow(now);
             else GcPacing.RecordWindow();
             if (DiagnosticLog.Failure != null) DebugConsole.NewMessage("[ReboundGuard] report file error: " + DiagnosticLog.Failure);

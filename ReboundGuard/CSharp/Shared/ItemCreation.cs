@@ -18,10 +18,11 @@ namespace ReboundGuard
         internal static bool TypesReady => typesActive;
         internal static bool DefaultsReady => defaultsActive;
         internal static long ComponentCalls, ComponentHits, DefaultCalls, DefaultHits;
-        private static bool typesActive, defaultsActive;
+        private static bool typesActive, defaultsActive, typesRewritten;
         private static FeatureGate types, defaults;
         private static ImmutableArray<Type> revision;
-        private static readonly Dictionary<Identifier, Type> builtins = new();
+        private static readonly Dictionary<Identifier, int> builtins = new();
+        private static Type[] nativePrefix = Array.Empty<Type>();
 
         internal static void Install(Harmony harmony)
         {
@@ -35,12 +36,38 @@ namespace ReboundGuard
         private static void InstallTypes(Harmony harmony)
         {
             var load = AccessTools.DeclaredMethod(typeof(ItemComponent), "Load", new[] { typeof(ContentXElement), typeof(Item), typeof(bool) });
-            types = FeatureGate.Prepare("component types",
-                FeatureGate.Audited(load, "SAE2BE7FC6E612293C6E1C2EB13B0301315BCD6A4DDE2040F0863DCDF1545FA0B",
-                    "SA66545780FA44C06FD3E08DCCB6B3B479DEC551417304654F7217F00BC699A7B"), load);
+            types = FeatureGate.PrepareComponentLookup(
+                (FeatureGate.Audited(load, "SAE2BE7FC6E612293C6E1C2EB13B0301315BCD6A4DDE2040F0863DCDF1545FA0B",
+                    "SA66545780FA44C06FD3E08DCCB6B3B479DEC551417304654F7217F00BC699A7B")
+                 || Linux11540.Match(load, "S6C69055DB8107A347AADE1704297CEDBEFB42FD567F8BDD840604FEE5B4B071E")), load);
             if (types == null) return;
+            typesRewritten = false;
             harmony.Patch(load, transpiler: new HarmonyMethod(typeof(ItemCreation), nameof(Rewrite)) { priority = Priority.Last });
-            types.Activate(value => { typesActive = value; Installed = value || defaultsActive; });
+            if (typesRewritten) types.Activate(value => { typesActive = value; Installed = value || defaultsActive; });
+            else Plugin.Log("component types: native (lookup shape)");
+        }
+
+        // Custom component loaders can return their own result before the original
+        // body is entered. Never skip a loader. The index lives inside the body,
+        // after those prefixes, and still reads the actual provider result.
+        internal static bool LoaderConflict(MethodBase load)
+        {
+            if (load == null) return true;
+            var hooks = Harmony.GetPatchInfo(load);
+            if (hooks == null) return false;
+            if (PatchSafety.Foreign(hooks.Postfixes) || PatchSafety.Foreign(hooks.Transpilers) ||
+                PatchSafety.Foreign(hooks.Finalizers) || PatchSafety.Foreign(hooks.ILManipulators)) return true;
+            foreach (var patch in hooks.Prefixes)
+            {
+                if (patch.owner == Plugin.HarmonyId) continue;
+                var fn = patch.PatchMethod;
+                if (fn == null || !fn.IsStatic || fn.ReturnType != typeof(bool)) return true;
+                var args = fn.GetParameters();
+                if (args.Length != 3 || args[0].ParameterType != typeof(ContentXElement) ||
+                    args[1].ParameterType != typeof(Item) || args[2].Name != "__result" ||
+                    args[2].ParameterType != typeof(ItemComponent).MakeByRefType()) return true;
+            }
+            return false;
         }
 
         // The native Union visits built-ins first. For unknown names leave
@@ -52,18 +79,35 @@ namespace ReboundGuard
             ComponentCalls++;
             if (!types.Allow() || !(source is ImmutableArray<Type> all) || all.IsDefaultOrEmpty)
                 return null;
-            if (all != revision)
+            if (nativePrefix.Length == 0)
             {
-                // LuaCs can append mod types. Never pin a plugin assembly or
-                // reuse a plan across a changed or lazy component sequence.
+                // LuaCs can append plugin types and re-box a fresh immutable
+                // array on every call. Keep only the native prefix. Never cache
+                // plugin objects, user Type proxies, or a lazy sequence.
                 var native = typeof(ItemComponent).Assembly;
-                if (all[all.Length - 1]?.Assembly != native) return null;
-                foreach (Type t in all) if (t?.Assembly != native) return null;
+                var runtimeType = typeof(ItemComponent).GetType();
+                int count = 0;
+                while (count < all.Length && all[count]?.GetType() == runtimeType &&
+                       all[count].Assembly == native) count++;
+                if (count == 0) return null;
+                var prefix = new Type[count];
                 builtins.Clear();
-                foreach (Type t in all) builtins.TryAdd(t.Name.ToIdentifier(), t);
-                revision = all;
+                for (int i = 0; i < count; i++)
+                {
+                    prefix[i] = all[i];
+                    builtins.TryAdd(prefix[i].Name.ToIdentifier(), i);
+                }
+                if (count == all.Length) revision = all;
+                nativePrefix = prefix;
             }
-            if (!builtins.TryGetValue(name, out Type type) || type.Name != name) return null;
+            if (all.Length < nativePrefix.Length || !builtins.TryGetValue(name, out int index)) return null;
+            // Prove the first match in THIS provider result. A changed or
+            // shadowing type before the candidate always takes the original path.
+            if (all != revision)
+                for (int i = 0; i <= index; i++)
+                    if (!ReferenceEquals(all[i], nativePrefix[i])) return null;
+            Type type = nativePrefix[index];
+            if (type.Name != name) return null;
             ComponentHits++;
             return type;
         }
@@ -73,7 +117,12 @@ namespace ReboundGuard
             var code = instructions.ToList();
             if (code.Count < 29 || code[5].opcode != OpCodes.Stfld || !(code[5].operand is FieldInfo id) ||
                 id.FieldType != typeof(Identifier) || !(code[6].operand is MethodInfo get) || get.Name != "GetDerivedNonAbstract" ||
-                !(code[26].operand is MethodInfo find) || find.Name != "FirstOrDefault" || code[27].opcode != OpCodes.Stloc_1) return code;
+                !(code[26].operand is MethodInfo find) || find.Name != "FirstOrDefault" || code[27].opcode != OpCodes.Stloc_1)
+            {
+                typesRewritten = false;
+                types?.Retire("lookup shape changed");
+                return code;
+            }
             // Leave the provider and all of its LuaCs hooks in place. Reuse
             // its actual result on a miss, without invoking it twice.
             var found = generator.DefineLabel();
@@ -86,6 +135,7 @@ namespace ReboundGuard
                 new CodeInstruction(OpCodes.Stloc_1), new CodeInstruction(OpCodes.Ldloc_1), new CodeInstruction(OpCodes.Brfalse, fallback),
                 new CodeInstruction(OpCodes.Pop), new CodeInstruction(OpCodes.Br, found)
             });
+            typesRewritten = true;
             return code;
         }
 
@@ -95,7 +145,8 @@ namespace ReboundGuard
             var get = AccessTools.DeclaredMethod(typeof(SerializableProperty), "GetProperties", new[] { typeof(object) });
             defaults = FeatureGate.Prepare("item property defaults",
                 FeatureGate.Audited(apply, "SA1A47BF9532E1BA38C8DFCCBC974E3607BF606BDB18BA0AEDB70431F90C4F516") &&
-                FeatureGate.Audited(get, "S4F2CF923E8CA279EC0DD9352D20CA8C1D926FA890DCCCB9E8A30CC49EEABF861"),
+                (FeatureGate.Audited(get, "S4F2CF923E8CA279EC0DD9352D20CA8C1D926FA890DCCCB9E8A30CC49EEABF861")
+                 || Linux11540.Match(get, "S5492052BA815836BC2FB301F9C665D1DAE43DFDA7E186F3AA723E7C79226CF0C")),
                 apply, get);
             if (defaults == null) return;
             harmony.Patch(apply, prefix: new HarmonyMethod(typeof(ItemCreation), nameof(BeforeDefaults)) { priority = Priority.Last });
@@ -139,7 +190,8 @@ namespace ReboundGuard
             EntityIdPrefix.Reset();
             ItemXmlLookup.Reset();
             ComponentCalls=ComponentHits=DefaultCalls=DefaultHits=0;
-            typesActive = defaultsActive = Installed = false;
+            typesActive = defaultsActive = typesRewritten = Installed = false;
+            nativePrefix = Array.Empty<Type>();
             revision = default;
             builtins.Clear();
         }

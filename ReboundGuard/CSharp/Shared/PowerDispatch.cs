@@ -56,13 +56,16 @@ namespace ReboundGuard
             var definition = AccessTools.Method(typeof(Item), "GetComponents", Type.EmptyTypes);
             components = definition.MakeGenericMethod(typeof(Powered));
             gate = FeatureGate.Prepare("power component dispatch",
-                FeatureGate.Audited(update, "S569A69FF3FF4ACC7E1F16AC466111530271940FEC460BF57B3947F4E8D045D5D",
-                    "S04CE5D966A7A4585758F948C9CF673E8464BBCBC23B52CEDCE90136B28333447") &&
+                (FeatureGate.Audited(update, "S569A69FF3FF4ACC7E1F16AC466111530271940FEC460BF57B3947F4E8D045D5D",
+                    "S04CE5D966A7A4585758F948C9CF673E8464BBCBC23B52CEDCE90136B28333447")
+                 || Linux11540.Match(update, "S7B1740EF1586CE7C6B864A83E75B554BCEA9FB189D0D4FA35F4300526C92BAEE")) &&
                 FeatureGate.Audited(definition, "SEF638A602E41584257173CAC49DA04AC6C70FA0FE9F853D18D377030DC193BA7"),
                 update, definition, components);
             if (gate == null) return;
+            matched = false;
             harmony.Patch(update, transpiler: new HarmonyMethod(typeof(PowerDispatch), nameof(Rewrite)));
             if (matched) gate.Activate(value => Installed = value);
+            else Plugin.Log("power component dispatch: native (component loop shape)");
         }
 
         private static IEnumerable<CodeInstruction> Rewrite(IEnumerable<CodeInstruction> instructions)
@@ -74,7 +77,11 @@ namespace ReboundGuard
                 if (code[i].Calls(components) && code[i+1].Calls(get) &&
                     code[i+1].labels.Count == 0 && code[i+1].blocks.Count == 0) sites.Add(i);
             matched = sites.Count == 3;
-            if (!matched) return code;
+            if (!matched)
+            {
+                gate?.Retire("component loop shape changed");
+                return code;
+            }
             var open = AccessTools.Method(typeof(PowerDispatch), nameof(Open));
             foreach (int i in sites)
             {

@@ -86,7 +86,8 @@ namespace ReboundGuard
             var target = AccessTools.DeclaredMethod(typeof(EntitySpawner), "IsInRemoveQueue");
             var read = AccessTools.DeclaredMethod(typeof(Entry), "TryGet", new[] { typeof(EntitySpawner.EntityRemoveInfo).MakeByRefType() });
             gate = FeatureGate.Prepare("removal queue",
-                FeatureGate.Audited(target, "SF9426C16312E8EF046F27E52EBE21F232E5001CF6020B20A32C6C605CA5570CC") &&
+                (FeatureGate.Audited(target, "SF9426C16312E8EF046F27E52EBE21F232E5001CF6020B20A32C6C605CA5570CC")
+                 || Linux11540.Match(target, "SE476129C2D39D27999258D8BAA4D1FC74533EBB4A43CC156376A505E2E543DEC")) &&
                 Environment.Version.Major == 8, target, read);
             if (gate == null) return;
             harmony.Patch(target, prefix: new HarmonyMethod(typeof(RemovalQueue), nameof(Before)) { priority = Priority.Last });

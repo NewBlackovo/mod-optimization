@@ -46,10 +46,13 @@ namespace ReboundGuard
         // Called by features while composing their window report (values are pre-reset).
         internal static void Record(string name, double value) => Counters[name] = value;
         private static bool IsGauge(string name) => name.Contains("max") || name == "active_body_rebuilds_now" ||
-            name.StartsWith("ret_", StringComparison.Ordinal);
+            name.StartsWith("np_", StringComparison.Ordinal) || name.StartsWith("ret_", StringComparison.Ordinal);
 
         internal static void BeginWindow()
         {
+#if SERVER
+            NetworkPeak.ResetWindow();
+#endif
             Steps.Clear(); NetSteps.Clear(); Counters.Clear();
             allocatedStart = GC.GetTotalAllocatedBytes(false);
             gen0 = GC.CollectionCount(0); gen1 = GC.CollectionCount(1); gen2 = GC.CollectionCount(2);

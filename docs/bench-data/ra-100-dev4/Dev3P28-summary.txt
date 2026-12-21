@@ -1,0 +1,26 @@
+source.sha256  2ad85ac5dcfd7d79a3f3eff7372743062174f4ebe74563f4bb5e7a4daf2d79c5
+windows=6 comparison=4 clients=28 packets=183 over_roster=183 highest_roster_bytes=1460
+finalize_before_ready=73 dropped=0 not_connected=0 slow_alerts=0
+[fake] t=41s connected=28 lobby=0 ingame=28 recv_kb=973 sent_kb=260 msgs_in=6754 events=29018 live=28 history=0 disconnects=0 last_error=none
+[fake] t=103s connected=28 lobby=0 ingame=28 recv_kb=13777 sent_kb=1096 msgs_in=63430 events=550256 live=28 history=0 disconnects=0 last_error=none
+[fake] t=104s connected=28 lobby=0 ingame=28 recv_kb=13982 sent_kb=1109 msgs_in=64372 events=558768 live=28 history=0 disconnects=0 last_error=none
+[fake] t=105s connected=28 lobby=0 ingame=28 recv_kb=14279 sent_kb=1123 msgs_in=65322 events=568180 live=28 history=0 disconnects=0 last_error=none
+Error loading item - item prefab "" (identifier "morphine") not found.
+[RGStress] loose: queued 650 loose items in 16 hulls
+WARNING: Running slowly (54 updates/s)!
+WARNING: Running slowly (55 updates/s)!
+[RGStress] characters=28 alive=28 enabled=0 humans=28 monsters=0 afflictions=112 active_projectiles=202 max_projectiles=202 fired_alive=312 fired_spawned=2005 items=3249
+[已安装等待负载] 物品调度 开关=1 安装=1 窗 0/0 回退 0 累计 0/0 回退 0
+[安装受阻] 组件类型 开关=1 安装=0 窗 0/0 回退 0 累计 0/0 回退 0 · ItemComponent.Load owner=tsm.requisition.store
+[实际生效] 属性初始化 开关=1 安装=1 窗 1090/1090 回退 0 累计 15514/15514 回退 0
+[已安装等待负载] 移除队列 开关=1 安装=1 窗 0/0 回退 0 累计 0/0 回退 0
+[部分回退] 实体编号 开关=1 安装=1 窗 143/366 回退 223 累计 3860/5110 回退 1250
+[实际生效] 构造属性 开关=1 安装=1 窗 87258/87258 回退 0 累计 673797/673797 回退 0
+[实际生效] 寻路 开关=1 安装=1 窗 2/2 回退 0 累计 15/15 回退 0
+[已安装等待负载] 船员查询 开关=1 安装=1 窗 0/0 回退 0 累计 50/50 回退 0
+[实际生效] 位置索引 开关=1 安装=1 窗 4368/4368 回退 0 累计 28517/28517 回退 0
+[部分回退] 发送时间轮 开关=1 安装=1 窗 0/156 回退 156 累计 0/1028 回退 1028 · package audit: T.S.M MISSIONS-问君此去几时还 (code/unknown)
+[部分回退] 单条载荷 开关=1 安装=1 窗 16716/17360 回退 644 累计 111382/158312 回退 46930
+[部分回退] 连续流 开关=1 安装=1 窗 1736/1820 回退 84 累计 9800/64344 回退 54544 · package audit: T.S.M MISSIONS-问君此去几时还 (code/unknown)
+[已安装等待负载] 历史写入 开关=1 安装=1 窗 0/0 回退 0 累计 0/0 回退 0
+[已安装等待负载] 实时事件窗口 开关=1 安装=1 窗 0/0 回退 0 累计 0/2268 回退 2268

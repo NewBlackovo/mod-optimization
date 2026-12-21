@@ -52,7 +52,7 @@ namespace ReboundGuard
                !NetworkHealth.Payload.Match(dispatch,"S560211FE1419AE2A57D267549248CAA3DC76BA6068A2AE474FE98A133DD84956") ||
                !NetworkHealth.Payload.Match(write,"S034A6865BB63F9335543BDC486010C1326DDFD40C379684078CCD7D00F6C02C0") ||
                !NetworkHealth.Payload.Match(spawn,"S57B844DCBEE68E1F42398668483664D3509AB3244A4A1C7BB59D6434FE1FF00D") ||
-               !NetworkHealth.Payload.Match(item,"SEF1437336833FBC678441FC75C70222F00D232D7ACE4E5344B8C59FB92C52CEC") ||
+               !NetworkShapes.SpawnData(item) ||
                !NetworkHealth.Payload.Match(log,"SA8F0781CEF3D84DDC7285F142194E6C0C55116890310D4E4957F6920AADB987D")) return;
             watch=new PatchSafety.Watch(serializer,dispatch,write,spawn,
                 AccessTools.PropertyGetter(typeof(EntitySpawner.SpawnOrRemove),"ID"),
@@ -66,7 +66,7 @@ namespace ReboundGuard
                 AccessTools.PropertyGetter(typeof(Item),"AllowStealing"),Find(typeof(MathUtils),"WrapAngleTwoPi"));
             if(watch.Foreign()) { NetworkHealth.Payload.Block(watch.DescribeConflict()); return; }
             var update=AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)});
-            if(!NetworkHealth.Payload.Match(update,"SBBC1E6500E72AB7E7FC2A3822A01BB298590045DB3C4D69911242D9585082CFF")) return;
+            if(!NetworkShapes.Update(NetworkHealth.Payload, update)) return;
             h.Patch(update,prefix:new HarmonyMethod(Find(typeof(LiveWriter),nameof(Begin))));
             try { h.Patch(serializer,transpiler:new HarmonyMethod(Find(typeof(LiveWriter),nameof(Rewrite)))); }
             catch(Exception ex)

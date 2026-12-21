@@ -32,9 +32,13 @@ static partial class Program
         Check(1,0,0,1);
         AccessTools.Method(Module("ItemDispatch"),"Install").Invoke(null,new object[]{owner});
         Ensure((bool)Read("ItemDispatch","Installed"),"ItemDispatch inactive");
+        long Hits() => (long)Read("ItemDispatch","Hits");
+        long before=Hits();
         Check(1,0,0,1);
+        Ensure(Hits()==before+1,"installed dispatch not reached in MapEntity.UpdateAll");
         Enable("ProfileItemLifecycle",false);
         Check(0,0,0,0);
+        Ensure(Hits()==before+2,"dispatch depends on profiler");
         Enable("ProfileItemLifecycle",true);
 
         var lua=Assembly.Load("LuaCsForBarotraumaPluginServer");
@@ -54,10 +58,18 @@ static partial class Program
         bridge.Patch(map,prefix:new HarmonyMethod(priority,"MapEntity_UpdateAll_Pre"));
         Check(1,0,0,1);
         Ensure((bool)Read("ItemDispatch","Installed"),"LuaCs priority pass-through retired ItemDispatch");
+        Ensure(Hits()==before+3,"LuaCs pass-through failed to dispatch");
+        // When interval > 1, LuaCs owns both the partial and full tick.
         Set("_mapEntityUpdateTick",0);
         Set("_mapEntityUpdateInterval",2);
+        long full=Hits();
         Check(0,1,0,0);
+        Ensure(Hits()==full,"dispatch took over a LuaCs partial update");
         Check(1,0,0,1);
+        Ensure(Hits()==full,"dispatch took over a LuaCs full update");
+        Set("_mapEntityUpdateInterval",1);
+        Check(1,0,0,1);
+        Ensure(Hits()==full+1,"dispatch did not recover when LuaCs yielded");
         bridge.UnpatchSelf();
         var malformed=new Harmony("ra.entity3.ambiguous");
         malformed.Patch(AccessTools.DeclaredMethod(typeof(EntitySpawner),"Update"),
@@ -70,7 +82,7 @@ static partial class Program
         skip.UnpatchSelf();
         Item.ItemList.Clear();
         AccessTools.Field(typeof(Entity),"Spawner").SetValue(null,null);
-        Console.WriteLine("itemLoop real map, live ItemDispatch, LuaCs priority full and partial, skipped, off OK");
+        Console.WriteLine("itemLoop real map, verified ItemDispatch hits, LuaCs priority full and partial, skipped, off OK");
     }
     public static void RepeatPending()=>Item.UpdatePendingConditionUpdates(0f);
     public static bool SkipMap()=>false;

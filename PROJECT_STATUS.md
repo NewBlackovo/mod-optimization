@@ -1,4 +1,10 @@
-# Runtime Accelerator 研发状态 · 2026-12-20
+# Runtime Accelerator 研发状态 · 2026-12-21
+
+[dev4 测试包](release/RuntimeAccelerator-1.0.0-dev4.zip) · [实测与边界](docs/RA-1.0.0-dev4.md) · [Linux 模拟](docs/dev4-linux-simulation.md) · [Linux 网络](docs/dev4-linux-network.md) · [合成测试数据](docs/bench-data/ra-100-dev4/) · [复核工具](tools/README.md)
+
+**当前研发基线**为 dev3 `567b47c` 之上的 `v11540-dev-1000-4`。支持 1.15.40.0，新增 Linux 专服精确指纹、混装组件查询、逐项验证的实时事件窗口及最慢网络更新分项。保留协议、保护和完整模拟。Windows 做了真实回环专服，Linux 做了公开化托管程序集验证。仅单份启用，实服用 `rg net` 和 `rg text` 查实际命中。工坊公开包与研发包分开。
+
+**下一轮优先级**为 Linux 实服复核、名单超过 1170 字节、重连时分发与写出耗时、跨轮存活对象。先区分常规离开、超时、缺实体、旧事件和慢处理分支，再对齐服务器时间窗。不要用末轮峰值推算发生频率。不要全局信任脚本写入、伪造 ACK、吞掉事件或绕过踢人。现场存档与日志留在项目外。当前代码和 dev4 包用 `python -I tools/bench/check_100_dev4.py` 复核。历史检查脚本在相应基线执行。
 
 ## 1.0.0 dev3 · 开发测试包
 

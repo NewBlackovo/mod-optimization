@@ -113,9 +113,11 @@ namespace ReboundGuard
             var hull=AccessTools.PropertyGetter(typeof(WayPoint),"CurrentHull");
             var fits=AccessTools.Method(typeof(Gap),"CanFitThrough");
             var size=AccessTools.PropertyGetter(typeof(Gap),"Size");
-            bool audited=FeatureGate.Audited(find,"S2A41DE35EC6B376482E2C850303C90150EFA96D98C21CBF9DF5BB64CBF8FEA83")
+            bool audited=(FeatureGate.Audited(find,"S2A41DE35EC6B376482E2C850303C90150EFA96D98C21CBF9DF5BB64CBF8FEA83")
+                || Linux11540.Match(find,"S773BE4083A3BA099EDC00E166845711F4E4DA7B5F09BFBB5A611FF6CD1068F5E"))
                 && FeatureGate.Audited(cost,"S00627E21C138B3D8E69719E20BD8D65F2EA66DFAE09C64AB7296699E10231B0F")
-                && FeatureGate.Audited(nativePenalty,"S5FD76AEA803D3426AD60D14174C63DEEFD52A4250A1D9B90D80A7DB11FE9579D")
+                && (FeatureGate.Audited(nativePenalty,"S5FD76AEA803D3426AD60D14174C63DEEFD52A4250A1D9B90D80A7DB11FE9579D")
+                    || Linux11540.Match(nativePenalty,"SAD07B6D886C9A9DDC99A715BAE64BD1DA71AF688BC23A7E1C41667EACA7A2382"))
                 && FeatureGate.Audited(single,"SCF36AC5196CF9E0974510B6BB38C6C17A4FF1A01B0394604E6C4C1FB0633D05A")
                 && FeatureGate.Audited(gap,"SB81419BDD6734DA4371D2359DF6F859CF11707D35DE7A211BF8C2FBD1F42ADE6")
                 && FeatureGate.Audited(hull,"SCAB3B2A6CF530E70AA94FB2DB969DD7B7DCBF9D1DA41A3A1586640539DB5A350")

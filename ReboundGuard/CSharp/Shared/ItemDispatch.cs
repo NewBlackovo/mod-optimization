@@ -19,6 +19,13 @@ namespace ReboundGuard
         internal static long Attempts, Hits;
         private static FeatureGate gate;
         private static MethodInfo loop, priority;
+        private const string CompactServerMap = "S9141492AA076BACEA12AEF2E4CE43ED47D7658324234B443656308C8F41115B8";
+        private static bool rewritten;
+
+        internal static bool AuditedMap(MethodBase method) =>
+            FeatureGate.Audited(method, "S72451C79D680869EE94E01AB907C5AF5B8ABE231A0D39C62D812671D95A06F78",
+                "SCA49053D34DF958DDA04CD7F920C8FC2122CFD5986AA68EC61AE6450BC887BBE") ||
+            Linux11540.Match(method, CompactServerMap);
 
         internal static void Install(Harmony harmony)
         {
@@ -27,13 +34,15 @@ namespace ReboundGuard
             var update = AccessTools.DeclaredMethod(typeof(Item), "Update", new[] { typeof(float), typeof(Camera) });
             if (loop == null || !Compatible()) { Plugin.Log("live item dispatch: native (competing map update)"); return; }
             gate = FeatureGate.Prepare("live item dispatch",
-                FeatureGate.Audited(loop, "S72451C79D680869EE94E01AB907C5AF5B8ABE231A0D39C62D812671D95A06F78",
-                    "SCA49053D34DF958DDA04CD7F920C8FC2122CFD5986AA68EC61AE6450BC887BBE") &&
-                FeatureGate.Audited(update, "SFE7A0A0E520699A5CE0758EA191A989A6D7A71DF10F091D325C77AC7302156C1",
-                    "S78E1566B8F091E2BB3CA421159D2309C15BFB00AEE423E3A2488C169C246DC73"), update);
+                AuditedMap(loop) &&
+                (FeatureGate.Audited(update, "SFE7A0A0E520699A5CE0758EA191A989A6D7A71DF10F091D325C77AC7302156C1",
+                    "S78E1566B8F091E2BB3CA421159D2309C15BFB00AEE423E3A2488C169C246DC73")
+                 || Linux11540.Match(update, "S1516262361B5E37AF5BEF9345E2FBCFC04C8FCE4137BF6D63313CEBC9057D5E9")), update);
             if (gate == null) return;
+            rewritten = false;
             harmony.Patch(loop, transpiler: new HarmonyMethod(typeof(ItemDispatch), nameof(Rewrite)) { priority = Priority.Last });
-            gate.Activate(value => Installed = value);
+            if (rewritten) gate.Activate(value => Installed = value);
+            else Plugin.Log("live item dispatch: native (item loop shape)");
         }
 
         // LuaCs's priority prefix either returns true or runs its own loop.
@@ -84,12 +93,23 @@ namespace ReboundGuard
             var code = instructions.ToList();
             int i = code.FindIndex(op => op.LoadsField(AccessTools.Field(typeof(Item), "ItemList")));
             int previous = GameVersions.IsServer ? 0 : 1;
-            if (i < 1 || i + 21 >= code.Count || code[i-1].opcode != (previous == 0 ? OpCodes.Stloc_0 : OpCodes.Stloc_1) ||
+            // The audited Linux loop uses dup/stloc.0 instead of spilling
+            // Current into a temporary and reloading it for previous and Update.
+            bool compact = Linux11540.Match(loop, CompactServerMap);
+            int call = i + (compact ? 10 : 12);
+            if (i < 1 || call + 9 >= code.Count || code[i-1].opcode != (previous == 0 ? OpCodes.Stloc_0 : OpCodes.Stloc_1) ||
                 !code[i+1].Calls(AccessTools.Method(typeof(List<Item>), "GetEnumerator")) ||
-                !code[i+12].Calls(AccessTools.Method(typeof(MapEntity), "Update", new[] {typeof(float), typeof(Camera)})) ||
-                !code[i+14].Calls(AccessTools.Method(typeof(List<Item>.Enumerator), "MoveNext")) ||
-                code[i+20].opcode != OpCodes.Endfinally || !(code[i+21].operand is Label exit) ||
-                (code[i+21].opcode != OpCodes.Leave_S && code[i+21].opcode != OpCodes.Leave)) return code;
+                (compact && (code[i+6].opcode != OpCodes.Dup || code[i+7].opcode != OpCodes.Stloc_0)) ||
+                code[call-2].opcode != OpCodes.Ldarg_0 || code[call-1].opcode != OpCodes.Ldarg_1 ||
+                !code[call].Calls(AccessTools.Method(typeof(MapEntity), "Update", new[] {typeof(float), typeof(Camera)})) ||
+                !code[call+2].Calls(AccessTools.Method(typeof(List<Item>.Enumerator), "MoveNext")) ||
+                code[call+8].opcode != OpCodes.Endfinally || !(code[call+9].operand is Label exit) ||
+                (code[call+9].opcode != OpCodes.Leave_S && code[call+9].opcode != OpCodes.Leave))
+            {
+                rewritten = false;
+                gate?.Retire("item loop shape changed");
+                return code;
+            }
             // Enter inside the native catch block. Run owns and disposes its
             // enumerator, updating the same diagnostic 'previous item' local.
             var native = generator.DefineLabel();
@@ -101,6 +121,7 @@ namespace ReboundGuard
                 new CodeInstruction(OpCodes.Ldloca_S, (byte)previous), CodeInstruction.Call(typeof(ItemDispatch), nameof(Run)),
                 new CodeInstruction(OpCodes.Leave, exit)
             });
+            rewritten = true;
             return code;
         }
 
@@ -114,6 +135,6 @@ namespace ReboundGuard
             }
         }
 
-        internal static void Reset() { Installed = false; Attempts=Hits=0; loop = priority = null; }
+        internal static void Reset() { Installed = rewritten = false; Attempts=Hits=0; loop = priority = null; }
     }
 }

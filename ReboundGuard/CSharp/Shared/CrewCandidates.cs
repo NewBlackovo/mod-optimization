@@ -97,7 +97,8 @@ namespace ReboundGuard
                 m.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(List<>));
             var gate = FeatureGate.Prepare("crew " + name,
                 FeatureGate.Audited(target, hash) &&
-                FeatureGate.Audited(predicate, "SFBF5963BD237B6692A2FE4DCEA67DA38946019DE6A4A6F5021D087163929AE69") &&
+                (FeatureGate.Audited(predicate, "SFBF5963BD237B6692A2FE4DCEA67DA38946019DE6A4A6F5021D087163929AE69")
+                 || Linux11540.Match(predicate, "S430C97D1B63D58BE51C6081D233EAFA2ADA142CCE49439697980516A21C0E5E4")) &&
                 FeatureGate.Audited(query, "SC6BC9044F98CB16B51875BDDD38B9330CEB3978374DCEA0A5325078D896D3F7D",
                     "SF7143837710E7F8C10EA52B60AF3E215582EA825561E934EAE4DB5CE7FA23164"),
                 target, query, query.MakeGenericMethod(typeof(T)), predicate,

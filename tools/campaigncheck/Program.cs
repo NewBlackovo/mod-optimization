@@ -79,7 +79,10 @@ static void Run(Assembly assembly)
     }
     var pins = new List<ItemComponent> { Stub<Powered>(), Stub<Powered>() };
     Set(item, "componentsByType", new Dictionary<Type, List<ItemComponent>> { [typeof(Powered)] = pins });
-    var open = AccessTools.Method(Module("PowerDispatch"), "Open").CreateDelegate<Func<Item, IEnumerator<Powered>>>();
+    var openMethod = AccessTools.Method(Module("PowerDispatch"), "Open");
+    var powerIL = PatchProcessor.GetCurrentInstructions(AccessTools.Method(typeof(Powered), "UpdatePower"));
+    Assert(powerIL.Count(instruction => instruction.Calls(openMethod)) == 3, "power dispatch must replace exactly three loops");
+    var open = openMethod.CreateDelegate<Func<Item, IEnumerator<Powered>>>();
     using (var a = open(item))
     using (var b = open(item))
     {
@@ -88,7 +91,7 @@ static void Run(Assembly assembly)
         try { b.MoveNext(); throw new Exception("lost List<T> mutation guard"); }
         catch (InvalidOperationException) { }
     }
-    Console.WriteLine("campaign checks passed: targets=1000 crew=256 power=order+reentry+mutation");
+    Console.WriteLine("campaign checks passed: targets=1000 crew=256 power=3-sites+order+reentry+mutation");
     if (Environment.GetEnvironmentVariable("RA_CAMPAIGN_TIMING") == "1")
     {
         void Time(string key, int n, Func<int> work)

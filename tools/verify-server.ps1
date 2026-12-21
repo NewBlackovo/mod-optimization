@@ -1,10 +1,11 @@
-# Windows 1.15.40.0, PowerShell 7, SDK 8. Builds and runs in a separate scratch directory.
+# Windows or Linux 1.15.40.0 target, PowerShell 7, SDK 8. Builds and runs in a separate scratch directory.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string] $GameDir,
     [Parameter(Mandatory)][string] $LuaCsDir,
     [Parameter(Mandatory)][string] $Scratch,
     [string] $ModDir,
+    [ValidateSet('Windows','Linux')][string] $Target = 'Windows',
     [string] $DotNet = 'dotnet'
 )
 $ErrorActionPreference = 'Stop'
@@ -12,9 +13,9 @@ $repo = Split-Path -Parent $PSScriptRoot
 if (!$ModDir) { $ModDir = Join-Path $repo 'ReboundGuard' }
 $game = (Resolve-Path -LiteralPath $GameDir).Path
 $src = (Resolve-Path -LiteralPath "$ModDir/CSharp").Path
-$plugin = (Resolve-Path -LiteralPath "$LuaCsDir/Windows/Server").Path
-$pub = (Resolve-Path -LiteralPath "$LuaCsDir/Content/Publicized/Windows").Path
-$run = (New-Item -ItemType Directory -Path (Join-Path $Scratch ('server-' + [guid]::NewGuid())) -Force).FullName
+$plugin = (Resolve-Path -LiteralPath "$LuaCsDir/$Target/Server").Path
+$pub = (Resolve-Path -LiteralPath "$LuaCsDir/Content/Publicized/$Target").Path
+$run = (New-Item -ItemType Directory -Path (Join-Path $Scratch ('server-' + $Target.ToLowerInvariant() + '-' + [guid]::NewGuid())) -Force).FullName
 $old = @{}
 foreach ($key in 'TEMP','TMP','DOTNET_CLI_HOME','REBOUNDGUARD_SETTINGS','REBOUNDGUARD_PROFILE') {
     $old[$key] = [Environment]::GetEnvironmentVariable($key)

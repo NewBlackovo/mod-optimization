@@ -132,7 +132,7 @@ namespace ReboundGuard
             var map=AccessTools.DeclaredMethod(typeof(MapEntity),"UpdateAll",new[]{typeof(float),typeof(Camera)});
             var pending=AccessTools.DeclaredMethod(typeof(Item),"UpdatePendingConditionUpdates",new[]{typeof(float)});
             var spawner=AccessTools.DeclaredMethod(typeof(EntitySpawner),"Update",new[]{typeof(bool)});
-            if (!FeatureGate.Audited(map,"SCA49053D34DF958DDA04CD7F920C8FC2122CFD5986AA68EC61AE6450BC887BBE") ||
+            if (!ItemDispatch.AuditedMap(map) ||
                 !FeatureGate.Audited(pending,"SB07E7959C0DDA0926923748708824C1A0737ED436CBADA032C0E2810852F812F") ||
                 !FeatureGate.Audited(spawner,"S3C40906BD6228ED07ADD53D366C75F17A20FADF34050736DBDF56194736CCCD9")) return;
             harmony.Patch(pending,postfix:new HarmonyMethod(typeof(ItemLifecycleProbe),nameof(AfterPending)) { priority=Priority.Last });

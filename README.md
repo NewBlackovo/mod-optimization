@@ -1,4 +1,10 @@
-# Runtime Accelerator · 1.0.0 dev3 开发测试版
+# Runtime Accelerator · 1.0.0 dev4 专服兼容测试版
+
+[dev4 测试包](release/RuntimeAccelerator-1.0.0-dev4.zip) · [实测与边界](docs/RA-1.0.0-dev4.md) · [Linux 模拟](docs/dev4-linux-simulation.md) · [Linux 网络](docs/dev4-linux-network.md) · [合成测试数据](docs/bench-data/ra-100-dev4/) · [复核工具](tools/README.md)
+
+**当前研发基线**为 dev3 `567b47c` 之上的 `v11540-dev-1000-4`。支持 1.15.40.0，新增 Linux 专服精确指纹、混装组件查询、逐项验证的实时事件窗口及最慢网络更新分项。保留协议、保护和完整模拟。Windows 做了真实回环专服，Linux 做了公开化托管程序集验证。仅单份启用，实服用 `rg net` 和 `rg text` 查实际命中。工坊公开包与研发包分开。
+
+## 历史版本与资料
 
 [下载 dev3 测试包](release/RuntimeAccelerator-1.0.0-dev3.zip) · [dev3 进展与实测](docs/RA-1.0.0-dev3.md) · [原始数据](docs/bench-data/ra-100-dev3/) · [研发计划](docs/RA-1.0.0-dev3-plan.md)。本轮聚焦大服突发生成、角色更新、跨轮内存和网络写包，支持专服 `rg net` 检查实际命中。
 

@@ -1,4 +1,14 @@
-# Windows 1.15.40.0 研发工具
+# 1.15.40.0 研发工具
+
+## dev4 专服兼容与采样
+
+- `python -I tools/bench/check_100_dev4.py` 使用 Python 3.11 以上，仅依赖标准库。逐项比对当前 C# 与包内容、两版运行摘要源码指纹、带脚本的双算差异、历史和实时命中、时间轮保护、最慢网络分项与完整计时窗。数据见 [dev4](../docs/bench-data/ra-100-dev4/)。
+- `tools/verify-server.ps1 -Target Windows` 为默认路径。改为 `-Target Linux` 时，传给 GameDir 的应是隔离的 Linux 目标程序集与依赖目录，仍将 LuaCsDir 指向含 Linux/Server 与 Content/Publicized/Linux 的包根目录。优先在本机 Linux 环境使用匹配的运行依赖。此次 Windows 宿主验证用了独立的 Posix64 类型转发，仅用于解析类型，不等同启动 Linux 服务器。
+- 回环实验的定时组执行 `python -I tools/bench/loopback/run.py Dev4P28 28 56 "rgstress loose 650" "rgstress fire 34 tsm"`，交换单份模组后按 4、3、3、4 顺序执行。每次用新的输出名，设置 RA_LAB_ROOT、RA_EXPECT_BUILD 和 RA_STATUS=1，DOTNET_PROCESSOR_COUNT=2，RA_ROUNDS=1。重入组另开进程，设置 RA_REJOIN=1，参数改为 Dev4Release 8 135，其余相同。只在已准备好的隔离目录使用。两组均打开 DetailedDiagnostics、VerifyBatchItemPositions 和 VerifyNetworkWrites。保持 TrustNetworkWriters=false。
+- LuaCs 后按顺序装入 T.S.M、Performance Fix、当前单份 RA 和 RGStress。实际测试期间用不同构建号检查加载，按 period.txt 对齐 UTC，只选起止完整落入的窗口。检查回环端测试段与正常 ServerShutdown 分界，保留所有计数，包括超包和测试夹具警告。
+- 构建与部署边界见 [dev4 交付记录](../docs/RA-1.0.0-dev4.md)。以下为通用和历史步骤。
+
+## Windows 复测
 
 在仓库根目录使用 PowerShell 7、SDK 8 和 Python 3。本轮复算使用 Python 3.12。将 $game 指向原版安装副本，$lua 指向 LuaCs 1.0.125 包根目录。$scratch 是测试输出目录，$newLab 是尚不存在的隔离目录。工具引用本机 DLL，不随仓库分发。不要把测试配置放入实际服务器。
 

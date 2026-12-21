@@ -1,9 +1,11 @@
-# Runtime Accelerator 1.0.0 dev3 · 开发测试
+# Runtime Accelerator 1.0.0 dev4 · 开发测试
 
-构建号 `v11540-dev-1000-3`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+构建号 `v11540-dev-1000-4`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
 
 - 状态包含配置关闭、安装受阻、已安装等待负载、实际生效、部分回退、验证失败停用。分母是该路径的适用机会。首窗前看当前累计值，此后看最近完整 10 秒和本次启动累计。少量回退可能来自索引预热、独立过滤条件或不支持的物品。详情见 `ReboundGuardReports` 的日志与 `effect_*` 列。
-- 新增默认开启 `IndexEntityIds`、`IndexPathFrontier`、`ClassifyLiveRecipients`、`ShareVerifiedRemovals` 和 `ReuseSpawnFields`。实时 XML 属性查询要求 `AccelerateItemCreation` 和 `IndexItemAttributes` 同时开启，默认均开启。混装服保留 `TrustNetworkWriters=false`，无法证明时间戳稳定时读取当前发送表。
+- dev4 增加 Linux 1.15.40.0 专服方法校验，恢复已核对的模拟和长历史网络路径。不同代码、不同指令布局、其他 MOD 冲突仍由各自的兼容检查处理。T.S.M 等前置组件加载器保留优先权。对 LuaCs 混合类型表逐次核对命中前的类型顺序，自定义类型仍由原加载器处理。沿用 dev3 配置，无需改动存档或玩家协议。
+- 服务端默认在每个诊断窗口（默认 10 秒）记录耗时最高一次网络更新的分项。查 CSV 的 `np_ms`、`np_mask`、`np_over50` 和 `np_*_ms`。父子耗时包含彼此，不能相加。缺少的分项为 -1。可在 ReboundGuardSettings.txt 中设置 `MeasureNetworkPeaks=false` 并重启关闭。不会改变踢人规则。
+- dev3 起默认开启 `IndexEntityIds`、`IndexPathFrontier`、`ClassifyLiveRecipients`、`ShareVerifiedRemovals` 和 `ReuseSpawnFields`。实时 XML 属性查询要求 `AccelerateItemCreation` 和 `IndexItemAttributes` 同时开启，默认均开启。混装服的实时长事件窗口保留原生起点搜索，按当前顺序逐项核对事件对象，重复范围可共享快照。CSV 的 ev_verified_views 与 ev_reused_views 分别统计核验路径使用次数与实际复用次数。混装服保留 `TrustNetworkWriters=false`，无法证明时间戳稳定时读取当前发送表。
 - 跨轮收尾只释放本 MOD 缓存。内存观测用 `DetailedDiagnostics=true`。诊断局可设置 `DetailedProfiling=true`，按需开启 `ProfileItemLifecycle`、`ProfileCharacterUpdates` 或 `ProfileNetworkUpdates`。深度探针与网络双算默认关闭。
 
 只启用一份 Runtime Accelerator，避免同时加载本地版与工坊版。客户端起效需要本地安装并启用 LuaCs 的 C# 支持。专服安装后只能加速服务端工作。

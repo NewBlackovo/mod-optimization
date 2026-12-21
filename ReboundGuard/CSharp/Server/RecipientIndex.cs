@@ -88,7 +88,7 @@ namespace ReboundGuard
             var boat=AccessTools.PropertyGetter(typeof(Submarine),"Position");
             var character=AccessTools.PropertyGetter(typeof(Character),"Position");
             var body=AccessTools.PropertyGetter(typeof(PhysicsBody),"Position");
-            if (!NetworkHealth.Recipients.Match(update,"SBBC1E6500E72AB7E7FC2A3822A01BB298590045DB3C4D69911242D9585082CFF") ||
+            if (!NetworkShapes.Update(NetworkHealth.Recipients, update) ||
                 !NetworkHealth.Recipients.Match(world,"S976C71A2677694E8C3024D7BDEBEE2FD7666B5DC7518B00B99CBC72ADD646E67") ||
                 !NetworkHealth.Recipients.Match(pos,"SAD76A2A3CEF27AFD9C97AA878EB88A7F7200ED98DC9AB27255DDAE4A8E314654") ||
                 !NetworkHealth.Recipients.Match(boat,"S2EFB0C25B65788F429E6618D2E31BEB7D1D31A8A1BC7456F67C2DE303B67210F") ||

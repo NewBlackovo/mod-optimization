@@ -19,11 +19,16 @@ namespace ReboundGuard
                 postfix: new HarmonyMethod(typeof(NetUpdateTimer), nameof(After)));
             Installed = true;
         }
-        public static void Before(out long __state) => __state = Stopwatch.GetTimestamp();
+        public static void Before(out long __state)
+        {
+            NetworkPeak.Begin();
+            __state = Stopwatch.GetTimestamp();
+        }
         public static void After(long __state)
         {
-            if (Barotrauma.GameMain.GameSession == null) return;
+            if (Barotrauma.GameMain.GameSession == null) { NetworkPeak.End(0); return; }
             double ms = (Stopwatch.GetTimestamp() - __state) * 1000.0 / Stopwatch.Frequency;
+            NetworkPeak.End(ms);
             MetricsCsv.ObserveNet(ms);
             CaptureProfiler.Network(ms);
         }

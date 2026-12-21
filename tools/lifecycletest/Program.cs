@@ -64,6 +64,38 @@ var command = Field("StatusReport", "command");
 Require(ReferenceEquals(Owner(), active) && command != null && Fault.Callbacks == 1, "replacement initialized and completed");
 int count = PatchedTargets();
 Require(count > 0, "replacement owns real Harmony targets: " + count);
+if (mod.GetType("ReboundGuard.NetworkPeak") != null)
+{
+    bool Enabled(string type, string key) => (bool)T(type).GetProperty(key, all).GetValue(null);
+    Require((int)Field("NetworkPeak","installed") == 2047, "all network timing points, single-recipient start overload");
+    Require(Enabled("LongHistory","Enabled") && Enabled("HistoryWriter","Installed") &&
+        Enabled("LiveWriter","Installed") && Enabled("RecipientIndex","Installed") &&
+        Enabled("PositionIntervalShortcut","BatchReady") && (bool)Field("EventStream","Injected") &&
+        Field("JoinSafety","admissionWatch") != null, "independent network paths coexist with passive timings");
+    var metrics = (IDictionary<string,double>)Field("MetricsCsv", "Counters");
+    object Peak(string fn, params object[] argv) => T("NetworkPeak").GetMethod(fn,all).Invoke(null,argv);
+    Peak("Begin");
+    var start = new object[] { 0L };
+    Peak("Before", start);
+    Peak("AfterDispatch", start);
+    Peak("End",123.0);
+    Peak("Begin");
+    Peak("End",65.0);
+    Peak("Capture");
+    Require(metrics["np_ms"] == 123 && metrics["np_over50"] == 2 && metrics["np_dispatch_calls"] == 1 &&
+        metrics["np_write_calls"] == 0 && metrics["np_thread_bytes"] >= 0, "single worst update, no mixed frames");
+    Peak("ResetWindow");
+    Peak("Capture");
+    Require(metrics["np_ms"] == 0 && metrics["np_over50"] == 0 && metrics["np_dispatch_calls"] == 0,
+        "cleared network window");
+    var option = T("Settings").GetField("MeasureNetworkPeaks",all);
+    option.SetValue(null,false);
+    Peak("Begin");
+    Peak("End",999.0);
+    option.SetValue(null,true);
+    Peak("Capture");
+    Require(metrics["np_ms"] == 0, "timing opt out");
+}
 var duplicate = New();
 Call(duplicate, "Initialize");
 Call(active, "Initialize");
@@ -77,6 +109,9 @@ Require(ReferenceEquals(Owner(), active) && ReferenceEquals(Field("StatusReport"
 Call(active, "Dispose");
 Call(active, "Dispose");
 Require(Owner() == null && Field("StatusReport", "command") == null && Field("DiagnosticLog", "writer") == null && PatchedTargets() == 0, "idempotent disposal");
+
+if (mod.GetType("ReboundGuard.NetworkPeak") != null)
+    Require((int)Field("NetworkPeak","installed")==0 && Field("NetworkPeak","worst")==null, "peak state disposed");
 
 public static class Fault
 {

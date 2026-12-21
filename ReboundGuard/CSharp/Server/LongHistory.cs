@@ -52,7 +52,7 @@ namespace ReboundGuard
             var clock = AccessTools.PropertyGetter(typeof(NetTime), nameof(NetTime.Now));
             if (writer==null || read==null || valid==null || recent==null || clock==null ||
                 SemanticFingerprint.Of(writer)!="S837859790E5DEAFB24DA6BC05EC010FED5E84B697E51843FC157BF7A1336E80F" ||
-                SemanticFingerprint.Of(read)!="S4BB8D5E07BC804E1265D58FD3708C6448A745BB090F584445BF755ED5D9AC9A9" ||
+                !NetworkShapes.AckReader(read) ||
                 SemanticFingerprint.Of(valid)!="S43CD1DB1AC313A2AA63674AF9774A8EDE2E71199D12213787682CCFA2F8E0B91" ||
                 SemanticFingerprint.Of(recent)!="SB1F95D1D775EE4F32B4554FE12F0FDFF59E3EB4307ACCC190C27A9A1549392DB" ||
                 SemanticFingerprint.Of(clock)!="S2CD1662B1A3BE887B9C12890356A3E3FB70447C2CC85A635C532ED747748F4B4")

@@ -14,6 +14,7 @@ namespace ReboundGuard
         internal static string Reason(string name) => reasons.TryGetValue(name,out var why) ? why : null;
         private readonly string name;
         private readonly PatchSafety.Watch watch;
+        private Func<bool> conflicts;
         private long due;
         private volatile bool enabled;
         private Action disable;
@@ -28,10 +29,17 @@ namespace ReboundGuard
             SemanticFingerprint.Of(method) == (GameVersions.IsServer && server != null ? server : client);
 
         internal static FeatureGate Prepare(string name, bool audited, params MethodBase[] methods)
+            => PrepareChecked(name, audited, null, methods);
+
+        internal static FeatureGate PrepareComponentLookup(bool audited, MethodBase load)
+            => PrepareChecked("component types", audited, () => ItemCreation.LoaderConflict(load), load);
+
+        private static FeatureGate PrepareChecked(string name, bool audited, Func<bool> check, params MethodBase[] methods)
         {
             if (!audited) { reasons[name]="version or IL changed"; Plugin.Log(name + ": native (version or IL changed)"); return null; }
             var gate = new FeatureGate(name, methods);
-            if (gate.watch.ForeignNow())
+            gate.conflicts = check ?? gate.watch.ForeignNow;
+            if (gate.conflicts())
             {
                 reasons[name]=gate.watch.DescribeConflict();
                 Plugin.Log(name + ": native (" + reasons[name] + ")");
@@ -56,7 +64,7 @@ namespace ReboundGuard
             long now = Environment.TickCount64;
             if (!immediate && now < due) return true;
             due = now + 16;
-            if (!watch.ForeignNow()) return true;
+            if (!conflicts()) return true;
             Retire(watch.DescribeConflict());
             return false;
         }
