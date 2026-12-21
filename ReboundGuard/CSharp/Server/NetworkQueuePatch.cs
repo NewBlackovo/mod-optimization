@@ -24,6 +24,7 @@ namespace ReboundGuard
             TryInstall("position interval shortcut", () => PositionIntervalShortcut.Install(patcher));
             TryInstall("recipient position index", () => RecipientIndex.Install(patcher));
             TryInstall("live event templates", () => LiveWriter.Install(patcher));
+            TryInstall("round load notice", () => RoundLoadBroadcast.Install(patcher));
             TryInstall("large rosters", () => RosterPackets.Install(patcher));
             TryInstall("campaign metadata", () => CampaignMetadataReuse.Install(patcher));
             TryInstall("single transfer read", () => TransferRead.Install(patcher));
@@ -34,7 +35,7 @@ namespace ReboundGuard
             if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)}));
         }
         static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); Log(PendingEventIndex.Report()); Log(PositionIntervalShortcut.Report()); Log(EventSelection.Report()); ItemLifecycleProbe.Report(); }
-        static partial void ResetServerCaches() { TransferRead.Reset(); CampaignMetadataReuse.Reset(); RosterPackets.Reset(); NetworkQueuePatch.Reset(); EventDataRevision.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); RecipientIndex.Reset(); LiveWriter.Reset(); PositionIntervalShortcut.Reset(); EventSelection.Reset(); JoinSafety.Reset(); ItemLifecycleProbe.Reset(); }
+        static partial void ResetServerCaches() { RoundLoadBroadcast.Reset(); TransferRead.Reset(); CampaignMetadataReuse.Reset(); RosterPackets.Reset(); NetworkQueuePatch.Reset(); EventDataRevision.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); RecipientIndex.Reset(); LiveWriter.Reset(); PositionIntervalShortcut.Reset(); EventSelection.Reset(); JoinSafety.Reset(); ItemLifecycleProbe.Reset(); }
     }
 
     public static class NetworkQueuePatch

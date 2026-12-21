@@ -28,6 +28,8 @@ static class Program
         AssemblyLoadContext.Default.Resolving += (ctx, name) =>
         {
             string path = Path.GetFullPath(Path.Combine(args[0], name.Name + ".dll"));
+            if (!File.Exists(path) && Environment.GetEnvironmentVariable("RA_ROUND_LUACS") is string lua)
+                path = Path.GetFullPath(Path.Combine(lua, name.Name + ".dll"));
             return File.Exists(path) ? ctx.LoadFromAssemblyPath(path) : null;
         };
         try
@@ -137,6 +139,71 @@ static class Program
                           $"ack={client.LastClientListUpdateID} players={players.Count} teams={lobby.Team1Count}+{lobby.Team2Count}");
     }
 
+    static int chatLines, subtitles;
+    static string rendered;
+    static bool CaptureChat(ChatMessage __0)
+    {
+        ++chatLines;
+        return false;
+    }
+    static bool CaptureHud(string __0, float? __2, bool __3)
+    {
+        ++subtitles;
+        rendered = __2 == 5f && !__3 ? __0 : null;
+        return false;
+    }
+
+    static void CheckNotice(Harmony harmony, HarmonyMethod stub, GameClient client, string path)
+    {
+        stage = "notice";
+        var mod = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(path));
+        var hud = mod.GetType("ReboundGuard.RoundLoadSubtitle", true);
+        var enabled = AccessTools.Field(mod.GetType("ReboundGuard.Settings", true), "RoundLoadBroadcast");
+        Require((bool)enabled.GetValue(null), "default");
+        AccessTools.Field(typeof(GameClient), "chatBox").SetValue(client, Empty<ChatBox>());
+        harmony.Patch(AccessTools.Method(typeof(NetLobbyScreen), "NewChatMessage", new[]{typeof(ChatMessage)}), prefix:stub);
+        harmony.Patch(AccessTools.Method(typeof(ChatBox), "AddMessage", new[]{typeof(ChatMessage)}),
+            prefix:new HarmonyMethod(typeof(Program), nameof(CaptureChat)));
+        harmony.Patch(AccessTools.Method(typeof(GUI), "AddMessage",
+            new[]{typeof(string), AccessTools.Property(typeof(ChatMessage), "Color").PropertyType, typeof(float?), typeof(bool), typeof(GUIFont)}),
+            prefix:new HarmonyMethod(typeof(Program), nameof(CaptureHud)));
+        AccessTools.Method(hud, "Install").Invoke(null, new object[]{harmony});
+
+        void Receive(ushort id, string text, ChatMessageType type = ChatMessageType.Server, string sender = "")
+        {
+            IWriteMessage b = new WriteOnlyMessage();
+            b.WriteUInt16(id);
+            b.WriteRangedInteger((int)type, 0, Enum.GetValues<ChatMessageType>().Length - 1);
+            b.WriteByte(0);
+            b.WriteString(text);
+            b.WriteString(sender);
+            b.WriteBoolean(false);
+            b.WriteBoolean(false);
+            b.WriteBoolean(false);
+            b.WritePadBits();
+            ChatMessage.ClientRead(Message(b.Buffer.AsSpan(0,b.LengthBytes).ToArray()));
+        }
+
+        const string sample = "CPU 单核 17%  内存 4%";
+        Receive(1, sample);
+        Require(chatLines == 1 && subtitles == 1 && rendered == sample, "silent-scroll");
+        Receive(1, sample);
+        Require(chatLines == 1 && subtitles == 1, "duplicate");
+        Receive(2, sample, ChatMessageType.Default, "Test");
+        Receive(3, sample, ChatMessageType.Server, "Test");
+        Receive(4, "CPU 单核 101%  内存 4%");
+        Receive(5, "CPU 单核 1%  内存 %");
+        Receive(6, "Server message");
+        Require(chatLines == 6 && subtitles == 1, "only-server-notice");
+        Receive(7, "CPU 单核 0%  内存 100%");
+        Require(chatLines == 7 && subtitles == 2 && rendered == "CPU 单核 0%  内存 100%", "boundaries");
+        enabled.SetValue(null, false);
+        Receive(8, sample);
+        Require(chatLines == 8 && subtitles == 2, "disabled");
+        enabled.SetValue(null, true);
+        Console.WriteLine("notice ClientRead -> chat + silent HUD 5s, duplicate, sender, bounds, disabled passed");
+    }
+
     static void Run(string captures)
     {
         Console.WriteLine($"GameClient {typeof(GameClient).Assembly.GetName().Version} headless");
@@ -147,6 +214,8 @@ static class Program
         harmony.Patch(AccessTools.PropertyGetter(typeof(NetLobbyScreen), "SelectedMode"), prefix: stub);
 
         var client = MakeClient(65533);
+        if (Environment.GetEnvironmentVariable("RA_ROUND_CLIENT_DLL") is string modPath)
+            CheckNotice(harmony, stub, client, modPath);
         Snapshot expected = null;
         void Test(string label, ushort id, byte count, bool accepted)
         {

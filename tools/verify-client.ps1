@@ -18,7 +18,7 @@ $game = (Resolve-Path -LiteralPath $GameDir).Path
 $plugin = (Resolve-Path -LiteralPath (Join-Path $LuaCsDir 'Windows/Client')).Path
 $public = (Resolve-Path -LiteralPath (Join-Path $LuaCsDir 'Content/Publicized/Windows')).Path
 $run = (New-Item -ItemType Directory -Path (Join-Path $Scratch ('client-' + [guid]::NewGuid())) -Force).FullName
-$envNames = 'TEMP','TMP','DOTNET_CLI_HOME','DOTNET_NOLOGO','DOTNET_CLI_TELEMETRY_OPTOUT','RG_TEST_CLIENT_EVENTS'
+$envNames = 'TEMP','TMP','DOTNET_CLI_HOME','DOTNET_NOLOGO','DOTNET_CLI_TELEMETRY_OPTOUT','RG_TEST_CLIENT_EVENTS','RA_ROUND_CLIENT_DLL','RA_ROUND_LUACS'
 $oldEnv = @{}
 foreach ($key in $envNames) { $oldEnv[$key] = [Environment]::GetEnvironmentVariable($key) }
 Push-Location -LiteralPath $run
@@ -49,6 +49,8 @@ try {
         $testArgs = @("$run/ReboundGuardCheck_CLIENT.dll", $game, $plugin)
         if ($tool -eq 'rosterclientcheck') {
             $testArgs = @($game)
+            $env:RA_ROUND_LUACS = $plugin
+            $env:RA_ROUND_CLIENT_DLL = if (Test-Path "$source/Client/RoundLoadSubtitle.cs") { "$run/ReboundGuardCheck_CLIENT.dll" } else { $null }
             if ($env:RA_ROSTER_REPLAY) { $testArgs += (Resolve-Path -LiteralPath $env:RA_ROSTER_REPLAY).Path }
         }
         $result = & $DotNet "out/$tool/$tool.dll" @testArgs

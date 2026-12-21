@@ -67,6 +67,27 @@ Require(count > 0, "replacement owns real Harmony targets: " + count);
 if (mod.GetType("ReboundGuard.NetworkPeak") != null)
 {
     bool Enabled(string type, string key) => (bool)T(type).GetProperty(key, all).GetValue(null);
+    if(mod.GetType("ReboundGuard.RoundLoadBroadcast") is Type load)
+    {
+        var format = load.GetMethod("Format",all).CreateDelegate<Func<long,double,long,long,string>>();
+        Require((bool)Field("Settings","RoundLoadBroadcast") &&
+            format(15000000,3,25,100)=="CPU 单核 50%  内存 25%" &&
+            format(0,3,0,10)=="CPU 单核 0%  内存 0%" &&
+            format(50000000,3,100,80)=="CPU 单核 100%  内存 100%" &&
+            format(1,0,5,8)==null && format(-1,3,5,8)==null && format(1,3,5,0)==null &&
+            format(1,double.NaN,5,8)==null, "server thread and working set percentages");
+        var cpu = load.GetMethod("CpuTicks",all).CreateDelegate<Func<long>>();
+        long first = cpu();
+        Require(first>=0 && cpu()>=first, "host thread clock");
+        var pending = (System.Collections.IList)Field("RoundLoadBroadcast","waiting");
+        pending.Add(null);
+        load.GetField("message",all).SetValue(null,"sample");
+        load.GetField("started",all).SetValue(null,1L);
+        T("RoundRetention").GetMethod("ReleaseServer",all).Invoke(null,null);
+        Require(pending.Count==0 && Field("RoundLoadBroadcast","message")==null &&
+            (long)Field("RoundLoadBroadcast","started")==0L && !(bool)Field("RoundLoadBroadcast","done"),
+            "notice delivery state released at round boundary");
+    }
     bool dev5=mod.GetType("ReboundGuard.TransferRead") != null;
     if(dev5)
     {

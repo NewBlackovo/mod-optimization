@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11540-dev-1000-5",
+  "build": "v11540-dev-1000-6",
   "validation_status": "development_build",
-  "note": "1.15.40.0 / LuaCs 1.0.125. Runtime Accelerator 1.0.0 dev5. Dedicated server roster routing, file transfer and round cleanup.",
+  "note": "1.15.40.0 / LuaCs 1.0.125. Runtime Accelerator 1.0.0 dev6. Round-start server CPU and memory percentages.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -30,7 +30,7 @@
     },
     {
       "path": "CSharp/Client/CorrectionPatch.cs",
-      "sha256": "A79427B6F4BCEA70A6C9956CF1078EAB5ACFC19A413FD165794395CE4ABA014C"
+      "sha256": "5134166977FC7A7F3F8D607DE215183E0AF2F4979C7F6BC6DD2FB102BBA37CAA"
     },
     {
       "path": "CSharp/Client/ExitLifetimePatch.cs",
@@ -63,6 +63,10 @@
     {
       "path": "CSharp/Client/RenderAllocationFixes.cs",
       "sha256": "74684F43A859C38F3D3B9D5607112AD5A6CB5A580E1F21CBBC7EC18430693837"
+    },
+    {
+      "path": "CSharp/Client/RoundLoadSubtitle.cs",
+      "sha256": "D032A2E8B379385B34DD3B51F45BDC17FDD18B2B9FEE5CF210431B79FFE992CC"
     },
     {
       "path": "CSharp/Client/RoundRetentionClient.cs",
@@ -142,7 +146,7 @@
     },
     {
       "path": "CSharp/Server/NetworkQueuePatch.cs",
-      "sha256": "786BC8A870857D9DFFFBFE3AEE3239497F262D7F49385FBBED8F10711DC82E10"
+      "sha256": "98AC934B09010D95A9E67A9379B9AF77571ECBE32FBEC5010D7631AAE103F8AC"
     },
     {
       "path": "CSharp/Server/NetworkShapes.cs",
@@ -185,8 +189,12 @@
       "sha256": "F444E08B6A8867BAF99BFA17D3F034A1E2CDC4D20B699D0D4FD495DE4783A5B9"
     },
     {
+      "path": "CSharp/Server/RoundLoadBroadcast.cs",
+      "sha256": "6A978B346AC97ABDE7AAE94340B558EC31A60296DED93642EAB4627F4E0D082E"
+    },
+    {
       "path": "CSharp/Server/RoundRetentionServer.cs",
-      "sha256": "0727C91265EE3F9E2F4293B60B3A8C236D4C08F451E786A79370BF42BA975A23"
+      "sha256": "F1D6AA6DC8AEB9BF1FA5FBB817A4DEAE2DF1D01BFCDC7B3A2BC36E2E84E6AAED"
     },
     {
       "path": "CSharp/Server/StableEventData.cs",
@@ -398,7 +406,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "E11DC2D3137F253CB34882F7CA5C88DC78058931D5C7B91930737ED236EE8989"
+      "sha256": "9C7581AF7DFBB18E036F23B3E8DE6B9536A73502B3DE271CE4B8650E6433279A"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -434,11 +442,11 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "175BD6C534D29AD83DF2BADBA2E862B5A08521F8E78B91AE3006E5808D8AF3DB"
+      "sha256": "7ED51CFA779171B9DAC57F586209970309A13EACD919E6EC692DC6B0CB0C27EB"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "0BE55AC5D62AC6450934A5D896A234CBD790629501128D3475DC6466754638A0"
+      "sha256": "E69F96B911D33C35665BCAC557D6AB6643531C9086ABB742CACD5F43DF31334D"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
@@ -490,7 +498,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "D802D775CD71359DD78425E41057DEBE986854F467199C0A3D4418352ADE72A1"
+      "sha256": "CADF21CB99ADE4E04B428BE610D0A82F48BFB6DA09189DB5E4B6163AA98F939C"
     }
   ]
 }

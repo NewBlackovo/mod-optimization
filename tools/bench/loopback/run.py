@@ -96,6 +96,26 @@ def check(name, count):
         raise RuntimeError("Client progress or connection check failed: " + name)
 
 
+def check_notices(number):
+    flag = os.getenv("FAKE_ROUND_LOAD")
+    if flag != "1":
+        return
+    rows = [s for s in read("bots.txt").splitlines() if s.startswith("[round-load]")]
+    expected = 0 if os.getenv("RA_EXPECT_NO_NOTICE") == "1" else number
+    if len(rows) != n * expected:
+        raise RuntimeError(f"Round {number}: {len(rows)} notices, expected {n * expected}")
+    received = [[] for _ in range(n)]
+    pct = r"(?:0|[1-9][0-9]?|100)%"
+    for line in rows:
+        m = re.fullmatch(rf"\[round-load\] slot=(\d+) id=\d+ text=(CPU 单核 {pct}  内存 {pct})", line)
+        if not m or int(m[1]) >= n:
+            raise RuntimeError("Invalid server percentage line")
+        received[int(m[1])].append(m[2])
+    if any(len(row) != expected or row != received[0] for row in received):
+        raise RuntimeError("Missing, duplicated or divergent server notice")
+    print(f"checked round {number}: {n} slots, {len(rows)} cumulative notices", flush=True)
+
+
 start = None
 bots = []
 server = proc([lab / "DedicatedServer.exe", "-name", "RALab", "-port", str(port),
@@ -163,6 +183,7 @@ try:
                 begin = datetime.now(timezone.utc)
                 time.sleep(duration)
                 check("bots.txt", n)
+                check_notices(number)
                 print(f"{number},{begin.isoformat()},{datetime.now(timezone.utc).isoformat()},{n}",
                       file=table, flush=True)
     elif os.getenv("RA_LONG_HISTORY") == "1":
@@ -253,6 +274,7 @@ try:
     if main.poll() is not None:
         raise RuntimeError("Clients exited prematurely")
     check("bots.txt", n)
+    check_notices(rounds)
     if rounds > 1:
         (out/"rounds-complete.txt").write_text(
             f"{rounds}\n{n}\n{len(read('bots.txt').splitlines())}\n",encoding="ascii")

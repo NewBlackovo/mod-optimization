@@ -278,7 +278,25 @@ sealed class FakeClient
                     break;
                 case ServerNetSegment.ChatMessage:
                     ushort id = seg.ReadUInt16();
-                    if (NetIdUtils.IdMoreRecent(id, chatId)) chatId = id;
+                    if (NetIdUtils.IdMoreRecent(id, chatId))
+                    {
+                        if (Environment.GetEnvironmentVariable("FAKE_ROUND_LOAD")=="1")
+                        {
+                            var kind=(ChatMessageType)seg.ReadRangedInteger(0,Enum.GetValues<ChatMessageType>().Length-1);
+                            if (kind==ChatMessageType.Server)
+                            {
+                                seg.ReadByte();
+                                string line=seg.ReadString();
+                                if(line.StartsWith("CPU 单核 ",StringComparison.Ordinal))
+                                {
+                                    if(seg.ReadString()!="" || seg.ReadBoolean() || seg.ReadBoolean() || seg.ReadBoolean())
+                                        throw new InvalidDataException("Unexpected server notice metadata");
+                                    Console.WriteLine($"[round-load] slot={index} id={id} text={line}");
+                                }
+                            }
+                        }
+                        chatId = id;
+                    }
                     break;
             }
             return SegmentTableReader<ServerNetSegment>.BreakSegmentReading.No;

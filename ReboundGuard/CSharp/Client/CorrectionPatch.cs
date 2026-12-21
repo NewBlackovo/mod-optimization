@@ -24,6 +24,7 @@ namespace ReboundGuard
 
         static partial void InstallClientPatch(Harmony patcher)
         {
+            TryInstall("round load subtitle", () => RoundLoadSubtitle.Install(patcher));
             TryInstall("late history guard", () => LateHistoryGuard.Install(patcher));
             ClientFrameProfiler.Install(patcher);
             ExitLifetimePatch.Install(patcher);

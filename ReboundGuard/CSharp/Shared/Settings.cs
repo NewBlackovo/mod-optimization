@@ -19,6 +19,7 @@ namespace ReboundGuard
         public static bool IndexPathFrontier = true;
         public static bool IndexEntityIds = true;
         public static bool IndexItemAttributes = true;
+        public static bool RoundLoadBroadcast = true;
         public static bool RouteLargeRosters = true;
         public static bool ReuseCampaignMetadata = true;
         public static bool SingleTransferRead = true;

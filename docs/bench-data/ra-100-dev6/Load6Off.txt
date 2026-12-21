@@ -1,0 +1,36 @@
+source=97e0e842fd6c8b491db09e859278953a2243a2d772ec9747ab56576515efbf45
+build=v11540-dev-1000-6
+[fake] t=3s connected=4 lobby=0 ingame=0 recv_kb=0 sent_kb=0 msgs_in=5 events=0 live=0 history=0 roster=0 separate=0 minRoster=0 badRoster=0 disconnects=0 last_error=none
+[fake] t=4s connected=4 lobby=4 ingame=0 recv_kb=13 sent_kb=2 msgs_in=109 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=5s connected=4 lobby=4 ingame=0 recv_kb=15 sent_kb=5 msgs_in=189 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=6s connected=4 lobby=4 ingame=0 recv_kb=17 sent_kb=7 msgs_in=273 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=7s connected=4 lobby=4 ingame=0 recv_kb=19 sent_kb=10 msgs_in=357 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=8s connected=4 lobby=4 ingame=0 recv_kb=20 sent_kb=12 msgs_in=441 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=9s connected=4 lobby=4 ingame=0 recv_kb=22 sent_kb=15 msgs_in=521 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=10s connected=4 lobby=4 ingame=0 recv_kb=24 sent_kb=17 msgs_in=605 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=11s connected=4 lobby=4 ingame=0 recv_kb=26 sent_kb=20 msgs_in=685 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=12s connected=4 lobby=4 ingame=0 recv_kb=30 sent_kb=22 msgs_in=769 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=13s connected=4 lobby=4 ingame=0 recv_kb=32 sent_kb=25 msgs_in=853 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=14s connected=4 lobby=4 ingame=0 recv_kb=34 sent_kb=28 msgs_in=937 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=15s connected=4 lobby=4 ingame=0 recv_kb=36 sent_kb=30 msgs_in=1017 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=16s connected=4 lobby=4 ingame=0 recv_kb=38 sent_kb=33 msgs_in=1101 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=17s connected=4 lobby=4 ingame=0 recv_kb=40 sent_kb=35 msgs_in=1185 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=18s connected=4 lobby=0 ingame=0 recv_kb=41 sent_kb=38 msgs_in=1217 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=19s connected=4 lobby=0 ingame=0 recv_kb=41 sent_kb=40 msgs_in=1217 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=20s connected=4 lobby=0 ingame=0 recv_kb=41 sent_kb=42 msgs_in=1217 events=0 live=0 history=0 roster=4 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=21s connected=4 lobby=0 ingame=1 recv_kb=49 sent_kb=45 msgs_in=1254 events=232 live=1 history=0 roster=17 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=22s connected=4 lobby=0 ingame=1 recv_kb=59 sent_kb=47 msgs_in=1341 events=804 live=1 history=0 roster=17 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=23s connected=4 lobby=0 ingame=4 recv_kb=95 sent_kb=49 msgs_in=1481 events=2744 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=24s connected=4 lobby=0 ingame=4 recv_kb=104 sent_kb=51 msgs_in=1573 events=3248 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=25s connected=4 lobby=0 ingame=4 recv_kb=108 sent_kb=53 msgs_in=1661 events=3264 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=26s connected=4 lobby=0 ingame=4 recv_kb=114 sent_kb=55 msgs_in=1749 events=3336 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=27s connected=4 lobby=0 ingame=4 recv_kb=120 sent_kb=57 msgs_in=1833 events=3500 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=28s connected=4 lobby=0 ingame=4 recv_kb=125 sent_kb=59 msgs_in=1921 events=3512 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=29s connected=4 lobby=0 ingame=4 recv_kb=130 sent_kb=61 msgs_in=2009 events=3524 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=30s connected=4 lobby=0 ingame=4 recv_kb=135 sent_kb=63 msgs_in=2097 events=3540 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=31s connected=4 lobby=0 ingame=4 recv_kb=140 sent_kb=65 msgs_in=2181 events=3620 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=32s connected=4 lobby=0 ingame=4 recv_kb=147 sent_kb=67 msgs_in=2277 events=3800 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=33s connected=4 lobby=0 ingame=4 recv_kb=152 sent_kb=69 msgs_in=2365 events=3812 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=34s connected=4 lobby=0 ingame=4 recv_kb=156 sent_kb=71 msgs_in=2441 events=3812 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=35s connected=4 lobby=0 ingame=4 recv_kb=161 sent_kb=73 msgs_in=2533 events=3828 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none
+[fake] t=36s connected=4 lobby=0 ingame=4 recv_kb=167 sent_kb=74 msgs_in=2629 events=3908 live=4 history=0 roster=25 separate=0 minRoster=4 badRoster=0 disconnects=0 last_error=none

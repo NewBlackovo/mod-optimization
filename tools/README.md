@@ -1,8 +1,13 @@
 # 1.15.40.0 研发工具
 
+## dev6 · 巡回开局广播
+
+- `python -I tools/bench/check_100_dev6.py` 核对 ZIP、源码、游戏哈希、专服样本与每位测试接收者的两轮记录。使用 `verify-server.ps1` 复测百分比换算、线程时钟和轮末释放。使用 `verify-client.ps1` 离线回放原版 `ChatMessage.ClientRead`，拦截聊天与字幕控件，检查 5 秒静音调用、玩家同文、越界值、重复包和关闭开关。
+- 隔离回环使用重编的 `fakeclients`，设置 `FAKE_ROUND_LOAD=1`、`RA_EXPECT_BUILD=v11540-dev-1000-6` 和 `RA_ROUNDS=2`，执行 `tools/bench/loopback/run.py <新标签> 32 11`。每个接收者只计新消息编号。关闭测试另设专服配置 `RoundLoadBroadcast=false`，并设置测试环境变量 `RA_EXPECT_NO_NOTICE=1`。
+
 ## dev5 · 大名单、重连与跨轮内存
 
-- 在仓库根运行 `python -I tools/bench/check_100_dev5.py`。Python 3.11 以上，仅标准库。检查两版 ZIP、逐文件清单、游戏哈希、源码签名、实测窗、历史转换、原版名单回放和独立路径命中。历史 dev4 脚本固定审查 dev4 发布物，当前源码由 dev5 脚本核对。
+- 在仓库根运行 `python -I tools/bench/check_100_dev5.py`。Python 3.11 以上，仅标准库。检查两版 ZIP、逐文件清单、游戏哈希、源码签名、实测窗、历史转换、原版名单回放和独立路径命中。历史脚本始终校验对应归档和实测记录，仅在源码构建号相同时逐文件比较工作区。
 - 服务端验证增加 `rejoincheck`。包括游戏方法计算清单哈希、真实发送器构造函数的读取次数与失败重试、战役目录变化、同尺寸同时间替换、访问失败、缓存和卸载。新增 `eventtest` 冷样本边界和生命周期检查。独立验证请分别使用新目录。
 - Windows 客户端 DLL 验证增加 `rosterclientcheck`。环境变量 `RA_ROSTER_REPLAY` 可指向一个绝对路径，内含同一模拟接收方按顺序编号的原生独立名单。未提供时仅跑合成边界测试。无图形客户端。回放原始包只存隔离测试目录。
 - `FAKE_ROSTER_AUDIT` 指向隔离目录时，协议端完整读取每条 TempClient，校验名称与会话 ID，在 Lab01 记录至多 10 个解封装后的独立名单。用不同空目录区分运行。压缩后长度在专服 `ForwardToLidgren` 入口统计，和回放包字节不是同一层。

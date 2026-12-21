@@ -39,7 +39,8 @@ def bundle(version):
     check(all(c.tag == "Dependency" for c in xml), "content package shape")
     game = md5((xml.attrib["name"] + xml.attrib["modversion"]).encode(), usedforsecurity=False)
     check(xml.attrib["expectedhash"] == game.hexdigest().upper(), "game expectedhash")
-    if version == 5:
+    if version == 5 and 'BuildLabel = "v11540-dev-1000-5"' in (
+            REPO / "ReboundGuard/CSharp/Shared/Plugin.cs").read_text(encoding="utf-8-sig"):
         root = REPO / "ReboundGuard"
         check({p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()} == set(files), "source paths")
         for k, buf in files.items():

@@ -1,0 +1,12 @@
+Runtime Accelerator 1.0.0 dev6 · 开局专服负载 / Round-start server load
+Barotrauma 1.15.40.0 · LuaCsForBarotrauma 1.0.125
+
+• 每轮开局约 3 秒后，全服收到同一行专服主线程单核占用和专服进程内存占比。只显示百分比，不采集玩家电脑的负载。
+• 启用 dev6 客户端可看到 5 秒原版静音滚动字幕，无弹窗。其他玩家可在原版聊天栏查看。
+• 32 人混装专服回环实测两轮，64 条全部送达，每人每轮一次。
+• 默认开启。专服设置 RoundLoadBroadcast=false 可关闭全服广播，客户端同项只控制本地字幕。更新后请完整重启专服和游戏。
+
+• About three seconds into each round, everyone receives the same two percentages from the dedicated server. CPU shows main-thread use of one logical core. Memory shows the server process working set as a share of the runtime memory limit.
+• The dev6 client displays a silent five-second HUD message without a pop-up. Everyone can read the notice in standard chat.
+• All 32 loopback clients received exactly one notice per round in a two-round test with other mods enabled.
+• Enabled by default. Set RoundLoadBroadcast=false on the server to stop broadcasts or on a client to hide the HUD message. Restart the server and game after updating.
