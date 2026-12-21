@@ -19,7 +19,8 @@ def verify():
     build = manifest["build"]
     version = manifest["mod_version"] + "-dev" + build.rsplit("-", 1)[-1]
     notes = ROOT / f"docs/RA-{version}.md"
-    archive = ROOT / f"release/RuntimeAccelerator-{version}.zip"
+    # Allow a versioned release directory but reject ambiguous duplicate ZIPs.
+    archive, = (ROOT / "release").rglob(f"RuntimeAccelerator-{version}.zip")
     if f'BuildLabel = "{build}"' not in text(ROOT / "ReboundGuard/CSharp/Shared/Plugin.cs"):
         raise ValueError("Plugin build differs from the manifest")
     if sha256(archive.read_bytes()).hexdigest() not in text(notes):
@@ -30,7 +31,7 @@ def verify():
             raise ValueError(f"Check the build and download link in {page.name}")
     count = 0
     for page in pages + [notes, ROOT / "AGENTS.md", ROOT / "tools/README.md",
-                         ROOT / "docs/DEVELOPMENT.md"]:
+                         ROOT / "docs/DEVELOPMENT.md", ROOT / "docs/benchmark-archive/README.md"]:
         for link in re.findall(r"\]\(([^)\s]+)\)", text(page)):
             url = urlsplit(link)
             if url.scheme or url.netloc or not url.path:
