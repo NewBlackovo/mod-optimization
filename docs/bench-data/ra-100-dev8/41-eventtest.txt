@@ -1,0 +1,136 @@
+game=1.15.41.0 mod=1.0.0
+vanilla=0 selected=32768 NetworkIntegrity cursor=True copy=True observe=True starts=1 halfCrossings=1 fallback=0 copies=1 observerFailed=False longHistory=True sweeps=0 ahead=0 passes=0 nativeProgress=0 maxAttempt=0 invalid=0 restarts=0 pinned=0 continued=0 historyWriter=True views=0 candidates=0 snapshotRefs=0 attempted=0 snapshots=0
+last risk t=764 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+t=764 slot=0 mid=True ack=0 frozen=32768 firstLive=0 unchangedSec=0 history=32769 live=0 tail=-1 water=0 selected=32768 risk=history-half
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+partial-history frozen=1 previous=0 first-positive-valid=0 rejected-positive=0
+partial-history frozen=32766 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32767 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32768 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32769 previous=0 first-positive-valid=1 rejected-positive=0
+partial-history frozen=32770 previous=0 first-positive-valid=2 rejected-positive=1
+partial-history frozen=33000 previous=0 first-positive-valid=232 rejected-positive=231
+partial-history frozen=35000 previous=0 first-positive-valid=2232 rejected-positive=2231
+partial-history frozen=65534 previous=0 first-positive-valid=32766 rejected-positive=32765
+partial-history frozen=65535 previous=0 first-positive-valid=32767 rejected-positive=32766
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+ longHistory=True sweeps=12 ahead=10 passes=8 nativeProgress=9 maxAttempt=32767 invalid=1 restarts=1 pinned=2 continued=3
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream cold n=36640 bytes=295528
+streambench,36640,0,0,128,51.375300,19182240,2294208
+streambench,36640,1,1,128,1.685000,257096,2294208
+streambench,36640,2,1,128,3.562400,257360,2294208
+streambench,36640,3,0,128,53.051700,19190152,2294208
+streambench,36640,4,0,128,47.452700,19182112,2294208
+streambench,36640,5,1,128,1.906500,257096,2294208
+streambench,36640,6,1,128,2.894000,257096,2294208
+streambench,36640,7,0,128,53.180900,19190648,2294208
+stream cold n=65063 bytes=522960
+streambench,65063,0,0,128,127.968900,33843424,4099053
+streambench,65063,1,1,128,1.619900,257096,4099053
+streambench,65063,2,1,128,3.687100,257096,4099053
+streambench,65063,3,0,128,107.650700,33849360,4099053
+streambench,65063,4,0,128,183.014600,33844256,4099053
+streambench,65063,5,1,128,3.361700,257096,4099053
+streambench,65063,6,1,128,1.238800,257096,4099053
+streambench,65063,7,0,128,95.575100,33849232,4099053
+stream: late foreign writer fallback OK
+SetData original=null actual=True unique=True pending=1
+SetData original=Identity actual=True unique=True pending=1
+SetData original=BackgroundSectionsEventData actual=True unique=True pending=1
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+300 native closure cleanup differentials OK (holes, reset, interior edits, wrap)
+pending entity event index: installed; cleanups_run=148; cleanups_skipped=0; appended_checked=0; lookups=20606; candidates=252213; duplicates=18128; rebuilds=6837; prefix_enabled=True; prefix_hits=152; skipped_tail=50638; rank_enabled=True; direct=18128; shadow=0; rejected=0; external_edits=6763
+mode,n,round,operations,elapsed_ms,allocated_bytes
+scan,32,0,312500,51.70530,0
+prefix,32,1,312500,70.46850,0
+prefix,32,2,312500,51.26650,0
+scan,32,3,312500,52.87270,0
+scan,32,4,312500,112.71700,0
+prefix,32,5,312500,53.02040,0
+prefix,32,6,312500,54.23060,0
+scan,32,7,312500,122.91160,0
+scan,32,8,312500,55.68590,0
+prefix,32,9,312500,51.99350,0
+prefix,32,10,312500,50.37700,0
+scan,32,11,312500,49.69100,0
+scan,1024,0,9765,46.54220,0
+prefix,1024,1,9765,0.48320,0
+prefix,1024,2,9765,0.52230,0
+scan,1024,3,9765,30.89380,0
+scan,1024,4,9765,43.14030,0
+prefix,1024,5,9765,0.76870,0
+prefix,1024,6,9765,0.53580,0
+scan,1024,7,9765,35.84260,0
+scan,1024,8,9765,33.85360,0
+prefix,1024,9,9765,0.50880,0
+prefix,1024,10,9765,0.48900,0
+scan,1024,11,9765,42.48710,0
+scan,11684,0,855,45.65750,0
+prefix,11684,1,855,0.04360,0
+prefix,11684,2,855,0.04200,0
+scan,11684,3,855,37.71750,0
+scan,11684,4,855,32.99160,0
+prefix,11684,5,855,0.04510,0
+prefix,11684,6,855,0.04320,0
+scan,11684,7,855,39.80780,0
+scan,11684,8,855,33.73600,0
+prefix,11684,9,855,0.04480,0
+prefix,11684,10,855,0.04430,0
+scan,11684,11,855,38.09800,0
+linear,32,0,125000,38.39890,0
+pending,32,1,125000,16.17820,0
+pending,32,2,125000,12.18380,0
+linear,32,3,125000,38.62840,0
+linear,32,4,125000,36.78080,0
+pending,32,5,125000,13.48930,0
+pending,32,6,125000,11.62650,0
+linear,32,7,125000,13.89670,0
+linear,32,8,125000,11.45030,0
+pending,32,9,125000,16.33040,0
+pending,32,10,125000,15.11210,0
+linear,32,11,125000,13.47500,0
+linear,1024,0,3906,12.11520,0
+pending,1024,1,3906,1.06810,0
+pending,1024,2,3906,0.25110,0
+linear,1024,3,3906,11.85530,0
+linear,1024,4,3906,8.61750,0
+pending,1024,5,3906,1.56050,0
+pending,1024,6,3906,0.21370,0
+linear,1024,7,3906,12.62980,0
+linear,1024,8,3906,10.31610,0
+pending,1024,9,3906,0.30130,0
+pending,1024,10,3906,0.21290,0
+linear,1024,11,3906,15.07840,0
+linear,11684,0,512,22.15620,0
+pending,11684,1,512,0.50120,0
+pending,11684,2,512,0.03250,0
+linear,11684,3,512,20.99430,0
+linear,11684,4,512,19.13340,0
+pending,11684,5,512,0.39610,0
+pending,11684,6,512,0.03300,0
+linear,11684,7,512,21.28100,0
+linear,11684,8,512,23.54710,0
+pending,11684,9,512,0.33920,0
+pending,11684,10,512,0.03270,0
+linear,11684,11,512,21.17590,0
+unrecorded position: 13 controls OK
+position early branch: 11 controls OK (default dictionary, timers, NaN, infinity, switch, custom comparer)
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK
+pending mask: seed, replacement, dequeue, external clear OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+scripted live: verified suffix reuse, unchanged list version edit, stable in-flight references, bytes and cleanup OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+dev3 states=6 read-only counters, isolated item hook, native serializer callback count, unpatch OK
+cold spawn: 6 native comparisons, 1023/1024/1025, first and later events OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK

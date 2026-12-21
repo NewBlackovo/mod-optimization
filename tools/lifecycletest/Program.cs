@@ -96,6 +96,7 @@ if (mod.GetType("ReboundGuard.NetworkPeak") != null)
     bool dev5=mod.GetType("ReboundGuard.TransferRead") != null;
     if(dev5)
     {
+        Console.WriteLine($"roster={Enabled("RosterPackets","Installed")} reason={Field("RosterPackets","reason")} metadata={Field("CampaignMetadataReuse","installed")} transfer={Field("TransferRead","installed")} linux={Field("Linux11540","Server")}");
         Require(Enabled("RosterPackets","Installed") && (bool)Field("CampaignMetadataReuse","installed") &&
             (bool)Field("TransferRead","installed"), "roster, setup listing and file read active");
         bool Fits(int a,int b) => (bool)T("RosterPackets").GetMethod("Fits",all).Invoke(null,new object[]{a,b});
@@ -119,10 +120,13 @@ if (mod.GetType("ReboundGuard.NetworkPeak") != null)
         Require(Fits(20,1150) && !Fits(20,1151) && !Fits(-1,0) && !Fits(1,int.MaxValue), "roster boundary");
     }
     Require((int)Field("NetworkPeak","installed") == (dev5 ? 16383 : 2047), "all network timing points, single-recipient start overload mask=" + Field("NetworkPeak","installed"));
-    Require(Enabled("LongHistory","Enabled") && Enabled("HistoryWriter","Installed") &&
-        Enabled("LiveWriter","Installed") && Enabled("RecipientIndex","Installed") &&
-        Enabled("PositionIntervalShortcut","BatchReady") && (bool)Field("EventStream","Injected") &&
-        Field("JoinSafety","admissionWatch") != null, "independent network paths coexist with passive timings");
+    var routes = new Dictionary<string,bool> {
+        ["long"]=Enabled("LongHistory","Enabled"), ["history"]=Enabled("HistoryWriter","Installed"),
+        ["live"]=Enabled("LiveWriter","Installed"), ["recipient"]=Enabled("RecipientIndex","Installed"),
+        ["batch"]=Enabled("PositionIntervalShortcut","BatchReady"), ["stream"]=(bool)Field("EventStream","Injected"),
+        ["admission"]=Field("JoinSafety","admissionWatch")!=null
+    };
+    Console.WriteLine(string.Join(" ",routes.Select(r=>r.Key+"="+r.Value)));
     var metrics = (IDictionary<string,double>)Field("MetricsCsv", "Counters");
     object Peak(string fn, params object[] argv) => T("NetworkPeak").GetMethod(fn,all).Invoke(null,argv);
     Peak("Begin");
@@ -143,6 +147,42 @@ if (mod.GetType("ReboundGuard.NetworkPeak") != null)
     Peak("Capture");
     Require(metrics["np_ms"] == 0 && metrics["np_over50"] == 0 && metrics["np_dispatch_calls"] == 0,
         "cleared network window");
+    if (T("NetworkPeak").GetMethod("BeforeWrite",all)!=null)
+    {
+        Require(metrics["np_end_unix_ms"]==-1 && metrics["np_gc_pause_ms"]==-1 &&
+            metrics["np_write_live_calls"]==-1 && metrics["np_decompress_max_ms"]==-1,"peak gauges empty");
+        var clientType=Assembly.Load("DedicatedServer").GetType("Barotrauma.Networking.Client",true);
+        var client=System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(clientType);
+        var syncing=clientType.GetField("NeedsMidRoundSync",all);
+        void Write(bool history)
+        {
+            syncing.SetValue(client,history);
+            object[] state={client,null};
+            Peak("BeforeWrite",state);
+            syncing.SetValue(client,!history);
+            Peak("AfterWrite",state[1]);
+        }
+        long earliest=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        Peak("Begin");
+        Write(true); Write(false); Write(false);
+        Peak("End",1500.0);
+        Peak("Begin");
+        Write(true); Write(true);
+        Peak("End",900.0);
+        Peak("Capture");
+        Require(metrics["np_write_history_calls"]==1 && metrics["np_write_live_calls"]==2 &&
+            metrics["np_write_calls"]==3 && Math.Abs(metrics["np_write_history_ms"]+
+            metrics["np_write_live_ms"]-metrics["np_write_ms"])<1e-8 &&
+            metrics["np_write_max_ms"]==Math.Max(metrics["np_write_history_max_ms"],metrics["np_write_live_max_ms"]),
+            "write phase at entry and exact peak partition");
+        Require(metrics["np_end_unix_ms"]>=earliest &&
+            metrics["np_end_unix_ms"]<=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() &&
+            metrics["np_gc_pause_ms"]>=0 && metrics["np_decompress_max_ms"]==0,"peak clock and pause");
+        Peak("ResetWindow");
+        Peak("Begin"); Write(false); Peak("End",1.0); Peak("Capture");
+        Require(metrics["np_write_history_calls"]==0 && metrics["np_write_live_calls"]==1,"reused frame cleared");
+        Peak("ResetWindow");
+    }
     var option = T("Settings").GetField("MeasureNetworkPeaks",all);
     option.SetValue(null,false);
     Peak("Begin");
@@ -150,6 +190,7 @@ if (mod.GetType("ReboundGuard.NetworkPeak") != null)
     option.SetValue(null,true);
     Peak("Capture");
     Require(metrics["np_ms"] == 0, "timing opt out");
+    Require(routes.Values.All(v=>v),"independent network paths coexist with passive timings");
 }
 var duplicate = New();
 Call(duplicate, "Initialize");

@@ -1,5 +1,7 @@
 # Runtime Accelerator 研发状态 · 2026-12-21
 
+**[dev8 研发记录](docs/RA-1.0.0-dev8.md)**　Linux .40 特定方法变体恢复战役清单与实时写包路径。.40/.41 离线六组通过，6000 行局部消融已归档。混装时间轮仍按规则回退。真实 16/32 人、1.5 秒重连、跨巡回内存与原生长局仍待复测。
+
 **研发分支**　从 `research/ra-1.0` 接续[正式 dev7](https://github.com/NewBlackovo/mod-optimization/commit/3b7e4edb1c30017cdc1bd1630a2d9ec92f672302)。本次 `main` 按指定范围保留 dev6。下次工坊发布并核验后，再将对应版本同步到 `main`。
 
 **验证范围**　.40 和 .41 共 64 组离线检查。.41 的 16 与 32 端回环只检查混装兼容性。原生 Linux 长局、高负载重连尖峰和跨轮内存仍需复测。详见[交接记录](HANDOFF.md)和[文档流程](docs/DEVELOPMENT.md)。

@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-7",
+  "build": "v11541-dev-1000-8",
   "validation_status": "development_build",
-  "note": "1.15.40.0 and 1.15.41.0 / LuaCs 1.0.125. Runtime Accelerator 1.0.0 dev7. Per-method compatibility checks.",
+  "note": "Runtime Accelerator 1.0.0 dev8 research. Server network peak diagnostics. Not a Workshop release.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -86,7 +86,7 @@
     },
     {
       "path": "CSharp/Server/CampaignMetadataReuse.cs",
-      "sha256": "9BF51D0606D88F5726F072E670860865829FACC8A24312C76C195DD8D1F1CE6F"
+      "sha256": "77F54BFCABF7FCA978D08E5D8ACDFB5E769C3FC387B1C6381E494608161863B8"
     },
     {
       "path": "CSharp/Server/CaptureProfilerServer.cs",
@@ -126,7 +126,7 @@
     },
     {
       "path": "CSharp/Server/LiveWriter.cs",
-      "sha256": "3EDA1678BED40A6F71786D82E5C50C7252040830208177CB2FCE64B3DF15016C"
+      "sha256": "2D348AB8471521310B72A1F29F48FEBE9BFA305E2509F9728E058F3E2151E236"
     },
     {
       "path": "CSharp/Server/LongHistory.cs",
@@ -142,7 +142,7 @@
     },
     {
       "path": "CSharp/Server/NetworkPeak.cs",
-      "sha256": "BB7FD32C3EAC8CAD6948745344AD510CA8D6A862212954691A9A5D86A43227CE"
+      "sha256": "694BC17F8D8BB8CC6915AE97213DA3058276B7CCFD515734DCE85FB26E1C3676"
     },
     {
       "path": "CSharp/Server/NetworkQueuePatch.cs",
@@ -406,7 +406,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "A24AE312805FB0B866A3D310EA7C9CFE9842222566C04F7CC383CB971E3E44A4"
+      "sha256": "9C088F35EB32A66C3B4FB7C9F99E8E6CFCD731769FDD02BE710D0CA403CF453E"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -498,7 +498,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "D3E9241F6FA29078F1D443CD71A4572FD9AD4D64A46C5A254FCC26EB6809BD86"
+      "sha256": "6C08A9881124C201367837E25C9A89158EBB7273E1B02ABAF37A0CAB23FA20E4"
     }
   ]
 }

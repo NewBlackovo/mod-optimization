@@ -51,7 +51,10 @@ namespace ReboundGuard
             if(!NetworkHealth.Payload.Match(serializer,"S8B4CBDC8E398AD116C3D63C5E9CE89A57F319AE5811F0A6412F775B8CF01063E") ||
                !NetworkHealth.Payload.Match(dispatch,"S560211FE1419AE2A57D267549248CAA3DC76BA6068A2AE474FE98A133DD84956") ||
                !NetworkHealth.Payload.Match(write,"S034A6865BB63F9335543BDC486010C1326DDFD40C379684078CCD7D00F6C02C0") ||
-               !NetworkHealth.Payload.Match(spawn,"S57B844DCBEE68E1F42398668483664D3509AB3244A4A1C7BB59D6434FE1FF00D") ||
+               // Linux Publicized 1.15.40.2 has a distinct character-log interpolation slot.
+               (!(GameVersions.Current==new Version(1,15,40,0) &&
+                  Linux11540.Match(spawn,"S9C9CF474208CE69327E3E0A55F3723CEEE266B9C3A16875AFD9227E2C997BAD8")) &&
+                !NetworkHealth.Payload.Match(spawn,"S57B844DCBEE68E1F42398668483664D3509AB3244A4A1C7BB59D6434FE1FF00D")) ||
                !NetworkShapes.SpawnData(item) ||
                !NetworkHealth.Payload.Match(log,"SA8F0781CEF3D84DDC7285F142194E6C0C55116890310D4E4957F6920AADB987D")) return;
             watch=new PatchSafety.Watch(serializer,dispatch,write,spawn,

@@ -1,4 +1,6 @@
-# Runtime Accelerator · 1.0.0 dev7
+# Runtime Accelerator · 1.0.0 dev8 研发版
+
+**[dev8 研发记录](docs/RA-1.0.0-dev8.md)**　研发构建 `v11541-dev-1000-8` 增补 Linux .40 方法识别和最慢网络帧诊断。工坊仍为 dev7。
 
 **研发分支**　从 `research/ra-1.0` 接续[正式 dev7](https://github.com/NewBlackovo/mod-optimization/commit/3b7e4edb1c30017cdc1bd1630a2d9ec92f672302)。本次 `main` 按指定范围保留 dev6。下次工坊发布并核验后，再将对应版本同步到 `main`。
 

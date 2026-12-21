@@ -1,0 +1,8 @@
+transfer 8x4MiB single=False reads=40 ms=456.424 threadBytes=167778632
+transfer 8x4MiB single=True reads=8 ms=324.461 threadBytes=33562728
+transfer PASS native=5 optimized=1 retry=2 exhausted=5 foreign=5 resumed=1 fresh=1 empty=1
+setup listing synthetic 8x4MiB archiveBytes=18443 reuse=False ms=108.053 threadBytes=84038568
+setup listing synthetic 8x4MiB archiveBytes=18443 reuse=True ms=0.638 threadBytes=79464
+setup listing synthetic 8x4MiB archiveBytes=4195106 reuse=True ms=102.007 threadBytes=79880
+setup listing synthetic 8x4MiB archiveBytes=4195106 reuse=False ms=188.013 threadBytes=134837704
+rejoincheck PASS reads=29 hits=22 changes=3

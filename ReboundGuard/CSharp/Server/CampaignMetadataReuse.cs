@@ -61,7 +61,10 @@ namespace ReboundGuard
             if (SemanticFingerprint.Of(setup)!="S586A4679E9605C3417E59AECFADD1CDFF731A079C721BA0D22B0ED8271634E0B" ||
                 (SemanticFingerprint.Of(list)!="SEA8F7273F8DB5208F47D6DB034942C916D9319ADE804B08EA531BB926117DF89" &&
                  !Linux11540.Match(list,"S27DF097F5466B033C57809E0F3CD6BB3DF3E569CFFD5C7067E164806723D246B")) ||
-                SemanticFingerprint.Of(extract)!="SEC094A6F2EEC8F86FA4F312D2879D0B5DEC473205540EE0FECE70F30F7435F7B" ||
+                // Linux Publicized 1.15.40.2 uses different local slots in error reporting.
+                (SemanticFingerprint.Of(extract)!="SEC094A6F2EEC8F86FA4F312D2879D0B5DEC473205540EE0FECE70F30F7435F7B" &&
+                 !(GameVersions.Current==new Version(1,15,40,0) &&
+                   Linux11540.Match(extract,"S49C778E7469EB416E661EC9F7419BC025631BC418D7809F4DD0E7550D026C646"))) ||
                 SemanticFingerprint.Of(unpack)!="SD2DB4A426DAECC016ADD227B1505B4F434097EFC8DE07889B2FBFCAEA591C34E" ||
                 SemanticFingerprint.Of(decode)!="SB9A2DECDB2A348D736365A723FA4D0E0663F93805DED0A1B2E6DC8F8B1982555")
             {

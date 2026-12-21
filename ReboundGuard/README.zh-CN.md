@@ -1,7 +1,9 @@
-# Runtime Accelerator 1.0.0 dev7 · 大服与长局
+# Runtime Accelerator 1.0.0 dev8 · 大服与长局
 
-构建号 `v11541-dev-1000-7`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+构建号 `v11541-dev-1000-8`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
 
+- dev8 新增对 Linux 1.15.40.0 两个方法变体的精确识别，恢复匹配目标的战役清单缓存与实时事件写入。未匹配或存在冲突时维持回退。
+- dev8 研发版在服务端网络峰值中区分历史追赶与实时写包，记录同帧 GC 暂停增量、解压最大值与结束时间。关闭 MeasureNetworkPeaks 后重启可停用。未验证整服加速。
 - dev7 支持 1.15.40.0 和 1.15.41.0。后续 1.15 系列热修复按功能检查方法指纹、指令结构和其他 MOD 补丁。依赖变化时仅相关路径交还原版。安装后请完整重启。
 - dev6 默认在每个巡回开局采样 3 秒，全服收到同一行，例如 `CPU 单核 17%  内存 4%`。CPU 为专服模拟主线程占一个逻辑核的时间比例，内存为专服进程驻留内存占运行时可用内存上限的比例。两个值均由专服计算。启用 dev6 或更新的客户端时另有 5 秒原版静音滚动字幕，其他客户端可在原版聊天栏查看。专服在 ReboundGuardSettings.txt 中写入 `RoundLoadBroadcast=false` 并重启可关闭全服广播，客户端同项控制本地字幕。
 - 状态包含配置关闭、安装受阻、已安装等待负载、实际生效、部分回退、验证失败停用。分母是该路径的适用机会。首窗前看当前累计值，此后看最近完整 10 秒和本次启动累计。少量回退可能来自索引预热、独立过滤条件或不支持的物品。详情见 `ReboundGuardReports` 的日志与 `effect_*` 列。
@@ -42,7 +44,7 @@
 目标为潜渊症 1.15.40.0 或 1.15.41.0、LuaCsForBarotrauma 1.0.125。包内服务端与客户端源码由 LuaCs 在启动时编译。请先备份配置，在隔离副本验证。
 
 1. 更换版本后完全重启游戏与专服。手动安装时才将含 filelist.xml 的整个目录放进 LocalMods。按 LuaCs 要求允许 C#，只启用一份 RA。避免同时加载旧版本、工坊副本或测试包。
-2. 核对启动日志中的 `v11541-dev-1000-7`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
+2. 核对启动日志中的 `v11541-dev-1000-8`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
 3. 若需追踪中途加入，在专服程序旁的 ReboundGuardSettings.txt 中单独写入 `DetailedDiagnostics=true` 并重启。检查 ReboundGuardReports 日志的 NetworkIntegrity。应看到 `cursor=True` 和 `longHistory=True`。追赶期间看 sweeps、passes 和 nativeProgress，再核对相同 frozen、firstLive 对应的 mid=False 与实时 ack 持续前进。计数单独增长不代表玩家已同步成功。
 4. 撤销本次长历史变更可写入 `LabLongHistory=false` 并重启。完整回退需停服、禁用本包并恢复原版本与配置备份。
 

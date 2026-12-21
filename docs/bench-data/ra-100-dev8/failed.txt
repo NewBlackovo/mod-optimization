@@ -1,0 +1,10 @@
+base40-final
+roster=True reason=ready metadata=False transfer=True linux=True
+FAIL roster, setup listing and file read active
+refs40-final
+roster=True reason=ready metadata=False transfer=True linux=True
+FAIL roster, setup listing and file read active
+test40/lifecycle-final.txt
+roster=True reason=ready metadata=True transfer=True linux=True
+long=True history=True live=False recipient=True batch=True stream=False admission=True
+FAIL independent network paths coexist with passive timings

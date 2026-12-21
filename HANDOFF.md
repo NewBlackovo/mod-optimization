@@ -1,5 +1,7 @@
 # Runtime Accelerator 开发交接 · 2026-12-21
 
+**[dev8 研发记录](docs/RA-1.0.0-dev8.md)**　从 fde91a5 后的 dev8 继续。Linux .40 两项指纹已精确适配，.40/.41 各三组离线检查通过。先用 python3 -I -B tools/bench/check_100_dev8.py 复算，再按报告在完整 Linux 专服采样。不要把内存接收者当成联机用户。
+
 **研发分支**　从 `research/ra-1.0` 接续[正式 dev7](https://github.com/NewBlackovo/mod-optimization/commit/3b7e4edb1c30017cdc1bd1630a2d9ec92f672302)。本次 `main` 按指定范围保留 dev6。下次工坊发布并核验后，再将对应版本同步到 `main`。
 
 **接手顺序**　先读[分支与文档流程](docs/DEVELOPMENT.md)，再读[状态记录](PROJECT_STATUS.md)。沿用正式版开发时从远端研发分支建独立工作树。旧混装网络实验保留单独评估，禁止按同名 ZIP 判断版本。
