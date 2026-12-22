@@ -79,6 +79,8 @@ foreach (var d in result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity
 Console.WriteLine($"{role}: success={result.Success}; errors={errors}; trees={trees.Count}; refs={refs.Count}");
 if (result.Success && args.Length > 0)
 {
+    if (Environment.GetEnvironmentVariable("RA_CHECK_ACCESS") == "1")
+        AccessRegression.Check(compilation, output.ToArray());
     string outPath = Path.Combine(Path.GetTempPath(), "ReboundGuardCheck_" + role + ".dll");
     File.WriteAllBytes(outPath, output.ToArray());
     Console.WriteLine("emitted " + outPath);

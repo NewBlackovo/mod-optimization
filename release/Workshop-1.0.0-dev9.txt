@@ -1,0 +1,11 @@
+Runtime Accelerator 1.0.0 dev9 · v11541-dev-1000-9
+
+• 修复前置 C# 模组与 MonoMod.Utils 同名访问特性导致 RA 编译失败的问题（CS0433）。
+• 包含 dev8 的 Linux 1.15.40 特定构建适配，恢复匹配目标的战役清单缓存与实体事件写入优化。
+• 最慢网络帧诊断区分历史追赶和实时写包，新增 GC 暂停及解压指标。
+• 请完整重启游戏与专服。其他模组之间的同名类型冲突仍需各自修复。
+
+• Fixes RA compilation error CS0433 when an earlier C# mod defines the same access attribute as MonoMod.Utils.
+• Includes dev8 support for additional Linux 1.15.40 method variants in campaign listing and event serialization.
+• Network peak diagnostics separate catch-up and live writes and report GC pauses and decompression.
+• Restart the game and dedicated server. Conflicts between other mods may still require separate fixes.

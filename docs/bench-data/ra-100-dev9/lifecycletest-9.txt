@@ -1,0 +1,33 @@
+PASS exact access targets
+PASS isolated loader operation started
+PASS RA calls private LuaCs setter
+PASS method audit eligible for 1.15.40+ hotfixes only; no automatic minor or major upgrade
+PASS injected failure after patches and status command installed
+post-failure owner=False, command=False, logger=False, callbacks=0, targets=0
+PASS rollback released owner, status command and logger; failed instance inert
+PASS a second failure during rollback does not block release
+PASS replacement initialized and completed
+PASS replacement owns real Harmony targets: 76
+PASS server thread and working set percentages
+PASS host thread clock
+PASS notice delivery state released at round boundary
+roster=True reason=ready metadata=True transfer=True linux=True
+PASS roster, setup listing and file read active
+PASS suppress only identical in-flight roster before deadline
+PASS roster boundary
+PASS all network timing points, single-recipient start overload mask=16383
+long=True history=True live=True recipient=True batch=True stream=True admission=True
+PASS single worst update, no mixed frames
+PASS extended timing does not mix peak and window
+PASS cleared network window
+PASS peak gauges empty
+PASS write phase at entry and exact peak partition
+PASS peak clock and pause
+PASS reused frame cleared
+PASS timing opt out
+PASS independent network paths coexist with passive timings
+[ReboundGuard] duplicate plugin instance ignored; the first instance stays active
+PASS duplicate, uninitialized and late notifications leave replacement intact
+PASS idempotent disposal
+PASS dev5 routes detached
+PASS peak state disposed

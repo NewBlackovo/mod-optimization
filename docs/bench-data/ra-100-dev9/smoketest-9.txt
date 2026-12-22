@@ -1,0 +1,20 @@
+game=1.15.41.0
+GameVersions.AllowsShapeValidatedPatches: True
+ContainerEffectFastPath.SupportedCodeMatches: True
+ParallelConstraintPreparation.SupportedCodeMatches: True
+NearbyItemIndex.SupportedCodeMatches: True
+BodyMaintenance.SupportedCodeMatches (expected False: retired): False
+NetworkQueuePatch.Transpiler(ClientWriteIngame): 687 instructions
+InputBacklogMonitor.Transpiler(ServerReadInput): 184 instructions
+ColliderUpdateFix.Transpiler(GameScreen.Update): 175 instructions
+ContainerEffectFastPath.Transpiler(ItemContainer.Update): 322 instructions
+LuaFactory fingerprint: True
+LuaClearAll fingerprint: True
+StatusEffect type reader: True
+NearbyItemIndex OnlySameHull accessor present: True
+Harmony.Patch GameServer.ClientWriteIngame: ok
+Harmony.Patch Character.ServerReadInput: ok
+Harmony.Patch ItemContainer.Update: ok
+Harmony.Patch StatusEffect.AddNearbyTargets: ok
+Harmony.Patch GameScreen.Update: ok
+collider smoothing (vanilla 1.15 double update vs fixed): after one tick drawOffset.X: vanilla=0.683 fixed=0.800

@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-8",
+  "build": "v11541-dev-1000-9",
   "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev8 research. Server network peak diagnostics. Not a Workshop release.",
+  "note": "Runtime Accelerator 1.0.0 dev9 research. Includes dev8 and isolates LuaCs access attributes. Not a Workshop release.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -203,6 +203,10 @@
     {
       "path": "CSharp/Server/TransferRead.cs",
       "sha256": "04669B34F160A735F80444AAD26B0BF5160AC4C8B37C4D131A06263FB1414F19"
+    },
+    {
+      "path": "CSharp/Shared/AccessAttributes.cs",
+      "sha256": "F2B315AFAC4F9756B0D3522370D64297AFB0C86024A989E97EC72A3C719E0066"
     },
     {
       "path": "CSharp/Shared/ActiveBodyIndex.cs",
@@ -406,7 +410,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "9C088F35EB32A66C3B4FB7C9F99E8E6CFCD731769FDD02BE710D0CA403CF453E"
+      "sha256": "C8EDEB8A4230BED49393C82C53D80156E08D1BE8D17C3CF0B7091427822A5341"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -498,7 +502,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "6C08A9881124C201367837E25C9A89158EBB7273E1B02ABAF37A0CAB23FA20E4"
+      "sha256": "6AA881CED4D669398AA4E8912874A6237A085B38E6BCC3059BA4FD263774515C"
     }
   ]
 }

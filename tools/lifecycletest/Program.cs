@@ -28,6 +28,29 @@ void Require(bool condition, string label)
     Console.WriteLine((condition ? "PASS " : "FAIL ") + label);
     if (!condition) throw new InvalidOperationException(label);
 }
+if (Environment.GetEnvironmentVariable("RA_CHECK_ACCESS")=="1")
+{
+    var access = mod.GetType("System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute",true);
+    var grants = mod.GetCustomAttributesData().Where(a=>a.AttributeType==access)
+        .Select(a=>(string)a.ConstructorArguments[0].Value).ToHashSet();
+    Require(!access.IsPublic && grants.SetEquals(new[]{"Barotrauma","BarotraumaCore","DedicatedServer",
+        "LuaCsForBarotraumaPluginClient","LuaCsForBarotraumaPluginServer"}),"exact access targets");
+    var release=T("LoadingLifecyclePatch").GetMethod("AfterDispose",all);
+    var loaderType=release.GetParameters()[0].ParameterType;
+    var loader=System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(loaderType);
+    var running=loaderType.GetProperty("AreOperationRunning",all);
+    var setting=T("Settings").GetField("FixReferenceEnumerationLifetime",all);
+    var saved=setting.GetValue(null);
+    try
+    {
+        setting.SetValue(null,true);
+        running.SetValue(loader,true);
+        Require((bool)running.GetValue(loader),"isolated loader operation started");
+        release.Invoke(null,new[]{loader});
+        Require(!(bool)running.GetValue(loader),"RA calls private LuaCs setter");
+    }
+    finally { setting.SetValue(null,saved); }
+}
 bool CanAudit(Version v) => (bool)T("GameVersions").GetMethod("CanAudit",all).Invoke(null,new object[]{v});
 Require(CanAudit(new Version(1,15,40,0)) && CanAudit(new Version(1,15,41,0)) &&
     CanAudit(new Version(1,15,42,1)) && !CanAudit(null) && !CanAudit(new Version(1,15,39,9)) &&

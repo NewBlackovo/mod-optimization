@@ -13,17 +13,13 @@ using HarmonyLib;
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("LuaCsForBarotraumaPluginClient")]
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("LuaCsForBarotraumaPluginServer")]
 
-// No local IgnoresAccessChecksToAttribute declaration: LuaCs compiles every C# mod against the
-// previously compiled mod assemblies, so a public copy here made the attribute ambiguous with
-// MonoMod.Utils' copy (CS0433) and broke the compilation of every C# mod loaded after this one.
-
 namespace ReboundGuard
 {
     public partial class Plugin : IAssemblyPlugin
     {
         internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
         internal const string ModVersion = "1.0.0";
-        internal const string BuildLabel = "v11541-dev-1000-8";
+        internal const string BuildLabel = "v11541-dev-1000-9";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;

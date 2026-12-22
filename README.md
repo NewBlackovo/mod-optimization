@@ -1,4 +1,6 @@
-# Runtime Accelerator · 1.0.0 dev8 研发版
+# Runtime Accelerator · 1.0.0 dev9 研发版
+
+**[dev9 编译兼容修复](docs/RA-1.0.0-dev9.md)**　[研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev9.zip)包含 dev8。双端同名特性冲突离线复测通过，现场混装仍待验证。未发布工坊。
 
 **[dev8 研发记录](docs/RA-1.0.0-dev8.md)**　研发构建 `v11541-dev-1000-8` 增补 Linux .40 方法识别和最慢网络帧诊断。工坊仍为 dev7。
 
