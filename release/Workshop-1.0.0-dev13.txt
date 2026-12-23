@@ -1,0 +1,9 @@
+Runtime Accelerator 1.0.0 dev13 · Barotrauma 1.15.40 / 1.15.41
+
+• 恢复 Linux 1.15.40 专服上特定版本的物品组件快速查找，保留其他 MOD 的组件加载优先级。
+• 新增物品更新统计，方便服主排查大型混装服的负载。AI 扫描与位置队列实验默认关闭。
+• 更新后请完整重启游戏和专服。
+
+• Restored fast item component lookup on an additional Linux 1.15.40 server build while preserving mod loader priority.
+• Added item update counters to help admins investigate load on heavily modded servers. Experimental AI scans and position queue changes remain off by default.
+• Restart the game and dedicated server after updating.

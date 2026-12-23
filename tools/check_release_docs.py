@@ -41,7 +41,7 @@ def verify():
                 raise ValueError(f"{page.relative_to(ROOT)} broken local link {link}")
             count += 1
     print(f"{build} release documents OK, {count} local links", flush=True)
-    for number in range(2, 7):
+    for number in (*range(2, 7), 13):
         subprocess.run([sys.executable, "-I", "-B", f"tools/bench/check_100_dev{number}.py"],
                        cwd=ROOT, check=True)
 

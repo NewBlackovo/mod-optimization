@@ -1,57 +1,12 @@
-深渊不卡 Rebound Guard 发布步骤
+Runtime Accelerator 工坊发布核对
 
-1. 解压后，把 "Rebound Guard" 整个文件夹复制到游戏目录下的 LocalMods 里，例如：
-   ...\steamapps\common\Barotrauma\LocalMods\Rebound Guard
-   如果 LocalMods 里已经有旧的 Rebound Guard 文件夹，先删除或移走，不要同时存在两份。
-2. 启动游戏，进入 主菜单 → 工坊（Mods）→ 发布（Publish）页。
-   filelist.xml 已写入 steamworkshopid="3848036735"，游戏会把这个文件夹认作该工坊条目的本地副本。
-   如果发布页提示“你没有该项目的本地副本……要创建一个吗？”，点“否”，确认文件夹位置正确后重启游戏。
-3. 选择 "Rebound Guard 0.4.16"：
-   - 更新已有的工坊条目：选择对应的已发布条目后点“更新”。游戏会保留订阅者，并自动写入 steamworkshopid 和 expectedhash。
-   - 发布为新条目：点“发布”。
-4. 标题、简介和标签照抄 "工坊简介.txt"（中文）；英文版在 "Workshop-Description-EN.txt"，上传方法见下面的“多语言简介”。
-   发布页的“更新说明 / Change Notes”：粘贴 "更新日志.txt"（英文 "Changelog-EN.txt"）里最新一版的那一段。简介只介绍模组本身，不再写版本历史。封面会自动使用文件夹里的 preview.jpg（0.4.4 英文封面，数据全部来自实测）。
-5. 依赖：filelist.xml 已经声明依赖 LuaCsForBarotrauma（2559634234），订阅者会被自动提示安装。
-6. 发布后自测：订阅自己的条目，停用本地副本，完整重启，按 F3 确认出现
-   [ReboundGuard] loaded; version=0.4.16
-   再按 F7（或输入 rg），确认能打开中文状态窗口。
+当前版本 1.0.0 dev13，构建 v11541-dev-1000-13。归档见 1.15.41/RuntimeAccelerator-1.0.0-dev13.zip。
+原条目 https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735
 
-注意：游戏在发布时会重写 filelist.xml（加入 steamworkshopid 和 expectedhash），这是正常的。
+1. 从 research/ra-1.0 选定发布提交，核对授权、构建号、文件清单和 ZIP 的 SHA-256。在仓库根用 python -I -B release/dev_package.py dist 重建核对。
+2. 选择原条目更新，核对作者、游戏 602960 和工坊编号 3848036735。上传目录根部须直接包含 filelist.xml。保留 LuaCsForBarotrauma 依赖、可见性、标签和封面。
+3. 简体中文和 English 标题均为 Runtime Accelerator。两种语言分别保存标题和简介，避免本地化标题留空。中文使用 工坊简介.txt，英文使用 Workshop-Description-EN.txt。双语版本说明使用对应的 Workshop-1.0.0-dev13.txt。
+4. 分别打开原条目的 &l=schinese 和 &l=english 页面，确认标题、简介、链接和更新日志。通过 Steam 下载订阅副本，逐一比对 ZIP 中的相对路径与 SHA-256。
+5. 核验后按 docs/DEVELOPMENT.md 同步 main 和研发分支。用 python -I -B tools/check_release_docs.py 检查文档、归档和实测数据，再回读远端。
 
-======== 可选：用游戏内状态窗口的真实截图做封面 ========
-包里的 preview.jpg 已经是 0.4.16 的英文封面。如果想换成两张真实截图的对比：
-
-1. 自己开一个服务器（主机模式或专用服务端都可以，服务器和客户端都要装本模组），选一个固定种子，比如在控制台输入 seed rgtest，然后开局。
-2. 制造同样的压力。控制台先输入 enablecheats，再刷同样数量的东西，例如：
-   spawn mudraptor inside（重复 10 次）、spawn securityofficer inside（重复 10 次）
-3. 等 1 分钟，让数据稳定（状态窗口每 10 秒统计一次）。按 F7 两次切到"完整报告"，截图（Steam F12 或 Win+Shift+S）。
-4. 关游戏，在游戏根目录新建 ReboundGuardSettings.txt，写一行 profile=baseline，重启，用同一个种子重复第 1~3 步，截图。
-   截完记得删掉这个文件，否则模组会一直处于"全部关闭"状态。
-5. 拼成封面（只排版，不改截图内容）：
-   python 封面拼版.py 原版截图.png 深渊不卡截图.png preview.jpg
-   需要 Python 3 和 Pillow（pip install pillow）。也可以把两张截图发给我，我来拼。
-6. 用拼好的 preview.jpg 替换 "Rebound Guard" 文件夹里的旧文件，再发布。
-
-小提示：压力越大，差异越明显。射弹多、刷物品多、对局时间长的场景，差异最大（网络事件去重是服务端功能，要在服务器上才看得到）。
-
-======== 多语言简介：让中文用户看中文、其他用户看英文 ========
-Steam 工坊的每个条目可以为每种语言分别保存一份标题和简介。浏览者看到的是与自己 Steam 界面语言对应的那一份。
-潜渊症游戏内的发布功能，会按你 Steam 客户端当前的界面语言写入（代码里是 InLanguage(SteamUILanguage)）。
-所以 Steam 用中文界面时在游戏里发布，更新的是“简体中文”那一份。
-
-做法 A（推荐，不用切换 Steam 语言）：
-1. Steam 保持中文界面，在游戏里按上面的步骤发布或更新，标题和简介填中文版（"工坊简介.txt"）。
-2. 用浏览器或 Steam 打开工坊条目页面 https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735
-   在右侧作者工具里点“编辑标题和描述”，在弹出框的语言下拉菜单里选 English（英语），
-   粘贴 "Workshop-Description-EN.txt" 里的英文标题和简介，保存。
-3. 自查：把 Steam 切到英文界面（设置 → 界面 → 语言）重新打开条目页，应显示英文；切回中文应显示中文。
-
-做法 B（只用游戏）：
-1. Steam 中文界面 → 游戏内发布，填中文。
-2. Steam 切到英文界面并重启 Steam → 游戏内再“更新”一次，标题和简介换成英文 → 写入英文那一份。
-3. Steam 切回中文。
-
-注意：
-- 以后每次在游戏里更新，只会覆盖“当前 Steam 界面语言”的那一份，另一种语言要记得同步改。
-- 没有对应语言版本的浏览者（例如俄语、德语用户）通常看到默认版本，所以英文版一定要有。
-- 如果下拉菜单里看不到语言选项，就用做法 B，效果一样。
+运行时只启用一份 RA，更新后完整重启游戏和专服。客户端按 F7，专服输入 rg text 查看状态。

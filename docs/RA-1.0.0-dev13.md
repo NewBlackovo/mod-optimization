@@ -1,8 +1,22 @@
 # Runtime Accelerator 1.0.0 dev13 · Linux 组件兼容与专服实测
 
-2026-12-23 · `research/ra-1.0` · `v11541-dev-1000-13` · [测试包](../release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · [数据](bench-data/ra-100-dev13/) · [复算](../tools/bench/check_100_dev13.py) · [操作说明](../tools/README.md)
+2026-12-23 · `research/ra-1.0` · `v11541-dev-1000-13` · [工坊发布包](../release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · [数据](bench-data/ra-100-dev13/) · [复算](../tools/bench/check_100_dev13.py) · [操作说明](../tools/README.md)
 
-SHA-256 `4beafd2f836e4384cf0bf3413073fe63912f1ab65e2953563edff072f165506b`。127 个文件，Steam 工坊编号 3848036735，expectedhash `C72BB432CBD1D9D6AF667D4C82C920CC`。未上传工坊。用完整目录替换旧研发包，避免旧源码同时加载。保留原设置和存档备份。退回时换回原包并重启。
+SHA-256 `4beafd2f836e4384cf0bf3413073fe63912f1ab65e2953563edff072f165506b`。127 个文件，Steam 工坊编号 3848036735，expectedhash `C72BB432CBD1D9D6AF667D4C82C920CC`。用完整目录替换旧研发包，避免旧源码同时加载。保留原设置和存档备份。退回时换回原包并重启。
+
+## 工坊发布与默认设置
+
+2026-12-23 将[源码 75a5089](https://github.com/NewBlackovo/mod-optimization/commit/75a50895040e11b292b7dda86d3b0ca64849f6f0)的归档发布至[原条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735&l=schinese)。重新下载的 Steam 清单 `3563201976823617330` 共 1,228,264 字节，127 个相对路径及逐文件 SHA-256 全部与 ZIP 一致。包内清单的说明保留构建时的研发状态。已核对[中文简介](../release/工坊简介.txt)、[英文简介](../release/Workshop-Description-EN.txt)和[双语更新日志](../release/Workshop-1.0.0-dev13.txt)。
+
+| 相对工坊 dev9 的变化 | 默认行为 |
+|---|---|
+| dev10 位置同步 | 将物品加入待发队列前再次检查筛选时限。若在筛选过程中暂停过久，放弃已过期的筛选结果，交回原有逻辑处理。 |
+| dev11 物品更新 | 记录调度入口、小列表、活跃物品密度、分析模式和兼容回退次数，便于排查混装服。 |
+| dev13 Linux 组件 | 在匹配的 1.15.40 专服上恢复组件快速查找，保持其他 MOD 的加载优先级。 |
+| dev10–11 队列实验 | `LabLiveQueuePass` 默认关闭。已有位置同步优化仍按原设置工作。 |
+| dev12–13 AI 实验 | `LabCandidateLocals`、`LabItemTargetRules`、`LabItemTagScreen` 默认关闭。标签初筛依赖目标规则实验。 |
+
+对比两版 ZIP 中 [SettingsOverrides.cs](../ReboundGuard/CSharp/Shared/SettingsOverrides.cs) 的 `Optimizations` 列表和 [Settings.cs](../ReboundGuard/CSharp/Shared/Settings.cs) 的初值，dev9 有 74 项，dev13 有 78 项，两版均为 66 项默认开启。这里统计的是基线测试覆盖的开关。已有配置会覆盖默认值，实际生效还取决于运行端、版本、负载和冲突检查。可用客户端 `F7` 或专服 `rg text` 查看。下文开启实验的测试结果仅适用于所列配置。
 
 **当前判断**　修复一处 Linux .40 组件索引未启用的问题。新增标签筛选在短规则和密集标签上有明显额外开销，整步结果不稳定。继续默认关闭。对照目标是 [ProjectEP Dev](https://github.com/NotAlwaysTrue/BarotraumaEP/tree/Dev)，尚未证明全面领先。下列 Windows 实服、协议端、离线程序集、虚拟 Linux 是不同证据。
 

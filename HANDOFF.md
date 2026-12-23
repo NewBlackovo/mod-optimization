@@ -1,24 +1,28 @@
 # Runtime Accelerator 开发交接 · 2026-12-23
 
-**[dev13 · 验证说明和限制](docs/RA-1.0.0-dev13.md)**　`v11541-dev-1000-13` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · 运行 `python -I -B tools/bench/check_100_dev13.py` 核验。先核对 Dev 与 Nightly 的提交、构建和公开资产。复测 Linux 1.15.40 / .41 的位置队列、临期刷新、混装换局与迟到加入，保留首次失败。默认关闭 LabItemTagScreen、LabItemTargetRules、LabCandidateLocals、LabLiveQueuePass，保留 TrustNetworkWriters=false。核对相同角色和物品数之外的目标数、接触数和活动刚体。工坊未更新。
+**发布基线**　从 `research/ra-1.0` 继续研发，`main` 保存已在[工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)核验的 dev13。[源码 75a5089](https://github.com/NewBlackovo/mod-optimization/commit/75a50895040e11b292b7dda86d3b0ca64849f6f0) · `v11541-dev-1000-13` · [发布包](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · [验证说明和限制](docs/RA-1.0.0-dev13.md)。回读的 127 个文件与归档一致。用 `python -I -B tools/check_release_docs.py` 复核发布文档和数据。
+
+**下一轮**　复测 Linux 1.15.40 / .41 的位置队列、临期刷新、混装换局与迟到加入，保留首次失败。默认关闭 LabItemTagScreen、LabItemTargetRules、LabCandidateLocals、LabLiveQueuePass，保留 TrustNetworkWriters=false。对照测试时，除角色数和物品数外，还需核对目标数、接触数和活动刚体数。
+
+## 历次交接记录
 
 **[dev12 Linux 原生消融](docs/RA-1.0.0-dev12.md#linux-原生同局消融)**　运行 `python3 -I -B tools/bench/vanilla324/linux_ai.py`。两轮完成。接续做独立进程 A/D 反序和主线程热点归因。b 的第 118–119 步主要占用 CPU。不要与 Windows c6 合并归因。
 
-**[dev12 · ProjectEP Dev 复测](docs/RA-1.0.0-dev12.md)**　`v11541-dev-1000-12` · [研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev12.zip)。先核对 Dev、Nightly 标签、资产摘要和运行启动行。更新时分组重测。运行 `python -I -B tools/bench/check_100_dev12.py` 复算。重点追踪 c6 第 63–65 步、驻留峰值、混装中途加入和实服加载顺序，保留较差轮次。禁止用不同步数、不同启用角色数或跨系统结果排名。未发布。
+**[dev12 · ProjectEP Dev 复测](docs/RA-1.0.0-dev12.md)**　`v11541-dev-1000-12` · [研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev12.zip)。先核对 Dev、Nightly 标签、资产摘要和运行启动行。更新时分组重测。运行 `python -I -B tools/bench/check_100_dev12.py` 复算。重点追踪 c6 第 63–65 步、驻留峰值、混装中途加入和实服加载顺序，保留较差轮次。禁止用不同步数、不同启用角色数或跨系统结果排名。
 
 **[Nightly 专服复测](docs/RA-324.md#nightly-同机复测--2026-12-23)**　已完成 7777f82、RA dev11、Release 2d3e9ea 单轮，原始数据独立保存。跨轮排名反转，后续需交错重复。未改运行时代码。
 
-**[324 角色原版内容专服对照](docs/RA-324.md)**　1.15.41 + LuaCs 1.0.125，dev11 与 PEP 同机单轮，零连接。先复测前 1000 Tick 的长帧，勿按后期活跃角色不同的全程平均排名。云端隔离专服在 /dev/shm/pep，临时目录可能消失。没有更新游戏包或工坊。
+**[324 角色原版内容专服对照](docs/RA-324.md)**　1.15.41 + LuaCs 1.0.125，dev11 与 PEP 同机单轮，零连接。先复测前 1000 Tick 的长帧，勿按后期活跃角色不同的全程平均排名。云端隔离专服在 /dev/shm/pep，临时目录可能消失。
 
-**[dev11 混装服队列与物品诊断](docs/RA-1.0.0-dev11.md)**　[测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev11.zip)。检测到长队列部分出队后重建索引的负优化，候选保留原索引维护。LabLiveQueuePass 默认关闭。优先核对同舟共济实际启用清单和目标专服 16/32 端实测，勿跳过脚本审计。未发布。
+**[dev11 混装服队列与物品诊断](docs/RA-1.0.0-dev11.md)**　[测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev11.zip)。检测到长队列部分出队后重建索引的负优化，候选保留原索引维护。LabLiveQueuePass 默认关闭。优先核对同舟共济实际启用清单和目标专服 16/32 端实测，勿跳过脚本审计。
 
-**[dev10 混装位置队列实验](docs/RA-1.0.0-dev10.md)**　位置筛选提交前重新检查期限。LabLiveQueuePass 默认关闭，未改变脚本信任策略。下一轮先补稀疏到期和完整出队验证。工坊未更新。
+**[dev10 混装位置队列实验](docs/RA-1.0.0-dev10.md)**　位置筛选提交前重新检查期限。LabLiveQueuePass 默认关闭，未改变脚本信任策略。下一轮先补稀疏到期和完整出队验证。
 
-**[dev9 编译兼容修复](docs/RA-1.0.0-dev9.md)**　[研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev9.zip)包含 dev8。双端同名特性冲突离线复测通过，现场混装仍待验证。未发布工坊。
+**[dev9 编译兼容修复](docs/RA-1.0.0-dev9.md)**　[研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev9.zip)包含 dev8。双端同名特性冲突离线复测通过。
 
 **[dev8 研发记录](docs/RA-1.0.0-dev8.md)**　从 fde91a5 后的 dev8 继续。Linux .40 两项指纹已精确适配，.40/.41 各三组离线检查通过。先用 python3 -I -B tools/bench/check_100_dev8.py 复算，再按报告在完整 Linux 专服采样。不要把内存接收者当成联机用户。
 
-**研发分支**　从 `research/ra-1.0` 接续[正式 dev7](https://github.com/NewBlackovo/mod-optimization/commit/3b7e4edb1c30017cdc1bd1630a2d9ec92f672302)。本次 `main` 按指定范围保留 dev6。下次工坊发布并核验后，再将对应版本同步到 `main`。
+**版本归档**　dev9 已在工坊发布，dev10 至 dev12 的研发成果随 dev13 一起发布。
 
 **接手顺序**　先读[分支与文档流程](docs/DEVELOPMENT.md)，再读[状态记录](PROJECT_STATUS.md)。沿用正式版开发时从远端研发分支建独立工作树。旧混装网络实验保留单独评估，禁止按同名 ZIP 判断版本。
 

@@ -1,22 +1,26 @@
 # Runtime Accelerator 研发状态 · 2026-12-23
 
-**[dev13 · Linux 组件与混装验证](docs/RA-1.0.0-dev13.md)**　`v11541-dev-1000-13` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip)保留原版网络时限、脚本信任检查与版本保护。新增的 Linux .40 方法指纹仅适用于已核对的服务端版本。新增专服标签实验默认关闭。Windows 混装回环和 Linux 客体程序集测试分别记录，仍缺完整实服加载顺序和长局验证。未证明全面领先 ProjectEP Dev。
+**[工坊 dev13](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)**　`v11541-dev-1000-13` · [发布包](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · [代码、默认设置与验证](docs/RA-1.0.0-dev13.md)。2026-12-23 回读 Steam 订阅副本，127 个文件与归档逐一匹配。客户端绘制、物品调度、大名单和长局历史同步保留原默认值。三项新 AI 实验及实时位置队列实验默认关闭。
+
+**验证范围**　Windows 1.15.41 混装专服完成 16、32 协议端和 32 端连续两轮回环。Linux 1.15.40 / .41 测试使用目标程序集，.40 严格事件复测仍有失败记录。完整 Linux 大型混装服长局待复测。未证明全面领先 ProjectEP Dev。
+
+## 历次研发记录
 
 **[dev12 Linux 原生消融](docs/RA-1.0.0-dev12.md#linux-原生同局消融)**　324 角色零连接专服，两项 AI 实验同开时两轮主线程分配块内降幅中位数为 43.65% 和 41.53%。耗时改善有波动，保留实验默认关闭。未改运行包。
 
-**[dev12 · 五轮交错与长帧分析](docs/RA-1.0.0-dev12.md)**　`v11541-dev-1000-12` · [研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev12.zip)。主对照切换到 ProjectEP Dev，现测 7777f82。dev12 两项 AI 实验在同局逐块比较中降低分配。独立进程对照的吞吐排序不稳，驻留和极端长帧仍落后。保留两项实验和位置队列默认关闭。仅研发分支。
+**[dev12 · 五轮交错与长帧分析](docs/RA-1.0.0-dev12.md)**　`v11541-dev-1000-12` · [研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev12.zip)。主对照切换到 ProjectEP Dev，现测 7777f82。dev12 两项 AI 实验在同局逐块比较中降低分配。独立进程对照的吞吐排序不稳，驻留和极端长帧仍落后。保留两项实验和位置队列默认关闭。
 
-**[324 角色原版内容专服对照](docs/RA-324.md)**　1.15.41 + LuaCs 1.0.125，dev11 与 PEP 同机单轮，零连接。先复测前 1000 Tick 的长帧，勿按后期活跃角色不同的全程平均排名。云端隔离专服在 /dev/shm/pep，临时目录可能消失。没有更新游戏包或工坊。
+**[324 角色原版内容专服对照](docs/RA-324.md)**　1.15.41 + LuaCs 1.0.125，dev11 与 PEP 同机单轮，零连接。先复测前 1000 Tick 的长帧，勿按后期活跃角色不同的全程平均排名。云端隔离专服在 /dev/shm/pep，临时目录可能消失。
 
-**[dev11 混装服队列与物品诊断](docs/RA-1.0.0-dev11.md)**　[测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev11.zip)。检测到长队列部分出队后重建索引的负优化，候选保留原索引维护。LabLiveQueuePass 默认关闭。优先核对同舟共济实际启用清单和目标专服 16/32 端实测，勿跳过脚本审计。未发布。
+**[dev11 混装服队列与物品诊断](docs/RA-1.0.0-dev11.md)**　[测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev11.zip)。检测到长队列部分出队后重建索引的负优化，候选保留原索引维护。LabLiveQueuePass 默认关闭。优先核对同舟共济实际启用清单和目标专服 16/32 端实测，勿跳过脚本审计。
 
-**[dev10 混装位置队列实验](docs/RA-1.0.0-dev10.md)**　位置筛选提交前重新检查期限。LabLiveQueuePass 默认关闭，未改变脚本信任策略。下一轮先补稀疏到期和完整出队验证。工坊未更新。
+**[dev10 混装位置队列实验](docs/RA-1.0.0-dev10.md)**　位置筛选提交前重新检查期限。LabLiveQueuePass 默认关闭，未改变脚本信任策略。下一轮先补稀疏到期和完整出队验证。
 
-**[dev9 编译兼容修复](docs/RA-1.0.0-dev9.md)**　[研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev9.zip)包含 dev8。双端同名特性冲突离线复测通过，现场混装仍待验证。未发布工坊。
+**[dev9 编译兼容修复](docs/RA-1.0.0-dev9.md)**　[研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev9.zip)包含 dev8。双端同名特性冲突离线复测通过。
 
 **[dev8 研发记录](docs/RA-1.0.0-dev8.md)**　Linux .40 特定方法变体恢复战役清单与实时写包路径。.40/.41 离线六组通过，6000 行局部消融已归档。混装时间轮仍按规则回退。真实 16/32 人、1.5 秒重连、跨巡回内存与原生长局仍待复测。
 
-**研发分支**　从 `research/ra-1.0` 接续[正式 dev7](https://github.com/NewBlackovo/mod-optimization/commit/3b7e4edb1c30017cdc1bd1630a2d9ec92f672302)。本次 `main` 按指定范围保留 dev6。下次工坊发布并核验后，再将对应版本同步到 `main`。
+**版本归档**　dev9 已在工坊发布，dev10 至 dev12 的研发成果随 dev13 一起发布。
 
 **验证范围**　.40 和 .41 共 64 组离线检查。.41 的 16 与 32 端回环只检查混装兼容性。原生 Linux 长局、高负载重连尖峰和跨轮内存仍需复测。详见[交接记录](HANDOFF.md)和[文档流程](docs/DEVELOPMENT.md)。
 

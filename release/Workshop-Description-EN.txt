@@ -1,60 +1,8 @@
-Title: Barotrauma Performance & Anti-Rubberband (Rebound Guard)
-Tags: Client-side, Server-side, QOL
-Cover: preview.jpg (inside the mod folder, used automatically when publishing)
+[h2]Guns blazing. Hull breached. A friend joins mid-fight.[/h2]
+Runtime Accelerator cuts repeated work on big subs and in long campaigns while keeping your graphics settings, physics precision and AI update rates intact.
 
-======== Description below (Steam BBCode, paste as-is; put version notes into the publish dialog's "Change Notes", see Changelog-EN.txt) ========
+[b]On board[/b]  Crew members can share a shortlist when looking for tools. Your client reuses wall geometry and skips sorting sprites when their order stays the same.
+[b]On the server[/b]  RA cuts the cost of spawning ammo and syncing events. Each player catches up at their own pace when joining or reconnecting.
 
-[h1]Rebound Guard[/h1]
-[b]Multiplayer performance and anti-rubberband mod for Barotrauma 1.15. Works on clients and servers. Requires LuaCs.[/b]
-
-With many players, monsters, items or a heavy fight, a vanilla server gets slower and slower and characters get pulled back (rubberbanding) more and more. Rebound Guard finds the parts of vanilla that slow down as the game grows and replaces them with faster code that gives exactly the same results: [b]no tick rate or precision is reduced, no vanilla feature is cut, and other mods' behaviour is never changed[/b].
-
-[h2]What it improves (measured on a real dedicated server, vanilla and the mod alternated)[/h2]
-[list]
-[*][b]Heavy fights, bullet hell, physics-body surges[/b]: a projectile storm from large weapon mods (12,000 bodies, 8 players) drops vanilla to 0.04x simulation speed; with the mod 0.21x (about 5x), network time -95%
-[*][b]Long rounds with many projectiles[/b]: over 8 minutes vanilla climbs from 10 to ~24 ms per tick; the mod stays at 8-11 ms (mean -36%, P95 -48%)
-[*][b]Many players and monsters[/b]: 55 husks + 4 players: vanilla falls to 0.94x speed, the mod stays at 1.00x; network time -67%, allocation -64%
-[*][b]Cluttered subs (11,000 bodies + 8 players)[/b]: simulation speed 0.89 -> 0.97, network time per frame -13%
-[*][b]A player with a bad connection who never acknowledges events[/b]: allocation -37%, GC pause -37%, network time -23%
-[*][b]Spikes[/b]: windows containing a 100 ms+ frame, summed over all stress scenarios: 3 -> 0
-[*][b]Campaign loading[/b]: loading a save -25%, new campaign -24%, round-start upgrade check ~3.5 s -> ~0.2 s
-[*][b]Rubberbanding[/b]: fixes the 1.15 bug that updates character colliders twice per tick, and keeps your later movement when the server pulls your character back
-[/list]
-[i]Honest note: vanilla physics and AI cost what they cost and the mod does not cut them, so the mean tick of pure monster or affliction scenarios is unchanged; the gains are in networking, allocation, GC pauses and spikes.[/i]
-
-[h2]Main features[/h2]
-[list]
-[*][b]Server networking[/b]: position queue index, position interval shortcut, entity event dedup index, pending event index, property event list cache
-[*][b]LuaCs[/b]: events nobody subscribed to are skipped, allocation-free reader lock; subscribed Lua callbacks still fire
-[*][b]Physics and items[/b]: O(1) active body list, nearby item tag index, skipped no-op container searches, parallel preparation for large physics islands (original order)
-[*][b]Campaign loading[/b]: faster upgrade check, outpost supply placement and cleanable item list
-[*][b]Client[/b]: rubberband correction, double collider update fix, allocation-free limb drawing, line-of-sight shadows and other render paths (fewer GC pauses)
-[*][b]Visual trade-offs (client, on by default, one click to turn off)[/b]: no trail particles and no light shadows on flying projectiles. Only your own screen is affected; hits, explosions, sounds and damage are unchanged. These are the only two non-equivalent changes in the mod
-[/list]
-
-[h2]F7 status window and one-click switches[/h2]
-Press [b]F7[/b]: compact overlay -> full report -> hidden (drag the title bar). Shows tick time, memory, GC, scene size and the state of every feature.
-[b]Switches page[/b]: one tick box per feature, applied immediately and saved. On a server console: [i]rg list[/i], [i]rg set <number> on|off[/i].
-The F3 console only shows loading, errors and switch changes; detailed numbers go to [i]ReboundGuardReports[/i] in the game folder.
-
-[h2]Installation[/h2]
-[list]
-[*]Subscribe to [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url] and allow C# in its settings
-[*]Enable this mod (below LuaCs) and fully restart the game
-[*][b]Install it on the server too[/b] (LuaCs + this mod): server-side optimizations only run on the server
-[*]F3 should show [i][ReboundGuard] loaded[/i] and F7 should open the status window
-[/list]
-
-[h2]Compatibility and safety[/h2]
-[list]
-[*]Every feature checks the code it touches before enabling. If the game version changed or another mod patches the same place, only that feature turns off and vanilla code runs; the status window says why
-[*]Tested together with T.S.M MISSIONS, Touhou Deep Sea Operation Team and ProjectEP
-[*]Source code is included; no game DLLs, no game files modified
-[/list]
-
-[h2]A/B testing and settings[/h2]
-[i]ReboundGuardSettings.txt[/i] in the game folder: [i]profile=baseline[/i] turns every optimization off for your own comparison; F7 switch changes are saved here too. Metrics are written every 10 s to [i]ReboundGuardReports/*_metrics.csv[/i] and stay on your computer.
-
-[h2]Feedback[/h2]
-Please attach the reports from [i]ReboundGuardReports[/i] (check them for personal paths before posting).
-Source, test reports and raw data: [url=https://github.com/NewBlackovo/mod-optimization]GitHub[/url]
+Install [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url], allow C# and enable RA, then restart. Install locally for solo play or on both client and server for multiplayer.
+Press [b]F7[/b] for status. Server admins can use [b]rg net[/b] to check sync.   [url=https://github.com/NewBlackovo/mod-optimization]Source and benchmarks[/url]

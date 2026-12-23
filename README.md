@@ -1,20 +1,24 @@
-# Runtime Accelerator · 1.0.0 dev13 研发版
+# Runtime Accelerator · 1.0.0 dev13
 
-**[dev13 Linux 组件兼容、混装换局和 AI 实验](docs/RA-1.0.0-dev13.md)**　`v11541-dev-1000-13` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip)。恢复一个 Linux 1.15.40 专服方法变体的组件索引。Windows 混装回环完成 16 端、32 端及同进程 32 端连续两轮检查。新标签实验的四轮整步结果有好有坏，默认关闭。真实 Linux 大型混装服仍需复测。未发布工坊。
+[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735&l=schinese) · [Workshop in English](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735&l=english) · [下载 dev13](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · [双语更新日志](release/Workshop-1.0.0-dev13.txt) · [设置与使用](ReboundGuard/README.zh-CN.md)
 
-**[dev12 AI 扫描和 ProjectEP Dev 对照](docs/RA-1.0.0-dev12.md)**　`v11541-dev-1000-12` · [研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev12.zip)。两项专服实验默认关闭。Windows 324 角色五轮对照中，实验配置每步主线程分配中位数低 39.1%，吞吐量中位数低 0.57%，超过 150 ms 的步数更多。尚未全面领先。未更新工坊。
+面向潜渊症 1.15.40 / 1.15.41 的单人战役、多人联机和专用服务器。安装 [LuaCsForBarotrauma](https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234)，允许 C#，启用一份 RA 后完整重启。客户端按 `F7` 看状态，专服输入 `rg net` 查同步。启动日志中的构建号为 `v11541-dev-1000-13`。
 
-**[dev11 混装服队列与物品诊断](docs/RA-1.0.0-dev11.md)**　[测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev11.zip)。检测到长队列部分出队后重建索引的负优化，候选保留原索引维护。LabLiveQueuePass 默认关闭。优先核对同舟共济实际启用清单和目标专服 16/32 端实测，勿跳过脚本审计。未发布。
-
-**[dev10 混装位置队列实验](docs/RA-1.0.0-dev10.md)**　位置筛选提交前重新检查期限。LabLiveQueuePass 默认关闭，未改变脚本信任策略。下一轮先补稀疏到期和完整出队验证。工坊未更新。
-
-**[dev9 编译兼容修复](docs/RA-1.0.0-dev9.md)**　[研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev9.zip)包含 dev8。双端同名特性冲突离线复测通过，现场混装仍待验证。未发布工坊。
-
-**[dev8 研发记录](docs/RA-1.0.0-dev8.md)**　研发构建 `v11541-dev-1000-8` 增补 Linux .40 方法识别和最慢网络帧诊断。工坊仍为 dev7。
-
-**研发分支**　从 `research/ra-1.0` 接续[正式 dev7](https://github.com/NewBlackovo/mod-optimization/commit/3b7e4edb1c30017cdc1bd1630a2d9ec92f672302)。本次 `main` 按指定范围保留 dev6。下次工坊发布并核验后，再将对应版本同步到 `main`。
+**从工坊 dev9 升级**　位置更新入队前会复查时限，物品调度统计能区分多种回退原因。Linux 1.15.40 专服新增一种组件查找方法识别。已有开关的默认值不变，新增的三项 AI 实验和一项位置队列实验默认关闭。[发布核对、默认设置与测试数据](docs/RA-1.0.0-dev13.md)
 
 [研发状态](PROJECT_STATUS.md) · [交接记录](HANDOFF.md) · [文档与发布核对](docs/DEVELOPMENT.md)
+
+## 研发历程
+
+**[dev12 AI 扫描和 ProjectEP Dev 对照](docs/RA-1.0.0-dev12.md)**　`v11541-dev-1000-12` · [研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev12.zip)。两项专服实验默认关闭。Windows 324 角色五轮对照中，实验配置每步主线程分配中位数低 39.1%，吞吐量中位数低 0.57%，超过 150 ms 的步数更多。尚未全面领先。
+
+**[dev11 混装服队列与物品诊断](docs/RA-1.0.0-dev11.md)**　[测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev11.zip)。检测到长队列部分出队后重建索引的负优化，候选保留原索引维护。LabLiveQueuePass 默认关闭。优先核对同舟共济实际启用清单和目标专服 16/32 端实测，勿跳过脚本审计。
+
+**[dev10 混装位置队列实验](docs/RA-1.0.0-dev10.md)**　位置筛选提交前重新检查期限。LabLiveQueuePass 默认关闭，未改变脚本信任策略。下一轮先补稀疏到期和完整出队验证。
+
+**[dev9 编译兼容修复](docs/RA-1.0.0-dev9.md)**　[研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev9.zip)包含 dev8。双端同名特性冲突离线复测通过。
+
+**[dev8 研发记录](docs/RA-1.0.0-dev8.md)**　研发构建 `v11541-dev-1000-8` 增补 Linux .40 方法识别和最慢网络帧诊断。
 
 ## dev7 · 1.15.41.0 兼容更新
 
