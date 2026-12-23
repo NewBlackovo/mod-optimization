@@ -23,6 +23,7 @@ static class NetworkRegression
     }
 
     private static bool paused;
+    private static void DelayWheelBuild() { paused=true; Thread.Sleep(65); }
     private static void DelayCommit() { paused=true; Thread.Sleep(25); }
     private static int callbacks;
     private static void Observe() => callbacks++;
@@ -652,6 +653,61 @@ static class NetworkRegression
                         if(it.DelayPositionUpdatesUntil<=NetTime.Now &&
                            !(0>NetTime.Now-it.GetPositionUpdateInterval(peers[0])) &&
                            !expected.Contains(it)) expected.Enqueue(it);
+                    // Isolated clock overrun between construction and first use.
+                    // Exercise TryWrite directly, never the diagnostic retry helper.
+                    var delayBuild=new Harmony("ra.tests.wheel.delay");
+                    var firstPeer=peers[0];
+                    var firstQueue=(Queue<Entity>)pending.GetValue(firstPeer);
+                    var firstTimes=(Dictionary<Entity,float>)times.GetValue(firstPeer);
+                    float savedStamp=(float)NetTime.Now-500f;
+                    firstTimes[items[3]]=savedStamp;
+                    long Counter(string field)=>(long)index.GetField(field,All).GetValue(null);
+                    long oldLate=Counter("late"), oldBad=Counter("bad"), oldFallback=Counter("fallbacks");
+                    paused=false;
+                    Call(index,"Begin",srv);
+                    try
+                    {
+                        try
+                        {
+                            delayBuild.Patch(index.GetMethod("Build",All),
+                                postfix:new HarmonyMethod(typeof(NetworkRegression),nameof(DelayWheelBuild)));
+                            bool accepted=tryWrite(firstPeer);
+                            bool scheduled=(bool)index.GetField("scheduled",All).GetValue(null);
+                            Require(paused && scheduled && !accepted,"expired wheel accepted or inactive");
+                            Require(firstQueue.SequenceEqual(new Entity[]{items[20],items[3]},ReferenceEqualityComparer.Instance) &&
+                                firstTimes.Count==1 && firstTimes[items[3]]==savedStamp,"expired wheel committed edits");
+                            Console.WriteLine($"wheel expiry: untouched FIFO=2 stamps=1 late={Counter("late")-oldLate} bad={Counter("bad")-oldBad} fallbacks={Counter("fallbacks")-oldFallback}");
+                            Require(Counter("late")==oldLate+1 && Counter("bad")==oldBad &&
+                                Counter("fallbacks")==oldFallback+1,"unclassified wheel expiry");
+                        }
+                        finally { delayBuild.UnpatchSelf(); }
+                        // Even with an expired clock, invalid slots and replaced
+                        // maps must not qualify for a diagnostic timeout retry.
+                        void RejectNonClock(int slot,Dictionary<Entity,float> map)
+                        {
+                            object[] args={slot,map,true};
+                            Require(!(bool)wheel.GetMethod("Use",All).Invoke(null,args) && !(bool)args[2],
+                                "invalid recipient misclassified as late");
+                        }
+                        RejectNonClock(32,firstTimes);
+                        RejectNonClock(0,new Dictionary<Entity,float>(firstTimes));
+                        Console.WriteLine("wheel expiry: wrong slot and replaced map excluded from late OK");
+                        long previousBuilds=Counter("builds");
+                        Require(tryWrite(firstPeer) && Counter("builds")==previousBuilds+1 &&
+                            firstQueue.SequenceEqual(expected,ReferenceEqualityComparer.Instance) &&
+                            firstTimes.Count==1 && firstTimes[items[3]]==savedStamp,"wheel renewal FIFO or timestamp");
+                        Console.WriteLine("wheel expiry: same-pass rebuild and exact FIFO OK");
+                    }
+                    finally
+                    {
+                        Call(index,"End");
+                        Call(mod.GetType("ReboundGuard.NetworkQueuePatch"),"Finish");
+                    }
+                    firstQueue.Clear();
+                    firstQueue.Enqueue(items[20]);
+                    firstQueue.Enqueue(items[3]);
+                    firstTimes.Clear();
+                    Call(wheel,"Clear");
                     Call(index,"Begin",srv);
                     try
                     {

@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-13",
+  "build": "v11541-dev-1000-14",
   "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev13 research. Linux component lookup and opt-in AI tag screening. Unpublished.",
+  "note": "Runtime Accelerator 1.0.0 dev14 research. Classify pre-filter wheel expiry in server diagnostics. Unpublished.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -186,11 +186,11 @@
     },
     {
       "path": "CSharp/Server/PositionWheel.cs",
-      "sha256": "E41B4B3AC32BD023448435CB3FAF1C8B988A7BB15DD43A7288EDD2FD97DE48E7"
+      "sha256": "8541ED4D320A23E6550DF591CACDA3282809A56A0F3873930D1DB15DFDA4D28E"
     },
     {
       "path": "CSharp/Server/RecipientIndex.cs",
-      "sha256": "5DE30A99416FB46BE961E983646AFDFCBE83D5D9D47F9A513FE039EC51E937E9"
+      "sha256": "EBE776B1FC747E18278D92D6478CF425DB6A52B701D520C756A4CD84B6E64A29"
     },
     {
       "path": "CSharp/Server/RosterPackets.cs",
@@ -418,7 +418,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "2D7C7D04AE2832E46FDBB93F5DDA9BE6E15993C1B132880D6DD5065A4DC8ECBD"
+      "sha256": "C6C0E47064B36323445E79A5F4F08A4D156AD29C498A878730176EFEF666C9AD"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -510,7 +510,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "836CBC7D624EB0D8CF9F2CE551AA1AF1AD60A0E3072CB667FB4B2A64F6824CF5"
+      "sha256": "C79D217DD1953EC31FA6A017FB65510DD45CBAC50714588FF71179A023D654AA"
     }
   ]
 }

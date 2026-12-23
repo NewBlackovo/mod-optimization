@@ -19,7 +19,7 @@ namespace ReboundGuard
     {
         internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
         internal const string ModVersion = "1.0.0";
-        internal const string BuildLabel = "v11541-dev-1000-13";
+        internal const string BuildLabel = "v11541-dev-1000-14";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;

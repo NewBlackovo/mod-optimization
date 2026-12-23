@@ -1,5 +1,7 @@
 # Runtime Accelerator · 1.0.0 dev13
 
+**[dev14 位置队列诊断](docs/RA-1.0.0-dev14.md)**　`v11541-dev-1000-14` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev14.zip)　研发候选，工坊仍为 dev13。补记时间轮超时，不调整默认设置。
+
 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735&l=schinese) · [Workshop in English](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735&l=english) · [下载 dev13](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · [双语更新日志](release/Workshop-1.0.0-dev13.txt) · [设置与使用](ReboundGuard/README.zh-CN.md)
 
 面向潜渊症 1.15.40 / 1.15.41 的单人战役、多人联机和专用服务器。安装 [LuaCsForBarotrauma](https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234)，允许 C#，启用一份 RA 后完整重启。客户端按 `F7` 看状态，专服输入 `rg net` 查同步。启动日志中的构建号为 `v11541-dev-1000-13`。

@@ -368,7 +368,12 @@ namespace ReboundGuard
             {
                 through=PositionWheel.Through;
                 future=false;
-                if((indexedPending && !PendingRecipients.Matches(slot,clients[slot].PendingPositionUpdates)) || !PositionWheel.Use(slot,times)) return false;
+                if(indexedPending && !PendingRecipients.Matches(slot,clients[slot].PendingPositionUpdates)) return false;
+                if(!PositionWheel.Use(slot,times,out bool timedOut))
+                {
+                    if(timedOut) late++;
+                    return false;
+                }
                 Array.Copy(due[slot],bits,words);
                 return ready;
             }

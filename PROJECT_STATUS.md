@@ -1,5 +1,7 @@
 # Runtime Accelerator 研发状态 · 2026-12-23
 
+**[dev14 位置队列诊断](docs/RA-1.0.0-dev14.md)**　`v11541-dev-1000-14` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev14.zip)　原生 Linux 离线复现时间轮超时漏记，修正 ri_late。无吞吐、重连或真人联机收益结论。
+
 **[工坊 dev13](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)**　`v11541-dev-1000-13` · [发布包](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · [代码、默认设置与验证](docs/RA-1.0.0-dev13.md)。2026-12-23 回读 Steam 订阅副本，127 个文件与归档逐一匹配。客户端绘制、物品调度、大名单和长局历史同步保留原默认值。三项新 AI 实验及实时位置队列实验默认关闭。
 
 **验证范围**　Windows 1.15.41 混装专服完成 16、32 协议端和 32 端连续两轮回环。Linux 1.15.40 / .41 测试使用目标程序集，.40 严格事件复测仍有失败记录。完整 Linux 大型混装服长局待复测。未证明全面领先 ProjectEP Dev。

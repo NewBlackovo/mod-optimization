@@ -1,0 +1,120 @@
+DedicatedServer.dll fce912f35cb9dd823083020e00a55a35a1cba6e29d73702852d1c5ef5ce668fa
+DedicatedServer.dll 04e3d762520d8df01afd73c44443251c9b8232f24f7a573de7911a159e09e2db
+40.dll f1545e8fb769ca8988f10f5c07330505eb7dc5720ea0e02f7663709fab7eba54
+41.dll b2ccc5839398d1d3d940a372e98f3fa06d1e6c1af1750a86faad74d652950335
+fix40.dll 92226d0695f178b8af3ea330498fcf83d4cdc24d77b0bfc9a88e06105ca68848
+fix41.dll cd926b2ffed3d8bb37d20f5bf13c699c9bc284d6358279b1169c1efb88d185f6
+
+[base40]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+pending mask: external append invalidated slot 23 and rebuilt
+pending mask: seed, replacement, dequeue, external clear OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+[base41]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+pending mask: external append invalidated slot 23 and rebuilt
+pending mask: seed, replacement, dequeue, external clear OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+[repro40]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+Unhandled exception. System.InvalidOperationException: fallback in queue differential n=32 prefix=63 block=-4 pass=1: late=2 bad=0 fallbacks=2 scheduled=False stopped=False served=1122
+[repro41]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+pending mask: external append invalidated slot 23 and rebuilt
+pending mask: seed, replacement, dequeue, external clear OK
+wheel expiry: untouched FIFO=2 stamps=1 late=0 bad=0 fallbacks=1
+Unhandled exception. System.InvalidOperationException: unclassified wheel expiry
+[repeat40]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+pending mask: external append invalidated slot 23 and rebuilt
+pending mask: seed, replacement, dequeue, external clear OK
+wheel expiry: untouched FIFO=2 stamps=1 late=0 bad=0 fallbacks=1
+Unhandled exception. System.InvalidOperationException: unclassified wheel expiry
+[fix40]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+pending mask: external append invalidated slot 23 and rebuilt
+pending mask: seed, replacement, dequeue, external clear OK
+wheel expiry: untouched FIFO=2 stamps=1 late=1 bad=0 fallbacks=1
+wheel expiry: same-pass rebuild and exact FIFO OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+[fix41]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+pending mask: external append invalidated slot 23 and rebuilt
+pending mask: seed, replacement, dequeue, external clear OK
+wheel expiry: untouched FIFO=2 stamps=1 late=1 bad=0 fallbacks=1
+wheel expiry: same-pass rebuild and exact FIFO OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+[final40]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+pending mask: external append invalidated slot 23 and rebuilt
+pending mask: seed, replacement, dequeue, external clear OK
+wheel expiry: untouched FIFO=2 stamps=1 late=1 bad=0 fallbacks=1
+wheel expiry: wrong slot and replaced map excluded from late OK
+wheel expiry: same-pass rebuild and exact FIFO OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+[final41]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+Unhandled exception. System.InvalidOperationException: fallback in queue differential n=32 prefix=0 block=-4 pass=0: late=2 bad=0 fallbacks=2 scheduled=False stopped=False served=578
+[retest41]
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+pending mask: external append invalidated slot 23 and rebuilt
+pending mask: seed, replacement, dequeue, external clear OK
+wheel expiry: untouched FIFO=2 stamps=1 late=1 bad=0 fallbacks=1
+wheel expiry: wrong slot and replaced map excluded from late OK
+wheel expiry: same-pass rebuild and exact FIFO OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+[compile40]
+SERVER: success=True; errors=0; trees=102; refs=194
+[compile41]
+SERVER: success=True; errors=0; trees=102; refs=194
+[client]
+CLIENT: success=True; errors=0; trees=88; refs=192
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils

@@ -360,9 +360,13 @@ namespace ReboundGuard
             }
             return mask;
         }
-        internal static bool Use(int slot,Dictionary<Entity,float> dict)
+        internal static bool Use(int slot,Dictionary<Entity,float> dict,out bool timedOut)
         {
-            if(slot>=count || !peers[slot].Matches(dict) || NetTime.Now>=Through) return false;
+            // Preserve the reason at the actual decision. A second clock read
+            // could misclassify a changed dictionary as a deadline overrun.
+            timedOut=false;
+            if(slot>=count || !peers[slot].Matches(dict)) return false;
+            if(NetTime.Now>=Through) { timedOut=true; return false; }
             passes++; avoided+=dict.Count;
             return true;
         }
