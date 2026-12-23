@@ -179,6 +179,10 @@ namespace ReboundGuard
         private static Distance[] tiers=Array.Empty<Distance>();
         private static ulong[] visible=Array.Empty<ulong>();
         private static long livePasses;
+        // Pairs of (accepted live writes, subset with a future stamp).
+        // Count once per recipient, before any mutation, never per item.
+        private static readonly long[] liveDepth=new long[8];
+        private static readonly string[] depthKeys={"empty","short","warm","long"};
         private static long vectorRows, allSleeping;
 
         private static void CaptureViewers()
@@ -489,6 +493,7 @@ namespace ReboundGuard
             var queue=client.PendingPositionUpdates;
             int slot;
             bool direct=false;
+            bool future;
             ulong[] cleanup;
             int firstWord=0;
             try
@@ -506,7 +511,7 @@ namespace ReboundGuard
                 }
                 slot=0;
                 while(slot<peers && !ReferenceEquals(clients[slot],client)) slot++;
-                if(slot==peers || !byPeer[slot].Holds(client.Character) || !Unmoved(slot,client.Character) || !Filter(slot,times,NetTime.Now,out var future,out double through,out cleanup))
+                if(slot==peers || !byPeer[slot].Holds(client.Character) || !Unmoved(slot,client.Character) || !Filter(slot,times,NetTime.Now,out future,out double through,out cleanup))
                 { fallbacks++; return false; }
                 // A future stamp must reach the removal branch, even for
                 // items already queued. Suppress only the subsequent append.
@@ -548,6 +553,14 @@ namespace ReboundGuard
             // Keep it current through native maintenance above the hysteresis
             // threshold. Enqueue does not build an absent index from the FIFO.
             bool maintain=direct && !scheduled && queue.Count>=NetworkQueuePatch.MaintainFromCount;
+            if(!scheduled)
+            {
+                int depth=queue.Count;
+                int bucket=depth==0 ? 0 : depth<NetworkQueuePatch.MaintainFromCount ? 2
+                    : depth<NetworkQueuePatch.IndexFromCount ? 4 : 6;
+                liveDepth[bucket]++;
+                if(future) liveDepth[bucket+1]++;
+            }
             if(direct && !maintain) NetworkQueuePatch.BeginUnique(queue);
             // Enumerate only set bits in native FIFO order. Never retry this
             // section after committing an edit. The normal queue budget follows.
@@ -626,11 +639,19 @@ namespace ReboundGuard
             passDepth=0; server=null; trimPending=installed=stopped=false;
             guard=null; ResetStats();
         }
-        private static void ResetStats() =>
+        private static void ResetStats()
+        {
+            Array.Clear(liveDepth,0,liveDepth.Length);
             livePasses=late=directAdds=expired=vectorRows=allSleeping=pending=builds=scans=clientsServed=considered=cold=distant=candidates=checkedRows=bad=fallbacks=stamps=groupCount=0;
+        }
         internal static string Report()
         {
             PendingRecipients.Report();
+            for(int i=0;i<depthKeys.Length;i++)
+            {
+                MetricsCsv.Record("ri_fifo_"+depthKeys[i],liveDepth[2*i]);
+                MetricsCsv.Record("ri_future_"+depthKeys[i],liveDepth[2*i+1]);
+            }
             MetricsCsv.Record("ri_live_passes",livePasses);
             MetricsCsv.Record("ri_late",late);
             MetricsCsv.Record("ri_expired",expired); MetricsCsv.Record("ri_direct",directAdds);

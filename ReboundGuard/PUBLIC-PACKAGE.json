@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-16",
+  "build": "v11541-dev-1000-17",
   "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev16 research. Experimental live FIFO handling for future position timestamps. Unpublished.",
+  "note": "Runtime Accelerator 1.0.0 dev17 research. Live position queue depth and future timestamp diagnostics. Unpublished.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -194,7 +194,7 @@
     },
     {
       "path": "CSharp/Server/RecipientIndex.cs",
-      "sha256": "D71FF41CF081C92E7508EA363DCD163FAA073533E5F639B3DD1CB1078FD651FB"
+      "sha256": "9BDD758FE7BFBA51ABACCC7495F1A81E23F10A6BAECECBD6A25AC60E030D7CC7"
     },
     {
       "path": "CSharp/Server/RosterPackets.cs",
@@ -422,7 +422,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "2A72340B0C3AFD1A5B9EC6DEDD344976E5D6AFF9FE7ED56E027BE2A4C4F4FC87"
+      "sha256": "69902BF9C23A28C299185C6B12899CCF8448A506DBB3E04C2219C8AA2C1C2458"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -514,7 +514,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "F929C60D52106B324028DAE1E71088E4526D350CA90035222682C2974E8E3B2A"
+      "sha256": "66E323623F617005154D38FF4FAA9E654C3D1E4239B4AB5AB3972CF75F34BB89"
     }
   ]
 }

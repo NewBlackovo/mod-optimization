@@ -104,6 +104,22 @@ def metrics(path):
                 "dispatch_profiling", "dispatch_small", "dispatch_dense", "dispatch_blocked"):
         if all(r.get(key) for r in rows):
             result[key] = sum(int(r[key]) for r in rows)
+    depths = ("empty", "short", "warm", "long")
+    columns = {prefix + d for prefix in ("ri_fifo_", "ri_future_") for d in depths}
+    if columns.intersection(rows[0]):
+        if not columns.issubset(rows[0]):
+            raise ValueError("incomplete live queue columns")
+        result["live_queue"] = {}
+        for depth in depths:
+            accepted = future = 0
+            for row in rows:
+                a, f = row["ri_fifo_"+depth], row["ri_future_"+depth]
+                if not (a and f and a.isdecimal() and f.isdecimal() and int(f) <= int(a)):
+                    raise ValueError("invalid live queue window")
+                accepted += int(a)
+                future += int(f)
+            result["live_queue"][depth] = dict(accepted=accepted, future=future,
+                future_pct=100*future/accepted if accepted else None)
     for key in ("np_ms", "event_index_max_unique", "working_set_mb"):
         values = [float(r[key]) for r in rows if r.get(key) and float(r[key]) >= 0]
         if values:
