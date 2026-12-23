@@ -1,0 +1,3 @@
+game=1.15.40.0 mod=1.0.0
+Unhandled exception. System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+ ---> System.ComponentModel.Win32Exception (28): No space left on device

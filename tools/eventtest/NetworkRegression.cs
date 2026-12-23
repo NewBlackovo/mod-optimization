@@ -244,9 +244,14 @@ static class NetworkRegression
                 delay.SetValue(item,i%13==0?float.MaxValue:-1f);
                 items.Add(item);
             }
+            bool stages=Environment.GetEnvironmentVariable("RA_QUEUE_STAGES")=="1";
+            if(stages) Require(!recheck && Environment.GetEnvironmentVariable("RA_LIVE_BENCH")!="1" &&
+                Environment.GetEnvironmentVariable("RA_TURNOVER")!="1","separate stage diagnostics");
+            var initial=stages ? new Harmony("ra.tests.initial.stages") : null;
             Call(index,"Begin",srv);
             try
             {
+                if(stages) QueueStages.Attach(initial,index);
                 var rng=new Random(514);
                 int slot=0;
                 foreach(var c in peers)
@@ -273,12 +278,13 @@ static class NetworkRegression
                         else if(last>NetTime.Now-duration) continue;
                         if(!expected.Contains(item)) expected.Enqueue(item);
                     }
-                    if(!CheckWrite(c)) throw new InvalidOperationException(Failure($"unexpected position fallback slot={slot-1}"));
+                    if(!(stages ? QueueStages.Initial(slot-1,c,q,stamps,tryWrite) : CheckWrite(c)))
+                        throw new InvalidOperationException(Failure($"unexpected position fallback slot={slot-1}"));
                     Require(q.SequenceEqual(expected,ReferenceEqualityComparer.Instance) && stamps.Count==copy.Count &&
                         copy.All(p=>stamps.TryGetValue(p.Key,out var v) && v.Equals(p.Value)),"position order or timer");
                 }
             }
-            finally { Call(index,"End"); }
+            finally { Call(index,"End"); initial?.UnpatchSelf(); }
             Require((long)index.GetField("pending",All).GetValue(null)>0,"pending mask not exercised");
             Require(!tryWrite(peers[0]),"stale position pass");
             // Same-count mutation, ID reuse, and a second pass using old hints.
@@ -420,6 +426,7 @@ static class NetworkRegression
                             var queues=peers.Select(c=>(Queue<Entity>)pending.GetValue(c)).ToArray();
                             var clocks=peers.Select(c=>(Dictionary<Entity,float>)times.GetValue(c)).ToArray();
                             bool bench=Environment.GetEnvironmentVariable("RA_LIVE_BENCH")=="1";
+                            if(stages) QueueStages.Run(index,settings,srv,peers,allPeers,queues,clocks,begin,end,tryWrite,finish);
                             try
                             {
                                 foreach(int n in new[]{16,32})

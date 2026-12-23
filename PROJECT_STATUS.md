@@ -1,5 +1,6 @@
 # Runtime Accelerator 研发状态 · 2026-12-23
 
+**[Linux 队列分段诊断](docs/RA-1.0.0-dev15.md#linux-混装位置队列分段诊断)**　仅测试工具。两版共 32 次强制超时安全回退。首轮 .41 自然回退未定位。下轮重点拆分旧时间戳组筛选后的队列写入、成员检查与未来时间戳删除，保留关闭校验的对照。
 **[dev15 主播模式](docs/RA-1.0.0-dev15.md)**　`v11541-dev-1000-15` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev15.zip)。本地加载 RA 后联机按 Esc 切换。待实机核验，不保证所有界面匿名。
 
 **[dev14 位置队列诊断](docs/RA-1.0.0-dev14.md)**　`v11541-dev-1000-14` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev14.zip)　原生 Linux 离线复现时间轮超时漏记，修正 ri_late。无吞吐、重连或真人联机收益结论。

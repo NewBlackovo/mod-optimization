@@ -1,0 +1,3 @@
+stage,peers,prefix,block,verify,slot,inject,filter_us,gap_us,verify_us,after_us,total_us,gc_us,accepted,late,bad,unchanged
+stage,16,0,-1,1,0,0,23,36,75,369,642,0,1,0,0,-1
+Unhandled exception. System.InvalidOperationException: stage FIFO mismatch
