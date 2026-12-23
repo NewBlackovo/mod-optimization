@@ -1,5 +1,7 @@
 # Runtime Accelerator · 1.0.0 dev10 研发版
 
+**[dev11 混装服队列与物品诊断](docs/RA-1.0.0-dev11.md)**　[测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev11.zip)。检测到长队列部分出队后重建索引的负优化，候选保留原索引维护。LabLiveQueuePass 默认关闭。优先核对同舟共济实际启用清单和目标专服 16/32 端实测，勿跳过脚本审计。未发布。
+
 **[dev10 混装位置队列实验](docs/RA-1.0.0-dev10.md)**　位置筛选提交前重新检查期限。LabLiveQueuePass 默认关闭，未改变脚本信任策略。下一轮先补稀疏到期和完整出队验证。工坊未更新。
 
 **[dev9 编译兼容修复](docs/RA-1.0.0-dev9.md)**　[研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev9.zip)包含 dev8。双端同名特性冲突离线复测通过，现场混装仍待验证。未发布工坊。

@@ -1,0 +1,60 @@
+CLIENT: success=True; errors=0; trees=88; refs=192
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+SERVER: success=True; errors=0; trees=100; refs=194
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+PASS exact access targets
+PASS isolated loader operation started
+PASS RA calls private LuaCs setter
+PASS method audit eligible for 1.15.40+ hotfixes only; no automatic minor or major upgrade
+PASS injected failure after patches and status command installed
+PASS rollback released owner, status command and logger; failed instance inert
+PASS a second failure during rollback does not block release
+PASS replacement initialized and completed
+PASS replacement owns real Harmony targets: 76
+PASS server thread and working set percentages
+PASS host thread clock
+PASS notice delivery state released at round boundary
+PASS roster, setup listing and file read active
+PASS suppress only identical in-flight roster before deadline
+PASS roster boundary
+PASS all network timing points, single-recipient start overload mask=16383
+PASS single worst update, no mixed frames
+PASS extended timing does not mix peak and window
+PASS cleared network window
+PASS peak gauges empty
+PASS write phase at entry and exact peak partition
+PASS peak clock and pause
+PASS reused frame cleared
+PASS timing opt out
+PASS independent network paths coexist with passive timings
+PASS duplicate, uninitialized and late notifications leave replacement intact
+PASS idempotent disposal
+PASS dev5 routes detached
+PASS peak state disposed
+XML lookups=4096 threadBytes disabled=655520 enabled=0
+ItemXmlLookup: 194 native comparisons; attempts=8389 hits=8281 fallback=108 matches=4124
+XML order, live mutation, namespace, invalid input, nested entry, failure and foreign patch passed
+RemovalQueue: 18006 native comparisons, mixed wrap/clear/resize/identity OK, runtime hash collision exercised=True
+EntityIdPrefix: 20007 native comparisons, holes, reinsert, clear, trim, growth, offsets, limit OK
+attempts=20007 hits=17216 skipped=9454357 fallback=2791
+late foreign owner and teardown OK
+itemLoop real map, verified ItemDispatch hits, LuaCs priority full and partial, skipped, off OK
+ProcessAll original vs traced: spawn,done,other,removed,tail,return,fault; exclusive counts and cleanup passed
+transfer PASS native=5 optimized=1 retry=2 exhausted=5 foreign=5 resumed=1 fresh=1 empty=1
+rejoincheck PASS reads=29 hits=22 changes=3
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+scripted live: verified suffix reuse, unchanged list version edit, stable in-flight references, bytes and cleanup OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK

@@ -428,7 +428,7 @@ static class NetworkRegression
                                                     continue;
                                                 }
                                                 long adds=(long)index.GetField("directAdds",All).GetValue(null)-oldAdds;
-                                                Require((adds>0)==(fast && prefix<64),"short FIFO branch");
+                                                Require((adds>0)==fast,"live FIFO branch");
                                                 for(int j=0;j<n;j++)
                                                 {
                                                     if(pass==0) expected[j]=queues[j].ToArray();
@@ -441,6 +441,101 @@ static class NetworkRegression
                                     }
                                 }
                                 Console.WriteLine("mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK");
+                                if(Environment.GetEnvironmentVariable("RA_TURNOVER")=="1")
+                                {
+                                    bool probe=Environment.GetEnvironmentVariable("RA_REPROBE")=="1";
+                                    var contains=mod.GetType("ReboundGuard.NetworkQueuePatch").GetMethod("Contains",All)
+                                        .CreateDelegate<Func<Queue<Entity>,Entity,bool>>();
+                                    var found=new bool[queues.Length];
+                                    var pop=mod.GetType("ReboundGuard.NetworkQueuePatch").GetMethod("Dequeue",All)
+                                        .CreateDelegate<Func<Queue<Entity>,Entity>>();
+                                    var saved=items.Select(x=>x.PositionUpdateInterval).ToArray();
+                                    var output=queues.Select(q=>new Entity[items.Count+256]).ToArray();
+                                    var lengths=new int[queues.Length];
+                                    try
+                                    {
+                                        foreach(var item in items) interval.SetValue(item,30f);
+                                        foreach(int n in new[]{16,32})
+                                        {
+                                            peers.Clear(); peers.AddRange(allPeers.Take(n));
+                                            foreach(int prefix in new[]{0,63,64,192})
+                                            foreach(int stride in new[]{0,64,1})
+                                            foreach(int budget in new[]{8,2048})
+                                            {
+                                                var oracle=new Entity[n][];
+                                                int checkedModes=0;
+                                                for(int block=-4;block<20;block++)
+                                                {
+                                                    Set("VerifyBatchItemPositions",block< -2);
+                                                    for(int pass=0;pass<2;pass++)
+                                                    {
+                                                        bool fast=((block+pass)&1)!=0;
+                                                        option.SetValue(null,fast);
+                                                        long lateBefore=(long)index.GetField("late",All).GetValue(null);
+                                                        float fresh=(float)NetTime.Now-0.25f;
+                                                        for(int j=0;j<n;j++)
+                                                        {
+                                                            var q=queues[j]; q.Clear();
+                                                            for(int k=0;k<prefix;k++) q.Enqueue(items[(j+k)%items.Count]);
+                                                            if(probe) contains(q,items[17]);
+                                                            for(int k=0;k<items.Count;k++)
+                                                                clocks[j][items[k]]=stride>0 && (k+j)%stride==0 ? -100f : fresh;
+                                                            if(block==-4 && pass==0)
+                                                            {
+                                                                var nativeOrder=q.ToList();
+                                                                foreach(var it in items)
+                                                                    if(it.DelayPositionUpdatesUntil<=NetTime.Now &&
+                                                                       clocks[j][it]<=NetTime.Now-it.GetPositionUpdateInterval(peers[j]) &&
+                                                                       !nativeOrder.Contains(it)) nativeOrder.Add(it);
+                                                                oracle[j]=nativeOrder.ToArray();
+                                                            }
+                                                        }
+                                                        long alloc=GC.GetAllocatedBytesForCurrentThread();
+                                                        long start=System.Diagnostics.Stopwatch.GetTimestamp();
+                                                        begin(srv);
+                                                        bool ok=true;
+                                                        try
+                                                        {
+                                                            for(int j=0;j<n;j++)
+                                                            {
+                                                                ok &= tryWrite(peers[j]);
+                                                                lengths[j]=Math.Min(budget,queues[j].Count);
+                                                                for(int k=0;k<lengths[j];k++) output[j][k]=pop(queues[j]);
+                                                                finish();
+                                                                if(probe)
+                                                                {
+                                                                    found[j]=contains(queues[j],items[17]);
+                                                                    finish();
+                                                                }
+                                                            }
+                                                        }
+                                                        finally { end(); }
+                                                        long ticks=System.Diagnostics.Stopwatch.GetTimestamp()-start;
+                                                        alloc=GC.GetAllocatedBytesForCurrentThread()-alloc;
+                                                        Require(!(bool)index.GetField("scheduled",All).GetValue(null) &&
+                                                            !(bool)index.GetField("stopped",All).GetValue(null),"turnover route");
+                                                        if(!ok)
+                                                        {
+                                                            Require((long)index.GetField("late",All).GetValue(null)>lateBefore,"unexplained fallback");
+                                                            Console.WriteLine($"turn-late,{n},{prefix},{stride},{budget},{block},{pass}");
+                                                        }
+                                                        else if(block< -2) checkedModes |= fast?2:1;
+                                                        if(ok) for(int j=0;j<n;j++)
+                                                        {
+                                                            if(probe) Require(found[j]==queues[j].Contains(items[17]),"post-drain membership");
+                                                            Require(lengths[j]==Math.Min(budget,oracle[j].Length) &&
+                                                                output[j].Take(lengths[j]).Concat(queues[j]).SequenceEqual(oracle[j],ReferenceEqualityComparer.Instance),
+                                                                $"turnover order {n}/{prefix}/{stride}/{budget}/{j}");
+                                                        }
+                                                        if(block>=0) Console.WriteLine($"turn,{n},{prefix},{stride},{budget},{block},{pass},{fast},{ok},{ticks},{System.Diagnostics.Stopwatch.Frequency},{alloc},{oracle.Sum(o=>o.Length)-n*prefix}");
+                                                    }
+                                                }
+                                                Require(checkedModes==3,"missing verified pair");
+                                            }
+                                        }
+                                    }
+                                    finally { for(int k=0;k<items.Count;k++) interval.SetValue(items[k],saved[k]); }
+                                }
                             }
                             finally
                             {

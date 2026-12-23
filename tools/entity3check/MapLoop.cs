@@ -62,14 +62,17 @@ static partial class Program
         // When interval > 1, LuaCs owns both the partial and full tick.
         Set("_mapEntityUpdateTick",0);
         Set("_mapEntityUpdateInterval",2);
-        long full=Hits();
+        long Entries() => (long)Read("ItemDispatch","entries");
+        long full=Hits(), entered=Entries();
         Check(0,1,0,0);
         Ensure(Hits()==full,"dispatch took over a LuaCs partial update");
         Check(1,0,0,1);
         Ensure(Hits()==full,"dispatch took over a LuaCs full update");
         Set("_mapEntityUpdateInterval",1);
         Check(1,0,0,1);
-        Ensure(Hits()==full+1,"dispatch did not recover when LuaCs yielded");
+        Ensure(Hits()==full+1 && Entries()==entered+1,"LuaCs ownership miscount");
+        AccessTools.Method(Module("ItemDispatch"),"CaptureWindow").Invoke(null,null);
+        Ensure(Entries()==0 && Hits()==full+1,"dispatch window reset");
         bridge.UnpatchSelf();
         var malformed=new Harmony("ra.entity3.ambiguous");
         malformed.Patch(AccessTools.DeclaredMethod(typeof(EntitySpawner),"Update"),
@@ -81,6 +84,19 @@ static partial class Program
         Check(0,0,1,0);
         skip.UnpatchSelf();
         Item.ItemList.Clear();
+        var eligible=AccessTools.Method(Module("ItemDispatch"),"Enabled").CreateDelegate<Func<bool>>();
+        Ensure(!eligible() && (long)Read("ItemDispatch","small")==1,"small map");
+        var sample=AccessTools.Field(Module("ItemSamples"),"Installed");
+        var active=AccessTools.Property(Module("CaptureProfiler"),"Items");
+        var oldSample=sample.GetValue(null);
+        var oldActive=active.GetValue(null);
+        try
+        {
+            sample.SetValue(null,true);
+            active.SetValue(null,RuntimeHelpers.GetUninitializedObject(Module("ItemSamples")));
+            Ensure(!eligible() && (long)Read("ItemDispatch","profiling")==1,"sampling attribution");
+        }
+        finally { sample.SetValue(null,oldSample); active.SetValue(null,oldActive); }
         AccessTools.Field(typeof(Entity),"Spawner").SetValue(null,null);
         Console.WriteLine("itemLoop real map, verified ItemDispatch hits, LuaCs priority full and partial, skipped, off OK");
     }

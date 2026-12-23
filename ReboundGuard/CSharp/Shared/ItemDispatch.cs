@@ -17,6 +17,18 @@ namespace ReboundGuard
     {
         internal static bool Installed;
         internal static long Attempts, Hits;
+        // Main-thread windows. A prefix that skips the loop entirely cannot
+        // be identified from this hook, so zero entries is not a conflict.
+        private static long entries, profiling, small, dense, blocked;
+        internal static void CaptureWindow()
+        {
+            MetricsCsv.Record("dispatch_entries",entries);
+            MetricsCsv.Record("dispatch_profiling",profiling);
+            MetricsCsv.Record("dispatch_small",small);
+            MetricsCsv.Record("dispatch_dense",dense);
+            MetricsCsv.Record("dispatch_blocked",blocked);
+            entries=profiling=small=dense=blocked=0;
+        }
         private static FeatureGate gate;
         private static MethodInfo loop, priority;
         private const string CompactServerMap = "S9141492AA076BACEA12AEF2E4CE43ED47D7658324234B443656308C8F41115B8";
@@ -71,19 +83,23 @@ namespace ReboundGuard
 
         private static bool Enabled()
         {
-            if (!Installed || !Settings.ScheduleActiveItems || (ItemSamples.Installed && CaptureProfiler.Items != null) || Thread.CurrentThread != GameMain.MainThread)
+            if (!Installed || !Settings.ScheduleActiveItems || Thread.CurrentThread != GameMain.MainThread)
                 return false;
+            entries++;
+            if (ItemSamples.Installed && CaptureProfiler.Items != null) { profiling++; return false; }
             // Sampling chooses an implementation only. It never decides which
             // items update. Leave dense steps on the untouched native loop.
             Attempts++;
             var source = Item.ItemList;
             int stride = source.Count / 32;
-            if (stride < 8) return false;
+            if (stride < 8) { small++; return false; }
             int inactive = 0;
             for (int i = 0, at = stride / 2; i < 32; i++, at += stride)
                 if (source[at] is Item x && !x.IsActive) inactive++;
-            if (inactive < 16 || !gate.Allow(true)) return false;
+            if (inactive < 16) { dense++; return false; }
+            if (!gate.Allow(true)) { blocked++; return false; }
             if (Compatible()) { Hits++; return true; }
+            blocked++;
             gate.Retire("competing map update");
             return false;
         }
@@ -135,6 +151,6 @@ namespace ReboundGuard
             }
         }
 
-        internal static void Reset() { Installed = rewritten = false; Attempts=Hits=0; loop = priority = null; }
+        internal static void Reset() { Installed = rewritten = false; Attempts=Hits=entries=profiling=small=dense=blocked=0; loop = priority = null; }
     }
 }

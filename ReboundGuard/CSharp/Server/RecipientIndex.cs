@@ -409,7 +409,8 @@ namespace ReboundGuard
             }
             cold+=skipped;
             stamps+=times.Count;
-            return NetTime.Now<through && ready;
+            if(NetTime.Now>=through) { late++; return false; }
+            return ready;
         }
 
         // Pending items cannot be enqueued twice. Exclude them in one
@@ -469,6 +470,7 @@ namespace ReboundGuard
             var queue=client.PendingPositionUpdates;
             int slot;
             bool direct=false;
+            int firstWord=0;
             try
             {
                 // A slow packet must not send every remaining peer back through
@@ -486,15 +488,23 @@ namespace ReboundGuard
                 while(slot<peers && !ReferenceEquals(clients[slot],client)) slot++;
                 if(slot==peers || !byPeer[slot].Holds(client.Character) || !Unmoved(slot,client.Character) || !Filter(slot,times,NetTime.Now,out var future,out double through))
                 { fallbacks++; return false; }
-                // For a short FIFO followed by a burst, subtract its whole
-                // existing prefix once. Build rejected duplicate IDs and the
-                // bit iterator emits each remaining item exactly once.
-                // A live dictionary scan also rules out future timestamps. Subtract the
-                // current FIFO, never carry a timestamp proof between scripted updates.
-                direct=(scheduled || Settings.LabLiveQueuePass) && !future &&
-                    queue.Count<NetworkQueuePatch.IndexFromCount;
-                if(direct && queue.Count>0) SkipPending(queue);
-                else if(!indexedPending && !future && queue.Count>=NetworkQueuePatch.IndexFromCount) SkipPending(queue);
+                // Live scans read the current dictionary. With no future stamp
+                // to remove, subtract this FIFO once. The long FIFO already
+                // paid for this scan, so no second membership index is needed.
+                // Keep scheduled queues on their existing proof and threshold.
+                direct=!future && (scheduled ? queue.Count<NetworkQueuePatch.IndexFromCount
+                                             : Settings.LabLiveQueuePass);
+                if(direct && !scheduled)
+                {
+                    // No candidates means no FIFO scan and no need to change
+                    // dequeue behaviour. Reuse this cursor in the commit loop.
+                    while(firstWord<words && bits[firstWord]==0) firstWord++;
+                    if(firstWord==words) direct=false;
+                    else if(queue.Count>0) SkipPending(queue);
+                }
+                else if((direct && queue.Count>0) ||
+                        (!indexedPending && !future && queue.Count>=NetworkQueuePatch.IndexFromCount))
+                    SkipPending(queue);
                 if((Settings.VerifyBatchItemPositions || Settings.VerifyPositionIntervalShortcut) && !Verify(client,times,through,out bool elapsed))
                 {
                     if(elapsed) { ready=false; late++; fallbacks++; return false; }
@@ -516,10 +526,14 @@ namespace ReboundGuard
                 return false;
             }
             int visits=0;
-            if(direct) NetworkQueuePatch.BeginUnique(queue);
+            // A partially drained FIFO may still have a warm index next tick.
+            // Keep it current through native maintenance above the hysteresis
+            // threshold. Enqueue does not build an absent index from the FIFO.
+            bool maintain=direct && !scheduled && queue.Count>=NetworkQueuePatch.MaintainFromCount;
+            if(direct && !maintain) NetworkQueuePatch.BeginUnique(queue);
             // Enumerate only set bits in native FIFO order. Never retry this
             // section after committing an edit. The normal queue budget follows.
-            for(int word=0;word<words;word++)
+            for(int word=firstWord;word<words;word++)
             {
                 ulong left=bits[word];
                 while(left!=0)
@@ -535,8 +549,12 @@ namespace ReboundGuard
                     else if(last>NetTime.Now-interval) continue;
                     if(direct)
                     {
-                        queue.Enqueue(item);
-                        PendingRecipients.Changed(queue,item,true);
+                        if(maintain) NetworkQueuePatch.Enqueue(queue,item);
+                        else
+                        {
+                            queue.Enqueue(item);
+                            PendingRecipients.Changed(queue,item,true);
+                        }
                         directAdds++;
                     }
                     else if(!NetworkQueuePatch.Contains(queue,item)) NetworkQueuePatch.Enqueue(queue,item);
