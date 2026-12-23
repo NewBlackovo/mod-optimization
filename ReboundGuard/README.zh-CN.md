@@ -1,6 +1,9 @@
-# Runtime Accelerator 1.0.0 dev12 · 大服与长局
+# Runtime Accelerator 1.0.0 dev13 · 大服与长局
 
-构建号 `v11541-dev-1000-12`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+构建号 `v11541-dev-1000-13`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+
+- dev13 恢复 Linux 1.15.40.0 专服的一种组件查找方法识别。沿用现有设置、第三方组件加载器优先权与类型顺序检查。没有放宽混装脚本和网络写入的信任边界。
+- 1.15.41.0 专服可同时开启 `LabItemTargetRules=true` 和 `LabItemTagScreen=true` 后重启，实验性排除确定不匹配的物品标签。动态标签逐次重读，可能命中的规则仍走 HasTag。跟踪 `ai_tag_screen_queries_total`、`ai_tag_screen_rejected_total` 和 `ai_tag_screen_checked_total`。两个开关默认均关闭，短规则或标签密集场景可能出现额外开销。遇到自定义标签插件问题，关闭这两项后重启。
 
 - dev12 为 1.15.41 专服增加两项独立的敌对 AI 实验，默认均关闭。在隔离服的 ReboundGuardSettings.txt 分行设置 `LabCandidateLocals=true` 和 `LabItemTargetRules=true`，重启生效。前者减少逐个目标创建的临时对象，后者以原顺序读取物品规则。保留每次目标判断、标签检查和感知距离。查看日志中的 AI candidate locals、AI item rules，以及 CSV 累计调用计数 ai_capture_scans_total、ai_item_scans_total。计数只代表进入对应路径。发生冲突时可单独设回 false 并重启。
 - dev11 将 LabLiveQueuePass 实验扩展至长队列。仍默认关闭，不信任跨帧脚本写入，不改变发送预算或同步频率。采样表新增物品调度入口、采样避让、小列表、高活跃度和兼容性回退计数。

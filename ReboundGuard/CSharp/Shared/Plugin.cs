@@ -19,7 +19,7 @@ namespace ReboundGuard
     {
         internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
         internal const string ModVersion = "1.0.0";
-        internal const string BuildLabel = "v11541-dev-1000-12";
+        internal const string BuildLabel = "v11541-dev-1000-13";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -84,6 +84,7 @@ namespace ReboundGuard
                 TryInstall("network peaks", () => NetworkPeak.Install(harmony));
                 TryInstall("AI candidate locals", () => CandidateLocals.Install(harmony));
                 TryInstall("AI item rules", () => ItemTargetRules.Install(harmony));
+                TryInstall("AI item tag screen", ItemTagScreen.Install);
 #endif
                 LuaBridgeOptimizer.Install(harmony);
                 LoadingLifecyclePatch.Install(harmony);
@@ -194,6 +195,7 @@ namespace ReboundGuard
             Safely("network peaks", NetworkPeak.Reset);
             Safely("AI candidate locals", CandidateLocals.Reset);
             Safely("AI item rules", ItemTargetRules.Reset);
+            Safely("AI item tag screen", ItemTagScreen.Reset);
 #endif
             Safely("server caches", () => ResetServerCaches());
             Safely("client network", () => ResetClientNetwork());
@@ -296,6 +298,9 @@ namespace ReboundGuard
 #if SERVER
             MetricsCsv.Record("ai_capture_scans_total", CandidateLocals.Scans);
             MetricsCsv.Record("ai_item_scans_total", ItemTargetRules.Scans);
+            MetricsCsv.Record("ai_tag_screen_queries_total", ItemTagScreen.Queries);
+            MetricsCsv.Record("ai_tag_screen_rejected_total", ItemTagScreen.Rejected);
+            MetricsCsv.Record("ai_tag_screen_checked_total", ItemTagScreen.Checked);
 #endif
             if (!GameVersions.IsServer && ClientPatchInstalled) CorrectionTelemetry.RecordWindow();
             StatusReport.CaptureEffects();

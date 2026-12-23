@@ -108,6 +108,7 @@ public static class StartupHook
         if (ablate && (fixedTicks <= 0 || fixedTicks % 64 != 0 || !File.Exists(".ra-isolated-lab")))
             throw new ArgumentException("Ablation needs an isolated server and whole 64-tick blocks");
         warmup = int.Parse(Environment.GetEnvironmentVariable("RA_WARMUP_TICKS") ?? "0");
+        TagPairs.Configure(fixedTicks,warmup,ablate);
         if (fixedTicks < 0 || fixedTicks > 100000 || warmup < 0 || warmup > 10000 ||
             duration < 1 || string.IsNullOrEmpty(path)) throw new ArgumentException("Invalid capture arguments");
         if (fixedTicks > 0)
@@ -125,6 +126,9 @@ public static class StartupHook
                 itemsNow = CountGetter("Item", "ItemList");
                 bodiesNow = CountGetter("PhysicsBody", "List");
                 worldNow = CountGetter("GameMain", "World", "BodyList");
+                if (Environment.GetEnvironmentVariable("RA_ACTIVITY") == "1")
+                    ActivitySamples.Configure(fixedTicks, CountGetter("AITarget","List"),
+                        CountGetter("GameMain","World","JointList"), T("GameMain"));
             }
         }
         var harmony = new Harmony("local.projectep.bench");
@@ -143,6 +147,7 @@ public static class StartupHook
         {
             HostSamples.Mark(Samples.Count);
             LinuxCpu.Mark(Samples.Count);
+            TagPairs.Sample(Samples.Count,remaining);
             if (settled && Samples.Count > 0) CloseFrame();
             if (Samples.Count == fixedTicks)
             {
@@ -259,6 +264,7 @@ public static class StartupHook
         if(staging==4)
         {
             if (ablate) BindFlags();
+            TagPairs.Bind();
             Fill();
             Console.WriteLine("REQUESTED "+Stats());
             begin = Clock.Elapsed.TotalMilliseconds + 8000;
@@ -276,6 +282,7 @@ public static class StartupHook
         {
             Characters(true);
             if (ablate) SelectArm(0);
+            if (remaining < 4) ActivitySamples.Capture(0);
             return;
         }
         if (!settled)
@@ -298,6 +305,7 @@ public static class StartupHook
                 f.Items = itemsNow();
                 f.Physics = bodiesNow();
                 f.World = worldNow();
+                ActivitySamples.Capture(Samples.Count);
             }
             actors = (IList)(characterList is PropertyInfo property ? property.GetValue(null) : ((FieldInfo)characterList).GetValue(null));
             for (int i = 0; i < actors.Count; ++i)
@@ -322,6 +330,8 @@ public static class StartupHook
         {
             HostSamples.Save(path + ".host");
             LinuxCpu.Save(path + ".cpu");
+            TagPairs.Save(path + ".tags");
+            ActivitySamples.Save(path + ".activity");
             if (itemsNow != null)
             {
                 using var counts = new StreamWriter(path + ".world");

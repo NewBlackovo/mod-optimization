@@ -176,6 +176,14 @@ static class NetworkRegression
             Require((bool)live.GetField("installed",All).GetValue(null),"event planner install");
             Require((bool)index.GetField("installed",All).GetValue(null),"recipient index install");
             var tryWrite=index.GetMethod("TryWrite",All).CreateDelegate<Func<Client,bool>>();
+            // Keep strict failures. Report the actual route on a slow host,
+            // distinguishing the pre-commit time guard from an invalid mask.
+            string Failure(string phase)
+            {
+                object Read(string name) => index.GetField(name,All)?.GetValue(null) ?? "n/a";
+                return $"{phase}: late={Read("late")} bad={Read("bad")} fallbacks={Read("fallbacks")} " +
+                    $"scheduled={Read("scheduled")} stopped={Read("stopped")} served={Read("clientsServed")}";
+            }
             typeof(GameServer).GetField("connectedClients",All).SetValue(srv,peers);
             var interval=typeof(Item).GetField("<PositionUpdateInterval>k__BackingField",All);
             var delay=typeof(Item).GetField("<DelayPositionUpdatesUntil>k__BackingField",All);
@@ -183,6 +191,40 @@ static class NetworkRegression
             var body=typeof(Item).GetField("body",All);
             var times=typeof(Client).GetField("PositionUpdateLastSent",All);
             var pending=typeof(Client).GetField("PendingPositionUpdates",All);
+            // Extra diagnostic only, never the default suite or a timing run.
+            // A fallback is not a successful comparison. After an observed
+            // deadline, prove no edit and demand a completed comparison too.
+            bool recheck=Environment.GetEnvironmentVariable("RA_RECHECK_LATE")=="1";
+            if(recheck)
+            {
+                Require(Environment.GetEnvironmentVariable("RA_LIVE_BENCH")!="1" &&
+                    Environment.GetEnvironmentVariable("RA_TURNOVER")!="1","rechecks cannot be benchmarked");
+                Console.WriteLine("DIAGNOSTIC position deadline rechecks enabled");
+            }
+            bool CheckWrite(Client client)
+            {
+                if(!recheck) return tryWrite(client);
+                var fifo=(Queue<Entity>)pending.GetValue(client);
+                var stamps=(Dictionary<Entity,float>)times.GetValue(client);
+                var beforeQueue=fifo.ToArray();
+                var beforeTimes=stamps.ToArray();
+                long Count(string name)=>(long)index.GetField(name,All).GetValue(null);
+                for(int attempt=0;;attempt++)
+                {
+                    long late=Count("late"), failures=Count("fallbacks"), bad=Count("bad");
+                    if(tryWrite(client)) return true;
+                    Require(fifo.SequenceEqual(beforeQueue,ReferenceEqualityComparer.Instance) &&
+                        stamps.Count==beforeTimes.Length &&
+                        stamps.Zip(beforeTimes).All(pair=>ReferenceEquals(pair.First.Key,pair.Second.Key) &&
+                            BitConverter.SingleToInt32Bits(pair.First.Value)==BitConverter.SingleToInt32Bits(pair.Second.Value)),
+                        "queue or timestamp changed during fallback");
+                    if(Count("late")!=late+1 || Count("fallbacks")!=failures+1 || Count("bad")!=bad ||
+                        (bool)index.GetField("stopped",All).GetValue(null)) return false;
+                    bool scheduled=(bool)index.GetField("scheduled",All).GetValue(null);
+                    Console.WriteLine($"DIAGNOSTIC late, untouched FIFO={fifo.Count} stamps={stamps.Count} attempt={attempt+1} scheduled={scheduled}");
+                    if(attempt>=2) return false;
+                }
+            }
             for(int i=0;i<32;i++)
             {
                 var c=Blank<Client>();
@@ -230,7 +272,7 @@ static class NetworkRegression
                         else if(last>NetTime.Now-duration) continue;
                         if(!expected.Contains(item)) expected.Enqueue(item);
                     }
-                    Require(tryWrite(c),"unexpected position fallback");
+                    if(!CheckWrite(c)) throw new InvalidOperationException(Failure($"unexpected position fallback slot={slot-1}"));
                     Require(q.SequenceEqual(expected,ReferenceEqualityComparer.Instance) && stamps.Count==copy.Count &&
                         copy.All(p=>stamps.TryGetValue(p.Key,out var v) && v.Equals(p.Value)),"position order or timer");
                 }
@@ -245,7 +287,7 @@ static class NetworkRegression
                 var c=peers[0];
                 var q=(Queue<Entity>)pending.GetValue(c);
                 var stamps=(Dictionary<Entity,float>)times.GetValue(c);
-                Require(tryWrite(c),"second pass");
+                Require(CheckWrite(c),"second pass");
                 var replacement=Blank<Item>();
                 id.SetValue(replacement,items[1].ID);
                 body.SetValue(replacement,Blank<PhysicsBody>());
@@ -253,7 +295,8 @@ static class NetworkRegression
                 delay.SetValue(replacement,-1f);
                 stamps[items[1]]=(float)NetTime.Now;
                 items[1]=replacement;
-                Require(tryWrite(c) && q.Contains(replacement),"same-count edit and reused ID");
+                if(!CheckWrite(c)) throw new InvalidOperationException(Failure("fallback after same-count edit"));
+                Require(q.Contains(replacement),"same-count edit and reused ID");
                 Require((bool)index.GetField("ready",All).GetValue(null),"index unexpectedly invalid");
                 AccessTools.PropertySetter(typeof(Item),"DelayPositionUpdatesUntil").Invoke(replacement,new object[]{float.MaxValue});
                 Require(!(bool)index.GetField("ready",All).GetValue(null),"delay setter failed to invalidate");
@@ -331,7 +374,7 @@ static class NetworkRegression
                             (bool)tape.GetField("removalsOnly",All).GetValue(null),"scripted content was trusted");
                         Require(!(bool)Call(wheel,"Prepare",peers.ToArray(),32),"untrusted timestamp cache");
                         Call(index,"Begin",srv);
-                        try { Require(tryWrite(peers[0]),"mixed packages lost recipient index"); }
+                        try { Require(CheckWrite(peers[0]),"mixed packages lost recipient index"); }
                         finally { Call(index,"End"); }
                         long before=(long)tape.GetField("mixedRemovals",All).GetValue(null);
                         native=new WriteOnlyMessage();
@@ -413,7 +456,11 @@ static class NetworkRegression
                                                 bool ok=true;
                                                 try
                                                 {
-                                                    for(int j=0;j<n;j++) { ok &= tryWrite(peers[j]); finish(); }
+                                                    for(int j=0;j<n;j++)
+                                                    {
+                                                        ok &= verify && recheck ? CheckWrite(peers[j]) : tryWrite(peers[j]);
+                                                        finish();
+                                                    }
                                                 }
                                                 finally { end(); }
                                                 long ticks=System.Diagnostics.Stopwatch.GetTimestamp()-start;
@@ -422,7 +469,8 @@ static class NetworkRegression
                                                     !(bool)index.GetField("stopped",All).GetValue(null),"mixed live route");
                                                 if(!ok)
                                                 {
-                                                    Require(!verify,"fallback in queue differential");
+                                                    if(verify) throw new InvalidOperationException(
+                                                        Failure($"fallback in queue differential n={n} prefix={prefix} block={block} pass={pass}"));
                                                     paired=false;
                                                     Console.WriteLine($"livefallback,{n},{prefix},{block},{pass},{fast},{ticks},{System.Diagnostics.Stopwatch.Frequency},{alloc},0");
                                                     continue;
@@ -564,6 +612,15 @@ static class NetworkRegression
                 var reused=Blank<Item>();
                 id.SetValue(reused,sample.ID);
                 Require(Keep(reused)==1,"reused ID must not suppress");
+                // A direct append after a snapshot must force a fallback,
+                // independently of when the position wheel renews.
+                var later=(Queue<Entity>)pending.GetValue(peers[23]);
+                later.Clear();
+                Require(Seed() && (bool)Call(ledger,"Matches",23,later),"seed empty late peer");
+                later.Enqueue(items[20]);
+                Require(!(bool)Call(ledger,"Matches",23,later),"unobserved append not detected");
+                Require(Seed() && (uint)Call(ledger,"Exclude",items[20],1u<<23)==0,"append rebuild");
+                Console.WriteLine("pending mask: external append invalidated slot 23 and rebuilt");
                 var removed=q.Dequeue();
                 Call(ledger,"Changed",q,removed,false);
                 Require(!(bool)Call(ledger,"Matches",0,q) && Seed() && Keep((Item)removed)==1,"dequeue invalidation");
@@ -575,9 +632,16 @@ static class NetworkRegression
                 Console.WriteLine("pending mask: seed, replacement, dequeue, external clear OK");
                 if(index.GetField("directAdds",All)!=null)
                 {
+                    // Set up every existing FIFO before Begin. On slow hosts a
+                    // 45 ms wheel refresh can snapshot the remaining peers.
+                    // Mutating their queues behind its back in the loop would
+                    // correctly invalidate that snapshot (tested above).
                     foreach(var peer in peers)
                     {
-                        ((Queue<Entity>)pending.GetValue(peer)).Clear();
+                        var seedQueue=(Queue<Entity>)pending.GetValue(peer);
+                        seedQueue.Clear();
+                        seedQueue.Enqueue(items[20]);
+                        seedQueue.Enqueue(items[3]);
                         ((Dictionary<Entity,float>)times.GetValue(peer)).Clear();
                     }
                     foreach(var item in items) interval.SetValue(item,0f);
@@ -594,10 +658,13 @@ static class NetworkRegression
                         foreach(var peer in peers)
                         {
                             var fifo=(Queue<Entity>)pending.GetValue(peer);
-                            fifo.Enqueue(items[20]); fifo.Enqueue(items[3]);
-                            var ok=tryWrite(peer);
+                            var ok=CheckWrite(peer);
                             if(!ok || !fifo.SequenceEqual(expected,ReferenceEqualityComparer.Instance))
-                                throw new InvalidOperationException($"FIFO slot={peers.IndexOf(peer)} active={ok} actual={fifo.Count} expected={expected.Count} first={fifo.Zip(expected).TakeWhile(t=>ReferenceEquals(t.First,t.Second)).Count()} {Call(index,"Report")}");
+                            {
+                                // Report drains the diagnostic counters. Read them before calling it.
+                                string detail=Failure($"FIFO slot={peers.IndexOf(peer)} active={ok} actual={fifo.Count} expected={expected.Count} first={fifo.Zip(expected).TakeWhile(t=>ReferenceEquals(t.First,t.Second)).Count()}");
+                                throw new InvalidOperationException(detail+" "+Call(index,"Report"));
+                            }
                             Call(mod.GetType("ReboundGuard.NetworkQueuePatch"),"Finish");
                         }
                     }

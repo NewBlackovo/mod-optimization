@@ -102,6 +102,7 @@ namespace ReboundGuard
         // Dedicated server research. Opt in at process start, independently.
         public static bool LabCandidateLocals = false;
         public static bool LabItemTargetRules = false;
+        public static bool LabItemTagScreen = false;
         public static bool VerifyAiTargetPriority = false;
         // Server: CreateEvent's per-event cleanup (RemoveAll over the pending event list) runs again only when
         // its inputs changed, and the duplicate scan of that list uses a per-entity index. Verify = compare.

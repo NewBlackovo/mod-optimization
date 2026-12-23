@@ -8,8 +8,22 @@ from pathlib import Path
 
 
 def extract(root):
-    start, stop, peers, lines = (root / "period.txt").read_text().splitlines()
-    start, stop, peers = datetime.fromisoformat(start), datetime.fromisoformat(stop), int(peers)
+    cross = (root / "rounds-complete.txt").is_file()
+    if cross:
+        rounds, peers, lines = map(int, (root/"rounds-complete.txt").read_text().splitlines())
+        with (root/"rounds.csv").open(encoding="ascii") as f:
+            rows = list(csv.DictReader(f))
+        if (rounds < 2 or len(rows) != rounds or (root/"period.txt").exists() or
+                any(int(r["bots"]) != peers or int(r["round"]) != i for i,r in enumerate(rows,1))):
+            raise ValueError("incomplete round sequence")
+        periods = [(datetime.fromisoformat(r["start"]),datetime.fromisoformat(r["end"])) for r in rows]
+        if any(a >= b or (i and a <= periods[i-1][1]) for i,(a,b) in enumerate(periods)):
+            raise ValueError("overlapping rounds")
+    else:
+        begin, end, peers, lines = (root / "period.txt").read_text().splitlines()
+        rounds, peers = 1, int(peers)
+        periods = [(datetime.fromisoformat(begin), datetime.fromisoformat(end))]
+    start = periods[0][0]
     log = (root / "server.txt").read_text(encoding="utf8", errors="replace")
     bot = (root / "bots.txt").read_text(encoding="utf8", errors="replace").splitlines()[:int(lines)]
     if len(bot) != int(lines) or not (root / "source.sha256").is_file():
@@ -29,7 +43,8 @@ def extract(root):
         raise ValueError("unknown input setting")
     loads = [dict((k,int(v)) for k,v in re.findall(r"(\w+)=(\d+)", r))
              for r in log.splitlines() if r.startswith("[RGStress] characters=")]
-    loaded = [r for r in loads if r["fired_spawned"] > 0]
+    # The harness retains its cumulative fired count across round transitions.
+    loaded = [r for r in loads if r["active_projectiles" if cross else "fired_spawned"] > 0]
     if not loaded or not all(r["characters"] == peers and r["alive"] == peers for r in loaded):
         raise ValueError("unexpected character or projectile count")
     build, = re.findall(r"^\[ReboundGuard\] loaded; .*?build=(v\d+-dev-\d+-\d+);", log, re.M)
@@ -40,9 +55,10 @@ def extract(root):
     if not all(last[k] == peers for k in ("live", "connected", "ingame", "minRoster")):
         raise ValueError("incomplete progress")
     slots = sorted(int(m[1]) for r in bot if (m := re.match(r"^\[round-load\] slot=(\d+) ", r)))
-    if slots != list(range(peers)):
+    if slots != sorted(list(range(peers))*rounds):
         raise ValueError("bad round notice coverage")
-    result = dict(build=build, source=source, walk=walk=="1", peers=peers, seconds=round((stop-start).total_seconds(), 3),
+    seconds = [(b-a).total_seconds() for a,b in periods]
+    result = dict(build=build, source=source, walk=walk=="1", peers=peers, seconds=round(sum(seconds),3),
                   load_range={k:[min(r[k] for r in loaded), max(r[k] for r in loaded)]
                               for k in ("characters","alive","enabled","active_projectiles","fired_spawned","items")},
                   notices=len(slots), disconnects=0, invalid_rosters=0,
@@ -50,6 +66,18 @@ def extract(root):
                   missing_morphine=log.count('identifier "morphine") not found'),
                   full_loose_pool=bool(re.search(r"loose: queued 650 loose items in \d+ hulls; prefabs=19/19", log)),
                   windows=[])
+    if cross:
+        phase = []
+        for sample in samples:
+            fields = {k:int(v) for k,v in re.findall(r"(\w+)=(\d+)\b",sample)}
+            state = "game" if fields["ingame"] == fields["live"] == peers else "lobby" if fields["lobby"] == peers else None
+            if state and (not phase or phase[-1] != state):
+                phase.append(state)
+        if (phase != ["lobby","game"]*rounds or log.count("GameServer.EndGame/4") < rounds-1 or
+                len(re.findall(r"loose: queued 650 loose items in \d+ hulls; prefabs=19/19",log)) != rounds or
+                log.count("[RGStress] fire: 34/s, cap 400, zone in, ids tsm_") != rounds):
+            raise ValueError("missing lobby, gameplay or stress phase")
+        result.update(phases=phase, round_seconds=[round(t,3) for t in seconds])
     counts = ("ri_checked ri_mismatch ri_late ri_live_passes ri_direct es_checked es_mismatch "
               "lw_checked lw_mismatch roster_sent roster_wire_over roster_wire_max event_index_max_unique "
               "effect_recipients_calls effect_recipients_hits effect_wheel_calls effect_wheel_hits "
@@ -62,8 +90,14 @@ def extract(root):
             window = {k:int(row[k]) for k in counts}
             window.update({k:float(row[k]) for k in durations})
             window["end_s"] = round((end-start).total_seconds(), 4)
-            window["inside"] = start <= end-timedelta(seconds=window["wall_s"]) and end <= stop
+            match = next((i for i,(a,b) in enumerate(periods,1)
+                          if a <= end-timedelta(seconds=window["wall_s"]) and end <= b),0)
+            window["inside"] = match > 0
+            if cross:
+                window.update(period=match, ret_round=int(row["ret_round"]), ret_full_gc_index=int(row["ret_full_gc_index"]))
             result["windows"].append(window)
+    if cross and {w["period"] for w in result["windows"] if w["inside"]} != set(range(1,rounds+1)):
+        raise ValueError("round missing a complete window")
     if not any(w["inside"] for w in result["windows"]):
         raise ValueError("no complete measurement window")
     return result

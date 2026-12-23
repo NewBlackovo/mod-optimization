@@ -49,6 +49,7 @@ namespace ReboundGuard
         {
             ReleaseConnections();
             Plugin.Safely("round load notice", RoundLoadBroadcast.Reset);
+            Plugin.Safely("AI immutable tags", ItemTagScreen.Clear);
             Plugin.Safely("recipient buffers", RecipientIndex.ReleaseCapacity);
             Plugin.Safely("campaign metadata", CampaignMetadataReuse.Clear);
             Plugin.Safely("roster snapshots", RosterPackets.Clear);

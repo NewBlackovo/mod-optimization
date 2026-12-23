@@ -141,7 +141,26 @@ static partial class Program
         AccessTools.PropertySetter(typeof(GameMain),"MainThread").Invoke(null,new object[] {Thread.CurrentThread});
         GameMain.GameSession=Stub<GameSession>();
 #if !CLIENT
-        if (Environment.GetEnvironmentVariable("RA_CHECK_ENEMY") == "1") EnemyChecks();
+        if (Environment.GetEnvironmentVariable("RA_CHECK_ENEMY") == "1")
+        {
+            if (typeof(EnemyAIController).Assembly.GetName().Version == new Version(1,15,41,0))
+            {
+                EnemyChecks();
+                TagScreenChecks();
+            }
+            else
+            {
+                foreach(var name in new[]{"CandidateLocals","ItemTargetRules","ItemTagScreen"})
+                {
+                    Switch("Lab"+name,true);
+                    if(name=="ItemTagScreen") Call(name,"Install");
+                    else AccessTools.Method(Module(name),"Install").Invoke(null,new object[]{owner});
+                    Expect(!Ready(name),name+" enabled on unknown version");
+                    Switch("Lab"+name,false);
+                }
+                Console.WriteLine("AI filter version rejection passed");
+            }
+        }
 #endif
         Install("CrewCandidates");
         CrewCounters();

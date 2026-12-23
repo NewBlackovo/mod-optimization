@@ -1,0 +1,57 @@
+"""Negative controls for the two opt-in numeric sidecars. No game files."""
+import csv
+import runpy
+import tempfile
+import unittest
+from pathlib import Path
+
+fixed = runpy.run_path(str(Path(__file__).with_name("fixed.py")))
+
+
+class CaptureTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.file = Path(folder.name)/"data.csv"
+
+    def check(self, rows, read):
+        with self.file.open("w",newline="",encoding="ascii") as f:
+            csv.writer(f).writerows(rows)
+        return read(self.file)
+
+    def test_design(self):
+        for order in ("ABBABAAB","BAABABBA"):
+            rows = [["tick","arm","queries","rejected","checked","lists","scans"]]
+            for i in range(32):
+                arm = order[i//4]
+                queries = int(arm=="B")
+                rows.append([i+1,arm,queries,21*queries,queries,2,1])
+            read = lambda p: fixed["read_tags"](p,32,order)
+            self.assertEqual(len(self.check(rows,read)),32)
+            inactive = [[i,arm,0,0,0,2,1] for i,arm,*rest in rows[1:17]]
+            bad = [rows[:-1], rows+[rows[-1]], rows[:1]+inactive+rows[17:]]
+            a = 1 if order[0]=="A" else 5
+            b = 6-a
+            for line, col, value in ((1,0,2),(1,1,order[1]),(a,2,1),(b,2,3),(b,3,0),
+                                     (b,3,"-1"),(b,4,"+1"),(a,3,1),(b,5,"1.1")):
+                wrong = [r[:] for r in rows]
+                wrong[line][col] = value
+                bad.append(wrong)
+            for broken in bad:
+                with self.assertRaises(ValueError):
+                    self.check(broken,read)
+
+    def test_activity(self):
+        header = fixed["SIDECARS"]["activity"]
+        row = [1,4000,9620,850,93,14000,8200,510000]
+        read = lambda p: fixed["read_extra"](p,"activity",1)
+        self.assertEqual(len(self.check([header,row],read)),1)
+        for col,value in ((0,2),(1,0),(2,-1),(4,851),(6,14001),(7,0),(7,"nan")):
+            wrong = row[:]
+            wrong[col] = value
+            with self.assertRaises(ValueError):
+                self.check([header,wrong],read)
+
+
+if __name__ == "__main__":
+    unittest.main()

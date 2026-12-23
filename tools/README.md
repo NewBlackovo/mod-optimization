@@ -1,5 +1,15 @@
 # 1.15.40.0 / 1.15.41.0 研发工具
 
+## dev13 · Linux、混装换局和 AI 标签
+
+从仓库根目录运行 `python -I -B tools/bench/check_100_dev13.py`。Python 3.10+，只使用标准库。[记录与实验设置](../docs/RA-1.0.0-dev13.md)包含两个版本的 Linux 验证、首次失败和独立进程对照。所有专服实验只在自备的无人隔离副本运行，依照下面 dev12 的准备方法启用回环限制。
+
+- Windows 测试程序 `tools/bench/vanilla324/windows.py LAB LOOPBACK_DLL PROBE_DLL OUT --ticks 1000 --host --activity` 记录每步目标、关节、接触、清醒物理体和采样开销。两组用同一探针，单个进程结束后再开始下一轮。测量包括探针开销。物理数据写到 `ticks.csv.activity`，使用 `fixed.py --export RUN OUT.frames.csv` 连同其他逐步数据匿名导出。
+- 同局试验在 dev13 专服开启 LabCandidateLocals、LabItemTargetRules、LabItemTagScreen 后重启。改用 `--ticks 1024 --host --world --tag-pairs ABBA` 或 BAAB。Linux 私有副本也能设置 `RA_TAG_PAIRS`，其余环境变量见 dev12 的固定步数实验。每组 4 步，至少预热 32 步，正式测量为 32 的倍数。A 关闭标签筛选，B 开启。不能与四组 AI 消融同时运行。用 `vanilla324/tags.py` 复算归档的 Windows 四轮。
+- 混装服务器按下方协议端说明设置独立目录，`RA_EXPECT_BUILD=v11541-dev-1000-13`、`RA_WALK=1`。两轮共用连接时设 `RA_ROUNDS=2`，使用 32 端及同样的负载命令。用 `vanilla324/network.py LAB_ROOT/TAG` 导出。跨轮使用有活动弹体的样本检查角色，避免把累计生成量当成当前弹体。
+- 两版 Linux 目标分别运行 `tools/verify-server.ps1 -Target Linux`，开启 `RA_CHECK_ENEMY=1`、`RA_CHECK_ACCESS=1`。在 Linux 上用 .NET 8、相应 Posix 游戏程序集及 LuaCs 依赖执行产出的逐项检查。普通套件不设 `RA_RECHECK_LATE`。诊断运行单独设为 1 时，只对尚未写入且 late、fallback 各增加 1、bad 不变、功能未停用的指定队列检查最多重试两次。逐个核对 FIFO 实例顺序与时间戳位值。保留失败记录，不能用诊断结果替代严格运行或计时。故意停顿 25 ms 的验证始终只执行一次。
+- 专服 `crew3check` 增设 `RA_TAG_STUDY=1` 可输出五种输入的 `tag_trial` 行。每种输入先预热 8 轮再记 40 轮，ABBA 分组。按进程保留分层编译设置。不要上传专服原始日志、用户资料、游戏文件或名单包。
+
 ## dev12 · 324 角色、AI 与协议端
 
 在仓库根目录用 Python 3.10+ 运行以下命令。复算无需游戏、第三方包或原始日志。

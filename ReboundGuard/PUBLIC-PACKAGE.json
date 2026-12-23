@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-12",
+  "build": "v11541-dev-1000-13",
   "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev10 research. Mixed server queue lab. Not a Workshop release.",
+  "note": "Runtime Accelerator 1.0.0 dev13 research. Linux component lookup and opt-in AI tag screening. Unpublished.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -94,7 +94,7 @@
     },
     {
       "path": "CSharp/Server/EnemyScan.cs",
-      "sha256": "4F90B0284F7B91B0D9C10D4AAAD6BD31B9F580BE9AB499585C47DEC7BF6AA86B"
+      "sha256": "F108688B194F125B8A2303C2DA31DDABE89A50ECE11AFFB73C25C61B459B63A3"
     },
     {
       "path": "CSharp/Server/EntityEventIndex.cs",
@@ -123,6 +123,10 @@
     {
       "path": "CSharp/Server/ItemLifecycleProbe.cs",
       "sha256": "B677797DA25FA8C43486AF0BDF906FB8229937E3598E8AE9FF957597F437702F"
+    },
+    {
+      "path": "CSharp/Server/ItemTagScreen.cs",
+      "sha256": "F9BA66939F07D6008EB51C9D63319E62E8C72C16C890CD3C57DC09D93ACAD3F1"
     },
     {
       "path": "CSharp/Server/JoinSafety.cs",
@@ -198,7 +202,7 @@
     },
     {
       "path": "CSharp/Server/RoundRetentionServer.cs",
-      "sha256": "F1D6AA6DC8AEB9BF1FA5FBB817A4DEAE2DF1D01BFCDC7B3A2BC36E2E84E6AAED"
+      "sha256": "318E63A2A42BA256D40CBFDD5C3A964AD81CD40BEB4A975BC6196DD1C380E87E"
     },
     {
       "path": "CSharp/Server/StableEventData.cs",
@@ -334,7 +338,7 @@
     },
     {
       "path": "CSharp/Shared/ItemCreation.cs",
-      "sha256": "EDB62641CEEE1BA1009FF8E5291A47B4F3EA2229539C7050334BBC96725A09A8"
+      "sha256": "16FF82530E09F79D892708033A8796C42C9FD22BF8F7AC2495EFC2DD887FAD4D"
     },
     {
       "path": "CSharp/Shared/ItemDispatch.cs",
@@ -414,7 +418,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "21AC381C29B0F212BB25D095C6906F6931D8FBA7890C946D9A67040E041DF505"
+      "sha256": "2D7C7D04AE2832E46FDBB93F5DDA9BE6E15993C1B132880D6DD5065A4DC8ECBD"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -450,11 +454,11 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "3ACAA3C181EBEE06B45FEF710E34C30047FFB8C4A8BCB7B9D58604FA08E0FCC4"
+      "sha256": "F1A53BF710278AF31F6C3F0F752EEDA83D0D968A6293FBA835E5BA26DFB8C18C"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "E209D368477937DE773511CD77739EB3591A9767C2DC17028B48EA748A9C47DC"
+      "sha256": "BDF6E9F8E8265D033AEEDF944080A27E697363291F4BB0FF45042BA9C0684BE7"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
@@ -506,7 +510,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "04261AF32F0AD6D08B571E99C8DCE725FD3E5FEFC45A22C1616A6FB9EB5B2A1A"
+      "sha256": "836CBC7D624EB0D8CF9F2CE551AA1AF1AD60A0E3072CB667FB4B2A64F6824CF5"
     }
   ]
 }

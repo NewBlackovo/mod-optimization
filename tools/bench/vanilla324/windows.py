@@ -16,7 +16,8 @@ def run(args):
     config = {k.lower():v.lower() for k,v in ET.parse(lab/"serversettings.xml").getroot().attrib.items()}
     if config.get("ispublic") != "false" or config.get("enableupnp") != "false" or config.get("gamemodeidentifier") != "sandbox":
         raise ValueError("requires private Sandbox settings without UPnP")
-    if not 1 <= args.ticks <= 100000 or (args.ablation and args.ticks % 64):
+    if (not 1 <= args.ticks <= 100000 or (args.ablation and args.ticks % 64)
+            or (args.tag_pairs and (args.ablation or args.ticks % 32))):
         raise ValueError("invalid tick count")
     out = args.run.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -25,7 +26,8 @@ def run(args):
                DOTNET_STARTUP_HOOKS=os.pathsep.join(map(str, hooks)), DOTNET_GCgen0size="0x1000000",
                EP_AUDIT_CSV=str(out/"ticks.csv"), RA_FIXED_TICKS=str(args.ticks), RA_WARMUP_TICKS="120",
                RA_SCAN_ABLATION=str(int(args.ablation)), RA_WINDOWS_COST=str(int(args.host)),
-               RA_WORLD_COUNTS=str(int(args.world)))
+               RA_WORLD_COUNTS=str(int(args.world or args.activity)), RA_TAG_PAIRS=args.tag_pairs or "0",
+               RA_ACTIVITY=str(int(args.activity)), RA_LINUX_CPU="0")
     for key in ("REBOUNDGUARD_PROFILE", "REBOUNDGUARD_SETTINGS", "RA_STEP_PAIRS", "DOTNET_ROOT",
                 "EP_AUDIT_DURATION"):
         env.pop(key, None)
@@ -55,4 +57,6 @@ if __name__ == "__main__":
     p.add_argument("--ablation", action="store_true")
     p.add_argument("--host", action="store_true", help="diagnostic run only")
     p.add_argument("--world", action="store_true", help="sample all three world counts every tick")
+    p.add_argument("--activity", action="store_true", help="also record targets, joints, contacts and awake bodies")
+    p.add_argument("--tag-pairs", choices=("ABBA","BAAB"), help="alternate four-step groups of tag screening")
     run(p.parse_args())

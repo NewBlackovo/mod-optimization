@@ -1,4 +1,6 @@
-# Runtime Accelerator · 1.0.0 dev12 研发版
+# Runtime Accelerator · 1.0.0 dev13 研发版
+
+**[dev13 Linux 组件兼容、混装换局和 AI 实验](docs/RA-1.0.0-dev13.md)**　`v11541-dev-1000-13` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip)。恢复一个 Linux 1.15.40 专服方法变体的组件索引。Windows 混装回环完成 16 端、32 端及同进程 32 端连续两轮检查。新标签实验的四轮整步结果有好有坏，默认关闭。真实 Linux 大型混装服仍需复测。未发布工坊。
 
 **[dev12 AI 扫描和 ProjectEP Dev 对照](docs/RA-1.0.0-dev12.md)**　`v11541-dev-1000-12` · [研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev12.zip)。两项专服实验默认关闭。Windows 324 角色五轮对照中，实验配置每步主线程分配中位数低 39.1%，吞吐量中位数低 0.57%，超过 150 ms 的步数更多。尚未全面领先。未更新工坊。
 

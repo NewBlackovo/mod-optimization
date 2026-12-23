@@ -39,7 +39,11 @@ namespace ReboundGuard
             types = FeatureGate.PrepareComponentLookup(
                 (FeatureGate.Audited(load, "SAE2BE7FC6E612293C6E1C2EB13B0301315BCD6A4DDE2040F0863DCDF1545FA0B",
                     "SA66545780FA44C06FD3E08DCCB6B3B479DEC551417304654F7217F00BC699A7B")
-                 || Linux11540.Match(load, "S6C69055DB8107A347AADE1704297CEDBEFB42FD567F8BDD840604FEE5B4B071E")), load);
+                 || Linux11540.Match(load, "S6C69055DB8107A347AADE1704297CEDBEFB42FD567F8BDD840604FEE5B4B071E")
+                 // In 1.15.40.2's Linux server only the locals after the lookup
+                 // differ. The provider, predicate and first-match site agree.
+                 || (GameVersions.Current == new Version(1,15,40,0) &&
+                     Linux11540.Match(load, "SA637C7B39A05F3A6E93129EAE39A9AB7831C4CBC2567F96BBBD254C10464A855"))), load);
             if (types == null) return;
             typesRewritten = false;
             harmony.Patch(load, transpiler: new HarmonyMethod(typeof(ItemCreation), nameof(Rewrite)) { priority = Priority.Last });

@@ -84,7 +84,14 @@ static class PositionRegression
                     if(!expected.Contains(item)) expected.Enqueue(item);
                 }
                 Check(tryBatch(client),"unexpected position fallback "+pass);
-                Check(queue.SequenceEqual(expected,ReferenceEqualityComparer.Instance),"FIFO mismatch "+pass);
+                if(!queue.SequenceEqual(expected,ReferenceEqualityComparer.Instance))
+                {
+                    double end=NetTime.Now;
+                    int offset=queue.Zip(expected).TakeWhile(p=>ReferenceEquals(p.First,p.Second)).Count();
+                    int Index(Queue<Entity> q)=>q.Count<=offset ? -1 :
+                        items.FindIndex(i=>ReferenceEquals(i,q.ElementAt(offset)));
+                    throw new InvalidOperationException($"FIFO mismatch {pass} first={offset} expectedItem={Index(expected)} actualItem={Index(queue)} start={now:R} end={end:R}");
+                }
                 Check(times.Count==expectedTimes.Count && expectedTimes.All(e=>times.TryGetValue(e.Key,out var value)
                     && value.Equals(e.Value)),"timestamp mismatch "+pass);
             }

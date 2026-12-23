@@ -92,7 +92,7 @@ namespace ReboundGuard
 
     // Keep the native character/structure logic and the sonar/door fallback.
     // A concrete List enumerator stays on the stack, including its mutation
-    // checks. Every Tag and HasTag access remains live and in native order.
+    // checks. Without the optional negative filter every HasTag stays live.
     internal static class ItemTargetRules
     {
         internal static bool Installed;
@@ -120,6 +120,7 @@ namespace ReboundGuard
             if (!Installed || !Settings.LabItemTargetRules || System.Threading.Thread.CurrentThread != GameMain.MainThread ||
                 source == null || source.GetType() != typeof(List<Rule>) || !gate.Allow()) return false;
             Scans++;
+            if (Settings.LabItemTagScreen && ItemTagScreen.TryScan((List<Rule>)source, item, tags)) return true;
             foreach (var rule in (List<Rule>)source)
                 if (item.HasTag(rule.Tag)) tags.Add(rule.Tag);
             return true;

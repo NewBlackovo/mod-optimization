@@ -1,5 +1,7 @@
 # Runtime Accelerator 开发交接 · 2026-12-23
 
+**[dev13 · 验证说明和限制](docs/RA-1.0.0-dev13.md)**　`v11541-dev-1000-13` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · 运行 `python -I -B tools/bench/check_100_dev13.py` 核验。先核对 Dev 与 Nightly 的提交、构建和公开资产。复测 Linux 1.15.40 / .41 的位置队列、临期刷新、混装换局与迟到加入，保留首次失败。默认关闭 LabItemTagScreen、LabItemTargetRules、LabCandidateLocals、LabLiveQueuePass，保留 TrustNetworkWriters=false。核对相同角色和物品数之外的目标数、接触数和活动刚体。工坊未更新。
+
 **[dev12 Linux 原生消融](docs/RA-1.0.0-dev12.md#linux-原生同局消融)**　运行 `python3 -I -B tools/bench/vanilla324/linux_ai.py`。两轮完成。接续做独立进程 A/D 反序和主线程热点归因。b 的第 118–119 步主要占用 CPU。不要与 Windows c6 合并归因。
 
 **[dev12 · ProjectEP Dev 复测](docs/RA-1.0.0-dev12.md)**　`v11541-dev-1000-12` · [研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev12.zip)。先核对 Dev、Nightly 标签、资产摘要和运行启动行。更新时分组重测。运行 `python -I -B tools/bench/check_100_dev12.py` 复算。重点追踪 c6 第 63–65 步、驻留峰值、混装中途加入和实服加载顺序，保留较差轮次。禁止用不同步数、不同启用角色数或跨系统结果排名。未发布。

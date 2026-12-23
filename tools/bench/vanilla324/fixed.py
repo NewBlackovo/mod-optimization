@@ -15,6 +15,7 @@ COUNTERS = ("wall_s items characters physics_bodies avg_update_ms p99_update_ms 
             "alloc_mb_per_s gc_pause_ms working_set_mb ai_capture_scans_total ai_item_scans_total "
             "dispatch_entries dispatch_dense").split()
 SIDECARS = {"cpu": ["tick", "thread_cpu_ns"],
+            "activity": "tick targets joints contacts touching awake movable probe_ns".split(),
             "world": "tick items physics world".split(),
             "host": "tick thread_cycles thread_cpu_ms process_faults rss_before rss_after".split()}
 
@@ -32,6 +33,9 @@ def read_extra(path, kind, count):
             require(math.isfinite(value) and value >= 0, "invalid " + key)
             row[key] = value
         require(row["tick"] == i+1, "bad sample order")
+        if kind == "activity":
+            require(row["touching"] <= row["contacts"] and row["movable"] <= row["awake"]
+                    and min(row["targets"],row["probe_ns"]) > 0, "impossible activity")
         if kind == "host" and i > 0:
             require(row["rss_before"] == rows[i-1]["rss_after"], "nonadjacent host samples")
     return rows
@@ -63,11 +67,14 @@ def read(path):
 
 def export_counters(source, out):
     with source.open(encoding="utf-8-sig") as f:
-        rows = [{key:r[key] for key in COUNTERS} for r in csv.DictReader(f)]
+        reader = csv.DictReader(f)
+        tags = "ai_tag_screen_queries_total ai_tag_screen_rejected_total ai_tag_screen_checked_total".split()
+        fields = COUNTERS + (tags if any(k in (reader.fieldnames or []) for k in tags) else [])
+        rows = [{key:r[key] for key in fields} for r in reader]
     require(rows and all(re.fullmatch(r"\d+(?:\.\d+)?", s) for row in rows for s in row.values()),
             "empty or unexpected diagnostics")
     with out.open("x", newline="", encoding="ascii") as f:
-        writer = csv.DictWriter(f, fieldnames=COUNTERS, lineterminator="\n")
+        writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -101,7 +108,7 @@ def export(run, out, *, linux_private=False):
     if linux_private:
         marker(r"EP_AUDIT_HOOK 1\.15\.41\.0")
         marker(r"  Server started")
-        require("RA_ABLATION scans=" in log, "expected isolated AI lab")
+        require("RA_ABLATION scans=" in log or "RA_TAG_PAIRS order=" in log, "expected isolated AI lab")
     else:
         marker(r"\[lab\] loopback only")
     marker(r"READY items=5680 chars=324 physics=15615 world=16015")
@@ -128,9 +135,24 @@ def export(run, out, *, linux_private=False):
     summary = dict(channel=channel, revision=revision, ticks=count, warmup=warmup, thread=thread,
                    lua="LuaCs running state entered" in log, build=builds[0] if builds else None,
                    projectep="Dedicated Server (ProjectEP)" in log)
+    tags = run / "ticks.csv.tags"
+    activity = (run / "ticks.csv.activity").is_file()
+    require(("RA_ACTIVITY enabled" in log) == activity, "unexpected activity capture")
+    if activity:
+        marker("RA_ACTIVITY enabled")
+        require((run / "ticks.csv.world").is_file(), "no matching world counts")
+        summary["activity"] = True
+        summary["priority_disabled"] = "Disabled LuaCs UpdatePriorityService" in log
+    require(("RA_TAG_PAIRS order=" in log) == tags.is_file(), "missing or extra tag data")
+    if tags.is_file():
+        summary["tag_order"] = marker(r"RA_TAG_PAIRS order=(ABBABAAB|BAABABBA)")
+        require("arm" not in rows[0] and warmup >= 32 and summary["lua"] and
+                summary["build"] == "v11541-dev-1000-13" and not summary["projectep"],
+                "unexpected tag run")
+        tag_rows = read_tags(tags, count, summary["tag_order"])
     if linux_private:
-        require(summary["lua"] and summary["build"] == "v11541-dev-1000-12" and
-                revision == "c2f136acb6" and not summary["projectep"] and "arm" in rows[0],
+        require(summary["lua"] and revision == "c2f136acb6" and not summary["projectep"] and
+                (tags.is_file() or (summary["build"] == "v11541-dev-1000-12" and "arm" in rows[0])),
                 "unexpected Linux setup")
     if "arm" in rows[0]:
         a, b = map(int, marker(r"RA_ABLATION scans=(\d+) rules=(\d+)"))
@@ -154,7 +176,12 @@ def export(run, out, *, linux_private=False):
         writer.writerows(rows)
     out.with_suffix(".json").write_text(json.dumps(summary, indent=2) + "\n", encoding="ascii")
     stem = out.name.removesuffix(".frames.csv")
-    if (run / "counters.csv").is_file() and summary["build"] == "v11541-dev-1000-12":
+    if tags.is_file():
+        with out.with_name(stem+".tags.csv").open("x", newline="", encoding="ascii") as f:
+            writer = csv.DictWriter(f, fieldnames=list(tag_rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(tag_rows)
+    if (run / "counters.csv").is_file() and summary["build"] in ("v11541-dev-1000-12","v11541-dev-1000-13"):
         export_counters(run / "counters.csv", out.with_name(stem+".counters.csv"))
     for kind, header in SIDECARS.items():
         file = run / ("ticks.csv." + kind)
@@ -164,6 +191,31 @@ def export(run, out, *, linux_private=False):
                 writer = csv.DictWriter(f, fieldnames=header, lineterminator="\n")
                 writer.writeheader()
                 writer.writerows(extra)
+
+
+def read_tags(path, count, order):
+    fields = "tick arm queries rejected checked lists scans".split()
+    require(order in ("ABBABAAB", "BAABABBA") and count >= 32 and count % 32 == 0,
+            "incomplete paired design")
+    with path.open(encoding="ascii", newline="") as f:
+        reader = csv.DictReader(f)
+        require(reader.fieldnames == fields, "unexpected tag columns")
+        rows = list(reader)
+    require(len(rows) == count, "missing tag sample")
+    for i, row in enumerate(rows):
+        require(None not in row and None not in row.values(), "ragged tag sample")
+        for key in fields:
+            if key != "arm":
+                require(row[key].isdigit(), "invalid tag counter")
+                row[key] = int(row[key])
+        require(row["tick"] == i+1 and row["arm"] == order[i//4 % 8], "misaligned tag arm")
+        q = row["queries"]
+        require(q <= row["lists"] and (row["arm"] == "B" or q == 0), "unexpected tag query")
+        tested = row["checked"] + row["rejected"]
+        require(tested >= 12*q and (q > 0 or tested == 0), "inconsistent rule totals")
+    for i in range(0, count, 16):
+        require(any(r["queries"] for r in rows[i:i+16]), "inactive screen")
+    return rows
 
 
 def stats(rows):
