@@ -1,0 +1,163 @@
+#if !CLIENT
+using Barotrauma;
+using Barotrauma.Items.Components;
+using HarmonyLib;
+using System.Collections.Immutable;
+using Rule = Barotrauma.CharacterParams.TargetParams;
+
+static partial class Program
+{
+    private delegate IEnumerable<Identifier> SelectTags(EnemyAIController ai, AITarget target);
+    private static void NoChange() { }
+    private static List<AITarget> visits;
+    private static Action reenter;
+    private static void Visit(AITarget __instance)
+    {
+        visits.Add(__instance);
+        var action = reenter;
+        reenter = null;
+        action?.Invoke();
+    }
+    private static void EnemyChecks()
+    {
+        var ai = Stub<EnemyAIController>();
+        var actor = Stub<AICharacter>();
+        Set(ai, "Character", actor);
+        var anim = Stub<FishAnimController>();
+        Set(anim, "_ragdollParams", Stub<FishRagdollParams>());
+        Set(actor, "AnimController", anim);
+        var config = Stub<CharacterParams.AIParams>();
+        Set(ai, "_aiParams", config);
+        var list = new List<Rule>();
+        Set(config, "targets", list);
+        var output = new List<Identifier>();
+        Set(ai, "_targetingTags", output);
+        var item = Stub<Item>();
+        var prefab = Stub<ItemPrefab>();
+        Set(item, "Prefab", prefab);
+        var tags = new HashSet<Identifier>();
+        Set(item, "tags", tags);
+        var components = new Dictionary<Type,List<ItemComponent>>();
+        Set(item, "componentsByType", components);
+        var target = Stub<AITarget>();
+        Set(target, "entity", item);
+        var ids = Enumerable.Range(0, 12).Select(i => ("tag" + i).ToIdentifier()).ToArray();
+        for (int i=0; i<24; i++)
+        {
+            var rule = Stub<Rule>();
+            Set(rule, "Tag", ids[i%ids.Length]);
+            list.Add(rule);
+        }
+        var read = AccessTools.Method(typeof(EnemyAIController), "GetTargetingTags");
+        var update = AccessTools.Method(typeof(EnemyAIController), "UpdateTargets");
+        void Run(bool fast)
+        {
+            var query = read.CreateDelegate<SelectTags>();
+            var random = new Random(421);
+            for (int i=0; i<1024; i++)
+            {
+                tags.Clear();
+                tags.Add(ids[i%ids.Length]);
+                var fixedTag = ids[random.Next(ids.Length)];
+                Set(prefab, "tags", ImmutableHashSet.Create(fixedTag));
+                if (i%3==0) list.Reverse();
+                Set(list[0], "Tag", ids[random.Next(ids.Length)]);
+                var result = query(ai, target);
+                Expect(ReferenceEquals(result,output) &&
+                       result.SequenceEqual(list.Where(x=>item.HasTag(x.Tag)).Select(x=>x.Tag)), "item tag order");
+            }
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            for (int i=0; i<8192; ++i) query(ai, target);
+            Console.WriteLine($"enemy item fast={fast} bytes={GC.GetAllocatedBytesForCurrentThread()-start}");
+            tags.Clear();
+            Set(prefab, "tags", ImmutableHashSet<Identifier>.Empty);
+            components.Clear();
+            Expect(!query(ai, target).Any(), "no rule or component");
+            components[typeof(Door)] = new List<ItemComponent>{Stub<Door>()};
+            components[typeof(Sonar)] = new List<ItemComponent>{Stub<Sonar>()};
+            Expect(query(ai, target).SequenceEqual(new[]{Tags.Sonar, Tags.Door}), "sonar then door");
+            tags.Add(list[0].Tag);
+            Expect(query(ai, target).SequenceEqual(list.Where(x=>item.HasTag(x.Tag)).Select(x=>x.Tag)),
+                "explicit tag suppresses component fallback");
+            Expect(!query(ai, null).Any(), "clear output for null target");
+        }
+        Run(false);
+        Switch("LabItemTargetRules", true);
+        Switch("LabCandidateLocals", true);
+        Install("ItemTargetRules");
+        Install("CandidateLocals");
+        Run(true);
+        long Calls(string name) => (long)AccessTools.Field(Module(name), "Scans").GetValue(null);
+        Expect(Calls("ItemTargetRules")==9219, "item fast path not reached");
+        var scanRules = AccessTools.Method(Module("ItemTargetRules"), "Scan")
+            .CreateDelegate<Func<IEnumerable<Rule>, Item, List<Identifier>, bool>>();
+        var begin = AccessTools.Method(Module("CandidateLocals"), "Begin").CreateDelegate<Func<bool>>();
+        var previousTags = output.ToArray();
+        Expect(!scanRules(list.ToArray(), item, output) && !scanRules(null, item, output) &&
+               !scanRules(new AlternateRules(list), item, output), "foreign or missing rule source");
+        // Exercise admission only. Never update a live game object from a test worker.
+        bool rejected = false;
+        var worker = new System.Threading.Thread(() => rejected = !begin() && !scanRules(list, item, output));
+        worker.Start();
+        worker.Join();
+        Expect(rejected && output.SequenceEqual(previousTags) && Calls("CandidateLocals")==0 &&
+               Calls("ItemTargetRules")==9219, "non-main or unsupported query changed state");
+        var saved = AITarget.List;
+        try
+        {
+            AITarget.List = Enumerable.Range(0, 512).Select(_=>Stub<AITarget>()).ToList();
+            var scan = update.CreateDelegate<Action<EnemyAIController>>();
+            long Measure(bool fast)
+            {
+                Switch("LabCandidateLocals",fast);
+                for (int i=0; i<20; i++) scan(ai);
+                long start = GC.GetAllocatedBytesForCurrentThread();
+                for (int i=0; i<128; i++) scan(ai);
+                Expect(ai.SelectedAiTarget==null, "ignored target selected");
+                return GC.GetAllocatedBytesForCurrentThread()-start;
+            }
+            long off=Measure(false), on=Measure(true);
+            Console.WriteLine($"enemy captures off={off} on={on}");
+            Expect(on<off && Calls("CandidateLocals")==148, "candidate allocation");
+            var other = new Harmony("ra.tests.foreign.enemy");
+            try
+            {
+                other.Patch(AccessTools.Method(typeof(AITarget), "ShouldBeIgnored"),
+                            prefix:new HarmonyMethod(typeof(Program), nameof(Visit)));
+                visits = new List<AITarget>();
+                reenter = () => scan(ai);
+                scan(ai);
+                var order = AITarget.List.Take(1).Concat(AITarget.List).Concat(AITarget.List.Skip(1));
+                Expect(visits.SequenceEqual(order) && Calls("CandidateLocals")==150, "nested visit order");
+                Switch("LabCandidateLocals",false);
+                visits.Clear();
+                scan(ai);
+                Expect(visits.SequenceEqual(AITarget.List) && Calls("CandidateLocals")==150, "switch off");
+                Switch("LabCandidateLocals",true);
+                other.Patch(update, postfix:new HarmonyMethod(typeof(Program), nameof(NoChange)));
+                var watched = update.CreateDelegate<Action<EnemyAIController>>();
+                watched(ai);
+                Expect(!Ready("CandidateLocals") && Ready("ItemTargetRules"), "independent retirement");
+                other.Patch(read, postfix:new HarmonyMethod(typeof(Program), nameof(NoChange)));
+                Call("FeatureGate","Refresh");
+                Expect(!Ready("ItemTargetRules"), "item retirement");
+                Run(false);
+                Expect(Calls("ItemTargetRules")==9219, "late patch fallback");
+            }
+            finally { other.UnpatchSelf(); visits=null; reenter=null; }
+        }
+        finally { AITarget.List = saved; }
+        owner.UnpatchSelf();
+        foreach (var name in new[]{"CandidateLocals","ItemTargetRules"}) Call(name, "Reset");
+        Switch("LabItemTargetRules",false);
+        Switch("LabCandidateLocals",false);
+        Expect(!Ready("ItemTargetRules") && Calls("ItemTargetRules")==0 && Calls("CandidateLocals")==0, "enemy reset");
+        Console.WriteLine("enemy checks passed");
+    }
+
+    private sealed class AlternateRules : List<Rule>
+    {
+        public AlternateRules(IEnumerable<Rule> rules) : base(rules) { }
+    }
+}
+#endif

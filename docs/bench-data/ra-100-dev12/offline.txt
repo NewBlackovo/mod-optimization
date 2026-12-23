@@ -1,0 +1,80 @@
+Windows 1.15.41.0 / .NET 8 / LuaCs 1.0.125 / v11541-dev-1000-12
+SERVER: success=True; errors=0; trees=101; refs=200
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+smoketest passed
+lifecycletest passed
+profilertest passed
+activebodytest passed
+eventtest passed
+campaigncheck passed
+freeislandtest passed
+dev2check passed
+entity3check passed
+crew3check passed
+retention3check passed
+rejoincheck passed
+geometrycheck passed
+lightcheck passed
+freeislandtest passed
+dev2check passed
+entity3check passed
+crew3check passed
+rosterclientcheck passed
+CLIENT: success=True; errors=0; trees=88; refs=200
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+LimbWearablesFastPath differential test: cases=54924 mismatches=0 views_created=4000
+crew3check  PASS native paths, all costs and parents, callbacks, width fallback, round release, 17 probes, late patch and foreign transpiler
+dev2check  dev2 late competing patches and teardown passed
+entity3check  late foreign owner and teardown OK
+freeislandtest  checks=39120 SIMD=31008 mismatches=0 conflict=ok
+geometrycheck  fallback cases=7 predicate calls=96 late foreign patch: gate retired
+lightcheck  Foreign owner: LOS retired independently, segments retired independently, original and foreign calls preserved
+rosterclientcheck  PASS
+smoke  ClientEventReceive: adjacent segment, wrap, negative controls, foreign patch, reload and unpatch passed
+Windows / crew3check
+enemy item fast=False bytes=327704
+enemy item fast=True bytes=472
+enemy captures off=2097152 on=51200
+enemy item fast=False bytes=327704
+enemy checks passed
+DLL=DedicatedServer, Version=1.15.41.0, Culture=neutral, PublicKeyToken=null cases=704
+PASS native paths, all costs and parents, callbacks, width fallback, round release, 17 probes, late patch and foreign transpiler
+Linux DLLs loaded on Windows / crew3check
+enemy item fast=False bytes=327704
+enemy item fast=True bytes=840
+enemy captures off=2097152 on=51200
+enemy item fast=False bytes=327704
+enemy checks passed
+DLL=DedicatedServer, Version=1.15.41.0, Culture=neutral, PublicKeyToken=null cases=704
+PASS native paths, all costs and parents, callbacks, width fallback, round release, 17 probes, late patch and foreign transpiler
+dev11 / native roster replay
+capture-001 id=127 bytes=1693 incoming=32 ack=127 players=32 teams=32+0
+capture-002 id=129 bytes=1693 incoming=32 ack=129 players=32 teams=32+0
+PASS
+dev12 / native roster replay
+capture-001 id=116 bytes=1690 incoming=32 ack=116 players=32 teams=32+0
+capture-002 id=118 bytes=1690 incoming=32 ack=118 players=32 teams=32+0
+capture-003 id=119 bytes=1690 incoming=32 ack=119 players=32 teams=32+0
+capture-004 id=120 bytes=1690 incoming=32 ack=120 players=32 teams=32+0
+capture-005 id=122 bytes=1690 incoming=32 ack=122 players=32 teams=32+0
+capture-006 id=124 bytes=1690 incoming=32 ack=124 players=32 teams=32+0
+capture-007 id=125 bytes=1690 incoming=32 ack=125 players=32 teams=32+0
+capture-008 id=127 bytes=1690 incoming=32 ack=127 players=32 teams=32+0
+capture-009 id=129 bytes=1690 incoming=32 ack=129 players=32 teams=32+0
+PASS
+dev12 walking / native roster replay
+capture-001 id=99 bytes=1703 incoming=32 ack=99 players=32 teams=32+0
+capture-002 id=100 bytes=1703 incoming=32 ack=100 players=32 teams=32+0
+capture-003 id=103 bytes=1703 incoming=32 ack=103 players=32 teams=32+0
+capture-004 id=104 bytes=1703 incoming=32 ack=104 players=32 teams=32+0
+capture-005 id=105 bytes=1703 incoming=32 ack=105 players=32 teams=32+0
+capture-006 id=107 bytes=1703 incoming=32 ack=107 players=32 teams=32+0
+capture-007 id=108 bytes=1703 incoming=32 ack=108 players=32 teams=32+0
+capture-008 id=110 bytes=1703 incoming=32 ack=110 players=32 teams=32+0
+capture-009 id=112 bytes=1703 incoming=32 ack=112 players=32 teams=32+0
+capture-010 id=113 bytes=1703 incoming=32 ack=113 players=32 teams=32+0
+PASS

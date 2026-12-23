@@ -1,0 +1,183 @@
+non-GC suspensions excluded=839 incomplete GC brackets=0
+--- GC pauses (4) ---
+t=0.2216s SuspendForGC gen1 NonConcurrentGC AllocSmall total=7.549ms suspend=0.005ms
+t=0.9324s SuspendForGCPrep no collection start inside bracket total=18.203ms suspend=0.006ms
+t=0.9742s SuspendForGC no collection start inside bracket total=0.074ms suspend=0.005ms
+t=1.6100s SuspendForGC gen0 NonConcurrentGC AllocSmall total=12.963ms suspend=0.004ms
+duration=28.3s threads=9 main_samples=839
+main busy samples=839 (100.0% of main thread)
+--- main thread inclusive (% of busy) ---
+ 100.0%  Barotrauma.GameMain.Run()
+ 100.0%  Barotrauma.Program.Main(class System.String[])
+  99.3%  dynamicClass.DMD<DMD<>?id::Barotrauma.GameScreen::Update>(pMT: ptr,float64)
+  99.3%  dynamicClass.SyncProxy<System.Void Barotrauma.GameScreen:Update(System.Double)>(pMT: ptr,float64)
+  56.6%  dynamicClass.DMD<DMD<>?id::Barotrauma.Character::UpdateAll>(float32,pMT: ptr)
+  56.6%  dynamicClass.SyncProxy<System.Void Barotrauma.Character:UpdateAll(System.Single, Barotrauma.Camera)>(float32,pMT: ptr)
+  55.7%  Barotrauma.AICharacter.Update(float32,class Barotrauma.Camera)
+  35.6%  Barotrauma.EnemyAIController.Update(float32)
+  33.4%  Barotrauma.EnemyAIController.UpdateTargets()
+  21.7%  FarseerPhysics.Dynamics.World.Step(float32,value class FarseerPhysics.Dynamics.SolverIterations&)
+  21.7%  FarseerPhysics.Dynamics.World.Step(float32)
+  20.9%  dynamicClass.DMD<DMD<>?id::FarseerPhysics.Dynamics.World::Solve>(pMT: ptr,pMT: ptr&)
+  20.9%  dynamicClass.SyncProxy<System.Void FarseerPhysics.Dynamics.World:Solve(FarseerPhysics.Dynamics.TimeStep&)>(pMT: ptr,pMT: ptr
+  16.3%  Barotrauma.IndoorsSteeringManager.CalculateSteeringSeek(value class Microsoft.Xna.Framework.Vector2,float32,float32,class System.Func`2<class Barotrau
+  16.3%  Barotrauma.AIObjectiveIdle+<>c__DisplayClass47_0.<Act>g__PathTo|3(class Barotrauma.ISpatialEntity)
+  16.3%  Barotrauma.AIObjectiveIdle.Act(float32)
+  16.3%  Barotrauma.AIObjective.TryComplete(float32)
+  16.3%  Barotrauma.HumanAIController.Update(float32)
+  16.2%  Barotrauma.PathFinder.FindPath(value class Microsoft.Xna.Framework.Vector2,value class Microsoft.Xna.Framework.Vector2,class Barotrauma.Submarine,clas
+  15.4%  Barotrauma.EnemyAIController.GetTargetingTags(class Barotrauma.AITarget)
+  14.9%  MonoMod.Core.Interop.CoreCLR+V60.InvokeCompileMethod(int,int,int,value class CORINFO_METHOD_INFO*,unsigned int32,unsigned int8**,unsigned int32*)
+  14.9%  MonoMod.Core.Platforms.Runtimes.Core60Runtime+JitHookDelegateHolder.CompileMethodHook(int,int,value class CORINFO_METHOD_INFO*,unsigned int32,unsigned
+   7.9%  FarseerPhysics.Dynamics.Body.SynchronizeFixtures()
+   7.5%  dynamicClass.DMD<DMD<>?id::Barotrauma.MapEntity::UpdateAll>(float32,pMT: ptr)
+   7.5%  dynamicClass.SyncProxy<System.Void Barotrauma.MapEntity:UpdateAll(System.Single, Barotrauma.Camera)>(float32,pMT: ptr)
+   7.4%  Barotrauma.Ragdoll.UpdateRagdoll(float32,class Barotrauma.Camera)
+   7.4%  Barotrauma.Ragdoll.UpdateAll(float32,class Barotrauma.Camera)
+   6.7%  FarseerPhysics.Collision.DynamicTreeBroadPhase.UpdatePairs(class FarseerPhysics.Dynamics.BroadphaseDelegate)
+   6.0%  Barotrauma.Item.Update(float32,class Barotrauma.Camera)
+   4.9%  System.Collections.Generic.Dictionary`2[System.__Canon,System.__Canon].FindValue(!0)
+   4.2%  System.Lazy`1[System.Int32].ExecutionAndPublication(class System.LazyHelper,bool)
+   4.2%  System.Lazy`1[System.Int32].CreateValue()
+   4.2%  Barotrauma.Item.GetComponent()
+   3.8%  FarseerPhysics.Collision.DynamicTree`1[FarseerPhysics.Dynamics.FixtureProxy].RayCast(class FarseerPhysics.Collision.IBroadPhase,class System.Func`3<va
+   3.0%  Barotrauma.AITarget.ShouldBeIgnored()
+   2.9%  Barotrauma.Character.Update(float32,class Barotrauma.Camera)
+   2.7%  Barotrauma.Submarine.PickBody(value class Microsoft.Xna.Framework.Vector2,value class Microsoft.Xna.Framework.Vector2,class System.Collections.Generic
+   2.7%  Barotrauma.Ragdoll.CheckDistFromCollider()
+   2.6%  System.Collections.Generic.HashSet`1[Barotrauma.Identifier].FindItemIndex(!0)
+   2.6%  System.Runtime.CompilerServices.CastHelpers.IsInstanceOfClass(void*,class System.Object)
+   2.6%  Barotrauma.Character.UpdateAnimAll(float32)
+   2.5%  FarseerPhysics.Collision.DynamicTree`1[FarseerPhysics.Dynamics.FixtureProxy].InsertLeaf(int32)
+GameScreen.Update samples=833 max_main_sample_gap_ms=14179.43 (sample counts are not durations)
+--- main thread leaf samples ---
+    125  MonoMod.Core.Interop.CoreCLR+V60.InvokeCompileMethod(int,int,int,value class CORINFO_METHOD_INFO*,unsigned int32,unsigned int8**,unsigned int32*)
+     81  Barotrauma.EnemyAIController.UpdateTargets()
+     56  FarseerPhysics.Collision.DynamicTreeBroadPhase.UpdatePairs(class FarseerPhysics.Dynamics.BroadphaseDelegate)
+     47  Barotrauma.EnemyAIController.GetTargetingTags(class Barotrauma.AITarget)
+     41  System.Collections.Generic.Dictionary`2[System.__Canon,System.__Canon].FindValue(!0)
+     35  System.Lazy`1[System.Int32].ExecutionAndPublication(class System.LazyHelper,bool)
+     34  dynamicClass.DMD<DMD<>?id::FarseerPhysics.Dynamics.World::Solve>(pMT: ptr,pMT: ptr&)
+     34  FarseerPhysics.Dynamics.Body.SynchronizeFixtures()
+     31  FarseerPhysics.Collision.DynamicTree`1[FarseerPhysics.Dynamics.FixtureProxy].RayCast(class FarseerPhysics.Collision.IBroadPhase,class System.Func`3<va
+     22  System.Collections.Generic.HashSet`1[Barotrauma.Identifier].FindItemIndex(!0)
+     22  System.Runtime.CompilerServices.CastHelpers.IsInstanceOfClass(void*,class System.Object)
+     20  FarseerPhysics.Collision.DynamicTree`1[FarseerPhysics.Dynamics.FixtureProxy].InsertLeaf(int32)
+     14  dynamicClass.DMD<DMD<>?id::FarseerPhysics.Dynamics.Island::Solve>(pMT: ptr,pMT: ptr&,pMT: ptr&)
+     13  dynamicClass.DMD<DMD<>?id::Barotrauma.GameScreen::Update>(pMT: ptr,float64)
+     13  Barotrauma.Item.Update(float32,class Barotrauma.Camera)
+     13  Barotrauma.Character.GetDistanceSqrToClosestPlayer()
+     11  FarseerPhysics.Collision.DynamicTree`1[FarseerPhysics.Dynamics.FixtureProxy].RemoveLeaf(int32)
+     11  Barotrauma.Ragdoll.CheckValidity()
+      9  Barotrauma.Entity.get_WorldPosition()
+      9  Barotrauma.AITarget.ShouldBeIgnored()
+      9  Barotrauma.FishAnimController.UpdateAnim(float32)
+      8  dynamicClass.DMD<DMD<>?id::Barotrauma.MapEntity::UpdateAll>(float32,pMT: ptr)
+      8  Barotrauma.Limb.UpdateProjSpecific(float32)
+      7  Barotrauma.Character.Update(float32,class Barotrauma.Camera)
+      7  dynamicClass.DMD<DMD<>?id::Barotrauma.CharacterParams+AIParams::GetHighestPriorityTarget>(pMT: ptr,pMT: ptr)
+      7  Barotrauma.FishAnimController.UpdateSineAnim(float32)
+      7  Barotrauma.PathFinder.FindPath(value class Microsoft.Xna.Framework.Vector2,value class Microsoft.Xna.Framework.Vector2,class Barotrauma.Submarine,clas
+      6  Barotrauma.Limb.Update(float32)
+      6  Barotrauma.Character.Control(float32,class Barotrauma.Camera)
+      6  Barotrauma.Ragdoll.UpdateRagdoll(float32,class Barotrauma.Camera)
+      5  Barotrauma.CharacterHealth.GetActiveAfflictionTags()
+      5  System.String.Equals(class System.String,class System.String,value class System.StringComparison)
+      4  dynamicClass.DMD<DMD<>?id::Barotrauma.Networking.GameServer::Update>(pMT: ptr,float32)
+      4  Barotrauma.Limb.ApplyStatusEffects(value class Barotrauma.ActionType,float32)
+      4  Barotrauma.EnemyAIController+<GetTargetParams>d__139.MoveNext()
+      4  System.Runtime.CompilerServices.CastHelpers.IsInstanceOfInterface(void*,class System.Object)
+      4  Barotrauma.Items.Components.MotionSensor.Update(float32,class Barotrauma.Camera)
+      4  HarmonyLib.Public.Patching.PatchManager.GetPatchInfo(class System.Reflection.MethodBase)
+      4  System.Collections.Generic.List`1[System.__Canon].CopyTo(!0[],int32)
+      3  System.Runtime.CompilerServices.CastHelpers.StelemRef(class System.Array,int,class System.Object)
+      3  System.Linq.Enumerable.Any(class System.Collections.Generic.IEnumerable`1<!!0>,class System.Func`2<!!0,bool>)
+      3  FarseerPhysics.Dynamics.World.Step(float32,value class FarseerPhysics.Dynamics.SolverIterations&)
+--- focus 'GameScreen::Update': 833 samples = 99.3% of main thread samples ---
+   callee  57.0%  dynamicClass.SyncProxy<System.Void Barotrauma.Character:UpdateAll(System.Single, Barotrauma.Camera)>(float32,pMT: ptr)
+   callee  21.8%  FarseerPhysics.Dynamics.World.Step(float32)
+   callee   7.6%  dynamicClass.SyncProxy<System.Void Barotrauma.MapEntity:UpdateAll(System.Single, Barotrauma.Camera)>(float32,pMT: ptr)
+   callee   7.4%  Barotrauma.Ragdoll.UpdateAll(float32,class Barotrauma.Camera)
+   callee   2.6%  Barotrauma.Character.UpdateAnimAll(float32)
+   callee   1.6%  (self)
+   callee   1.4%  ReboundGuard.ColliderUpdateFix.UpdateAndMark(class Barotrauma.PhysicsBody)
+   callee   0.4%  Barotrauma.Level.Update(float32,class Barotrauma.Camera)
+   callee   0.1%  ReboundGuard.Plugin.BeforeStep(int64&)
+   caller 100.0%  dynamicClass.SyncProxy<System.Void Barotrauma.GameScreen:Update(System.Double)>(pMT: ptr,float64)
+--- focus 'World.Step': 182 samples = 21.7% of main thread samples ---
+   callee 100.0%  FarseerPhysics.Dynamics.World.Step(float32,value class FarseerPhysics.Dynamics.SolverIterations&)
+   caller 100.0%  dynamicClass.DMD<DMD<>?id::Barotrauma.GameScreen::Update>(pMT: ptr,float64)
+--- focus 'EnemyAIController.UpdateTargets': 280 samples = 33.4% of main thread samples ---
+   callee  46.1%  Barotrauma.EnemyAIController.GetTargetingTags(class Barotrauma.AITarget)
+   callee  28.9%  (self)
+   callee   9.3%  System.Lazy`1[System.Int32].CreateValue()
+   callee   8.9%  Barotrauma.AITarget.ShouldBeIgnored()
+   callee   1.8%  Barotrauma.IdentifierExtensions.Contains(class System.Collections.Generic.ISet`1<value class Barotrauma.Identifier>,class System.String)
+   callee   1.8%  Barotrauma.EnemyAIController.UpdateWallTarget(int32)
+   callee   1.4%  Barotrauma.EnemyAIController+<GetTargetParams>d__139.MoveNext()
+   callee   0.7%  Barotrauma.Entity.get_WorldPosition()
+   callee   0.4%  System.Linq.Enumerable.TryGetFirst(class System.Collections.Generic.IEnumerable`1<!!0>,bool&)
+   callee   0.4%  System.Collections.Generic.Dictionary`2[System.__Canon,System.__Canon].FindValue(!0)
+   callee   0.4%  Barotrauma.Submarine.PickBodies(value class Microsoft.Xna.Framework.Vector2,value class Microsoft.Xna.Framework.Vector2,class System.Collect
+   caller 100.0%  Barotrauma.EnemyAIController.Update(float32)
+--- focus 'MapEntity::UpdateAll': 63 samples = 7.5% of main thread samples ---
+   callee  79.4%  Barotrauma.Item.Update(float32,class Barotrauma.Camera)
+   callee  12.7%  (self)
+   callee   4.8%  dynamicClass.SyncProxy<System.Void Barotrauma.Items.Components.Powered:UpdatePower(System.Single)>(float32)
+   callee   3.2%  System.Collections.Generic.List`1[System.__Canon].AddRange(class System.Collections.Generic.IEnumerable`1<!0>)
+   caller 100.0%  dynamicClass.SyncProxy<System.Void Barotrauma.MapEntity:UpdateAll(System.Single, Barotrauma.Camera)>(float32,pMT: ptr)
+--- allocations: total~1.6 MB/s (sampled) ---
+  23.2%  <>c__DisplayClass205_0
+  22.3%  Enumerator[Barotrauma.CharacterParams+TargetParams]
+  12.3%  Barotrauma.PosInfo
+   7.3%  System.Func`2[Barotrauma.PropertyConditional,System.Boolean]
+   3.6%  System.Func`2[Barotrauma.CharacterParams+TargetParams,System.Boolean]
+   3.4%  System.Func`1[System.Int32]
+   3.4%  WhereListIterator`1[Barotrauma.CharacterParams+TargetParams]
+   3.0%  <GetTargetParams>d__139
+   2.3%  System.Lazy`1[System.Int32]
+   2.0%  System.LazyHelper
+   1.8%  <GetAllItems>d__28
+   1.4%  Enumerator[Barotrauma.Identifier]
+   1.1%  <>c__DisplayClass40_1
+   1.1%  <>c__DisplayClass136_0
+   0.9%  System.Predicate`1[Barotrauma.Networking.Client]
+--- allocation sites (first non-framework frame) ---
+  36.8%  Barotrauma.EnemyAIController.UpdateTargets()
+  22.3%  Barotrauma.EnemyAIController.GetTargetingTags(class Barotrauma.AITarget)
+  12.3%  Barotrauma.Limb.UpdateProjSpecific(float32)
+   9.5%  Barotrauma.EnemyAIController+<GetTargetParams>d__139.MoveNext()
+   2.3%  Barotrauma.CharacterHealth.UpdateDamageReductions(float32)
+   1.8%  Barotrauma.EnemyAIController.Update(float32)
+   1.4%  Barotrauma.Identifier..ctor(class System.String)
+   1.1%  dynamicClass.DMD<DMD<>?id::Barotrauma.Networking.GameServer::Update>(pMT: ptr,float32)
+   1.1%  Barotrauma.EnemyAIController.IsValidAttack(class Barotrauma.Limb,class System.Collections.Generic.IEnumerable`1<value class Barotrauma.AttackContext>,
+   1.1%  Barotrauma.SubmarineBody.Update(float32)
+   1.1%  Barotrauma.Character.Control(float32,class Barotrauma.Camera)
+   0.9%  Barotrauma.Ragdoll.UpdateNetPlayerPosition(float32)
+   0.9%  Barotrauma.Character.Update(float32,class Barotrauma.Camera)
+   0.9%  Barotrauma.Submarine.PickBody(value class Microsoft.Xna.Framework.Vector2,value class Microsoft.Xna.Framework.Vector2,class System.Collections.Generic
+   0.7%  Barotrauma.Character.UpdateAIChatMessages(float32)
+   0.7%  ReboundGuard.ConstraintSolverResearch.TryRun(class System.Object)
+   0.7%  Barotrauma.Hull.UpdateProjSpecific(float32,class Barotrauma.Camera)
+   0.5%  Barotrauma.SteeringManager.GetDesiredAvoidDirection(value class Microsoft.Xna.Framework.Vector2,float32)
+   0.5%  Barotrauma.EnemyAIController.UpdateAttack(float32)
+   0.5%  ReboundGuard.LuaEventFastPath.BeforeSignalPost(class Barotrauma.Items.Components.Connection,value class Barotrauma.Items.Components.Signal)
+   0.5%  Barotrauma.Character.GetVisibleHulls()
+   0.5%  Barotrauma.HumanoidAnimController.UpdateStanding()
+   0.5%  Barotrauma.LevelObjectManager.Update(float32,class Barotrauma.Camera)
+   0.2%  Barotrauma.Item+<get_ContainedItems>d__394.MoveNext()
+   0.2%  Barotrauma.Character.GetStatValue(value class Barotrauma.StatTypes,bool)
+--- allocation chains ---
+  36.8%  Barotrauma.EnemyAIController.UpdateTargets() <- Barotrauma.EnemyAIController.Update(float32) <- Barotrauma.AICharacter.Update(float32,class Barotrauma.Camera) <- dynamicClass.DMD<DMD<>?id::Barotrauma.Character::UpdateAll>(floa <- dynamicClass.SyncProxy<System.Void Barotrauma.Character:UpdateAll(Syst <- dynamicClass.DMD<DMD<>?id::Barotrauma.GameScreen::Update>(pMT: 0
+  22.3%  Barotrauma.EnemyAIController.GetTargetingTags(class Barotrauma.AITarge <- Barotrauma.EnemyAIController.UpdateTargets() <- Barotrauma.EnemyAIController.Update(float32) <- Barotrauma.AICharacter.Update(float32,class Barotrauma.Camera) <- dynamicClass.DMD<DMD<>?id::Barotrauma.Character::UpdateAll>(floa <- dynamicClass.SyncProxy<System.Void Barotrauma.Character:UpdateAll(Syst
+  12.3%  Barotrauma.Limb.UpdateProjSpecific(float32) <- Barotrauma.Limb.Update(float32) <- Barotrauma.Ragdoll.UpdateRagdoll(float32,class Barotrauma.Camera) <- Barotrauma.Ragdoll.UpdateAll(float32,class Barotrauma.Camera) <- dynamicClass.DMD<DMD<>?id::Barotrauma.GameScreen::Update>(pMT: 0 <- dynamicClass.SyncProxy<System.Void Barotrauma.GameScreen:Update(System
+   9.5%  Barotrauma.EnemyAIController+<GetTargetParams>d__139.MoveNext() <- Barotrauma.EnemyAIController.UpdateTargets() <- Barotrauma.EnemyAIController.Update(float32) <- Barotrauma.AICharacter.Update(float32,class Barotrauma.Camera) <- dynamicClass.DMD<DMD<>?id::Barotrauma.Character::UpdateAll>(floa <- dynamicClass.SyncProxy<System.Void Barotrauma.Character:UpdateAll(Syst
+   2.3%  Barotrauma.CharacterHealth.UpdateDamageReductions(float32) <- Barotrauma.CharacterHealth.Update(float32) <- Barotrauma.Character.Update(float32,class Barotrauma.Camera) <- Barotrauma.AICharacter.Update(float32,class Barotrauma.Camera) <- dynamicClass.DMD<DMD<>?id::Barotrauma.Character::UpdateAll>(floa <- dynamicClass.SyncProxy<System.Void Barotrauma.Character:UpdateAll(Syst
+   1.8%  Barotrauma.EnemyAIController.Update(float32) <- Barotrauma.AICharacter.Update(float32,class Barotrauma.Camera) <- dynamicClass.DMD<DMD<>?id::Barotrauma.Character::UpdateAll>(floa <- dynamicClass.SyncProxy<System.Void Barotrauma.Character:UpdateAll(Syst <- dynamicClass.DMD<DMD<>?id::Barotrauma.GameScreen::Update>(pMT: 0 <- dynamicClass.SyncProxy<System.Void Barotrauma.GameScreen:Update(System
+   1.4%  Barotrauma.Identifier..ctor(class System.String) <- Barotrauma.IdentifierExtensions.Contains(class System.Collections.Gene <- Barotrauma.EnemyAIController.UpdateTargets() <- Barotrauma.EnemyAIController.Update(float32) <- Barotrauma.AICharacter.Update(float32,class Barotrauma.Camera) <- dynamicClass.DMD<DMD<>?id::Barotrauma.Character::UpdateAll>(floa
+   1.1%  dynamicClass.DMD<DMD<>?id::Barotrauma.Networking.GameServer::Upd <- dynamicClass.SyncProxy<System.Void Barotrauma.Networking.GameServer:Up <- Barotrauma.GameMain.Run() <- Barotrauma.Program.Main(class System.String[])
+   1.1%  Barotrauma.SubmarineBody.Update(float32) <- Barotrauma.Submarine.Update(float32) <- dynamicClass.DMD<DMD<>?id::Barotrauma.GameScreen::Update>(pMT: 0 <- dynamicClass.SyncProxy<System.Void Barotrauma.GameScreen:Update(System <- Barotrauma.GameMain.Run() <- Barotrauma.Program.Main(class System.String[])
+   1.1%  Barotrauma.Character.Control(float32,class Barotrauma.Camera) <- Barotrauma.Character.Update(float32,class Barotrauma.Camera) <- Barotrauma.AICharacter.Update(float32,class Barotrauma.Camera) <- dynamicClass.DMD<DMD<>?id::Barotrauma.Character::UpdateAll>(floa <- dynamicClass.SyncProxy<System.Void Barotrauma.Character:UpdateAll(Syst <- dynamicClass.DMD<DMD<>?id::Barotrauma.GameScreen::Update>(pMT: 0
+   0.9%  Barotrauma.Ragdoll.UpdateNetPlayerPosition(float32) <- Barotrauma.Ragdoll.UpdateRagdoll(float32,class Barotrauma.Camera) <- Barotrauma.Ragdoll.UpdateAll(float32,class Barotrauma.Camera) <- dynamicClass.DMD<DMD<>?id::Barotrauma.GameScreen::Update>(pMT: 0 <- dynamicClass.SyncProxy<System.Void Barotrauma.GameScreen:Update(System <- Barotrauma.GameMain.Run()
+   0.9%  Barotrauma.Character.Update(float32,class Barotrauma.Camera) <- Barotrauma.AICharacter.Update(float32,class Barotrauma.Camera) <- dynamicClass.DMD<DMD<>?id::Barotrauma.Character::UpdateAll>(floa <- dynamicClass.SyncProxy<System.Void Barotrauma.Character:UpdateAll(Syst <- dynamicClass.DMD<DMD<>?id::Barotrauma.GameScreen::Update>(pMT: 0 <- dynamicClass.SyncProxy<System.Void Barotrauma.GameScreen:Update(System

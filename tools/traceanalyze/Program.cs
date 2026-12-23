@@ -23,28 +23,53 @@ var allocStackMain = new Dictionary<string, double>();
 double allocTotal = 0;
 static string Frame(TraceCallStack s) { var m = s.CodeAddress.FullMethodName; return string.IsNullOrEmpty(m) ? s.CodeAddress.ModuleName + "!?" : m; }
 static bool Skip(string f) => f.StartsWith("System.") || f.StartsWith("Microsoft.") || f.Contains("!?") || f.StartsWith("DynamicClass") || f.StartsWith("Interop");
-// GC timeline (needs the GC keyword): per GC suspension / work / restart, generation, reason.
+// Sampling itself suspends the runtime. Only report complete GC-related
+// suspension brackets. Concurrent GC work can extend beyond a bracket.
 var gcRows = new List<string>();
-double suspendStart = -1, suspendEnd = -1, gcStart = -1, gcEnd = -1; int gcGen = -1; string gcReason = "", gcType = "";
+double suspendStart = -1, suspendEnd = -1;
+string suspension = "", collection = "";
+int unrelated = 0, incomplete = 0;
 foreach (var ev in log.Events)
 {
-    if (ev is GCSuspendEETraceData) suspendStart = ev.TimeStampRelativeMSec;
-    else if (ev.EventName == "GC/SuspendEEStop") suspendEnd = ev.TimeStampRelativeMSec;
-    else if (ev is GCStartTraceData gs) { gcStart = ev.TimeStampRelativeMSec; gcGen = gs.Depth; gcReason = gs.Reason.ToString(); gcType = gs.Type.ToString(); }
-    else if (ev is GCEndTraceData) gcEnd = ev.TimeStampRelativeMSec;
+    if (ev is GCSuspendEETraceData begin)
+    {
+        if (suspendStart >= 0) incomplete++;
+        suspendStart = suspendEnd = -1;
+        if (begin.Reason is not (GCSuspendEEReason.SuspendForGC or GCSuspendEEReason.SuspendForGCPrep))
+        {
+            unrelated++;
+            continue;
+        }
+        suspension = begin.Reason.ToString();
+        collection = "no collection start inside bracket";
+        suspendStart = ev.TimeStampRelativeMSec;
+    }
+    else if (ev.EventName == "GC/SuspendEEStop" && suspendStart >= 0) suspendEnd = ev.TimeStampRelativeMSec;
+    else if (ev is GCStartTraceData gs && suspendStart >= 0)
+        collection = $"gen{gs.Depth} {gs.Type} {gs.Reason}";
     else if (ev.EventName == "GC/RestartEEStop" && suspendStart >= 0)
     {
         double end = ev.TimeStampRelativeMSec;
-        gcRows.Add($"t={suspendStart / 1000,7:F1}s gen{gcGen} {gcType,-18} {gcReason,-14} total={end - suspendStart,7:F1}ms suspend={suspendEnd - suspendStart,7:F1}ms gc={gcEnd - gcStart,7:F1}ms restart={end - gcEnd,6:F1}ms");
-        suspendStart = suspendEnd = gcStart = gcEnd = -1;
+        if (suspendEnd >= suspendStart && end >= suspendEnd)
+            gcRows.Add($"t={suspendStart / 1000:F4}s {suspension} {collection} total={end - suspendStart:F3}ms suspend={suspendEnd - suspendStart:F3}ms");
+        else incomplete++;
+        suspendStart = suspendEnd = -1;
     }
 }
+if (suspendStart >= 0) incomplete++;
+Console.WriteLine($"non-GC suspensions excluded={unrelated} incomplete GC brackets={incomplete}");
+var previous = new Dictionary<int, double>();
+var maxGap = new Dictionary<int, double>();
 foreach (var ev in log.Events)
 {
     var stack = ev.CallStack();
     if (ev.ProviderName == "Microsoft-DotNETCore-SampleProfiler" && stack != null)
     {
         int tid = ev.ThreadID;
+        double stamp = ev.TimeStampRelativeMSec;
+        if (previous.TryGetValue(tid, out double before))
+            maxGap[tid] = Math.Max(maxGap.GetValueOrDefault(tid), stamp - before);
+        previous[tid] = stamp;
         samplesByThread[tid] = samplesByThread.GetValueOrDefault(tid) + 1;
         var inc = inclusive.TryGetValue(tid, out var d1) ? d1 : inclusive[tid] = new();
         var exc = exclusive.TryGetValue(tid, out var d2) ? d2 : exclusive[tid] = new();
@@ -98,11 +123,14 @@ if (main >= 0)
 if (main >= 0)
 {
     int update = inclusive[main].Where(p => p.Key.Contains("GameScreen") && p.Key.Contains("Update")).Select(p => p.Value).DefaultIfEmpty(0).Max();
-    Console.WriteLine($"GameScreen.Update samples={update} ({update / Math.Max(seconds, 1e-9):F0}/s; with 1 ms sampling = ms of update work per second)");
+    Console.WriteLine($"GameScreen.Update samples={update} max_main_sample_gap_ms={maxGap.GetValueOrDefault(main):F2} (sample counts are not durations)");
+    Console.WriteLine("--- main thread leaf samples ---");
+    foreach (var p in exclusive[main].OrderByDescending(p => p.Value).Take(top))
+        Console.WriteLine($"{p.Value,7}  {(p.Key.Length > 150 ? p.Key[..150] : p.Key)}");
     foreach (string fx in focus)
     {
         int n = focusTotal.GetValueOrDefault((main, fx));
-        Console.WriteLine($"--- focus '{fx}': {n} samples = {100.0 * n / Math.Max(update, 1):F1}% of GameScreen.Update ---");
+        Console.WriteLine($"--- focus '{fx}': {n} samples = {100.0 * n / samplesByThread[main]:F1}% of main thread samples ---");
         if (n == 0) continue;
         foreach (var p in focusCallees[(main, fx)].OrderByDescending(p => p.Value).Take(14)) Console.WriteLine($"   callee {100.0 * p.Value / n,5:F1}%  {(p.Key.Length > 140 ? p.Key[..140] : p.Key)}");
         foreach (var p in focusCallers[(main, fx)].OrderByDescending(p => p.Value).Take(6)) Console.WriteLine($"   caller {100.0 * p.Value / n,5:F1}%  {(p.Key.Length > 140 ? p.Key[..140] : p.Key)}");

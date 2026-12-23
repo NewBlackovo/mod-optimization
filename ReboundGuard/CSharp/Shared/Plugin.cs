@@ -19,7 +19,7 @@ namespace ReboundGuard
     {
         internal const string HarmonyId = "barotrauma.reboundguard.experimental.v0510rc1";
         internal const string ModVersion = "1.0.0";
-        internal const string BuildLabel = "v11541-dev-1000-11";
+        internal const string BuildLabel = "v11541-dev-1000-12";
         private Harmony harmony;
         private static long windowStart;
         private static int steps;
@@ -82,6 +82,8 @@ namespace ReboundGuard
                 InstallServerPatch(harmony);
 #if SERVER
                 TryInstall("network peaks", () => NetworkPeak.Install(harmony));
+                TryInstall("AI candidate locals", () => CandidateLocals.Install(harmony));
+                TryInstall("AI item rules", () => ItemTargetRules.Install(harmony));
 #endif
                 LuaBridgeOptimizer.Install(harmony);
                 LoadingLifecyclePatch.Install(harmony);
@@ -190,6 +192,8 @@ namespace ReboundGuard
             Safely("crash handler", CrashEvidence.Stop);
 #if SERVER
             Safely("network peaks", NetworkPeak.Reset);
+            Safely("AI candidate locals", CandidateLocals.Reset);
+            Safely("AI item rules", ItemTargetRules.Reset);
 #endif
             Safely("server caches", () => ResetServerCaches());
             Safely("client network", () => ResetClientNetwork());
@@ -289,6 +293,10 @@ namespace ReboundGuard
                 Settings.ApplyExperimentalCorrection && ClientPatchInstalled));
             MetricsCsv.Record("correction_large", LargeCorrections);
             MetricsCsv.Record("correction_adjusted", AdjustedCorrections);
+#if SERVER
+            MetricsCsv.Record("ai_capture_scans_total", CandidateLocals.Scans);
+            MetricsCsv.Record("ai_item_scans_total", ItemTargetRules.Scans);
+#endif
             if (!GameVersions.IsServer && ClientPatchInstalled) CorrectionTelemetry.RecordWindow();
             StatusReport.CaptureEffects();
             ItemDispatch.CaptureWindow();

@@ -1,0 +1,1 @@
+{"inventory": {"reference": 189, "caches": 2, "valid_by_cache": [28, 29], "invalid_files": 0, "mismatched_ids": 1, "present": 29, "absent": 160, "multiple": 28, "missing_version": 0, "missing_hash": 1, "version_conflict": 14, "hash_conflict": 13, "different_metadata": 14, "identical_complete": 14}}

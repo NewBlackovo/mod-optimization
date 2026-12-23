@@ -1,4 +1,6 @@
-# Runtime Accelerator · 1.0.0 dev10 研发版
+# Runtime Accelerator · 1.0.0 dev12 研发版
+
+**[dev12 AI 扫描和 ProjectEP Dev 对照](docs/RA-1.0.0-dev12.md)**　`v11541-dev-1000-12` · [研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev12.zip)。两项专服实验默认关闭。Windows 324 角色五轮对照中，实验配置每步主线程分配中位数低 39.1%，吞吐量中位数低 0.57%，超过 150 ms 的步数更多。尚未全面领先。未更新工坊。
 
 **[dev11 混装服队列与物品诊断](docs/RA-1.0.0-dev11.md)**　[测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev11.zip)。检测到长队列部分出队后重建索引的负优化，候选保留原索引维护。LabLiveQueuePass 默认关闭。优先核对同舟共济实际启用清单和目标专服 16/32 端实测，勿跳过脚本审计。未发布。
 

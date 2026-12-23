@@ -140,6 +140,9 @@ static partial class Program
         owner = new Harmony((string)AccessTools.Field(Module("Plugin"), "HarmonyId").GetRawConstantValue());
         AccessTools.PropertySetter(typeof(GameMain),"MainThread").Invoke(null,new object[] {Thread.CurrentThread});
         GameMain.GameSession=Stub<GameSession>();
+#if !CLIENT
+        if (Environment.GetEnvironmentVariable("RA_CHECK_ENEMY") == "1") EnemyChecks();
+#endif
         Install("CrewCandidates");
         CrewCounters();
         Bind();

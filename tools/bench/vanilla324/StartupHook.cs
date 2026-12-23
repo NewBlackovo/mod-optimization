@@ -8,6 +8,7 @@ using System.IO;
 using System.Reflection;
 using HarmonyLib;
 using System.Linq;
+using System.Linq.Expressions;
 
 public static class StartupHook
 {
@@ -21,6 +22,71 @@ public static class StartupHook
     private static bool initialized, spawned, done, settled;
     private static string path;
     private static int duration;
+    private static int fixedTicks, warmup, remaining;
+    private static Func<object, bool> enabled, dead;
+    private static IList actors;
+    private static long allocated, pause;
+    private static int gc0, gc1, gc2;
+    private static Frame[] frames;
+    private static Func<int> itemsNow, bodiesNow, worldNow;
+    private static bool ablate;
+    private static FieldInfo localsFlag, rulesFlag, localCount, ruleCount;
+    // Williams design. Every treatment has every position and every directed
+    // within-row transition once. Four consecutive ticks per treatment.
+    private const string Order = "ABDCBCADCDBADACB";
+    private static char Arm(int index) => Order[index / 4 % Order.Length];
+    private static void SelectArm(int index)
+    {
+        if (index % 4 != 0) return;
+        char arm = Arm(index);
+        localsFlag.SetValue(null, arm == 'B' || arm == 'D');
+        rulesFlag.SetValue(null, arm == 'C' || arm == 'D');
+    }
+
+    private static void BindFlags()
+    {
+        var plugin = AppDomain.CurrentDomain.GetData("ReboundGuard.ActiveInstance");
+        var assembly = plugin.GetType().Assembly;
+        var settings = assembly.GetType("ReboundGuard.Settings", true);
+        localsFlag = settings.GetField("LabCandidateLocals");
+        rulesFlag = settings.GetField("LabItemTargetRules");
+        FieldInfo Counter(string name)
+        {
+            var type = assembly.GetType("ReboundGuard." + name, true);
+            if (!(bool)AccessTools.Field(type, "Installed").GetValue(null))
+                throw new InvalidOperationException("Unavailable arm: " + name);
+            return AccessTools.Field(type, "Scans");
+        }
+        localCount = Counter("CandidateLocals");
+        ruleCount = Counter("ItemTargetRules");
+    }
+    private struct Frame
+    {
+        internal int Live, Enabled, Gen0, Gen1, Gen2, Items, Physics, World;
+        internal long Bytes, Pause;
+    }
+
+    // Compile the same read-only public game counters used by Stats once,
+    // including the root lookup in case the list itself changes.
+    private static Func<int> CountGetter(string type, string member, string nested = null)
+    {
+        var root = T(type);
+        var flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+        var info = (MemberInfo)root.GetProperty(member, flags) ?? root.GetField(member, flags);
+        Expression value = Expression.MakeMemberAccess(null, info);
+        if (nested != null) value = Expression.PropertyOrField(value, nested);
+        var counter = value.Type.GetProperty("Count") ?? value.Type.GetInterfaces()
+            .Select(i => i.GetProperty("Count")).First(p => p != null);
+        var count = Expression.Property(value, counter);
+        return Expression.Lambda<Func<int>>(count).Compile();
+    }
+
+    private static Func<object, bool> Getter(Type type, string name)
+    {
+        var input = Expression.Parameter(typeof(object));
+        var body = Expression.PropertyOrField(Expression.Convert(input, type), name);
+        return Expression.Lambda<Func<object, bool>>(body, input).Compile();
+    }
 
     public static void Initialize()
     {
@@ -37,6 +103,28 @@ public static class StartupHook
 
         duration = int.Parse(Environment.GetEnvironmentVariable("EP_AUDIT_DURATION") ?? "24");
         path = Environment.GetEnvironmentVariable("EP_AUDIT_CSV");
+        fixedTicks = int.Parse(Environment.GetEnvironmentVariable("RA_FIXED_TICKS") ?? "0");
+        ablate = Environment.GetEnvironmentVariable("RA_SCAN_ABLATION") == "1";
+        if (ablate && (fixedTicks <= 0 || fixedTicks % 64 != 0 || !File.Exists(".ra-isolated-lab")))
+            throw new ArgumentException("Ablation needs an isolated server and whole 64-tick blocks");
+        warmup = int.Parse(Environment.GetEnvironmentVariable("RA_WARMUP_TICKS") ?? "0");
+        if (fixedTicks < 0 || fixedTicks > 100000 || warmup < 0 || warmup > 10000 ||
+            duration < 1 || string.IsNullOrEmpty(path)) throw new ArgumentException("Invalid capture arguments");
+        if (fixedTicks > 0)
+        {
+            frames = new Frame[fixedTicks];
+            if (Environment.GetEnvironmentVariable("RA_WINDOWS_COST") == "1")
+                HostSamples.Enable(fixedTicks);
+            Samples.Capacity = Math.Max(Samples.Capacity, fixedTicks);
+            enabled = Getter(character, "Enabled");
+            dead = Getter(character, "IsDead");
+            if (Environment.GetEnvironmentVariable("RA_WORLD_COUNTS") == "1")
+            {
+                itemsNow = CountGetter("Item", "ItemList");
+                bodiesNow = CountGetter("PhysicsBody", "List");
+                worldNow = CountGetter("GameMain", "World", "BodyList");
+            }
+        }
         var harmony = new Harmony("local.projectep.bench");
         harmony.Patch(console.GetMethod("Update", flags), prefix: new HarmonyMethod(typeof(StartupHook), nameof(BeforeTick)));
         harmony.Patch(server.GetMethod("Update", flags, null, new[] { typeof(float) }, null), postfix: new HarmonyMethod(typeof(StartupHook), nameof(AfterNetwork)));
@@ -48,6 +136,23 @@ public static class StartupHook
     public static void BeforeTick()
     {
         tickStart = Clock.Elapsed.TotalMilliseconds;
+        // Stop on the next boundary, before the next simulation or a final sample.
+        if (fixedTicks > 0 && staging >= 4 && !done)
+        {
+            HostSamples.Mark(Samples.Count);
+            if (settled && Samples.Count > 0) CloseFrame();
+            if (Samples.Count == fixedTicks)
+            {
+                Finish(tickStart - begin);
+                return;
+            }
+            allocated = GC.GetAllocatedBytesForCurrentThread();
+            pause = GC.GetTotalPauseDuration().Ticks;
+            gc0 = GC.CollectionCount(0);
+            gc1 = GC.CollectionCount(1);
+            gc2 = GC.CollectionCount(2);
+            if (ablate && settled) SelectArm(Samples.Count);
+        }
         if (startTime == 0) { startTime = tickStart + 1000; }
         if (!initialized && tickStart > startTime)
         {
@@ -123,6 +228,15 @@ public static class StartupHook
         }
     }
     static double next;
+    static void CloseFrame()
+    {
+        ref Frame f = ref frames[Samples.Count - 1];
+        f.Bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;
+        f.Pause = GC.GetTotalPauseDuration().Ticks - pause;
+        f.Gen0 = GC.CollectionCount(0) - gc0;
+        f.Gen1 = GC.CollectionCount(1) - gc1;
+        f.Gen2 = GC.CollectionCount(2) - gc2;
+    }
     public static void AfterNetwork(object __instance)
     {
         if (done || !initialized || !(bool)gameStarted.GetValue(__instance)) { return; }
@@ -141,9 +255,11 @@ public static class StartupHook
         if(++staging<4) { Characters(true); return; }
         if(staging==4)
         {
+            if (ablate) BindFlags();
             Fill();
             Console.WriteLine("REQUESTED "+Stats());
             begin = Clock.Elapsed.TotalMilliseconds + 8000;
+            remaining = warmup;
         }
 
         var timer=__instance.GetType().GetProperty("EndRoundTimer");
@@ -153,18 +269,79 @@ public static class StartupHook
             Console.WriteLine($"SAMPLE ms={tickStart-begin:F1} n={Samples.Count} {Stats()} enabled={Enabled()} total={Count(Get(T("Character"),"CharacterList"))} rss={Environment.WorkingSet}");
             next=tickStart+5000;
         }
-        if (!settled && tickStart < begin) { Characters(true); return; }
+        if (!settled && (warmup > 0 ? remaining-- > 0 : tickStart < begin))
+        {
+            Characters(true);
+            if (ablate) SelectArm(0);
+            return;
+        }
         if (!settled)
         {
             settled = true; next=tickStart+5000; Console.WriteLine("READY "+Stats()); begin=tickStart;
             Console.WriteLine($"EP_AUDIT_SCENARIO base={before} live={Characters(false)} enabled={Enabled()}");
+            if (fixedTicks > 0)
+            {
+                Console.WriteLine($"RA_FIXED ticks={fixedTicks} warmup={warmup} thread={Environment.CurrentManagedThreadId}");
+                var level = Get(T("Level"), "Loaded");
+                var sub = Get(T("Submarine"), "MainSub");
+                Console.WriteLine($"RA_LEVEL seed={Get(level, "Seed")} sub={Get(Get(sub, "Info"), "Name")}");
+            }
         }
-        if (tickStart < begin + duration * 1000)
+        if (fixedTicks > 0)
+        {
+            ref Frame f = ref frames[Samples.Count];
+            if (itemsNow != null)
+            {
+                f.Items = itemsNow();
+                f.Physics = bodiesNow();
+                f.World = worldNow();
+            }
+            actors = (IList)(characterList is PropertyInfo property ? property.GetValue(null) : ((FieldInfo)characterList).GetValue(null));
+            for (int i = 0; i < actors.Count; ++i)
+            {
+                var actor = actors[i];
+                if (!dead(actor)) f.Live++;
+                if (enabled(actor)) f.Enabled++;
+            }
+        }
+        if (fixedTicks > 0 || tickStart < begin + duration * 1000)
         {
             Samples.Add((tickStart - begin, end - tickStart));
             return;
         }
+        Finish(tickStart - begin);
+    }
+
+    static void Finish(double boundary)
+    {
         done = true;
+        if (fixedTicks > 0)
+        {
+            HostSamples.Save(path + ".host");
+            if (itemsNow != null)
+            {
+                using var counts = new StreamWriter(path + ".world");
+                counts.WriteLine("tick,items,physics,world");
+                for (int i = 0; i < Samples.Count; i++)
+                {
+                    var f = frames[i];
+                    counts.WriteLine(FormattableString.Invariant($"{i+1},{f.Items},{f.Physics},{f.World}"));
+                }
+            }
+            using var detail = new StreamWriter(path + ".frames");
+            if (ablate)
+            {
+                Console.WriteLine($"RA_ABLATION scans={localCount.GetValue(null)} rules={ruleCount.GetValue(null)}");
+                SelectArm(8);
+            }
+            detail.WriteLine("tick,interval_ms,work_ms,live,enabled,main_bytes,gc_pause_ms,gen0,gen1,gen2" + (ablate ? ",arm" : ""));
+            for (int i = 0; i < Samples.Count; i++)
+            {
+                double stop = i + 1 == Samples.Count ? boundary : Samples[i+1].Time;
+                var f = frames[i];
+                detail.WriteLine(FormattableString.Invariant($"{i+1},{stop-Samples[i].Time:F4},{Samples[i].Work:F4},{f.Live},{f.Enabled},{f.Bytes},{f.Pause/10000.0:F4},{f.Gen0},{f.Gen1},{f.Gen2}") + (ablate ? "," + Arm(i) : ""));
+            }
+        }
         using (var writer = new StreamWriter(path))
         {
             writer.WriteLine("elapsed_ms,work_ms");

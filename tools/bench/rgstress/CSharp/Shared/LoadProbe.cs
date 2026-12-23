@@ -142,9 +142,9 @@ namespace RGStress
             var sub = Submarine.MainSub;
             if (sub == null || Entity.Spawner == null) return;
             var crate = ItemPrefab.Find(null, "metalcrate".ToIdentifier());
-            string[] ids = { "smgmagazine", "riflebullet", "antibleeding1", "antibleeding2", "morphine", "oxygentank", "weldingfueltank",
+            string[] ids = { "smgmagazine", "riflebullet", "antibleeding1", "antidama1", "oxygentank", "weldingfueltank",
                 "fpgacircuit", "copper", "steel", "titaniumaluminiumalloy", "battery", "wire", "screwdriver", "wrench", "plastic", "lead",
-                "harpoongun", "spear", "flare", "scrap", "fuelrod", "divingmask", "medicalitem" };
+                "harpoongun", "spear", "flare", "scrap", "fuelrod", "divingmask" };
             var prefabs = ids.Select(i => ItemPrefab.Find(null, i.ToIdentifier())).Where(p => p != null).ToList();
             var hulls = Hull.HullList.Where(h => h.Submarine == sub && h.Rect.Width > 80 && h.Rect.Height > 80).ToList();
             if (crate == null || prefabs.Count == 0 || hulls.Count == 0) { DebugConsole.NewMessage("[RGStress] items: missing prefabs or hulls"); return; }
@@ -161,7 +161,7 @@ namespace RGStress
                     for (int i = 0; i < inCrate; i++) Entity.Spawner.AddItemToSpawnQueue(prefabs[Rng.Next(prefabs.Count)], inventory);
                 });
             }
-            DebugConsole.NewMessage($"[RGStress] items: queued {crates} crates with {count} items");
+            DebugConsole.NewMessage($"[RGStress] items: queued {crates} crates with {count} items; prefabs={prefabs.Count}/{ids.Length}");
         }
 
         // Flooding: every main-sub hull filled to 50-90 % (uneven levels keep water flowing between
@@ -194,7 +194,7 @@ namespace RGStress
         {
             var sub = Submarine.MainSub;
             if (sub == null || Entity.Spawner == null) return;
-            string[] ids = { "smgmagazine", "antibleeding1", "morphine", "oxygentank", "weldingfueltank", "fpgacircuit", "copper", "steel",
+            string[] ids = { "smgmagazine", "antibleeding1", "antidama1", "oxygentank", "weldingfueltank", "fpgacircuit", "copper", "steel",
                 "battery", "screwdriver", "wrench", "plastic", "lead", "spear", "flare", "scrap", "divingmask", "crowbar", "flashlight" };
             var prefabs = ids.Select(i => ItemPrefab.Find(null, i.ToIdentifier())).Where(p => p != null).ToList();
             var hulls = Hull.HullList.Where(h => h.Submarine == sub && h.Rect.Width > 80 && h.Rect.Height > 80).ToList();
@@ -206,7 +206,7 @@ namespace RGStress
                     hull.WorldRect.Y - hull.WorldRect.Height * (0.2f + 0.6f * (float)Rng.NextDouble()));
                 Entity.Spawner.AddItemToSpawnQueue(prefabs[Rng.Next(prefabs.Count)], pos);
             }
-            DebugConsole.NewMessage($"[RGStress] loose: queued {count} loose items in {hulls.Count} hulls");
+            DebugConsole.NewMessage($"[RGStress] loose: queued {count} loose items in {hulls.Count} hulls; prefabs={prefabs.Count}/{ids.Length}");
         }
 
         internal static void Cycle()

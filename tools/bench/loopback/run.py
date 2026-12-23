@@ -18,6 +18,9 @@ if not 1024 <= port < 65535:
 creation_flags = sp.CREATE_NO_WINDOW | (sp.BELOW_NORMAL_PRIORITY_CLASS if os.getenv("RA_ROUNDS") else 0)
 tag, n, duration = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 commands = sys.argv[4:]
+walk = os.getenv("RA_WALK", "0")
+if walk not in ("0", "1"):
+    raise ValueError("RA_WALK must be 0 (legacy stationary) or 1 (alternating movement input)")
 if not re.fullmatch(r"[a-zA-Z0-9_-]+", tag) or not (1 <= n <= 32 and duration > 0):
     raise ValueError("Expected a new test name, 1..32 clients and positive duration")
 if not (lab / ".ra-isolated-lab").is_file() or not (root / "bin/loopback/loopback.dll").is_file():
@@ -31,6 +34,7 @@ if slots < needed:
     raise ValueError(f"Lab MaxPlayers={slots}, need {needed} slots including rejoin visitors")
 out = root / tag
 out.mkdir()
+(out/"walk.txt").write_text(walk+"\n", encoding="ascii")
 def source_id():
     # Keep the filename and source of every DLL-bound script in the digest.
     source = lab / "LocalMods" / "RA" / "CSharp"
@@ -81,7 +85,7 @@ def wait_for(text, seconds, name="server.txt", offset=0):
 
 def clients(count, seconds, nickname, filename, **settings):
     process = proc(["dotnet", root / "bin/fakeclients/fakeclients.dll", "127.0.0.1",
-                    str(port), count, seconds, nickname, "0"], filename, **settings)
+                    str(port), count, seconds, nickname, walk], filename, **settings)
     bots.append(process)
     return process
 

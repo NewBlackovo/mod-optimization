@@ -1,5 +1,37 @@
 # 1.15.40.0 / 1.15.41.0 研发工具
 
+## dev12 · 324 角色、AI 与协议端
+
+在仓库根目录用 Python 3.10+ 运行以下命令。复算无需游戏、第三方包或原始日志。
+
+```text
+python -I -B tools/bench/check_100_dev12.py
+python -I -B tools/bench/vanilla324/fixed.py
+python -I -B tools/bench/vanilla324/compare.py --nightly
+```
+
+双端离线校验沿用 verify-server.ps1 与 verify-client.ps1，目标运行时 .NET 8。在专服校验前设置 `RA_CHECK_ENEMY=1` 运行 crew3check 内部的 AI 差分。对 Linux 目标需另用对应的公有化引用、运行时和游戏 DLL 重新编译。不要把 Windows 上加载 Linux 程序集的结果记作 Linux 运行测试。
+
+重跑实服实验仅用一次性、无人的本地隔离副本。探针会自动开局、刷实体并退出进程。先用 loopback 的启动钩子，配置 serversettings.xml 私有 Sandbox、关闭 UPnP、副本根目录有 `.ra-isolated-lab`。按 [dev12 记录](../docs/RA-1.0.0-dev12.md) 分组设置内容和开关。每轮新建进程、独占测试端口和新输出目录。Windows 调用示例如下。
+
+```text
+dotnet build tools/bench/vanilla324/Probe.csproj -c Release -p:GameDir=LAB -o PROBE_DIR
+python -I -B tools/bench/vanilla324/windows.py LAB HOOK_DIR/loopback.dll PROBE_DIR/Probe.dll NEW_RUN --ticks 1000
+python -I -B tools/bench/vanilla324/fixed.py --export NEW_RUN OUT.frames.csv
+```
+
+RA 组先将本轮唯一的 metrics CSV 复制到 NEW_RUN/counters.csv，再导出。`--ticks 3000` 为长测。`--ablation --ticks 1024` 需要已安装两条 AI 路径。`--host` 和 `--world` 额外逐步记录主机计数及三项实体计数，另表比较。逐次计时诊断需在独立副本设置 DetailedProfiling 和 ProfileCharacterUpdates。使用 `fixed.py --systems REPORT.log OUT.systems.csv` 摘取子系统数据。完整区间由下一步开头封口，分配为当前线程，GC 暂停为进程值。实体数只能约束场景规模。首次变化后的部分保留并单列。
+
+混装回环使用已有 loopback/run.py。配置专服、LuaCs、TSM、PerformanceFix、RA、RGStress 和同版 fakeclients，定义 RA_LAB_ROOT、RA_EXPECT_BUILD、RA_STATUS=1、RA_ROUNDS=1、FAKE_ROUND_LOAD=1、FAKE_ROSTER_AUDIT 为每次独立目录。最后一个变量保存本地测试包，禁止归档原始包。默认 RA_WALK=0 保留原静止输入，单独设 1 才发送行走输入，检查服务端启用角色实测。
+
+```text
+python -I -B tools/bench/loopback/run.py TAG 16 36 "rgstress loose 650" "rgstress fire 34 tsm"
+python -I -B tools/bench/vanilla324/network.py LAB_ROOT/TAG
+python -I -B tools/bench/collection_scope.py --cache STEAM_602960 --cache INSTALLED
+```
+
+32 端换新 TAG 并核对槽位。仅导出通过检查的 JSON 聚合，不包含原始名单和私人路径。缓存检查以目录数字 ID 和 filelist 自报编号一致为准，区分缺失、版本冲突及声明哈希冲突。它没有对整个包重算内容校验值。
+
 ## dev7 · 热修复验证
 
 - 在干净目录按下文重建各目标的测试工具，确保 geometrycheck 和 freeislandtest 输出目录的客户端、Farseer 和 XNA 依赖与目标版本相同。仅替换参数中的游戏目录会保留输出目录的旧 DLL。

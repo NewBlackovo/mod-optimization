@@ -4,7 +4,7 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-11",
+  "build": "v11541-dev-1000-12",
   "validation_status": "development_build",
   "note": "Runtime Accelerator 1.0.0 dev10 research. Mixed server queue lab. Not a Workshop release.",
   "files": [
@@ -91,6 +91,10 @@
     {
       "path": "CSharp/Server/CaptureProfilerServer.cs",
       "sha256": "0FC76847134C8C7505A0C432DBE7E4FC93EF5B2F5D35E04E2D9C0E371A810B79"
+    },
+    {
+      "path": "CSharp/Server/EnemyScan.cs",
+      "sha256": "4F90B0284F7B91B0D9C10D4AAAD6BD31B9F580BE9AB499585C47DEC7BF6AA86B"
     },
     {
       "path": "CSharp/Server/EntityEventIndex.cs",
@@ -410,7 +414,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "2D810D500254DE043CA75815B5445BACD327A1F6CF2542E480ACC791FABC86BC"
+      "sha256": "21AC381C29B0F212BB25D095C6906F6931D8FBA7890C946D9A67040E041DF505"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -446,11 +450,11 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "D78248AF00209DC21ACA0333414E5A0EA6D53FC4E2E1C072CAFCFBA91F200135"
+      "sha256": "3ACAA3C181EBEE06B45FEF710E34C30047FFB8C4A8BCB7B9D58604FA08E0FCC4"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "0294E0A6DAD983547E8D3CCBD18937E46FD9B2F25C686142E691F00968164E44"
+      "sha256": "E209D368477937DE773511CD77739EB3591A9767C2DC17028B48EA748A9C47DC"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
@@ -502,7 +506,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "74C5C553D658FF3DA6EE1A5C9252F037AA44985B0401EEA964D181A912CE3749"
+      "sha256": "04261AF32F0AD6D08B571E99C8DCE725FD3E5FEFC45A22C1616A6FB9EB5B2A1A"
     }
   ]
 }
