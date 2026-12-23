@@ -1,0 +1,12 @@
+b9bda41bf25f0ca21c7886bacfa3a67c6f15dad7d79013c8735847a865e6950c
+display hooks=13
+NPC lines=458
+stubbed text setter: lobby, roster, chat and popup toggle and restore OK
+32 player aliases, 160 messages, 64 controls, original identities and text OK
+unload OK
+9a92db155c81ba37eb11117c5296f163bb41b844c8870bcf26d7ba0a500d6c2f
+display hooks=13
+NPC lines=458
+stubbed text setter: lobby, roster, chat and popup toggle and restore OK
+32 player aliases, 160 messages, 64 controls, original identities and text OK
+unload OK

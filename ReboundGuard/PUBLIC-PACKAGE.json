@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-14",
+  "build": "v11541-dev-1000-15",
   "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev14 research. Classify pre-filter wheel expiry in server diagnostics. Unpublished.",
+  "note": "Runtime Accelerator 1.0.0 dev15 research. Optional client streamer display. Unpublished.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -30,7 +30,7 @@
     },
     {
       "path": "CSharp/Client/CorrectionPatch.cs",
-      "sha256": "5134166977FC7A7F3F8D607DE215183E0AF2F4979C7F6BC6DD2FB102BBA37CAA"
+      "sha256": "364C9D04A9D01A5E966EFAF558C1D768E7B7D56D2F8C5B2E60AB9C395EA280C3"
     },
     {
       "path": "CSharp/Client/ExitLifetimePatch.cs",
@@ -83,6 +83,10 @@
     {
       "path": "CSharp/Client/StatusWindow.cs",
       "sha256": "17F20BFB009A72837E1765CD69842D99109B0E6F9E2650C31342DAD96A02EE7D"
+    },
+    {
+      "path": "CSharp/Client/StreamerMode.cs",
+      "sha256": "AFBFE490319B79E43B26D8D4BA50D1784BCB452889A8470150E45BA0C6C44365"
     },
     {
       "path": "CSharp/Server/CampaignMetadataReuse.cs",
@@ -418,7 +422,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "C6C0E47064B36323445E79A5F4F08A4D156AD29C498A878730176EFEF666C9AD"
+      "sha256": "FC1092C077FBCBC7799B8FC098CAC2A16B55337FC818BE7BF6A359AD1886DF87"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -510,7 +514,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "C79D217DD1953EC31FA6A017FB65510DD45CBAC50714588FF71179A023D654AA"
+      "sha256": "8CEE4F43C0511196522B35B719C06B10F14805ECB984BB4EEEB59B1F0D5E5CA9"
     }
   ]
 }

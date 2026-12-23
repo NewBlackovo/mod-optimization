@@ -1,7 +1,8 @@
-# Runtime Accelerator 1.0.0 dev14 · 大服与长局
+# Runtime Accelerator 1.0.0 dev15 · 大服与长局
 
-构建号 `v11541-dev-1000-14`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+构建号 `v11541-dev-1000-15`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
 
+- dev15 联机按 Esc，右侧按钮开启主播模式。只改本机显示，输入框、语音、系统通知、管理和其他 MOD 界面可能暴露身份或原文。
 - dev14 补记位置时间轮建表后、首次取用前过期导致的回退，计入 ri_late。保留原有同步与超时检查。
 - dev13 恢复 Linux 1.15.40.0 专服的一种组件查找方法识别。沿用现有设置、第三方组件加载器优先权与类型顺序检查。没有放宽混装脚本和网络写入的信任边界。
 - 1.15.41.0 专服可同时开启 `LabItemTargetRules=true` 和 `LabItemTagScreen=true` 后重启，实验性排除确定不匹配的物品标签。动态标签逐次重读，可能命中的规则仍走 HasTag。跟踪 `ai_tag_screen_queries_total`、`ai_tag_screen_rejected_total` 和 `ai_tag_screen_checked_total`。两个开关默认均关闭，短规则或标签密集场景可能出现额外开销。遇到自定义标签插件问题，关闭这两项后重启。

@@ -1,5 +1,7 @@
 # Runtime Accelerator 开发交接 · 2026-12-23
 
+**[dev15 主播模式](docs/RA-1.0.0-dev15.md)**　`v11541-dev-1000-15` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev15.zip)。本地加载 RA 后联机按 Esc 切换。待实机核验，不保证所有界面匿名。
+
 **[dev14 位置队列诊断](docs/RA-1.0.0-dev14.md)**　`v11541-dev-1000-14` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev14.zip)　复测建议。优先抓混装实时筛选 scheduled=False 的自然超时及首个 FIFO 差异。保留严格失败，不以诊断重试替代通过。
 
 **发布基线**　从 `research/ra-1.0` 继续研发，`main` 保存已在[工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)核验的 dev13。[源码 75a5089](https://github.com/NewBlackovo/mod-optimization/commit/75a50895040e11b292b7dda86d3b0ca64849f6f0) · `v11541-dev-1000-13` · [发布包](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · [验证说明和限制](docs/RA-1.0.0-dev13.md)。回读的 127 个文件与归档一致。用 `python -I -B tools/check_release_docs.py` 复核发布文档和数据。

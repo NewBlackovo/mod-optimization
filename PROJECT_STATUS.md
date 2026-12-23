@@ -1,5 +1,7 @@
 # Runtime Accelerator 研发状态 · 2026-12-23
 
+**[dev15 主播模式](docs/RA-1.0.0-dev15.md)**　`v11541-dev-1000-15` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev15.zip)。本地加载 RA 后联机按 Esc 切换。待实机核验，不保证所有界面匿名。
+
 **[dev14 位置队列诊断](docs/RA-1.0.0-dev14.md)**　`v11541-dev-1000-14` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev14.zip)　原生 Linux 离线复现时间轮超时漏记，修正 ri_late。无吞吐、重连或真人联机收益结论。
 
 **[工坊 dev13](https://steamcommunity.com/sharedfiles/filedetails/?id=3848036735)**　`v11541-dev-1000-13` · [发布包](release/1.15.41/RuntimeAccelerator-1.0.0-dev13.zip) · [代码、默认设置与验证](docs/RA-1.0.0-dev13.md)。2026-12-23 回读 Steam 订阅副本，127 个文件与归档逐一匹配。客户端绘制、物品调度、大名单和长局历史同步保留原默认值。三项新 AI 实验及实时位置队列实验默认关闭。
