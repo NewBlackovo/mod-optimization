@@ -1,5 +1,7 @@
 # Runtime Accelerator 开发交接 · 2026-12-23
 
+**[dev12 Linux 原生消融](docs/RA-1.0.0-dev12.md#linux-原生同局消融)**　运行 `python3 -I -B tools/bench/vanilla324/linux_ai.py`。两轮完成。接续做独立进程 A/D 反序和主线程热点归因。b 的第 118–119 步主要占用 CPU。不要与 Windows c6 合并归因。
+
 **[dev12 · ProjectEP Dev 复测](docs/RA-1.0.0-dev12.md)**　`v11541-dev-1000-12` · [研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev12.zip)。先核对 Dev、Nightly 标签、资产摘要和运行启动行。更新时分组重测。运行 `python -I -B tools/bench/check_100_dev12.py` 复算。重点追踪 c6 第 63–65 步、驻留峰值、混装中途加入和实服加载顺序，保留较差轮次。禁止用不同步数、不同启用角色数或跨系统结果排名。未发布。
 
 **[Nightly 专服复测](docs/RA-324.md#nightly-同机复测--2026-12-23)**　已完成 7777f82、RA dev11、Release 2d3e9ea 单轮，原始数据独立保存。跨轮排名反转，后续需交错重复。未改运行时代码。

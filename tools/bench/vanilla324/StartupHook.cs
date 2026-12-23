@@ -115,6 +115,8 @@ public static class StartupHook
             frames = new Frame[fixedTicks];
             if (Environment.GetEnvironmentVariable("RA_WINDOWS_COST") == "1")
                 HostSamples.Enable(fixedTicks);
+            if (Environment.GetEnvironmentVariable("RA_LINUX_CPU") == "1")
+                LinuxCpu.Enable(fixedTicks);
             Samples.Capacity = Math.Max(Samples.Capacity, fixedTicks);
             enabled = Getter(character, "Enabled");
             dead = Getter(character, "IsDead");
@@ -140,6 +142,7 @@ public static class StartupHook
         if (fixedTicks > 0 && staging >= 4 && !done)
         {
             HostSamples.Mark(Samples.Count);
+            LinuxCpu.Mark(Samples.Count);
             if (settled && Samples.Count > 0) CloseFrame();
             if (Samples.Count == fixedTicks)
             {
@@ -318,6 +321,7 @@ public static class StartupHook
         if (fixedTicks > 0)
         {
             HostSamples.Save(path + ".host");
+            LinuxCpu.Save(path + ".cpu");
             if (itemsNow != null)
             {
                 using var counts = new StreamWriter(path + ".world");

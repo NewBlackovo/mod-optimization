@@ -14,7 +14,8 @@ DATA = Path(__file__).resolve().parents[3] / "docs/bench-data/ra-100-dev12"
 COUNTERS = ("wall_s items characters physics_bodies avg_update_ms p99_update_ms max_update_ms "
             "alloc_mb_per_s gc_pause_ms working_set_mb ai_capture_scans_total ai_item_scans_total "
             "dispatch_entries dispatch_dense").split()
-SIDECARS = {"world": "tick items physics world".split(),
+SIDECARS = {"cpu": ["tick", "thread_cpu_ns"],
+            "world": "tick items physics world".split(),
             "host": "tick thread_cycles thread_cpu_ms process_faults rss_before rss_after".split()}
 
 
@@ -91,13 +92,18 @@ def export_systems(log, out):
         writer.writerows(groups)
 
 
-def export(run, out):
+def export(run, out, *, linux_private=False):
     log = (run / "log.txt").read_text(encoding="utf8", errors="replace")
     def marker(pattern):
         matches = re.findall("^" + pattern + "$", log, re.M)
         require(len(matches) == 1, "missing or repeated " + pattern)
         return matches[0]
-    marker(r"\[lab\] loopback only")
+    if linux_private:
+        marker(r"EP_AUDIT_HOOK 1\.15\.41\.0")
+        marker(r"  Server started")
+        require("RA_ABLATION scans=" in log, "expected isolated AI lab")
+    else:
+        marker(r"\[lab\] loopback only")
     marker(r"READY items=5680 chars=324 physics=15615 world=16015")
     marker(r"RA_LEVEL seed=epaudit34 sub=Berilia")
     marker(r"EP_AUDIT_SCENARIO base=8 live=324 enabled=324")
@@ -114,21 +120,29 @@ def export(run, out):
             dt = float(starts[i+1]["elapsed_ms"]) - float(starts[i]["elapsed_ms"])
             require(abs(dt-row["interval_ms"]) < .0002, "interval mismatch")
     channel, revision = marker(r"Barotrauma Dedicated Server (?:\(ProjectEP\) )?1\.15\.41\.0 "
-                               r"\((ReleaseWindows|UnstableWindows), .*revision ([0-9a-f]+)\)")
+                               r"\((ReleaseWindows|UnstableWindows|ReleaseLinux), .*revision ([0-9a-f]+)\)")
+    require((channel == "ReleaseLinux") == linux_private, "wrong capture platform")
     builds = re.findall(r"^\[ReboundGuard\] loaded; .*?build=(v\d+-dev-\d+-\d+);", log, re.M)
     require(len(builds) <= 1 and "duplicate plugin instance ignored" not in log and
             "compilation failed" not in log.lower(), "plugin load error")
     summary = dict(channel=channel, revision=revision, ticks=count, warmup=warmup, thread=thread,
                    lua="LuaCs running state entered" in log, build=builds[0] if builds else None,
                    projectep="Dedicated Server (ProjectEP)" in log)
+    if linux_private:
+        require(summary["lua"] and summary["build"] == "v11541-dev-1000-12" and
+                revision == "c2f136acb6" and not summary["projectep"] and "arm" in rows[0],
+                "unexpected Linux setup")
     if "arm" in rows[0]:
         a, b = map(int, marker(r"RA_ABLATION scans=(\d+) rules=(\d+)"))
         require(a > 0 and b > 0, "inactive arm")
         summary.update(scans=a, rules=b)
     end = marker(r"END items=(\d+) chars=(\d+) physics=(\d+) world=(\d+)")
     summary["end"] = dict(zip(("items", "live", "physics", "world"), map(int, end)))
+    # Fixed-step warmup can outlast the probe's provisional wall timer.
+    # Only RA_FIXED establishes the actual start, including for positive times.
+    measured = log.split("\nRA_FIXED ticks=", 1)[1]
     samples = re.findall(r"^SAMPLE ms=([\d.]+) n=(\d+) items=(\d+) chars=(\d+) physics=(\d+) "
-                         r"world=(\d+) enabled=(\d+) total=(\d+) rss=(\d+)$", log, re.M)
+                         r"world=(\d+) enabled=(\d+) total=(\d+) rss=(\d+)$", measured, re.M)
     summary["samples"] = []
     for ms, n, *values in samples:
         require(int(n) < count and abs(float(starts[int(n)]["elapsed_ms"])-float(ms)) < .11, "misaligned sample")
@@ -196,13 +210,14 @@ def report(directory):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--linux-private", action="store_true", help="operator confirms isolated private Linux AI run")
     parser.add_argument("--export", nargs=2, type=Path, metavar=("RUN", "OUT.frames.csv"))
     parser.add_argument("--counters", nargs=2, type=Path, metavar=("SOURCE", "OUT.counters.csv"))
     parser.add_argument("--systems", nargs=2, type=Path, metavar=("LOG", "OUT.systems.csv"))
     parser.add_argument("--data", type=Path, default=DATA)
     args = parser.parse_args()
     if args.export:
-        export(*args.export)
+        export(*args.export, linux_private=args.linux_private)
     elif args.counters:
         export_counters(*args.counters)
     elif args.systems:
