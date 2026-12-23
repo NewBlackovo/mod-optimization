@@ -1,5 +1,7 @@
 # Runtime Accelerator · 1.0.0 dev13
 
+**[dev16 混装位置队列实验](docs/RA-1.0.0-dev16.md)**　`v11541-dev-1000-16` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev16.zip)。实验默认关。下一步在混装专服统计未来时间戳出现率、队列深度和总 Tick，未验证真人收益。
+
 **[dev15 主播模式](docs/RA-1.0.0-dev15.md)**　`v11541-dev-1000-15` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev15.zip)。本地加载 RA 后联机按 Esc 切换。待实机核验，不保证所有界面匿名。
 
 **[dev14 位置队列诊断](docs/RA-1.0.0-dev14.md)**　`v11541-dev-1000-14` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev14.zip)　研发候选，工坊仍为 dev13。补记时间轮超时，不调整默认设置。

@@ -65,6 +65,8 @@ namespace ReboundGuard
         private static readonly int[] generations=new int[65536];
         private static Row[] rows=Array.Empty<Row>();
         private static ulong[] bits=Array.Empty<ulong>();
+        // Indexed by the current pass's row, never by a persistent entity ID.
+        private static ulong[] futureRows=Array.Empty<ulong>();
         private static readonly ulong[][] due=new ulong[32][];
         private static bool scheduled, indexedPending;
         private static long expired, directAdds, late;
@@ -362,8 +364,9 @@ namespace ReboundGuard
 
         // Re-read the recipient's actual dictionary rather than mirroring it.
         // Replacements, deletes and ID reuse cannot leave stale deadlines.
-        private static bool Filter(int slot,Dictionary<Entity,float> times,double now,out bool future,out double through)
+        private static bool Filter(int slot,Dictionary<Entity,float> times,double now,out bool future,out double through,out ulong[] cleanup)
         {
+            cleanup=null;
             if(scheduled)
             {
                 through=PositionWheel.Through;
@@ -402,7 +405,18 @@ namespace ReboundGuard
                 float last=pair.Value;
                 if (last>now || !float.IsFinite(last))
                 {
-                    future|=last>now;
+                    if(last>now)
+                    {
+                        if(!future && Settings.LabLiveQueuePass && clients[slot].PendingPositionUpdates.Count>0)
+                        {
+                            // Clear once per recipient, before any FIFO edits.
+                            if(futureRows.Length<words) futureRows=new ulong[words];
+                            else Array.Clear(futureRows,0,words);
+                            cleanup=futureRows;
+                        }
+                        future=true;
+                        if(cleanup!=null) cleanup[i>>6]|=1UL<<(i&63);
+                    }
                     bits[i>>6]|=1UL<<(i&63);
                 }
                 else if (liveMasks ? (rows[i].Recipients&viewer)==0 || last>through-tiers[i].Minimum(viewer)
@@ -436,7 +450,7 @@ namespace ReboundGuard
             }
         }
 
-        private static bool Verify(Client client,Dictionary<Entity,float> times,double through,out bool elapsed)
+        private static bool Verify(Client client,Dictionary<Entity,float> times,double through,ulong[] cleanup,out bool elapsed)
         {
             elapsed=false;
             int n=0;
@@ -445,7 +459,7 @@ namespace ReboundGuard
             {
                 if(float.IsPositiveInfinity(item.PositionUpdateInterval)) continue;
                 if(n>=count || !ReferenceEquals(item,rows[n].Item)) return false;
-                bool skipped=(bits[n>>6]&(1UL<<(n&63)))==0;
+                bool skipped=((bits[n>>6] | (cleanup==null ? 0 : cleanup[n>>6])) & (1UL<<(n&63)))==0;
                 n++;
                 if(!skipped) continue;
                 checkedRows++;
@@ -475,6 +489,7 @@ namespace ReboundGuard
             var queue=client.PendingPositionUpdates;
             int slot;
             bool direct=false;
+            ulong[] cleanup;
             int firstWord=0;
             try
             {
@@ -491,14 +506,12 @@ namespace ReboundGuard
                 }
                 slot=0;
                 while(slot<peers && !ReferenceEquals(clients[slot],client)) slot++;
-                if(slot==peers || !byPeer[slot].Holds(client.Character) || !Unmoved(slot,client.Character) || !Filter(slot,times,NetTime.Now,out var future,out double through))
+                if(slot==peers || !byPeer[slot].Holds(client.Character) || !Unmoved(slot,client.Character) || !Filter(slot,times,NetTime.Now,out var future,out double through,out cleanup))
                 { fallbacks++; return false; }
-                // Live scans read the current dictionary. With no future stamp
-                // to remove, subtract this FIFO once. The long FIFO already
-                // paid for this scan, so no second membership index is needed.
-                // Keep scheduled queues on their existing proof and threshold.
-                direct=!future && (scheduled ? queue.Count<NetworkQueuePatch.IndexFromCount
-                                             : Settings.LabLiveQueuePass);
+                // A future stamp must reach the removal branch, even for
+                // items already queued. Suppress only the subsequent append.
+                direct=scheduled ? !future && queue.Count<NetworkQueuePatch.IndexFromCount
+                                 : Settings.LabLiveQueuePass;
                 if(direct && !scheduled)
                 {
                     // No candidates means no FIFO scan and no need to change
@@ -510,7 +523,7 @@ namespace ReboundGuard
                 else if((direct && queue.Count>0) ||
                         (!indexedPending && !future && queue.Count>=NetworkQueuePatch.IndexFromCount))
                     SkipPending(queue);
-                if((Settings.VerifyBatchItemPositions || Settings.VerifyPositionIntervalShortcut) && !Verify(client,times,through,out bool elapsed))
+                if((Settings.VerifyBatchItemPositions || Settings.VerifyPositionIntervalShortcut) && !Verify(client,times,through,cleanup,out bool elapsed))
                 {
                     if(elapsed) { ready=false; late++; fallbacks++; return false; }
                     bad++; stopped=true;
@@ -541,6 +554,10 @@ namespace ReboundGuard
             for(int word=firstWord;word<words;word++)
             {
                 ulong left=bits[word];
+                // Revisit only queued rows with a future stamp. They follow
+                // normal time checks but cannot append a second copy.
+                ulong present=cleanup==null ? 0 : cleanup[word] & ~left;
+                left|=present;
                 while(left!=0)
                 {
                     int i=(word<<6)+System.Numerics.BitOperations.TrailingZeroCount(left);
@@ -554,6 +571,7 @@ namespace ReboundGuard
                     else if(last>NetTime.Now-interval) continue;
                     if(direct)
                     {
+                        if((present & (1UL<<(i&63)))!=0) continue;
                         if(maintain) NetworkQueuePatch.Enqueue(queue,item);
                         else
                         {
@@ -604,6 +622,7 @@ namespace ReboundGuard
         internal static void Reset()
         {
             Clear(); PositionWheel.Reset();
+            futureRows=Array.Empty<ulong>();
             passDepth=0; server=null; trimPending=installed=stopped=false;
             guard=null; ResetStats();
         }

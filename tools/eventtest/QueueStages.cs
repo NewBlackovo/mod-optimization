@@ -72,7 +72,9 @@ internal static class QueueStages
         try
         {
             Attach(probe,index);
-            live.SetValue(null,false);
+            bool experimental=Environment.GetEnvironmentVariable("RA_STAGE_LIVE_PASS")=="1";
+            live.SetValue(null,experimental);
+            if(experimental) Console.WriteLine("stage live FIFO experiment");
             Console.WriteLine("stage,peers,prefix,recent,block,verify,slot,inject,filter_us,gap_us,verify_us,after_us,total_us,gc_us,accepted,late,bad,unchanged");
             foreach(int n in new[]{16,32})
             {

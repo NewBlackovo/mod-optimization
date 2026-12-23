@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-15",
+  "build": "v11541-dev-1000-16",
   "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev15 research. Optional client streamer display. Unpublished.",
+  "note": "Runtime Accelerator 1.0.0 dev16 research. Experimental live FIFO handling for future position timestamps. Unpublished.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -194,7 +194,7 @@
     },
     {
       "path": "CSharp/Server/RecipientIndex.cs",
-      "sha256": "EBE776B1FC747E18278D92D6478CF425DB6A52B701D520C756A4CD84B6E64A29"
+      "sha256": "D71FF41CF081C92E7508EA363DCD163FAA073533E5F639B3DD1CB1078FD651FB"
     },
     {
       "path": "CSharp/Server/RosterPackets.cs",
@@ -422,7 +422,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "FC1092C077FBCBC7799B8FC098CAC2A16B55337FC818BE7BF6A359AD1886DF87"
+      "sha256": "2A72340B0C3AFD1A5B9EC6DEDD344976E5D6AFF9FE7ED56E027BE2A4C4F4FC87"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -514,7 +514,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "8CEE4F43C0511196522B35B719C06B10F14805ECB984BB4EEEB59B1F0D5E5CA9"
+      "sha256": "F929C60D52106B324028DAE1E71088E4526D350CA90035222682C2974E8E3B2A"
     }
   ]
 }

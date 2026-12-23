@@ -497,6 +497,11 @@ static class NetworkRegression
                                     }
                                 }
                                 Console.WriteLine("mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK");
+                                if(Environment.GetEnvironmentVariable("RA_FUTURE_QUEUE")=="1")
+                                {
+                                    Require(!stages && !recheck && !bench && Environment.GetEnvironmentVariable("RA_TURNOVER")!="1","separate future queue benchmark");
+                                    FutureQueue.Run(index,settings,srv,peers,allPeers,queues,clocks,begin,end,tryWrite,finish);
+                                }
                                 if(Environment.GetEnvironmentVariable("RA_TURNOVER")=="1")
                                 {
                                     bool probe=Environment.GetEnvironmentVariable("RA_REPROBE")=="1";
