@@ -1,0 +1,18 @@
+group ticks tps first60 middle60 last60 interval_p50_ms p95 p99 mean_partial_ms peak_sample_rss_mib s500 s1000 min_enabled_first1000 p99_first1000 items live enabled total physics world
+nightly 2073 11.39 8.867 12.233 13.117 82.001 149.117 192.652 87.655 606.387 57.032 98.681 324 207.316 5674-5680 324-324 260-324 324-324 15609-15615 16009-16015
+ra 2153 11.83 9.817 15.9 9.9 78.184 158.317 233.355 84.392 1031.949 51.763 90.355 324 200.318 5680-5680 324-324 300-324 324-324 15615-15615 16015-16015
+pep 1872 10.286 8.633 9.967 12.2 88.109 167.625 273.887 97.058 638.699 57.826 109.816 324 297.052 5674-5680 324-324 308-324 324-324 15609-15615 16009-16015
+nightly vs pep: TPS +10.74%
+first 1000 throughput +11.28%
+ra vs nightly: TPS +3.86%
+first 1000 throughput +9.22%
+ra vs pep: TPS +15.01%
+first 1000 throughput +21.54%
+dispatch_entries 2182
+dispatch_dense 2180
+effect_frontier_hits 325
+effect_frontier_calls 396
+effect_recipients_calls 0
+effect_stream_calls 0
+effect_payload_calls 0
+effect_wheel_calls 0

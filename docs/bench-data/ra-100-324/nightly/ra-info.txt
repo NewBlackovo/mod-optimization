@@ -1,0 +1,14 @@
+EP_AUDIT_HOOK 1.15.41.0
+Barotrauma Dedicated Server 1.15.41.0 (ReleaseLinux, branch release/ninja-fix, revision c2f136acb6)
+[LuaCsForBarotraumaPluginServer] LuaCsForBarotrauma loaded
+[ReboundGuard] loaded; version=1.0.0; build=v11541-dev-1000-11; game=1.15.41.0; role=server; profile=optimized (defaults)
+Game mode: Sandbox
+Submarine: Berilia
+Level seed: epaudit34
+INITIAL items=2180 chars=8 physics=2095 world=2495
+CREW items=2180 chars=324 physics=12115 world=12515
+REQUESTED items=5680 chars=324 physics=15615 world=16015
+READY items=5680 chars=324 physics=15615 world=16015
+EP_AUDIT_SCENARIO base=8 live=324 enabled=324
+EP_AUDIT_FINISHED live=324 samples=2153
+END items=5680 chars=324 physics=15615 world=16015

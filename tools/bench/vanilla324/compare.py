@@ -1,4 +1,5 @@
 """Summarize private 182 s dedicated-server windows, without extrapolating player capacity."""
+import argparse
 import csv
 import math
 from pathlib import Path
@@ -37,14 +38,25 @@ def read(name):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--nightly', action='store_true')
+    args = parser.parse_args()
+    groups = ("vanilla","pep","ra","lua")
+    pairs = (("pep","vanilla"),("ra","vanilla"),("ra","lua"),("ra","pep"))
+    if args.nightly:
+        groups = ("nightly","ra","pep")
+        pairs = (("nightly","pep"),("ra","nightly"),("ra","pep"))
+        data = data / "nightly"
     print("group ticks tps first60 middle60 last60 interval_p50_ms p95 p99 mean_partial_ms peak_sample_rss_mib s500 s1000 min_enabled_first1000 p99_first1000 items live enabled total physics world")
     values = {}
-    for name in ("vanilla","pep","ra","lua"):
+    for name in groups:
         row = read(name)
         print(*(round(x,3) if isinstance(x,float) else x for x in row))
         values[name] = row
-    for a,b in (("pep","vanilla"),("ra","vanilla"),("ra","lua"),("ra","pep")):
+    for a,b in pairs:
         print(f"{a} vs {b}: TPS {100*(values[a][2]/values[b][2]-1):+.2f}%")
+        if args.nightly:
+            print(f"first 1000 throughput {100*(values[b][12]/values[a][12]-1):+.2f}%")
     with (data/'ra-windows.csv').open() as f:
         stable = list(csv.DictReader(f))[1:]
     for key in ("dispatch_entries","dispatch_dense","effect_frontier_hits","effect_frontier_calls",
