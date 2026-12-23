@@ -362,10 +362,11 @@ namespace ReboundGuard
 
         // Re-read the recipient's actual dictionary rather than mirroring it.
         // Replacements, deletes and ID reuse cannot leave stale deadlines.
-        private static bool Filter(int slot,Dictionary<Entity,float> times,double now,out bool future)
+        private static bool Filter(int slot,Dictionary<Entity,float> times,double now,out bool future,out double through)
         {
             if(scheduled)
             {
+                through=PositionWheel.Through;
                 future=false;
                 if((indexedPending && !PendingRecipients.Matches(slot,clients[slot].PendingPositionUpdates)) || !PositionWheel.Use(slot,times)) return false;
                 Array.Copy(due[slot],bits,words);
@@ -374,7 +375,7 @@ namespace ReboundGuard
             Cell cell=byPeer[slot];
             Array.Copy(liveMasks?visible:cell.Words,bits,words);
             if(liveMasks) livePasses++;
-            double through=now+0.012;
+            through=now+0.012;
             long skipped=0;
             future=false;
             var history=hints[slot] ?? (hints[slot]=new StampHints());
@@ -429,7 +430,7 @@ namespace ReboundGuard
             }
         }
 
-        private static bool Verify(Client client,Dictionary<Entity,float> times,out bool elapsed)
+        private static bool Verify(Client client,Dictionary<Entity,float> times,double through,out bool elapsed)
         {
             elapsed=false;
             int n=0;
@@ -450,9 +451,9 @@ namespace ReboundGuard
                 {
                     // A timer which became due during the diagnostic pass is
                     // no longer covered. A miss inside the horizon is an error.
-                    elapsed=scheduled && now>=PositionWheel.Through && last<=now &&
-                        last>PositionWheel.Through-interval;
-                    if(!elapsed) Plugin.Log($"position proof failed scheduled={scheduled} future={last>now} interval={interval} age={now-last} remaining={PositionWheel.Through-now}");
+                    elapsed=now>=through && last<=now &&
+                        last>through-interval;
+                    if(!elapsed) Plugin.Log($"position proof failed scheduled={scheduled} future={last>now} interval={interval} age={now-last} remaining={through-now}");
                     return false;
                 }
             }
@@ -483,15 +484,18 @@ namespace ReboundGuard
                 }
                 slot=0;
                 while(slot<peers && !ReferenceEquals(clients[slot],client)) slot++;
-                if(slot==peers || !byPeer[slot].Holds(client.Character) || !Unmoved(slot,client.Character) || !Filter(slot,times,NetTime.Now,out var future))
+                if(slot==peers || !byPeer[slot].Holds(client.Character) || !Unmoved(slot,client.Character) || !Filter(slot,times,NetTime.Now,out var future,out double through))
                 { fallbacks++; return false; }
                 // For a short FIFO followed by a burst, subtract its whole
                 // existing prefix once. Build rejected duplicate IDs and the
                 // bit iterator emits each remaining item exactly once.
-                direct=scheduled && !future && queue.Count<NetworkQueuePatch.IndexFromCount;
+                // A live dictionary scan also rules out future timestamps. Subtract the
+                // current FIFO, never carry a timestamp proof between scripted updates.
+                direct=(scheduled || Settings.LabLiveQueuePass) && !future &&
+                    queue.Count<NetworkQueuePatch.IndexFromCount;
                 if(direct && queue.Count>0) SkipPending(queue);
                 else if(!indexedPending && !future && queue.Count>=NetworkQueuePatch.IndexFromCount) SkipPending(queue);
-                if((Settings.VerifyBatchItemPositions || Settings.VerifyPositionIntervalShortcut) && !Verify(client,times,out bool elapsed))
+                if((Settings.VerifyBatchItemPositions || Settings.VerifyPositionIntervalShortcut) && !Verify(client,times,through,out bool elapsed))
                 {
                     if(elapsed) { ready=false; late++; fallbacks++; return false; }
                     bad++; stopped=true;
@@ -501,7 +505,7 @@ namespace ReboundGuard
                 }
                 // Do not commit an exclusion after a pause, even if the
                 // deadline held when Filter copied the candidate mask.
-                if(scheduled && NetTime.Now>=PositionWheel.Through)
+                if(NetTime.Now>=through)
                 { ready=false; late++; fallbacks++; return false; }
             }
             catch(Exception ex)

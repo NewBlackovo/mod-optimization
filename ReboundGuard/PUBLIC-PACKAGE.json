@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-9",
+  "build": "v11541-dev-1000-10",
   "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev9 research. Includes dev8 and isolates LuaCs access attributes. Not a Workshop release.",
+  "note": "Runtime Accelerator 1.0.0 dev10 research. Mixed server queue lab. Not a Workshop release.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -182,7 +182,7 @@
     },
     {
       "path": "CSharp/Server/RecipientIndex.cs",
-      "sha256": "FC2E2340F30AA6574D18EC981DD6533C18CFF13C9796B70024612F3A6DC50884"
+      "sha256": "1E243E30AC7F24EAE9EA0FDCDC4A84BB665D04B8037815B53BE784F975AFA841"
     },
     {
       "path": "CSharp/Server/RosterPackets.cs",
@@ -410,7 +410,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "C8EDEB8A4230BED49393C82C53D80156E08D1BE8D17C3CF0B7091427822A5341"
+      "sha256": "4940CECBD2400B3B759200F970C177A6C435201777F66FE8877B30B64BB1B972"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -446,11 +446,11 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "51F1731642E94A0FE31A769B2DB8D3040DBF514AEDEFCE3936D3318C05E71D92"
+      "sha256": "0F75D6979AB9FF2353BE699FA47B2C75DAC03D56CE9883E606F226A89792247E"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "E69F96B911D33C35665BCAC557D6AB6643531C9086ABB742CACD5F43DF31334D"
+      "sha256": "0294E0A6DAD983547E8D3CCBD18937E46FD9B2F25C686142E691F00968164E44"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
@@ -502,7 +502,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "6AA881CED4D669398AA4E8912874A6237A085B38E6BCC3059BA4FD263774515C"
+      "sha256": "47869574873647E4394E7BECD528FDDEE28D32C71C59BF3328C7A08625D35395"
     }
   ]
 }

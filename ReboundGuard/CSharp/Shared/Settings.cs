@@ -123,6 +123,7 @@ namespace ReboundGuard
         public static bool ShareVerifiedRemovals = true;
         public static bool ReuseSpawnFields = true;
         public static bool ClassifyLiveRecipients = true;
+        public static bool LabLiveQueuePass = false; // Exact live scan + short FIFO subtraction, no cross-tick trust.
         public static bool AssembleEventRanges = true;
         // Opt in only after auditing additional script packages for network mutations.
         public static bool TrustNetworkWriters = false;

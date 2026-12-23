@@ -22,6 +22,8 @@ static class NetworkRegression
         return false;
     }
 
+    private static bool paused;
+    private static void DelayCommit() { paused=true; Thread.Sleep(25); }
     private static int callbacks;
     private static void Observe() => callbacks++;
 
@@ -343,6 +345,109 @@ static class NetworkRegression
                             .SequenceEqual(opt.Buffer.AsSpan(0,opt.LengthBytes)) &&
                             (long)tape.GetField("mixedRemovals",All).GetValue(null)>before,"scripted package bytes or order");
                         Console.WriteLine("mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK");
+                        var option=settings.GetField("LabLiveQueuePass",All);
+                        if(option!=null || Environment.GetEnvironmentVariable("RA_OLD_PAUSE")=="1")
+                        {
+                            // Pause after successful verification, before the first FIFO edit.
+                            var pause=new Harmony("ra.tests.delay");
+                            var first=peers[0];
+                            var fifo=(Queue<Entity>)pending.GetValue(first);
+                            var stamps=(Dictionary<Entity,float>)times.GetValue(first);
+                            fifo.Clear(); stamps.Clear();
+                            fifo.Enqueue(items[3]);
+                            stamps[items[5]]=(float)NetTime.Now+100;
+                            try
+                            {
+                                pause.Patch(index.GetMethod("Verify",All),
+                                    postfix:new HarmonyMethod(typeof(NetworkRegression),nameof(DelayCommit)));
+                                Call(index,"Begin",srv);
+                                bool accepted;
+                                try { accepted=tryWrite(first); }
+                                finally { Call(index,"End"); }
+                                Console.WriteLine($"mixed delay: injected={paused} accepted={accepted} count={fifo.Count} stamps={stamps.Count}");
+                                Require(paused && !accepted && fifo.Count==1 && ReferenceEquals(fifo.Peek(),items[3]) &&
+                                    stamps.Count==1 && stamps.ContainsKey(items[5]),"expired live filter committed changes");
+                            }
+                            finally { pause.UnpatchSelf(); }
+                            var finish=mod.GetType("ReboundGuard.NetworkQueuePatch").GetMethod("Finish",All).CreateDelegate<Action>();
+                            var begin=index.GetMethod("Begin",All).CreateDelegate<Action<GameServer>>();
+                            var end=index.GetMethod("End",All).CreateDelegate<Action>();
+                            var allPeers=peers.ToArray();
+                            var queues=peers.Select(c=>(Queue<Entity>)pending.GetValue(c)).ToArray();
+                            var clocks=peers.Select(c=>(Dictionary<Entity,float>)times.GetValue(c)).ToArray();
+                            bool bench=Environment.GetEnvironmentVariable("RA_LIVE_BENCH")=="1";
+                            try
+                            {
+                                foreach(int n in new[]{16,32})
+                                {
+                                    peers.Clear(); peers.AddRange(allPeers.Take(n));
+                                    foreach(int prefix in new[]{0,1,63,64})
+                                    {
+                                        for(int j=0;j<n;j++)
+                                        {
+                                            clocks[j].Clear();
+                                            foreach(var entry in items) clocks[j][entry]=-100f;
+                                        }
+                                        var expected=new Entity[n][];
+                                        for(int block=-4;block<(bench?24:0);block++)
+                                        {
+                                            bool verify=block< -2;
+                                            bool paired=true;
+                                            Set("VerifyBatchItemPositions",verify);
+                                            for(int pass=0;pass<2;pass++)
+                                            {
+                                                bool fast=((block+pass)&1)!=0;
+                                                option.SetValue(null,fast);
+                                                for(int j=0;j<n;j++)
+                                                {
+                                                    var q=queues[j]; q.Clear();
+                                                    for(int k=0;k<prefix;k++) q.Enqueue(items[(j+k)%items.Count]);
+                                                    // Same dictionary size, different values, including future timestamps.
+                                                    clocks[j][items[5]]=block==-3 && j%2==0 ? (float)NetTime.Now+100 : -100;
+                                                    clocks[j][items[3]]=block==-3 ? (float)NetTime.Now : -100;
+                                                }
+                                                long oldAdds=(long)index.GetField("directAdds",All).GetValue(null);
+                                                long alloc=GC.GetAllocatedBytesForCurrentThread();
+                                                long start=System.Diagnostics.Stopwatch.GetTimestamp();
+                                                begin(srv);
+                                                bool ok=true;
+                                                try
+                                                {
+                                                    for(int j=0;j<n;j++) { ok &= tryWrite(peers[j]); finish(); }
+                                                }
+                                                finally { end(); }
+                                                long ticks=System.Diagnostics.Stopwatch.GetTimestamp()-start;
+                                                alloc=GC.GetAllocatedBytesForCurrentThread()-alloc;
+                                                Require(!(bool)index.GetField("scheduled",All).GetValue(null) &&
+                                                    !(bool)index.GetField("stopped",All).GetValue(null),"mixed live route");
+                                                if(!ok)
+                                                {
+                                                    Require(!verify,"fallback in queue differential");
+                                                    paired=false;
+                                                    Console.WriteLine($"livefallback,{n},{prefix},{block},{pass},{fast},{ticks},{System.Diagnostics.Stopwatch.Frequency},{alloc},0");
+                                                    continue;
+                                                }
+                                                long adds=(long)index.GetField("directAdds",All).GetValue(null)-oldAdds;
+                                                Require((adds>0)==(fast && prefix<64),"short FIFO branch");
+                                                for(int j=0;j<n;j++)
+                                                {
+                                                    if(pass==0) expected[j]=queues[j].ToArray();
+                                                    else if(paired) Require(queues[j].SequenceEqual(expected[j],ReferenceEqualityComparer.Instance),"mixed FIFO order");
+                                                    Require(clocks[j].ContainsKey(items[5])!=(block==-3 && j%2==0),"future timestamp removal");
+                                                }
+                                                if(block>=0) Console.WriteLine($"livequeue,{n},{prefix},{block},{pass},{fast},{ticks},{System.Diagnostics.Stopwatch.Frequency},{alloc},{adds}");
+                                            }
+                                        }
+                                    }
+                                }
+                                Console.WriteLine("mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK");
+                            }
+                            finally
+                            {
+                                peers.Clear(); peers.AddRange(allPeers);
+                                option.SetValue(null,false); Set("VerifyBatchItemPositions",true);
+                            }
+                        }
                     }
                     finally { packages.UnpatchSelf(); scripted=null; Call(scope,"Reset"); }
                 }

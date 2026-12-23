@@ -1,4 +1,6 @@
-# Runtime Accelerator 开发交接 · 2026-12-21
+# Runtime Accelerator 开发交接 · 2026-12-23
+
+**[dev10 混装位置队列实验](docs/RA-1.0.0-dev10.md)**　位置筛选提交前重新检查期限。LabLiveQueuePass 默认关闭，未改变脚本信任策略。下一轮先补稀疏到期和完整出队验证。工坊未更新。
 
 **[dev9 编译兼容修复](docs/RA-1.0.0-dev9.md)**　[研发包](release/1.15.41/RuntimeAccelerator-1.0.0-dev9.zip)包含 dev8。双端同名特性冲突离线复测通过，现场混装仍待验证。未发布工坊。
 

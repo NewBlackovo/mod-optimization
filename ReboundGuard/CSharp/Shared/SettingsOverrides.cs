@@ -39,7 +39,7 @@ namespace ReboundGuard
             nameof(Settings.LabHistoryCursor), nameof(Settings.LabLongHistory), nameof(Settings.LabEventCopy), nameof(Settings.StreamHistoryWrites), nameof(Settings.BatchItemPositions),
             nameof(Settings.ScheduleItemPositions), nameof(Settings.DistanceDeadlineMasks), nameof(Settings.TrustNetworkWriters),
             nameof(Settings.ShareEventStream), nameof(Settings.AssembleEventRanges),
-            nameof(Settings.ShareVerifiedRemovals), nameof(Settings.ReuseSpawnFields), nameof(Settings.ClassifyLiveRecipients),
+            nameof(Settings.ShareVerifiedRemovals), nameof(Settings.ReuseSpawnFields), nameof(Settings.ClassifyLiveRecipients), nameof(Settings.LabLiveQueuePass),
             nameof(Settings.IndexPositionRecipients), nameof(Settings.UseSubmarineCells),
             nameof(Settings.TemplateSpawnEvents), nameof(Settings.PlanEventLengths),
             nameof(Settings.IndexUniqueEntityEvents), nameof(Settings.IndexPendingEntityEvents), nameof(Settings.LabEventIndex), nameof(Settings.LabPendingPrefix), nameof(Settings.FastUpgradeSanityCheck), nameof(Settings.IndexCleanableItems), nameof(Settings.FastAutoItemPlacerClassification),

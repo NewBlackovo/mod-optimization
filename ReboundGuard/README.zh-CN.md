@@ -1,7 +1,8 @@
-# Runtime Accelerator 1.0.0 dev9 · 大服与长局
+# Runtime Accelerator 1.0.0 dev10 · 大服与长局
 
-构建号 `v11541-dev-1000-9`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+构建号 `v11541-dev-1000-10`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
 
+- dev10 在写入位置队列前重新检查筛选期限。混装服短队列实验 LabLiveQueuePass 默认关闭，保留脚本包审计和原始时间戳。
 - dev9 修复前置 C# 模组与 MonoMod.Utils 同名特性引发的 RA 编译错误 CS0433。保留原有访问目标。其他模组之间的冲突仍需各自处理。请完整替换旧包并重启。
 - dev8 新增对 Linux 1.15.40.0 两个方法变体的精确识别，恢复匹配目标的战役清单缓存与实时事件写入。未匹配或存在冲突时维持回退。
 - dev8 研发版在服务端网络峰值中区分历史追赶与实时写包，记录同帧 GC 暂停增量、解压最大值与结束时间。关闭 MeasureNetworkPeaks 后重启可停用。未验证整服加速。
@@ -45,7 +46,7 @@
 目标为潜渊症 1.15.40.0 或 1.15.41.0、LuaCsForBarotrauma 1.0.125。包内服务端与客户端源码由 LuaCs 在启动时编译。请先备份配置，在隔离副本验证。
 
 1. 更换版本后完全重启游戏与专服。手动安装时才将含 filelist.xml 的整个目录放进 LocalMods。按 LuaCs 要求允许 C#，只启用一份 RA。避免同时加载旧版本、工坊副本或测试包。
-2. 核对启动日志中的 `v11541-dev-1000-9`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
+2. 核对启动日志中的 `v11541-dev-1000-10`。原版默认配置下，已核验的专服自动启用长历史修复。沿用旧设置时检查是否有 `profile=baseline`、`LabHistoryCursor=false` 或 `LabLongHistory=false`。
 3. 若需追踪中途加入，在专服程序旁的 ReboundGuardSettings.txt 中单独写入 `DetailedDiagnostics=true` 并重启。检查 ReboundGuardReports 日志的 NetworkIntegrity。应看到 `cursor=True` 和 `longHistory=True`。追赶期间看 sweeps、passes 和 nativeProgress，再核对相同 frozen、firstLive 对应的 mid=False 与实时 ack 持续前进。计数单独增长不代表玩家已同步成功。
 4. 撤销本次长历史变更可写入 `LabLongHistory=false` 并重启。完整回退需停服、禁用本包并恢复原版本与配置备份。
 
