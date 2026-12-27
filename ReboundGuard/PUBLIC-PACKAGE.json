@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-17",
+  "build": "v11541-dev-1000-18",
   "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev17 research. Live position queue depth and future timestamp diagnostics. Unpublished.",
+  "note": "Runtime Accelerator 1.0.0 dev18 research. Queue index and metrics window refactor. Unpublished.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -374,7 +374,7 @@
     },
     {
       "path": "CSharp/Shared/MetricsCsv.cs",
-      "sha256": "B5FC896D8D6904410B042F0E9133A71AEF0D400ACD1DF280038635C28AD83690"
+      "sha256": "B692929CB58183C8DCC4E88BFBCAD3A4FB51499E3BDC501C1E26167C28769117"
     },
     {
       "path": "CSharp/Shared/ModWorkScope.cs",
@@ -422,7 +422,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "69902BF9C23A28C299185C6B12899CCF8448A506DBB3E04C2219C8AA2C1C2458"
+      "sha256": "E2A09F76E7D527766F887694E2E3C991F28751C99AC00A9866E01A3C1853D175"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -442,7 +442,7 @@
     },
     {
       "path": "CSharp/Shared/QueueMembership.cs",
-      "sha256": "DF86F2CC8953646D47BA0B5E2EBA568708D287DC6F636DC4B02B9163B82F1BE4"
+      "sha256": "07AE82A8331BADBE440957D56988E78D6FB1F9D453AC48475E3CFFCE7E28BAAE"
     },
     {
       "path": "CSharp/Shared/RemovalQueue.cs",
@@ -514,7 +514,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "66E323623F617005154D38FF4FAA9E654C3D1E4239B4AB5AB3972CF75F34BB89"
+      "sha256": "6195FB1C972807049B9E3F26972BE66CAECD0D06FC0D0C003C61D381FAC63076"
     }
   ]
 }

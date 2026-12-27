@@ -1,5 +1,7 @@
 # Runtime Accelerator 研发状态 · 2026-12-23
 
+**[dev18 队列与统计重构](docs/RA-1.0.0-dev18.md)**　`v11541-dev-1000-18` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev18.zip)。离线验证，未发布。下一步对照 16/32 端服务器总 CPU、Tick 尾延迟和分配，追踪预热超时。
+
 **[dev17 实时位置队列诊断](docs/RA-1.0.0-dev17.md)**　`v11541-dev-1000-17` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev17.zip)。新增队列长度与未来时间戳联合统计。下一轮用混装服 metrics CSV 核对实际分布及 63/64 条边界，实验仍默认关闭。
 
 **[dev16 混装位置队列实验](docs/RA-1.0.0-dev16.md)**　`v11541-dev-1000-16` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev16.zip)。实验默认关。下一步在混装专服统计未来时间戳出现率、队列深度和总 Tick，未验证真人收益。

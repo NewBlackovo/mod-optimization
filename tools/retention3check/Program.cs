@@ -140,7 +140,7 @@ static partial class Program
     {
         Check(Item.ItemList.Count == 0, "expected an isolated process");
         T("Settings").GetField("DetailedDiagnostics", All).SetValue(null, true);
-        var metrics = (SortedDictionary<string, double>)Field("MetricsCsv", "Counters");
+        var metrics = (IDictionary<string, double>)Field("MetricsCsv", "Counters");
         for (int i = 1; i <= 20; i++)
         {
             RecordAndUnload();

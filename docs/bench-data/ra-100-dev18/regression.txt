@@ -1,0 +1,68 @@
+[targetserver.log]
+SERVER: success=True; errors=0; trees=102; refs=190
+[cl41]
+CLIENT: success=True; errors=0; trees=89; refs=191
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+[cl40]
+SERVER: success=True; errors=0; trees=102; refs=190
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+[eventrun.log]
+game=1.15.41.0 mod=1.0.0
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+[retest]
+campaignAndRosterSnapshots=clearedAtEndAndUnload metadataRoots=6->0
+keysHeld=2048 matchesAfterFirstGC=0 matchesAfterThreeGC=0 payloadsAfterFirstGC=0 payloadsAfterThreeGC=0 refill=True
+recipientSlots=1085440->4096 releasedBytes=4980736
+build=v11541-dev-1000-18 rounds=18 rootsBefore=90/90 rootsAfter=0/90 cleanableCapacity=8419->3 bodyCapacity=3 removedHeadAlive=False disconnectSlots=32 probeRounds=20 externalRootChecked=True
+[depthcheck]
+game=1.15.41.0 mod=1.0.0
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+Unhandled exception. System.InvalidOperationException: future route failure slot=11 late=1
+[depth2]
+game=1.15.41.0 mod=1.0.0
+Unhandled exception. System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+ ---> System.ComponentModel.Win32Exception (28): No space left on device
+[run40]
+game=1.15.40.0 mod=1.0.0
+Unhandled exception. System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+ ---> System.ComponentModel.Win32Exception (28): No space left on device
+[r40-1]
+game=1.15.40.0 mod=1.0.0
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+Unhandled exception. System.InvalidOperationException: unexpected position fallback slot=9: late=1 bad=0 fallbacks=1 scheduled=False stopped=False served=9
+[r40-4]
+game=1.15.40.0 mod=1.0.0
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+[r41-1]
+game=1.15.41.0 mod=1.0.0
+Unhandled exception. System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+ ---> System.ComponentModel.Win32Exception (28): No space left on device
+[r41-2]
+game=1.15.41.0 mod=1.0.0
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+Unhandled exception. System.InvalidOperationException: unexpected position fallback slot=1: late=1 bad=0 fallbacks=1 scheduled=False stopped=False served=1
+[steadydepth]
+game=1.15.41.0 mod=1.0.0
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+mixed delay: injected=True accepted=False count=1 stamps=1
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+future queue controls OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK

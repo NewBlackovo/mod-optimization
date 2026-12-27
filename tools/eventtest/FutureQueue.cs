@@ -30,7 +30,7 @@ static class FutureQueue
         void ValidateWindow(int prefix,int expected,int anomalous)
         {
             report();
-            var counters=(SortedDictionary<string,double>)AccessTools.Field(index.Assembly.GetType("ReboundGuard.MetricsCsv"),"Counters").GetValue(null);
+            var counters=(IDictionary<string,double>)AccessTools.Field(index.Assembly.GetType("ReboundGuard.MetricsCsv"),"Counters").GetValue(null);
             string bucket=prefix==0?"empty":prefix<32?"short":prefix<64?"warm":"long";
             foreach(string key in new[]{"empty","short","warm","long"})
             {

@@ -15,7 +15,7 @@ namespace ReboundGuard
     {
         private static readonly List<double> Steps = new List<double>(1024);
         private static readonly List<double> NetSteps = new List<double>(1024);
-        private static readonly SortedDictionary<string, double> Counters = new SortedDictionary<string, double>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, double> Counters = new Dictionary<string, double>(StringComparer.Ordinal);
         private static string path, header;
         private static long allocatedStart;
         private static int gen0, gen1, gen2;
@@ -89,32 +89,72 @@ namespace ReboundGuard
                 columns.Add(Pair("max_net_ms", NetSteps[NetSteps.Count - 1]));
                 columns.Add(Pair("net_ms_per_s", netSum / wallSeconds));
             }
-            foreach (var counter in Counters) columns.Add(Pair(counter.Key, counter.Value));
+            Publish(columns);
+            if (path == null) { BeginWindow(); return; }
+            Write(columns);
+            BeginWindow();
+        }
+
+        // The status panel reads rounded window values. Keep the CSV's exact
+        // formatting semantics, including very large and non-finite values.
+        private static double DisplayValue(double value)
+        {
+            if (value >= -999999999999999d && value <= 999999999999999d &&
+                value == Math.Truncate(value)) return value;
+            Span<char> text = stackalloc char[64];
+            if (value.TryFormat(text, out int length, "0.####", CultureInfo.InvariantCulture))
+                return double.Parse(text.Slice(0, length), NumberStyles.Float, CultureInfo.InvariantCulture);
+            return double.Parse(value.ToString("0.####", CultureInfo.InvariantCulture),
+                NumberStyles.Float, CultureInfo.InvariantCulture);
+        }
+
+        private static void Publish(List<KeyValuePair<string, string>> columns)
+        {
             lock (LastWindow)
             {
                 LastWindow.Clear();
                 foreach (var column in columns)
                     if (double.TryParse(column.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)) LastWindow[column.Key] = number;
                 foreach (var counter in Counters)
+                {
+                    LastWindow[counter.Key] = DisplayValue(counter.Value);
                     if (!IsGauge(counter.Key)) Totals[counter.Key] = (Totals.TryGetValue(counter.Key, out double total) ? total : 0) + counter.Value;
+                }
                 LastWindowUtc = DateTime.UtcNow; Windows++;
             }
-            if (path == null) { BeginWindow(); return; }
-            var names = new StringBuilder(); var values = new StringBuilder();
-            foreach (var column in columns)
-            {
-                if (names.Length > 0) { names.Append(','); values.Append(','); }
-                names.Append(column.Key); values.Append(column.Value);
-            }
+        }
+
+        private static readonly List<string> exportKeys = new List<string>();
+        private static readonly StringBuilder names = new StringBuilder(), values = new StringBuilder();
+
+        private static void Write(List<KeyValuePair<string, string>> columns)
+        {
             try
             {
+                exportKeys.AddRange(Counters.Keys);
+                exportKeys.Sort(StringComparer.Ordinal);
+                foreach (var column in columns)
+                {
+                    if (names.Length > 0) { names.Append(','); values.Append(','); }
+                    names.Append(column.Key); values.Append(column.Value);
+                }
+                foreach (string key in exportKeys)
+                {
+                    names.Append(',').Append(key);
+                    values.Append(',').Append(Counters[key].ToString("0.####", CultureInfo.InvariantCulture));
+                }
                 string currentHeader = names.ToString();
                 // A changed column set (new feature counters) starts a new header line.
                 if (currentHeader != header) { File.AppendAllText(path, currentHeader + Environment.NewLine); header = currentHeader; }
                 File.AppendAllText(path, values + Environment.NewLine);
             }
             catch (Exception error) { Plugin.Log("metrics csv error: " + error.GetType().Name + ": " + error.Message); path = null; }
-            BeginWindow();
+            finally
+            {
+                exportKeys.Clear();
+                names.Clear();
+                values.Clear();
+            }
         }
 
         private static double Quantile(double q) => Steps[Math.Min(Steps.Count - 1, (int)Math.Ceiling(q * Steps.Count) - 1 < 0 ? 0 : (int)Math.Ceiling(q * Steps.Count) - 1)];

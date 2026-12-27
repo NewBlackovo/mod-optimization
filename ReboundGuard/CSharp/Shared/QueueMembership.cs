@@ -23,20 +23,36 @@ namespace ReboundGuard
         {
             int current = readVersion(queue);
             if (!valid || source != queue || current != version)
-            {
-                members.Clear();
-                nullCount = 0;
-                // An interrupted rebuild must never leave a trusted partial map.
-                valid = false;
-                foreach (T item in queue) { Add(item); }
-                source = queue;
-                version = current;
-                valid = true;
-            }
+                Rebuild(queue, current);
             return value is null ? nullCount != 0 : members.ContainsKey(value);
+        }
+        // Keep the common, already indexed lookup small. Queue length is
+        // only an upper bound on distinct entries, so cap speculative growth.
+        private void Rebuild(Queue<T> queue, int current)
+        {
+            valid = false;
+            members.Clear();
+            nullCount = 0;
+            // A long queue can contain only a few distinct objects. Only
+            // reserve ahead once the first 64 entries prove high diversity.
+            int sampled = 0;
+            foreach (T item in queue)
+            {
+                Add(item);
+                if (++sampled == 64 && members.Count == 64 && queue.Count >= 256)
+                    members.EnsureCapacity(Math.Min(queue.Count, 2048));
+            }
+            source = queue;
+            version = current;
+            valid = true;
         }
         public void Enqueue(Queue<T> queue, T value)
         {
+            if (!valid)
+            {
+                queue.Enqueue(value);
+                return;
+            }
             int before = readVersion(queue);
             queue.Enqueue(value);
             if (valid && source == queue && version == before)
@@ -50,6 +66,7 @@ namespace ReboundGuard
         }
         public T Dequeue(Queue<T> queue)
         {
+            if (!valid) return queue.Dequeue();
             int before = readVersion(queue);
             T value = queue.Dequeue();
             bool tracked = valid && source == queue && version == before;
@@ -57,6 +74,13 @@ namespace ReboundGuard
             if (tracked)
             {
                 if (value is null) nullCount--;
+                else if (members.Count - 1 == queue.Count)
+                {
+                    // The FIFO has already shrunk by one. If distinct non-null
+                    // keys still outnumber its entries, every key was unique.
+                    // Remove directly without probing the same hash twice.
+                    if (!members.Remove(value)) return value;
+                }
                 else
                 {
                     ref int count = ref CollectionsMarshal.GetValueRefOrNullRef(members, value);
