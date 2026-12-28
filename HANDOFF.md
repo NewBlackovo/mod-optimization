@@ -1,5 +1,7 @@
 # Runtime Accelerator 开发交接 · 2026-12-23
 
+**[RC1 发布说明与验证](docs/RA-1.0.0-rc1.md)**　`v11541-rc-1000-1` · [下载候选包](release/1.15.41/RuntimeAccelerator-1.0.0-rc1.zip)。保持混装检查和 45 ms 超时回退。下次先测同舟共济 16/32 人重连 P99 和时间轮实际命中率。
+
 **[dev19 位置时间轮重建](docs/RA-1.0.0-dev19.md)**　`v11541-dev-1000-19` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev19.zip)。离线结果。下一轮核对实服重建频率、4097 行边界和重连 P99。脚本服信任策略未变。
 
 **[dev18 队列与统计重构](docs/RA-1.0.0-dev18.md)**　`v11541-dev-1000-18` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev18.zip)。离线验证，未发布。下一步对照 16/32 端服务器总 CPU、Tick 尾延迟和分配，追踪预热超时。

@@ -70,6 +70,26 @@ static class WheelRebuild
                 Released();
                 clear();
             }
+            if(Environment.GetEnvironmentVariable("RA_WHEEL_FULL")=="1")
+            {
+                // Visit every 16-bit ID in a permuted order, including both
+                // sides of every word/group boundary and the recycle cap.
+                foreach(var map in maps) map.Clear();
+                float stamp=(float)(NetTime.Now-2);
+                for(int i=0;i<65536;i++) maps[i%32][New((i*8191)&65535)]=stamp;
+                Require(prepare(peers,32),"full range");
+                for(int k=0;k<32;k++)
+                    foreach(Item item in maps[k].Keys)
+                        Require(mask(item,30,uint.MaxValue,0,0)==~(1u<<k),"full mask");
+                clear();
+                foreach(var gate in gates)
+                    Require(owner.GetValue(gate)==null && last.GetValue(gate)==null,"full release");
+                foreach(string field in new[]{"groups","touched"})
+                    if(AccessTools.Field(wheel,field)?.GetValue(null) is ulong[] bits)
+                        Require(bits.All(value=>value==0),"dirty bitmap");
+                Released();
+                Console.WriteLine("wheel full 65536 masks and release OK");
+            }
             Console.WriteLine("wheel controls: sparse, dense, shrink, ID reuse, invalid stamp and release OK");
             foreach(int n in new[]{16,32})
             foreach(int size in new[]{64,1024,4096,4097})

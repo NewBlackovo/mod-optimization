@@ -1,0 +1,217 @@
+40 LinuxServer
+SERVER: success=True; errors=0; trees=102; refs=190
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+40 LinuxClient
+CLIENT: success=True; errors=0; trees=89; refs=191
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+40 WindowsServer
+SERVER: success=True; errors=0; trees=102; refs=191
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+40 WindowsClient setup rc
+/Client/StatusWindow.cs(26,24): error CS0433: The type 'Keys' exists in both 'MonoGame.Framework.Linux.NetStandard, Version=3.7.0.0, Culture=neutral, PublicKeyToken=null' and 'MonoGame.Framework.Windows.NetStandard, Version=3.7.0.0, Culture=neutral, PublicKeyToken=null'
+40 WindowsClient setup retryrc
+/Shared/FreeIslandBatch.cs(140,47): error CS0246: The type or namespace name 'Vector2' could not be found (are you missing a using directive or an assembly reference?)
+40 WindowsClient
+CLIENT: success=True; errors=0; trees=89; refs=191
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+41 LinuxServer
+SERVER: success=True; errors=0; trees=102; refs=190
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+41 LinuxClient
+CLIENT: success=True; errors=0; trees=89; refs=191
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+41 WindowsServer
+SERVER: success=True; errors=0; trees=102; refs=191
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+41 WindowsClient setup rc
+/Client/StatusWindow.cs(26,24): error CS0433: The type 'Keys' exists in both 'MonoGame.Framework.Linux.NetStandard, Version=3.7.0.0, Culture=neutral, PublicKeyToken=null' and 'MonoGame.Framework.Windows.NetStandard, Version=3.7.0.0, Culture=neutral, PublicKeyToken=null'
+41 WindowsClient setup retryrc
+/Shared/FreeIslandBatch.cs(140,47): error CS0246: The type or namespace name 'Vector2' could not be found (are you missing a using directive or an assembly reference?)
+41 WindowsClient
+CLIENT: success=True; errors=0; trees=89; refs=191
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+display hooks=13
+NPC lines=458
+stubbed text setter: lobby, roster, chat and popup toggle and restore OK
+32 player aliases, 160 messages, 64 controls, original identities and text OK
+unload OK
+rg-client40-1.log
+game=Barotrauma 1.15.40.0
+LimbWearablesFastPath differential test: cases=54924 mismatches=0 views_created=4000
+ClientEventReceive: empty entity; segments=2065 entries=262299 phaseChecks=ok
+ClientEventReceive: delayed history last=102 mid=True done=True; after live 103 last=99 mid=False done=True
+Server ID validator 1.15.40.0: 99=False 103=True
+Unhandled exception. System.Exception: guard inactive: GuardLateHistory unsupported armed=0 suppressed=0
+rg-default41-1.log
+game=Barotrauma 1.15.41.0
+LimbWearablesFastPath differential test: cases=54924 mismatches=0 views_created=4000
+rg-forty-1.log
+game=1.15.40.0 mod=1.0.0
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream: late foreign writer fallback OK
+unrecorded position: 13 controls OK
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+Unhandled exception. System.InvalidOperationException: unexpected position fallback slot=0: late=1 bad=0 fallbacks=1 scheduled=False stopped=False served=0
+rg-full-1.log
+game=1.15.41.0 mod=1.0.0
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream: late foreign writer fallback OK
+unrecorded position: 13 controls OK
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+Unhandled exception. System.InvalidOperationException: unexpected position fallback slot=0: late=1 bad=0 fallbacks=1 scheduled=False stopped=False served=0
+rg-future-1.log
+game=1.15.41.0 mod=1.0.0
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream: late foreign writer fallback OK
+unrecorded position: 13 controls OK
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+future queue controls OK
+pending mask: seed, replacement, dequeue, external clear OK
+wheel expiry: wrong slot and replaced map excluded from late OK
+wheel expiry: same-pass rebuild and exact FIFO OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+scripted live: verified suffix reuse, unchanged list version edit, stable in-flight references, bytes and cleanup OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+dev3 states=6 read-only counters, isolated item hook, native serializer callback count, unpatch OK
+cold spawn: 6 native comparisons, 1023/1024/1025, first and later events OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+rg-pressure-1.log
+game=1.15.41.0 mod=1.0.0
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream: late foreign writer fallback OK
+unrecorded position: 13 controls OK
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+Unhandled exception. System.InvalidOperationException: future route failure slot=3 late=1
+rg-range-1.log
+game=1.15.41.0 mod=1.0.0
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream: late foreign writer fallback OK
+unrecorded position: 13 controls OK
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+pending mask: seed, replacement, dequeue, external clear OK
+wheel expiry: wrong slot and replaced map excluded from late OK
+wheel expiry: same-pass rebuild and exact FIFO OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+wheel full 65536 masks and release OK
+wheel controls: sparse, dense, shrink, ID reuse, invalid stamp and release OK
+AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+scripted live: verified suffix reuse, unchanged list version edit, stable in-flight references, bytes and cleanup OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+dev3 states=6 read-only counters, isolated item hook, native serializer callback count, unpatch OK
+cold spawn: 6 native comparisons, 1023/1024/1025, first and later events OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+rg-retention-1.log
+campaignAndRosterSnapshots=clearedAtEndAndUnload metadataRoots=6->0
+keysHeld=2048 matchesAfterFirstGC=0 matchesAfterThreeGC=0 payloadsAfterFirstGC=0 payloadsAfterThreeGC=0 refill=True
+recipientSlots=1085440->4096 releasedBytes=4980736
+build=v11541-rc-1000-1 rounds=18 rootsBefore=90/90 rootsAfter=0/90 cleanableCapacity=8419->3 bodyCapacity=3 removedHeadAlive=False disconnectSlots=32 probeRounds=20 externalRootChecked=True
+rg-smoke-1.log
+game=Barotrauma 1.15.41.0
+LimbWearablesFastPath differential test: cases=54924 mismatches=0 views_created=4000
+ClientEventReceive: empty entity; segments=2065 entries=262299 phaseChecks=ok
+ClientEventReceive: delayed history last=102 mid=True done=True; after live 103 last=99 mid=False done=True
+Server ID validator 1.15.41.0: 99=False 103=True
+Unhandled exception. System.Exception: guard inactive: GuardLateHistory unsupported armed=0 suppressed=0
+rg-solo40-1.log
+game=1.15.40.0 mod=1.0.0
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream: late foreign writer fallback OK
+unrecorded position: 13 controls OK
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+pending mask: seed, replacement, dequeue, external clear OK
+wheel expiry: wrong slot and replaced map excluded from late OK
+wheel expiry: same-pass rebuild and exact FIFO OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+wheel controls: sparse, dense, shrink, ID reuse, invalid stamp and release OK
+AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+scripted live: verified suffix reuse, unchanged list version edit, stable in-flight references, bytes and cleanup OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+dev3 states=6 read-only counters, isolated item hook, native serializer callback count, unpatch OK
+cold spawn: 6 native comparisons, 1023/1024/1025, first and later events OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+rg-strict-1.log
+game=1.15.41.0 mod=1.0.0
+history=32769 frozen=32768 vanilla=0 selected=32768 retry/live wrap/admission OK
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream: late foreign writer fallback OK
+unrecorded position: 13 controls OK
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+Unhandled exception. System.InvalidOperationException: future route failure slot=8 late=1

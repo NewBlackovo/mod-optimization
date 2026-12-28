@@ -75,6 +75,12 @@ static class Program
             Call("Player",name,roster[0]);
             Check(body.Text.SanitizedValue=="visible-body","before toggle");
             Call("Set",true);
+            Call("Chat",body,old,2);
+            Call("Player",name,roster[0]);
+            var reused=Label("first");
+            Call("Chat",reused,old,2);
+            reused.Text="second";
+            Call("Chat",reused,old,2);
             Check(lines.Contains(body.Text.SanitizedValue) && name.Text.SanitizedValue==(string)Call("Alias",roster[0])
                 && lobby.Text.SanitizedValue==name.Text.SanitizedValue+"："+body.Text.SanitizedValue,"history");
             var popup=Label("visible-body");
@@ -101,6 +107,7 @@ static class Program
                 }
             }
             Call("Set",false);
+            Check(reused.Text.SanitizedValue=="second","recycled label restore");
             Check(body.Text.SanitizedValue=="visible-body" && name.Text.SanitizedValue=="test0" &&
                 lobby.Text.SanitizedValue=="test0: visible-body" && popup.Text.SanitizedValue=="visible-body","history restore");
             Console.WriteLine("stubbed text setter: lobby, roster, chat and popup toggle and restore OK");

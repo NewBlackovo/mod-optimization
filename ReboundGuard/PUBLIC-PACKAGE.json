@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-19",
-  "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev19 research. Sparse position wheel resets and scoped timestamp row reuse. Unpublished.",
+  "build": "v11541-rc-1000-1",
+  "validation_status": "release_candidate",
+  "note": "Runtime Accelerator 1.0.0 RC1. Hierarchical position resets and reusable streamer labels. Unpublished.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -86,7 +86,7 @@
     },
     {
       "path": "CSharp/Client/StreamerMode.cs",
-      "sha256": "AFBFE490319B79E43B26D8D4BA50D1784BCB452889A8470150E45BA0C6C44365"
+      "sha256": "5B12561FFC71D27657F055933DD58D68FD372BDEDD5175C6D81583D14770CD35"
     },
     {
       "path": "CSharp/Server/CampaignMetadataReuse.cs",
@@ -190,7 +190,7 @@
     },
     {
       "path": "CSharp/Server/PositionWheel.cs",
-      "sha256": "FCBF09227E9E0756CCFD1B453EA1E30A69A7D9B6C00A8B3308BAB6B5EFB1E9F3"
+      "sha256": "5E43361F658FA26D869344294E6258E943FD15B6EFA5E18308C9A5578DEA1208"
     },
     {
       "path": "CSharp/Server/RecipientIndex.cs",
@@ -422,7 +422,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "629DD2A53CAD5F54936CD44404E6E9179C9838909F522A2F5AB304346933CA0D"
+      "sha256": "D580F3CDC9E6B268125AF4D6D6FBA139738BB708F0D4478E785A151D40FBCE0E"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -514,7 +514,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "A16CA51C3F0F11EFFFE34E76215B3FBB6B50B6C6BA43AA4BA71CDC60625A1848"
+      "sha256": "7B002D29B993C3E66B01E7A92B27EAF855BCD85DC6B84BE50BEA764B4A071F01"
     }
   ]
 }

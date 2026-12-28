@@ -129,8 +129,14 @@ namespace ReboundGuard
 
         private static GUITextBlock Track(GUITextBlock block,string replacement)
         {
-            var pair=new Label { Original=block.Text, Mask=replacement };
-            labels.Add(block,pair);
+            // A reused control may still display our previous mask.
+            if(!labels.TryGetValue(block,out var pair))
+            {
+                pair=new Label { Original=block.Text };
+                labels.Add(block,pair);
+            }
+            else if(!enabled || !Equals(block.Text,pair.Mask)) pair.Original=block.Text;
+            pair.Mask=replacement;
             if(enabled) block.Text=pair.Mask;
             return block;
         }

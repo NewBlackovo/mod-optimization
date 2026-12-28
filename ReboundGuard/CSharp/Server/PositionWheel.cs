@@ -124,12 +124,13 @@ namespace ReboundGuard
         private const int Slots=16384, Frequency=32, Limit=800000;
         private static readonly Peer[] peers=new Peer[32];
         private static readonly Gates[] gates=new Gates[65536];
-        // One ID per allocated timestamp row, even if a wake expires or an
-        // entity ID is reused. Above the cap, retain the full clear path.
-        private const int SparseLimit=4096;
-        private static readonly ushort[] touched=new ushort[SparseLimit];
-        private static readonly float[][] spare=new float[SparseLimit][];
-        private static int touchedCount, spareCount;
+        // One bit per ID, plus one bit per nonempty word. Expired wakes
+        // still own timestamp rows until ClearState. Recycling is bounded
+        // independently of how many distinct IDs need clearing.
+        private static readonly ulong[] touched=new ulong[1024];
+        private static readonly ulong[] groups=new ulong[16];
+        private static readonly float[][] spare=new float[4096][];
+        private static int spareCount;
         private static readonly List<Wake>[] wheel=new List<Wake>[Slots];
         private static readonly AccessTools.FieldRef<Dictionary<Entity,float>,int> version=
             AccessTools.FieldRefAccess<Dictionary<Entity,float>,int>("_version");
@@ -204,8 +205,9 @@ namespace ReboundGuard
                         spare[spareCount]=null;
                         Array.Clear(last);
                     }
-                    if(touchedCount<SparseLimit) touched[touchedCount]=(ushort)id;
-                    touchedCount++;
+                    int word=id>>6;
+                    groups[word>>6]|=1UL<<(word&63);
+                    touched[word]|=1UL<<(id&63);
                 }
                 gate=new Gates {Owner=item,Last=last,Oldest=float.PositiveInfinity};
             }
@@ -407,16 +409,24 @@ namespace ReboundGuard
             count=hint=live=0;
             previous=maxLast=0;
             Array.Clear(peers,0,peers.Length);
-            int tracked=Math.Min(touchedCount,SparseLimit);
-            bool dense=touchedCount>SparseLimit;
-            for(int i=0;i<tracked;i++)
+            for(int group=0;group<groups.Length;group++)
             {
-                ref var gate=ref gates[touched[i]];
-                if(recycle) spare[spareCount++]=gate.Last;
-                if(!dense) gate=default;
+                ulong words=groups[group];
+                groups[group]=0;
+                for(;words!=0;words&=words-1)
+                {
+                    int word=(group<<6)+BitOperations.TrailingZeroCount(words);
+                    ulong ids=touched[word];
+                    touched[word]=0;
+                    for(;ids!=0;ids&=ids-1)
+                    {
+                        int id=(word<<6)+BitOperations.TrailingZeroCount(ids);
+                        ref var gate=ref gates[id];
+                        if(recycle && spareCount<spare.Length) spare[spareCount++]=gate.Last;
+                        gate=default;
+                    }
+                }
             }
-            if(dense) Array.Clear(gates);
-            touchedCount=0;
             foreach(var list in wheel) list?.Clear();
         }
         internal static void ReleaseCapacity() { Clear(); Array.Clear(wheel,0,wheel.Length); }

@@ -40,6 +40,12 @@ def build(out, refresh):
     if (version, label, version, meta["file_id"]) != (meta["mod_version"], meta["build"],
                                                        xml.get("modversion"), xml.get("steamworkshopid")):
         raise ValueError("Plugin, filelist and package metadata disagree")
+    if xml.get("steamworkshopid") != "3848036735" or meta["app_id"] != 602960:
+        raise ValueError("Wrong Workshop target")
+    deps = xml.findall("Dependency")
+    required = {"identifier": "luacs", "ids": "2559634234", "isoptional": "False", "order": "Below"}
+    if len(deps) != 1 or any(deps[0].get(k) != v for k, v in required.items()):
+        raise ValueError("Expected a single required LuaCs dependency below RA")
     # This LuaCs package declares dependencies only. In 1.15.40.0 there are
     # no registered ContentFile hashes before the UTF-8 name and ModVersion.
     if any(entry.tag != "Dependency" for entry in xml):

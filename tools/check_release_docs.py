@@ -17,7 +17,10 @@ def text(path):
 def verify():
     manifest = json.loads(text(ROOT / "ReboundGuard/PUBLIC-PACKAGE.json"))
     build = manifest["build"]
-    version = manifest["mod_version"] + "-dev" + build.rsplit("-", 1)[-1]
+    revision = re.fullmatch(r"v[0-9]+-(dev|rc)-[0-9]+-([0-9]+)", build)
+    if not revision:
+        raise ValueError("Unknown build channel")
+    version = manifest["mod_version"] + "-" + revision[1] + revision[2]
     notes = ROOT / f"docs/RA-{version}.md"
     # Allow a versioned release directory but reject ambiguous duplicate ZIPs.
     archive, = (ROOT / "release").rglob(f"RuntimeAccelerator-{version}.zip")
