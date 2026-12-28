@@ -741,6 +741,7 @@ static class NetworkRegression
                     Console.WriteLine("ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK");
                 }
             }
+            if(Environment.GetEnvironmentVariable("RA_WHEEL_REBUILD")=="1") WheelRebuild.Run(wheel);
             float stamp=(float)NetTime.Now;
             foreach(var c in peers)
             {

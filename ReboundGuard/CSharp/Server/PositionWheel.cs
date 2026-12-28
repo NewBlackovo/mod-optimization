@@ -124,6 +124,12 @@ namespace ReboundGuard
         private const int Slots=16384, Frequency=32, Limit=800000;
         private static readonly Peer[] peers=new Peer[32];
         private static readonly Gates[] gates=new Gates[65536];
+        // One ID per allocated timestamp row, even if a wake expires or an
+        // entity ID is reused. Above the cap, retain the full clear path.
+        private const int SparseLimit=4096;
+        private static readonly ushort[] touched=new ushort[SparseLimit];
+        private static readonly float[][] spare=new float[SparseLimit][];
+        private static int touchedCount, spareCount;
         private static readonly List<Wake>[] wheel=new List<Wake>[Slots];
         private static readonly AccessTools.FieldRef<Dictionary<Entity,float>,int> version=
             AccessTools.FieldRefAccess<Dictionary<Entity,float>,int>("_version");
@@ -188,7 +194,20 @@ namespace ReboundGuard
             ref var gate=ref gates[id];
             if(!ReferenceEquals(gate.Owner,item))
             {
-                gate=new Gates {Owner=item,Last=gate.Last ?? new float[32],Oldest=float.PositiveInfinity};
+                float[] last=gate.Last;
+                if(last==null)
+                {
+                    if(spareCount==0) last=new float[32];
+                    else
+                    {
+                        last=spare[--spareCount];
+                        spare[spareCount]=null;
+                        Array.Clear(last);
+                    }
+                    if(touchedCount<SparseLimit) touched[touchedCount]=(ushort)id;
+                    touchedCount++;
+                }
+                gate=new Gates {Owner=item,Last=last,Oldest=float.PositiveInfinity};
             }
             if((gate.Far&bit)!=0 && gate.Last[slot]<=gate.Oldest) gate.Dirty=true;
             gate.Last[slot]=stamp;
@@ -266,7 +285,7 @@ namespace ReboundGuard
                 Through=now+0.045;
                 long end=(long)Math.Floor(Through*Frequency);
                 if(now<previous || end-cursor>=Slots || now<maxLast || !Roster(clients,n))
-                    Clear();
+                    ClearState(recycle:true);
                 previous=now;
                 if(count==0)
                 {
@@ -292,6 +311,16 @@ namespace ReboundGuard
                 return true;
             }
             catch(Exception ex) { Disable(ex); return false; }
+            finally
+            {
+                // Spare storage never survives Prepare, including a rejected
+                // roster, invalid stamp, exception, or a smaller next roster.
+                if(spareCount>0)
+                {
+                    Array.Clear(spare,0,spareCount);
+                    spareCount=0;
+                }
+            }
         }
 
         // Intersect the three distance tiers with the current viewers. Cell
@@ -370,13 +399,24 @@ namespace ReboundGuard
             passes++; avoided+=dict.Count;
             return true;
         }
-        internal static void Clear()
+        internal static void Clear() => ClearState(recycle:false);
+
+        private static void ClearState(bool recycle)
         {
             if(count==0) return;
             count=hint=live=0;
             previous=maxLast=0;
             Array.Clear(peers,0,peers.Length);
-            Array.Clear(gates,0,gates.Length);
+            int tracked=Math.Min(touchedCount,SparseLimit);
+            bool dense=touchedCount>SparseLimit;
+            for(int i=0;i<tracked;i++)
+            {
+                ref var gate=ref gates[touched[i]];
+                if(recycle) spare[spareCount++]=gate.Last;
+                if(!dense) gate=default;
+            }
+            if(dense) Array.Clear(gates);
+            touchedCount=0;
             foreach(var list in wheel) list?.Clear();
         }
         internal static void ReleaseCapacity() { Clear(); Array.Clear(wheel,0,wheel.Length); }

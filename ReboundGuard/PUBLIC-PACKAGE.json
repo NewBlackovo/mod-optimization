@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-18",
+  "build": "v11541-dev-1000-19",
   "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev18 research. Queue index and metrics window refactor. Unpublished.",
+  "note": "Runtime Accelerator 1.0.0 dev19 research. Sparse position wheel resets and scoped timestamp row reuse. Unpublished.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -190,7 +190,7 @@
     },
     {
       "path": "CSharp/Server/PositionWheel.cs",
-      "sha256": "8541ED4D320A23E6550DF591CACDA3282809A56A0F3873930D1DB15DFDA4D28E"
+      "sha256": "FCBF09227E9E0756CCFD1B453EA1E30A69A7D9B6C00A8B3308BAB6B5EFB1E9F3"
     },
     {
       "path": "CSharp/Server/RecipientIndex.cs",
@@ -422,7 +422,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "E2A09F76E7D527766F887694E2E3C991F28751C99AC00A9866E01A3C1853D175"
+      "sha256": "629DD2A53CAD5F54936CD44404E6E9179C9838909F522A2F5AB304346933CA0D"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -514,7 +514,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "6195FB1C972807049B9E3F26972BE66CAECD0D06FC0D0C003C61D381FAC63076"
+      "sha256": "A16CA51C3F0F11EFFFE34E76215B3FBB6B50B6C6BA43AA4BA71CDC60625A1848"
     }
   ]
 }
