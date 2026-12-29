@@ -1,0 +1,30 @@
+{
+  "nt_banner": "2.1.1",
+  "lua_addons": 11,
+  "warnings": {
+    "tutorial": true,
+    "missing_file": false,
+    "boxed_path": false,
+    "exceptions": false,
+    "steam_unavailable": true
+  },
+  "items_afflictions": [
+    [
+      4069,
+      112
+    ],
+    [
+      4069,
+      256
+    ]
+  ],
+  "intervals": 600,
+  "mean_ms": 29.7855,
+  "rate": 33.573,
+  "p95": 45.991922,
+  "p99": 131.074443,
+  "maximum": 1788.245996,
+  "over_60hz": 380,
+  "bytes_per_interval": 3860663,
+  "gc_pause_ms": 2216.885
+}

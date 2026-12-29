@@ -1,0 +1,217 @@
+{
+  "collection": "3763414046",
+  "packages": [
+    {
+      "id": "3744761298",
+      "manifest": "7838641819172769291",
+      "requires": [
+        "2559634234"
+      ],
+      "name": "Neurotrauma CS",
+      "version": "2.1.2",
+      "declared_id": "3744761298",
+      "files": 170,
+      "affliction_files": 18,
+      "sha256": "e23df83ea0283b5aef6159191598b42c2b6a0ffc0312287ef53a7e447b54414c"
+    },
+    {
+      "id": "3816468450",
+      "manifest": "8084803632077028583",
+      "requires": [
+        "3744761298"
+      ],
+      "name": "NTCS Infections",
+      "version": "1.0.6",
+      "declared_id": "3816468450",
+      "files": 30,
+      "affliction_files": 8,
+      "sha256": "a2635f89827795c55010a19e075cc5455e84ec9585ee3aef63335f153eac34f7"
+    },
+    {
+      "id": "3816471654",
+      "manifest": "6497145608319447194",
+      "requires": [
+        "3744761298"
+      ],
+      "name": "NTCS Lobotomy",
+      "version": "1.0.4",
+      "declared_id": "3816471654",
+      "files": 44,
+      "affliction_files": 1,
+      "sha256": "fb3d10fd308c5214b90224d6b02b814f796e0ddeff570954805e3b6654049923"
+    },
+    {
+      "id": "3816472416",
+      "manifest": "5892435547456402189",
+      "requires": [
+        "3744761298"
+      ],
+      "name": "NTCS Nanite Integration",
+      "version": "2.1.9",
+      "declared_id": "3816472416",
+      "files": 22,
+      "affliction_files": 1,
+      "sha256": "dfe6e58aa0abe391a338f5700c0f60a215d5a213d0078740e4c55bccb19ff08e"
+    },
+    {
+      "id": "3816469939",
+      "manifest": "8764588284403274233",
+      "requires": [
+        "3744761298"
+      ],
+      "name": "NTCS Pharmacy",
+      "version": "1.0.5",
+      "declared_id": "3816469939",
+      "files": 45,
+      "affliction_files": 0,
+      "sha256": "b3d5ea96ec7e62b8fff16b9f697bc11c48279c2ffa9df05ea0a213c4886d679c"
+    },
+    {
+      "id": "3816469440",
+      "manifest": "8781032609611706573",
+      "requires": [
+        "3744761298"
+      ],
+      "name": "NTCS Surgery Plus",
+      "version": "1.0.7",
+      "declared_id": "3816469440",
+      "files": 33,
+      "affliction_files": 2,
+      "sha256": "3660eb3cd0f33a300bc71815d62d117b4b0a990754ad8a22317b3d2e7fd77e65"
+    },
+    {
+      "id": "3816468932",
+      "manifest": "1100912907631014574",
+      "requires": [
+        "3744761298"
+      ],
+      "name": "NTCS Symbiote",
+      "version": "1.0.2",
+      "declared_id": "3816468932",
+      "files": 15,
+      "affliction_files": 1,
+      "sha256": "eb281c0632bf1fdfbab7a8631f53a06f35b03c7d57427b7688889c5eb78c1f38"
+    },
+    {
+      "id": "3816467889",
+      "manifest": "2161136564911837897",
+      "requires": [
+        "3744761298"
+      ],
+      "name": "NTCS Cybernetics",
+      "version": "1.0.8",
+      "declared_id": "3816467889",
+      "files": 64,
+      "affliction_files": 4,
+      "sha256": "a3adfa15e1bb93a9996962c8cf533c0cd7a67da373909e125a73ee9410da9655"
+    },
+    {
+      "id": "3820738363",
+      "manifest": "4885883164322357839",
+      "requires": [
+        "3744761298"
+      ],
+      "name": "NTCS Eyes",
+      "version": "1.0.8",
+      "declared_id": "3820738363",
+      "files": 50,
+      "affliction_files": 5,
+      "sha256": "68ab50623a3bf5c57372cce02c096f18c774ea60ef85205b3f263b29429a2cb1"
+    },
+    {
+      "id": "3821023763",
+      "manifest": "1832418097775687073",
+      "requires": [
+        "3744761298"
+      ],
+      "name": "NTCS Thermal",
+      "version": "1.0.5h5",
+      "declared_id": "3821023763",
+      "files": 40,
+      "affliction_files": 2,
+      "sha256": "4084921fbf37508ec180dbe0ed3e3d6b0d812033049d8043a62eba35d5e6d483"
+    },
+    {
+      "id": "3845935453",
+      "manifest": "5029639524851000782",
+      "requires": [
+        "3756598473",
+        "3744761298",
+        "2559634234"
+      ],
+      "name": "Finka's Surgical Arsenal",
+      "version": "1.0.3",
+      "declared_id": "3845935453",
+      "files": 22,
+      "affliction_files": 1,
+      "sha256": "d6a6da28137b4a08b25771257b325554dacd7de69104da65e87d453b955de6e8"
+    },
+    {
+      "id": "3849182288",
+      "manifest": "7175059236684916649",
+      "requires": [
+        "2559634234",
+        "3744761298"
+      ],
+      "name": "Mercy Hospital Updated (For Neurotrauma CS)",
+      "version": "1.0.8",
+      "declared_id": "3849182288",
+      "files": 15,
+      "affliction_files": 0,
+      "sha256": "3ec7d10989e4be42bb45151a76f4cc1c51b16f963b8834151d91bf8c9f9741a8"
+    },
+    {
+      "id": "3852775218",
+      "manifest": "2372913270377461652",
+      "requires": [
+        "3744761298"
+      ],
+      "name": "NTCS Adrenaline",
+      "version": "1.0.0h0",
+      "declared_id": "3462275186",
+      "files": 13,
+      "affliction_files": 1,
+      "sha256": "33f0cb81a94c42feecb252c0e7a3096bb6e282b04cc1dea7a0b9f28a5fe83e2c"
+    },
+    {
+      "id": "3843288059",
+      "manifest": "5979948851260124347",
+      "requires": [
+        "2559634234",
+        "3744761298"
+      ],
+      "name": "NT First Responder",
+      "version": "2.0.2",
+      "declared_id": "3843288059",
+      "files": 17,
+      "affliction_files": 0,
+      "sha256": "09d218790c05b8233386a3ee17f148a4b146c60b54f89db71413aee6cd394dcb"
+    },
+    {
+      "id": "3648510948",
+      "manifest": "1755624466603940925",
+      "requires": [
+        "2559634234"
+      ],
+      "name": "NT Boxed Supplies",
+      "version": "1.0.17",
+      "declared_id": "3648510948",
+      "files": 31,
+      "affliction_files": 1,
+      "sha256": "650c6ccd7957b0b692d8cd4ebb115670828abb13e3610c9f584b8b7f602bee01"
+    },
+    {
+      "id": "3756598473",
+      "manifest": "7537874353108344447",
+      "requires": [
+        "2559634234"
+      ],
+      "name": "Finka's Mod Core",
+      "version": "1.1.4",
+      "declared_id": "3756598473",
+      "files": 9,
+      "affliction_files": 0,
+      "sha256": "add8c8bfcda88189203d92d1ed4cba61f33733706783af54ae2dcc7ca7f56eb8"
+    }
+  ]
+}

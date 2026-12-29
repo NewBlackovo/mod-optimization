@@ -1,6 +1,8 @@
 # Runtime Accelerator 研发状态 · 2026-12-23
 
-**[dev20 专服对照和 LuaCs 读锁实验](docs/RA-1.0.0-dev20.md)**　`v11541-dev-1000-20` · [实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev20.zip)。LabLuaReaderFallback 默认关闭。[独立进程复验](docs/RA-1.0.0-dev20.md#dev20-独立进程复验)分配下降约 33%，吞吐两对均退步，保持两项 AI 实验关闭。下一轮隔离已安装但关闭时的开销，继续查非空实体选择。
+**[dev20 专服对照和 LuaCs 读锁实验](docs/RA-1.0.0-dev20.md)**　`v11541-dev-1000-20` · [实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev20.zip)。LabLuaReaderFallback 默认关闭。[独立进程复验](docs/RA-1.0.0-dev20.md#dev20-独立进程复验)分配下降约 33%，吞吐两对均退步，保持两项 AI 实验关闭。[安装成本实验](docs/RA-1.0.0-dev20.md#ai-补丁安装成本与局部编译实验)关闭但已安装时吞吐仍低 17.79% / 21.62%，仅实验路径测试 JIT 选项。
+
+[NTCS 专项](docs/RA-1.0.0-dev20.md#neurotrauma-cs-首轮云端实服)已锁定工坊 16 包，16 AI、零连接，Linux 大小写映射消除一个报错，教程仍失败。下轮先隔离加载问题，固定物品及病症，再验 16 人。两项目标均未达成。
 
 **[RC1 发布说明与验证](docs/RA-1.0.0-rc1.md)**　`v11541-rc-1000-1` · [下载候选包](release/1.15.41/RuntimeAccelerator-1.0.0-rc1.zip)。覆盖全编号清理、主播模式控件复用和工坊包校验。当前验证为离线测试。
 

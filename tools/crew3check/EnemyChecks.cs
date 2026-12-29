@@ -19,7 +19,7 @@ static partial class Program
         reenter = null;
         action?.Invoke();
     }
-    private static void EnemyChecks()
+    private static void EnemyChecks(string micro = null)
     {
         var ai = Stub<EnemyAIController>();
         var actor = Stub<AICharacter>();
@@ -51,6 +51,13 @@ static partial class Program
         }
         var read = AccessTools.Method(typeof(EnemyAIController), "GetTargetingTags");
         var update = AccessTools.Method(typeof(EnemyAIController), "UpdateTargets");
+        if (micro != null)
+        {
+            tags.Add(ids[0]);
+            Set(prefab, "tags", ImmutableHashSet.Create(ids[1]));
+            ScanMicro(micro, ai, target, read, update);
+            return;
+        }
         void Run(bool fast)
         {
             var query = read.CreateDelegate<SelectTags>();

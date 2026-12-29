@@ -46,9 +46,12 @@ def read_extra(path, kind, count):
     return rows
 
 
-def process_counts(arm, start, end):
-    require(arm in ("A", "D") and len(start) == len(end) == 2, "unknown process arm")
-    if arm == "A":
+def process_counts(arm, start, end, parked=None):
+    require(arm in ("A", "D", "I") and len(start) == len(end) == 2, "unknown process arm")
+    require((parked is not None) == (arm == "I"), "missing or extra parked scan counts")
+    if arm == "I":
+        require(parked == start == end and min(start) >= 0, "parked path executed")
+    elif arm == "A":
         require(not any(start + end), "unexpected AI optimization")
     else:
         require(all(b > a >= 0 for a, b in zip(start, end)), "inactive AI optimization")
@@ -241,12 +244,15 @@ def export(run, out, *, linux_private=False, expected=None):
                 summary["build"] == "v11541-dev-1000-13" and not summary["projectep"],
                 "unexpected tag run")
         tag_rows = read_tags(tags, count, summary["tag_order"])
+    if "RA_SCAN_PARKED " in log:
+        require("RA_SCAN_PROCESS " in log, "missing parked run result")
+        summary["parked"] = list(map(int, marker(r"RA_SCAN_PARKED counts=(\d+),(\d+)")))
     if "RA_SCAN_PROCESS " in log:
         require(linux_private and expected == "v11541-dev-1000-20" and count == 512 and warmup == 120
                 and not measured_allocations and "RA_READER " not in log and not activity, "wrong process run")
-        arm, *values = marker(r"RA_SCAN_PROCESS arm=([AD]) initial=(\d+),(\d+) final=(\d+),(\d+)")
+        arm, *values = marker(r"RA_SCAN_PROCESS arm=([ADI]) initial=(\d+),(\d+) final=(\d+),(\d+)")
         start, end = list(map(int, values[:2])), list(map(int, values[2:]))
-        process_counts(arm, start, end)
+        process_counts(arm, start, end, summary.get("parked"))
         summary.update(process_arm=arm, scan_start=start, scan_end=end)
     observed = "RA_SCAN_COUNTS " in log
     scan_file = run / "ticks.csv.scans"

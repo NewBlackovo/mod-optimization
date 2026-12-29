@@ -175,3 +175,44 @@ dev20 的独立进程试验同时改变了补丁是否安装和是否走快速�
 - 修改 [fixed.py](../tools/bench/vanilla324/fixed.py) 的导出和 process_counts。A 必须全程零命中，D 两个计数必须分别增长。沿用 --linux-private --expect v11541-dev-1000-20。修改 [test_capture.py](../tools/bench/vanilla324/test_capture.py) 添加预热误计、路径未执行、计数回退、错组反例。
 - 新增 [scan_process.py](../tools/bench/vanilla324/scan_process.py)，执行 `python3 -IB tools/bench/vanilla324/scan_process.py` 复算。新增[独立进程数据](bench-data/ra-100-pep41/scan-process/)每场四份文件 .frames.csv、.frames.json、.cpu.csv 和 .world.csv，另存 summary.txt 与 offline.txt。更新本节、交接和状态。没有删除文件，未改默认开关或工坊包。
 - 修改 [EnemyChecks.cs](../tools/crew3check/EnemyChecks.cs) 的四组回放，从只对照候选访问与标签，扩展到对照实际 TryGetHighestPriorityTarget 的返回值和规则对象身份。固定种子 256 组非空规则输入，170 组最高分并列，四种配置共 1024 次比较均通过，含同分按原序取首项。直接调用规则选择器，不代表已通过完整 UpdateTargets 非空实体攻击回放。原有空目标、嵌套回调、冲突回退仍通过。初次离线验证因临时目录空间不足在 Harmony 安装阶段中止，改为独立 tmpfs 后从头复跑成功。
+
+## AI 补丁安装成本与局部编译实验
+
+沿用上一节专服、内容和场景，以 7f7d2ef 为基线。每场新进程。A 不装两个实验，I 安装后在 120 步预热前关掉两个实验开关，保持原方法改写和原版分支。没有重复调用模拟。两场 I 关停、预热结束、512 步结束时均为 316 / 37288，测量命中为零。A 全程零。第一场 A 沿用前一版探针，后续探针新增 I 模式。首轮离线微测曾与第 2 场启动阶段共享 CPU，另作独立微测。
+
+|进程|步/秒|P95 ms|P99 ms|主线程 CPU ms/步|B/步|
+|---|---:|---:|---:|---:|---:|
+|1 A|7.556|229.27|321.87|132.05|2770167|
+|2 I|6.212|284.39|473.96|160.89|2992740|
+|3 I|7.287|218.16|274.78|136.54|3015458|
+|4 A|9.297|165.50|226.11|107.47|2776319|
+
+两个方向 I 吞吐低 17.79% / 21.62%，每步分配高 8.03% / 8.61%。I 启动初期已运行过优化，独立世界的行为、负载和调度可能不同，不能把差距全部归因于方法改写。默认关闭时继续不安装。此处不代表相对 PEP 的结果。
+
+### 文件变化与复算
+
+- 修改 tools/bench/vanilla324/StartupHook.cs 的 ParkScanPatches、CheckProcessArm，新增 RA_SCAN_PROCESS=I，需以 D 的设置启动。fixed.py、test_capture.py 新增三边界相等检查及反例；scan_process.py 增加 --parked。原 A/D 复算不变。
+- 新增 tools/crew3check/ScanMicro.cs，修改 Program.cs、EnemyChecks.cs 共用原有程序集对象。在 RA_CHECK_ENEMY=1 下按 RA_SCAN_MICRO=A/I/D 另起进程。独立计时 512 个被忽略候选的扫描和 24 条规则的物品查询，验证输出与命中。16 批，首 4 批保留但不计入中位数。新增 tools/bench/vanilla324/scan_micro.py 复算。[数据目录](bench-data/ra-100-pep41/scan-parked/)含四场 frames.csv、frames.json、cpu.csv、world.csv、summary.txt、28 进程 micro.csv、micro.txt 和 checks.txt。
+- 独立微测 solo 中物品查询 A 为 1151 / 750 ns，I 为 3319 / 3317 ns，D 为 4784 / 3990 ns。物品规则路径需要重新设计。空候选扫描 D 的 512 项合计分配由 16384 B 降至 400 B，不能据此推算整服速度。
+- 修改 ReboundGuard/CSharp/Server/EnemyScan.cs 的 ItemTargetRules.Scan，仅在实验路径测试 AggressiveOptimization，尝试首编译直接优化，可能增加首次编译开销并错过动态 PGO。D 为原 dev20，T 仅增加此属性。微测 compare、reverse、confirm 顺序为 DTTD、TDDT、DTTDTDDT。8 对中 6 对更快，2 对分别慢 2.02% 和 28.58%。未验证 T 整服收益，未调整默认值或准入。服务端编译、访问属性冲突、回调及规则身份回归通过。运行时改动在实验分支，既有包未改。
+
+## Neurotrauma CS 首轮云端实服
+
+并列目标为至少 16 人、巨量物品及大量 MOD 病症的完整兼容组合，不掉刻、不拉回。本次仅为隔离 Linux 专服开局验证。原版内容 1.15.38.1，服务端 1.15.41.0，LuaCs、RA dev20 默认设置，未启用 AI 实验。无图形客户端、零连接。无 Steam 注册。第一、二次隔离环境初始化因网络命名空间权限失败，调整挂载后在封闭网络完成以下两次。未更改游戏或工坊原件。
+
+从[作者合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3763414046)取得本体 3744761298 与 14 个扩展，补齐 Finka’s Mod Core 3756598473。使用 Steam 匿名公开下载，未复制扩展源码或分发它们。[更新记录](https://steamcommunity.com/sharedfiles/filedetails/changelog/3744761298)和 filelist 均为 2.1.2，启动横幅 2.1.1，程序集版本 1.0.0.0。按 Steam manifest 7838641819172769291 和文件摘要锁定，未用旧 GitHub Release。NTCS Adrenaline 的 3852775218 与其内置编号 3462275186 不同。保留原件并提示差异。
+
+|场景|物品|状态条目首尾|步/秒|P95 / P99 ms|最慢 ms|超 16.67 ms 步数|
+|---|---:|---:|---:|---:|---:|---:|
+|工坊文件原样|3884|112→256|37.019|43.35 / 181.48|1215.62|327/600|
+|仅映射大小写|4069|112→256|33.573|45.99 / 131.07|1788.25|380/600|
+
+两次均为 Berilia、rant16、16 名 AI 船员，GameServer.Update 结束至下一次结束的墙钟间隔，120 步预热后 600 步。首尾计数无法证明全程恒定。状态条目含基础状态和增益，未确认每条都属于 NT，也未造病。没有 16 位在线玩家、巨量负载、回弹、整局稳定性或 RA 对照数据。物品数量不同，不得把差值解读为补丁效果。两次都未稳定达到 60 步/秒。
+
+NT 汇报 11 个 Lua 扩展，Finka 单独报告初始化。NT Boxed Supplies 的 lua/Scripts/tofunction.lua 在 Linux 实际为 Lua/Scripts/tofunction.lua。第二场仅用 bwrap --ro-bind 将该扩展 Lua/Scripts 映射到同包 lua/Scripts，缺文件报错消失，尚未验证功能等价。两场均有 NeuroTutorial 初始化失败，之后 NT 本体出现启动横幅，不能据此前者判定本体缺失。尚未确认全部扩展正常运行。下一步隔离教程依赖及加载顺序，再在匹配内容、固定实体/病症数量下比较基线和 RA。记录真实位置纠正仍需有完整状态应用和预测的客户端，协议端不得代替真人验收。
+
+### 新增文件及复跑
+
+- tools/bench/ntcs/workshop.json 和 verify.py 锁定各包标识、依赖、版本与内容签名。用 python3 -IB tools/bench/ntcs/verify.py 下载根目录，按工坊编号分目录，排除下载工具缓存。16 包共 45 个 Afflictions XML 声明，不等于病症数量。
+- NtLab.csproj、StartupHook.cs 仅供隔离专服。传入 GameDir 编译，用 DOTNET_STARTUP_HOOKS 加载 NtLab.dll，设置 RA_NT_PRIVATE=1，要求副本有 .ra-isolated-lab。仅在私有网络使用，会发起巡回并在记录后退出。配置顺序为 LuaCs、RA、3756598473、3816467889、3816468932、3816469440、3820738363、3821023763、3744761298、3816468450、3816471654、3816472416、3816469939、3845935453、3849182288、3852775218、3843288059、3648510948。探针仅观察主线程分配及全进程暂停，不改病症、协议和确认。
+- report.py 接受专服日志、nt.csv、无扩展名输出路径，提取数值和固定告警。test_report.py 反例覆盖行缺失、版本或人数不符、重复结束。新增[匿名证据](bench-data/ra-100-ntcs/)的 stock 与 alias 各一份 CSV 和 JSON。不保存聊天与玩家标识。两专项均无删除，更新 HANDOFF.md、PROJECT_STATUS.md 首段和本报告。

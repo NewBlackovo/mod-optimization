@@ -29,6 +29,15 @@ class CaptureTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate(arm, start, end)
 
+    def test_parked(self):
+        validate = fixed["process_counts"]
+        validate("I", [3, 5], [3, 5], [3, 5])
+        for case in (("A", [0, 0], [0, 0], [0, 0]), ("I", [0, 0], [0, 0], None),
+                     ("I", [3, 5], [3, 5], [2, 5]), ("I", [3, 5], [3, 6], [3, 5]),
+                     ("I", [3, 5], [0, 0], [3, 5])):
+            with self.assertRaises(ValueError):
+                validate(*case)
+
     def test_scan_counts(self):
         frames = [{"arm": k} for k in "ABCD"]
         meta = dict(scans=15, rules=27, initial_scans=10, initial_rules=20)

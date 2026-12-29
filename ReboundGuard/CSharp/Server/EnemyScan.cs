@@ -115,6 +115,8 @@ namespace ReboundGuard
             if (written) gate.Activate(value => Installed = value);
         }
 
+        // Lab-only hot loop. Test optimized JIT code from the first scan; no change to admission.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
         private static bool Scan(IEnumerable<Rule> source, Item item, List<Identifier> tags)
         {
             if (!Installed || !Settings.LabItemTargetRules || System.Threading.Thread.CurrentThread != GameMain.MainThread ||

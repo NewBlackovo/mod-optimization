@@ -145,6 +145,11 @@ static partial class Program
         {
             if (typeof(EnemyAIController).Assembly.GetName().Version == new Version(1,15,41,0))
             {
+                if (Environment.GetEnvironmentVariable("RA_SCAN_MICRO") is string arm)
+                {
+                    EnemyChecks(arm);
+                    return;
+                }
                 EnemyChecks();
                 TagScreenChecks();
             }

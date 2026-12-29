@@ -1,0 +1,20 @@
+idle1A hits [0, 0] {'ticks': 512, 'seconds': 67.7628, 'tps': 7.556, 'p50': 118.2514, 'p95': 229.2713, 'p99': 321.8702, 'maximum': 1006.7001, 'worst_tick': 172, 'worst_pause': 869.079, 'main_B_per_tick': 2770167, 'gc_ms': 1684.651, 'min_live': 324, 'min_enabled': 324, 'full_ticks': 512, 'over_16.67': 512, 'over_33.33': 512, 'over_50': 512, 'over_100': 398, 'over_150': 114, 'over_250': 16, 'over_500': 2, 'over_1000': 1, 'cpu_ms': 132.0542}
+idle2I hits [0, 0] {'ticks': 512, 'seconds': 82.41552, 'tps': 6.212, 'p50': 143.0776, 'p95': 284.3863, 'p99': 473.961, 'maximum': 1802.1215, 'worst_tick': 141, 'worst_pause': 1633.194, 'main_B_per_tick': 2992740, 'gc_ms': 1958.508, 'min_live': 324, 'min_enabled': 324, 'full_ticks': 512, 'over_16.67': 512, 'over_33.33': 512, 'over_50': 512, 'over_100': 445, 'over_150': 225, 'over_250': 40, 'over_500': 3, 'over_1000': 1, 'cpu_ms': 160.8942}
+idle3I hits [0, 0] {'ticks': 512, 'seconds': 70.26215, 'tps': 7.287, 'p50': 125.06, 'p95': 218.1596, 'p99': 274.784, 'maximum': 1466.6876, 'worst_tick': 143, 'worst_pause': 1274.157, 'main_B_per_tick': 3015458, 'gc_ms': 1778.45, 'min_live': 324, 'min_enabled': 324, 'full_ticks': 512, 'over_16.67': 512, 'over_33.33': 512, 'over_50': 512, 'over_100': 412, 'over_150': 146, 'over_250': 12, 'over_500': 2, 'over_1000': 1, 'cpu_ms': 136.5427}
+idle4A hits [0, 0] {'ticks': 512, 'seconds': 55.07053, 'tps': 9.297, 'p50': 99.9271, 'p95': 165.4973, 'p99': 226.1106, 'maximum': 941.3525, 'worst_tick': 162, 'worst_pause': 832.637, 'main_B_per_tick': 2776319, 'gc_ms': 1363.529, 'min_live': 324, 'min_enabled': 324, 'full_ticks': 512, 'over_16.67': 512, 'over_33.33': 512, 'over_50': 510, 'over_100': 256, 'over_150': 49, 'over_250': 3, 'over_500': 2, 'over_1000': 0, 'cpu_ms': 107.4708}
+A-I positive = better, percent
+tps -17.79
+p95 -24.04
+p99 -47.25
+maximum -79.01
+cpu_ms -21.84
+main_B_per_tick -8.03
+gc_ms -16.26
+I-A positive = better, percent
+tps -21.62
+p95 -31.82
+p99 -21.53
+maximum -55.81
+cpu_ms -27.05
+main_B_per_tick -8.61
+gc_ms -30.43

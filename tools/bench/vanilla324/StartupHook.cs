@@ -33,6 +33,18 @@ public static class StartupHook
     private static string processArm;
     private static long initialScans, initialRules;
 
+    // Keep both transpilers installed, but exercise only their native fallbacks.
+    private static void ParkScanPatches()
+    {
+        BindFlags();
+        if (!(bool)localsFlag.GetValue(null) || !(bool)rulesFlag.GetValue(null))
+            throw new InvalidOperationException("Expected two enabled scan patches");
+        localsFlag.SetValue(null, false);
+        rulesFlag.SetValue(null, false);
+        CheckProcessArm(false);
+        Console.WriteLine($"RA_SCAN_PARKED counts={initialScans},{initialRules}");
+    }
+
     private static void CheckProcessArm(bool finish)
     {
         var assembly = AppDomain.CurrentDomain.GetData("ReboundGuard.ActiveInstance").GetType().Assembly;
@@ -42,7 +54,7 @@ public static class StartupHook
         {
             var type = assembly.GetType("ReboundGuard." + name, true);
             if ((bool)settings.GetField("Lab" + name).GetValue(null) != enabled ||
-                (bool)AccessTools.Field(type, "Installed").GetValue(null) != enabled)
+                (bool)AccessTools.Field(type, "Installed").GetValue(null) != (processArm != "A"))
                 throw new InvalidOperationException("Unexpected scan configuration: " + name);
             return (long)AccessTools.Field(type, "Scans").GetValue(null);
         }
@@ -151,7 +163,7 @@ public static class StartupHook
             throw new ArgumentException("Ablation needs an isolated server and whole 64-tick blocks");
         warmup = int.Parse(Environment.GetEnvironmentVariable("RA_WARMUP_TICKS") ?? "0");
         processArm = Environment.GetEnvironmentVariable("RA_SCAN_PROCESS");
-        if (processArm != null && ((processArm != "A" && processArm != "D") ||
+        if (processArm != null && ((processArm != "A" && processArm != "D" && processArm != "I") ||
             fixedTicks != 512 || warmup != 120 || ablate || !File.Exists(".ra-isolated-lab") ||
             new[] { "RA_TAG_PAIRS", "RA_READER_PAIRS", "RA_READER_CHECK", "RA_ALLOCATIONS", "RA_SCAN_COUNTS" }
                 .Any(k => Environment.GetEnvironmentVariable(k) != null)))
@@ -318,6 +330,7 @@ public static class StartupHook
         if(staging==4)
         {
             if (ablate) BindFlags();
+            if (processArm == "I") ParkScanPatches();
             TagPairs.Bind();
             AllocationSamples.Bind(fixedTicks, warmup, ablate);
             Fill();
