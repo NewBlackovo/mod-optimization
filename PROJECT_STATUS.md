@@ -1,6 +1,6 @@
 # Runtime Accelerator 研发状态 · 2026-12-23
 
-**[dev20 专服对照和 LuaCs 读锁实验](docs/RA-1.0.0-dev20.md)**　`v11541-dev-1000-20` · [实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev20.zip)。LabLuaReaderFallback 默认关闭。下一轮优先核实长尾和混装实服收益。
+**[dev20 专服对照和 LuaCs 读锁实验](docs/RA-1.0.0-dev20.md)**　`v11541-dev-1000-20` · [实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev20.zip)。LabLuaReaderFallback 默认关闭。[独立进程复验](docs/RA-1.0.0-dev20.md#dev20-独立进程复验)分配下降约 33%，吞吐两对均退步，保持两项 AI 实验关闭。下一轮隔离已安装但关闭时的开销，继续查非空实体选择。
 
 **[RC1 发布说明与验证](docs/RA-1.0.0-rc1.md)**　`v11541-rc-1000-1` · [下载候选包](release/1.15.41/RuntimeAccelerator-1.0.0-rc1.zip)。覆盖全编号清理、主播模式控件复用和工坊包校验。当前验证为离线测试。
 

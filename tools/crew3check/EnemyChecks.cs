@@ -8,6 +8,7 @@ using Rule = Barotrauma.CharacterParams.TargetParams;
 static partial class Program
 {
     private delegate IEnumerable<Identifier> SelectTags(EnemyAIController ai, AITarget target);
+    private delegate bool ChooseRule(CharacterParams.AIParams config, IEnumerable<Identifier> tags, out Rule rule);
     private static void NoChange() { }
     private static List<AITarget> visits;
     private static Action reenter;
@@ -135,6 +136,15 @@ static partial class Program
                 Expect(visits.SequenceEqual(AITarget.List) && Calls("CandidateLocals")==150, "switch off");
                 // Replay identical inputs through all four arms, including duplicate
                 // references and a nested scan in the middle of enumeration.
+                // Compare actual rule identity, not just an equal-looking tag.
+                // The selected rule is an input to AI decisions, not a world entity.
+                Switch("FastAiTargetPriority", true);
+                Install("AiTargetPriorityFastPath");
+                var priority = AccessTools.Method(typeof(CharacterParams.AIParams),
+                    "TryGetHighestPriorityTarget", new[]{ typeof(IEnumerable<Identifier>), typeof(Rule).MakeByRefType() })
+                    .CreateDelegate<ChooseRule>();
+                var priorityCounter = AccessTools.Field(Module("AiTargetPriorityFastPath"), "byTags");
+                int nonempty = 0, ties = 0;
                 var pool = AITarget.List.ToArray();
                 var rng = new Random(12917);
                 var select = read.CreateDelegate<SelectTags>();
@@ -150,7 +160,10 @@ static partial class Program
                     Set(prefab, "tags", ImmutableHashSet.Create(ids[rng.Next(ids.Length)]));
                     if (trial % 3 == 0) list.Reverse();
                     Set(list[0], "Tag", ids[rng.Next(ids.Length)]);
+                    for (int j = 0; j < list.Count; j++)
+                        Set(list[j], "Priority", trial % 2 == 0 ? 1f : (float)rng.Next(5));
                     Identifier[] baseline = null;
+                    Rule winner = null;
                     int nestedAt = rng.Next(size);
                     var expected = AITarget.List.ToList();
                     expected.InsertRange(nestedAt + 1, AITarget.List);
@@ -164,6 +177,20 @@ static partial class Program
                         baseline ??= result.ToArray();
                         Expect(ReferenceEquals(result, output) && result.SequenceEqual(baseline),
                                "tag output or order changed in " + arm);
+                        Switch("FastAiTargetPriority", false);
+                        bool found = priority(config, result, out var native);
+                        Switch("FastAiTargetPriority", true);
+                        bool fastFound = priority(config, result, out var chosen);
+                        Expect(found == fastFound && ReferenceEquals(chosen, native), "priority result changed");
+                        if (arm == 'A')
+                        {
+                            winner = native;
+                            if (found) nonempty++;
+                            var matches = list.Where(r => baseline.Contains(r.Tag)).OrderByDescending(r => r.Priority).ToArray();
+                            Expect(ReferenceEquals(winner, matches.FirstOrDefault()), "priority or first match");
+                            if (matches.Length > 1 && matches[0].Priority == matches[1].Priority) ties++;
+                        }
+                        Expect(ReferenceEquals(chosen, winner), "arm changed selected rule");
                         visits.Clear();
                         void OnVisit()
                         {
@@ -180,6 +207,9 @@ static partial class Program
                                "unexpected path in " + arm);
                     }
                 }
+                Expect(nonempty > 0 && ties > 0 && Convert.ToInt64(priorityCounter.GetValue(null)) == 1024,
+                       "priority checks did not run");
+                Console.WriteLine($"priority inputs=256 positive={nonempty} ties={ties} comparisons=1024");
                 Console.WriteLine("enemy four-arm replay inputs=256 traces=1024 nested=1024");
                 Switch("LabCandidateLocals",true);
                 other.Patch(update, postfix:new HarmonyMethod(typeof(Program), nameof(NoChange)));
@@ -196,6 +226,7 @@ static partial class Program
         }
         finally { AITarget.List = saved; }
         owner.UnpatchSelf();
+        Call("AiTargetPriorityFastPath", "Reset");
         foreach (var name in new[]{"CandidateLocals","ItemTargetRules"}) Call(name, "Reset");
         Switch("LabItemTargetRules",false);
         Switch("LabCandidateLocals",false);

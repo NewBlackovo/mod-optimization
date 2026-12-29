@@ -30,6 +30,30 @@ public static class StartupHook
     private static Frame[] frames;
     private static Func<int> itemsNow, bodiesNow, worldNow;
     private static bool ablate;
+    private static string processArm;
+    private static long initialScans, initialRules;
+
+    private static void CheckProcessArm(bool finish)
+    {
+        var assembly = AppDomain.CurrentDomain.GetData("ReboundGuard.ActiveInstance").GetType().Assembly;
+        var settings = assembly.GetType("ReboundGuard.Settings", true);
+        bool enabled = processArm == "D";
+        long Read(string name)
+        {
+            var type = assembly.GetType("ReboundGuard." + name, true);
+            if ((bool)settings.GetField("Lab" + name).GetValue(null) != enabled ||
+                (bool)AccessTools.Field(type, "Installed").GetValue(null) != enabled)
+                throw new InvalidOperationException("Unexpected scan configuration: " + name);
+            return (long)AccessTools.Field(type, "Scans").GetValue(null);
+        }
+        if ((bool)settings.GetField("LabItemTagScreen").GetValue(null))
+            throw new InvalidOperationException("Tag screen must be off");
+        long scans = Read("CandidateLocals"), rules = Read("ItemTargetRules");
+        if (finish)
+            Console.WriteLine($"RA_SCAN_PROCESS arm={processArm} initial={initialScans},{initialRules} final={scans},{rules}");
+        else
+            (initialScans, initialRules) = (scans, rules);
+    }
     private static FieldInfo localsFlag, rulesFlag, localCount, ruleCount;
     // Williams design. Every treatment has every position and every directed
     // within-row transition once. Four consecutive ticks per treatment.
@@ -126,6 +150,12 @@ public static class StartupHook
         if (ablate && (fixedTicks <= 0 || fixedTicks % 64 != 0 || !File.Exists(".ra-isolated-lab")))
             throw new ArgumentException("Ablation needs an isolated server and whole 64-tick blocks");
         warmup = int.Parse(Environment.GetEnvironmentVariable("RA_WARMUP_TICKS") ?? "0");
+        processArm = Environment.GetEnvironmentVariable("RA_SCAN_PROCESS");
+        if (processArm != null && ((processArm != "A" && processArm != "D") ||
+            fixedTicks != 512 || warmup != 120 || ablate || !File.Exists(".ra-isolated-lab") ||
+            new[] { "RA_TAG_PAIRS", "RA_READER_PAIRS", "RA_READER_CHECK", "RA_ALLOCATIONS", "RA_SCAN_COUNTS" }
+                .Any(k => Environment.GetEnvironmentVariable(k) != null)))
+            throw new ArgumentException("Invalid independent scan run");
         TagPairs.Configure(fixedTicks,warmup,ablate);
         ReaderCheck.Configure(fixedTicks,warmup,ablate);
         if (fixedTicks < 0 || fixedTicks > 100000 || warmup < 0 || warmup > 10000 ||
@@ -176,6 +206,7 @@ public static class StartupHook
                 Finish(tickStart - begin);
                 return;
             }
+            if (processArm != null && remaining == 0 && !settled) CheckProcessArm(false);
             allocated = GC.GetAllocatedBytesForCurrentThread();
             pause = GC.GetTotalPauseDuration().Ticks;
             gc0 = GC.CollectionCount(0);
@@ -352,6 +383,7 @@ public static class StartupHook
         done = true;
         if (fixedTicks > 0)
         {
+            if (processArm != null) CheckProcessArm(true);
             HostSamples.Save(path + ".host");
             LinuxCpu.Save(path + ".cpu");
             TagPairs.Save(path + ".tags");

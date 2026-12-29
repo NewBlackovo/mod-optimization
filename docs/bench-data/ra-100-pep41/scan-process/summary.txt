@@ -1,0 +1,20 @@
+proc1A hits [0, 0] {'ticks': 512, 'seconds': 53.38453, 'tps': 9.591, 'p50': 92.3843, 'p95': 187.7283, 'p99': 262.0425, 'maximum': 1311.7486, 'worst_tick': 138, 'worst_pause': 1186.721, 'main_B_per_tick': 2784446, 'gc_ms': 1683.51, 'min_live': 324, 'min_enabled': 324, 'full_ticks': 512, 'over_16.67': 512, 'over_33.33': 512, 'over_50': 503, 'over_100': 212, 'over_150': 49, 'over_250': 8, 'over_500': 2, 'over_1000': 1, 'cpu_ms': 104.1779}
+proc2D hits [2238, 7260017] {'ticks': 512, 'seconds': 60.26563, 'tps': 8.496, 'p50': 105.6787, 'p95': 200.7937, 'p99': 262.0579, 'maximum': 1241.8961, 'worst_tick': 300, 'worst_pause': 1059.267, 'main_B_per_tick': 1865479, 'gc_ms': 1059.267, 'min_live': 324, 'min_enabled': 324, 'full_ticks': 512, 'over_16.67': 512, 'over_33.33': 512, 'over_50': 510, 'over_100': 292, 'over_150': 78, 'over_250': 9, 'over_500': 1, 'over_1000': 1, 'cpu_ms': 117.6419}
+proc3D hits [2245, 7287229] {'ticks': 512, 'seconds': 88.20637, 'tps': 5.805, 'p50': 154.947, 'p95': 295.9973, 'p99': 423.2207, 'maximum': 2725.5911, 'worst_tick': 306, 'worst_pause': 2407.757, 'main_B_per_tick': 1867590, 'gc_ms': 2459.01, 'min_live': 324, 'min_enabled': 324, 'full_ticks': 512, 'over_16.67': 512, 'over_33.33': 512, 'over_50': 512, 'over_100': 468, 'over_150': 272, 'over_250': 48, 'over_500': 2, 'over_1000': 1, 'cpu_ms': 171.8607}
+proc4A hits [0, 0] {'ticks': 512, 'seconds': 48.02983, 'tps': 10.66, 'p50': 84.243, 'p95': 154.576, 'p99': 204.7803, 'maximum': 797.7473, 'worst_tick': 153, 'worst_pause': 688.715, 'main_B_per_tick': 2797506, 'gc_ms': 1020.59, 'min_live': 324, 'min_enabled': 324, 'full_ticks': 512, 'over_16.67': 512, 'over_33.33': 512, 'over_50': 502, 'over_100': 159, 'over_150': 31, 'over_250': 3, 'over_500': 1, 'over_1000': 0, 'cpu_ms': 93.467}
+A-D positive = better, percent
+tps -11.42
+p95 -6.96
+p99 -0.01
+maximum 5.33
+cpu_ms -12.92
+main_B_per_tick 33.0
+gc_ms 37.08
+D-A positive = better, percent
+tps -45.54
+p95 -91.49
+p99 -106.67
+maximum -241.66
+cpu_ms -83.87
+main_B_per_tick 33.24
+gc_ms -140.94

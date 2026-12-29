@@ -46,6 +46,14 @@ def read_extra(path, kind, count):
     return rows
 
 
+def process_counts(arm, start, end):
+    require(arm in ("A", "D") and len(start) == len(end) == 2, "unknown process arm")
+    if arm == "A":
+        require(not any(start + end), "unexpected AI optimization")
+    else:
+        require(all(b > a >= 0 for a, b in zip(start, end)), "inactive AI optimization")
+
+
 def scan_counts(path, frames, meta):
     samples = read_extra(path, "scans", len(frames))
     for key, enabled in (("scans", "BD"), ("rules", "CD")):
@@ -233,6 +241,13 @@ def export(run, out, *, linux_private=False, expected=None):
                 summary["build"] == "v11541-dev-1000-13" and not summary["projectep"],
                 "unexpected tag run")
         tag_rows = read_tags(tags, count, summary["tag_order"])
+    if "RA_SCAN_PROCESS " in log:
+        require(linux_private and expected == "v11541-dev-1000-20" and count == 512 and warmup == 120
+                and not measured_allocations and "RA_READER " not in log and not activity, "wrong process run")
+        arm, *values = marker(r"RA_SCAN_PROCESS arm=([AD]) initial=(\d+),(\d+) final=(\d+),(\d+)")
+        start, end = list(map(int, values[:2])), list(map(int, values[2:]))
+        process_counts(arm, start, end)
+        summary.update(process_arm=arm, scan_start=start, scan_end=end)
     observed = "RA_SCAN_COUNTS " in log
     scan_file = run / "ticks.csv.scans"
     require(observed == scan_file.is_file(), "missing or extra scan counts")

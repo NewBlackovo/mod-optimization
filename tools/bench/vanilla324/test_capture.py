@@ -19,6 +19,16 @@ class CaptureTests(unittest.TestCase):
             csv.writer(f).writerows(rows)
         return read(self.file)
 
+    def test_process_counts(self):
+        validate = fixed["process_counts"]
+        validate("A", [0, 0], [0, 0])
+        validate("D", [7, 8], [8, 9])
+        for arm, start, end in [("A", [1, 0], [0, 0]), ("A", [0, 0], [0, 1]),
+                                ("D", [2, 3], [2, 4]), ("D", [2, 3], [3, 2]),
+                                ("B", [0, 0], [1, 1])]:
+            with self.assertRaises(ValueError):
+                validate(arm, start, end)
+
     def test_scan_counts(self):
         frames = [{"arm": k} for k in "ABCD"]
         meta = dict(scans=15, rules=27, initial_scans=10, initial_rules=20)

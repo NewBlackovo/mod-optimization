@@ -153,3 +153,25 @@ dev20 的独立进程试验同时改变了补丁是否安装和是否走快速�
 - [linux_ai.py](../tools/bench/vanilla324/linux_ai.py) 保留默认 dev12 汇总，新增 `python3 -IB tools/bench/vanilla324/linux_ai.py --dev20` 读取[匿名数据](bench-data/ra-100-pep41/scans/)，按场报告，并额外剔除有 GC 计数或暂停的整块作敏感性分析。每场新增 .frames.csv、.frames.json、.world.csv、.cpu.csv 和 .scans.csv。保留全部长帧。新增 summary.txt 和 offline.txt 分别保留复算输出及程序集测试输出。
 - [EnemyChecks.cs](../tools/crew3check/EnemyChecks.cs) 在原单次重入检查后增加固定种子 256 组输入，每组按四种开关回放，覆盖重复候选、随机位置重入、候选反序、标签修改及预制件变化。对照输出列表身份与顺序、访问序列、回调次数、空选择与命中计数。使用 1.15.41 真实服务端程序集及离线构造对象，RA_CHECK_ENEMY=1。1024 条回放通过，晚到冲突回退通过。候选在 ShouldBeIgnored 被过滤，尚未覆盖真正命中目标后的攻击决策、委托逸出、非空首选及同分目标。没有对真实游戏重复执行更新。
 - 修改本节和 HANDOFF.md 首段，无文件删除。实验计数会产生少量测量开销，四组均带相同计数读取器。两次构建（专服探针、离线验证器）均无错误或警告。没有改变玩家默认配置、模拟顺序、画质或网络行为。
+
+## dev20 独立进程复验
+
+基线 e03f68c。在同一台两核配额 Linux 机器按 A、D、D、A 顺序逐场重启，避免上轮同一堆内切换配置引起的 GC 跨组干扰。A 是 dev20 关闭局部捕获和物品规则的默认配置，连这两处补丁也未安装。D 打开 LabCandidateLocals 与 LabItemTargetRules。两组均关闭 LabItemTagScreen。原版内容 1.15.38.1，服务端 1.15.41.0，LuaCs，零接收端。沿用 Berilia 和 epaudit34。每场预热 120 步后采 512 步，强制逐步核验 324 名存活启用角色、5680 件物品、15615 个物理体和 16015 个世界刚体。每场独立生成世界，实体规模一致不能保证工作量逐步相同。各方向仅一对，不能排除云端调度变化和不同 AI 状态。
+
+|进程|模拟步/秒|P95 ms|P99 ms|线程 CPU ms/步|主线程 B/步|累计暂停 ms|捕获 / 规则命中|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|1 A|9.591|187.73|262.04|104.18|2784446|1683.51|0 / 0|
+|2 D|8.496|200.79|262.06|117.64|1865479|1059.27|2238 / 7260017|
+|3 D|5.805|296.00|423.22|171.86|1867590|2459.01|2245 / 7287229|
+|4 A|10.660|154.58|204.78|93.47|2797506|1020.59|0 / 0|
+
+**未通过性能准入。** D 相对相邻 A 的每步分配下降 33.00% / 33.24%，吞吐下降 11.42% / 45.54%，P99 增加 0.01% / 106.67%。第 3 场第 306 步耗时 2725.59 ms，记录暂停 2407.76 ms。第 3、4 场平均 CPU 时间每步相差 78.39 ms，即便扣掉第 3 场全部暂停，时间差仍很大。不能从分配降幅预测暂停或吞吐。不能将两对差距直接当成因果估计。第 3 场相较第 2 场配置相同而吞吐也相差约三成。
+
+上轮同进程 A 保留两项改写入口，本轮 A 不安装这两项。下一轮增加已安装但关闭的独立进程，隔离补丁包装及运行时编译差异，再分拆 B、C，按相同工作量检查实际 CPU 热点。暂不默认开启。未新增 PEP 同场比较、混装、16/32 端、重连或长局证据。PEP 远端 master 与 Dev 仍分别为 2d3e9ea 和 efac4e6e。
+
+### 复验改动
+
+- 修改 [StartupHook.cs](../tools/bench/vanilla324/StartupHook.cs) 的安装检查、BeforeTick 和 Finish。新增隔离实验变量 RA_SCAN_PROCESS=A 或 D。此前仅有进程内开关切换，这次只读核验两个开关、补丁状态及计数起止值。读取在预热结束和测量结束各一次。与四组切换、分配细分和读锁实验互斥。运行时用 REBOUNDGUARD_SETTINGS 指向相应私有配置，保留 RA_LINUX_CPU=1、RA_WORLD_COUNTS=1。
+- 修改 [fixed.py](../tools/bench/vanilla324/fixed.py) 的导出和 process_counts。A 必须全程零命中，D 两个计数必须分别增长。沿用 --linux-private --expect v11541-dev-1000-20。修改 [test_capture.py](../tools/bench/vanilla324/test_capture.py) 添加预热误计、路径未执行、计数回退、错组反例。
+- 新增 [scan_process.py](../tools/bench/vanilla324/scan_process.py)，执行 `python3 -IB tools/bench/vanilla324/scan_process.py` 复算。新增[独立进程数据](bench-data/ra-100-pep41/scan-process/)每场四份文件 .frames.csv、.frames.json、.cpu.csv 和 .world.csv，另存 summary.txt 与 offline.txt。更新本节、交接和状态。没有删除文件，未改默认开关或工坊包。
+- 修改 [EnemyChecks.cs](../tools/crew3check/EnemyChecks.cs) 的四组回放，从只对照候选访问与标签，扩展到对照实际 TryGetHighestPriorityTarget 的返回值和规则对象身份。固定种子 256 组非空规则输入，170 组最高分并列，四种配置共 1024 次比较均通过，含同分按原序取首项。直接调用规则选择器，不代表已通过完整 UpdateTargets 非空实体攻击回放。原有空目标、嵌套回调、冲突回退仍通过。初次离线验证因临时目录空间不足在 Harmony 安装阶段中止，改为独立 tmpfs 后从头复跑成功。
