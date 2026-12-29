@@ -67,6 +67,7 @@ internal static class CallbackProbe
     {
         if (Environment.CurrentManagedThreadId != owner || slot < 0 || depth++ != 0) return;
         BridgeCosts.Begin();
+        MemberProbe.Begin();
         allocated = GC.GetAllocatedBytesForCurrentThread();
         start = Stopwatch.GetTimestamp();
     }
@@ -78,6 +79,7 @@ internal static class CallbackProbe
         var costs = BridgeCosts.End();
         long dt = Stopwatch.GetTimestamp() - start;
         long bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;
+        MemberProbe.End(slot,bytes);
         ref var row = ref rows[slot];
         row.Calls++;
         row.Bytes += bytes;
@@ -126,6 +128,7 @@ internal static class CallbackProbe
         if (rows == null) return;
         Console.WriteLine($"RA_NT_HOOK observed={active != null}");
         BridgeCosts.Save(rows);
+        MemberProbe.Save(rows);
         using var writer = new StreamWriter(File.Open("callbacks.csv", FileMode.CreateNew));
         writer.WriteLine("tick,calls,bytes,duration,largest,largest_duration,package,entry");
         for (int i=0; i<rows.Length; i++)

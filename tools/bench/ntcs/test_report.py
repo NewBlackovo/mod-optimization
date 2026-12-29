@@ -73,6 +73,26 @@ class NtTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run(marker, calls, bad, 370)
 
+    def test_member_census(self):
+        run = runpy.run_path(str(Path(__file__).with_name("report.py")))["member_run"]
+        calls = (data/"cb4R.callbacks.csv").read_text()
+        marker = "RA_NT_MEMBERS targets=2"
+        header = "tick,largest,member,calls,same_receiver,adjacent\n"
+        item = "370,502699536,Prefab,8,5,2\n"
+        table = header + item
+        self.assertEqual(run(marker, calls, table)["adjacent"], 2)
+        inventory = table.replace("Prefab","OwnInventory")
+        full = marker+"\nRA_NT_OWN calls=8 unique=2 empty=5 missing=1 singleton=3 nonsingleton=1 other=0 bytes=80"
+        self.assertEqual(run(full,calls,inventory)["inventory"]["singleton"], 3)
+        for bad in (full.replace("unique=2","unique=9"), full.replace("empty=5","empty=2"), full+"\n"+full):
+            with self.assertRaises(ValueError):
+                run(bad, calls, inventory)
+        for bad in (table+item, table.replace("370,", "371,"), table.replace("Prefab","other"),
+                    table.replace("Prefab","private"), table.replace("8,5,2","8,8,2"),
+                    table.replace("8,5,2","8,1,2"), table.replace("502699536","10")):
+            with self.assertRaises(ValueError):
+                run(marker, calls, bad)
+
     def test_stack_windows(self):
         stacks = runpy.run_path(str(Path(__file__).with_name("stacks.py")))["summarize"]
         frames = [{"name": n} for n in ("Game.GameMain.Run()", "Game.Item.Update()", "private")]

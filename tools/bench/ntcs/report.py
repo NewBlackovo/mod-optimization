@@ -160,6 +160,47 @@ def bridge_run(log, callbacks, bridge, peak):
     return dict(targets=int(hooks[0]), observed=sorted(observed), at_allocation_peak=selected)
 
 
+def member_run(log, callbacks, members):
+    markers = re.findall(r"^RA_NT_MEMBERS targets=([1-9][0-9]*)$", log, re.M)
+    rows = list(csv.reader(members.splitlines()))
+    labels = set("""other Prefab Identifier Name Value HasTag Tags Id ID Removed WorldPosition Position Submarine CurrentHull ParentInventory OwnInventory Inventory Container ItemList CharacterList IsDead IsHuman IsBot IsPlayer TeamID CharacterHealth Afflictions GetAffliction GetComponent GetComponentString GetComponents GetItemAt GetItemsAt FindItemByIdentifier AllItems AllItemsMod SlotCount Capacity IsEmpty Condition MaxCondition ConditionPercentage IsFull X Y Length Count GetType ToString IsEquipped IsInInventory IsContainedIn IsActive IsInteractable IsInWater HasIdentifier""".split())
+    if len(markers) != 1 or len(rows) < 2 or rows[0] != "tick,largest,member,calls,same_receiver,adjacent".split(","):
+        raise ValueError("missing member census")
+    calls = list(csv.reader(callbacks.splitlines()))[1:]
+    selected = max(calls, key=lambda row: int(row[4]))
+    seen = set()
+    totals = [0, 0, 0]
+    for row in rows[1:]:
+        if (len(row) != 6 or row[0] != selected[0] or row[1] != selected[4]
+                or row[2] not in labels or row[2] in seen
+                or not all(re.fullmatch("[0-9]+", value) for value in row[3:])):
+            raise ValueError("invalid member attribution")
+        seen.add(row[2])
+        count, same, adjacent = map(int, row[3:])
+        if not count or not adjacent <= same <= count or (row[2] == "other" and adjacent):
+            raise ValueError("invalid member counts")
+        totals = [a+b for a,b in zip(totals, (count, same, adjacent))]
+    if totals[1] >= totals[0]:
+        raise ValueError("first lookup cannot have a previous receiver")
+    extra = {}
+    if "RA_NT_OWN" in log:
+        fields = "calls unique empty missing singleton nonsingleton other bytes".split()
+        pattern = "^RA_NT_OWN " + " ".join(key+r"=([0-9]+)" for key in fields) + "$"
+        stats = re.findall(pattern, log, re.M)
+        if len(stats) != 1:
+            raise ValueError("invalid inventory marker")
+        own = dict(zip(fields, map(int, stats[0])))
+        attempts = sum(int(r[3]) for r in rows[1:] if r[2] == "OwnInventory")
+        if (not own["unique"] <= own["calls"] <= attempts
+                or own["empty"] > own["calls"] or bool(own["calls"]) != bool(own["unique"])
+                or sum(own[k] for k in fields[3:7]) != own["empty"]
+                or (not own["empty"] and own["bytes"])):
+            raise ValueError("inconsistent inventory results")
+        extra["inventory"] = own
+    return dict(tick=int(selected[0]), package=int(selected[6]), calls=totals[0],
+                same_receiver=totals[1], adjacent=totals[2], **extra)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("log", type=Path)
@@ -168,6 +209,7 @@ if __name__ == "__main__":
     parser.add_argument("--arm", choices=("minimal", "A", "R"))
     parser.add_argument("--callbacks", type=Path)
     parser.add_argument("--bridge", type=Path)
+    parser.add_argument("--members", type=Path)
     args = parser.parse_args()
     sample = args.csv.read_text(encoding="ascii")
     log = args.log.read_text(errors="replace")
@@ -176,12 +218,19 @@ if __name__ == "__main__":
         raise ValueError("callback table and instrumentation must be paired")
     if ("RA_NT_BRIDGE" in log) != bool(args.bridge) or (args.bridge and not args.callbacks):
         raise ValueError("bridge table and instrumentation must be paired")
+    if ("RA_NT_MEMBERS" in log) != bool(args.members) or (args.members and not args.bridge):
+        raise ValueError("member table and instrumentation must be paired")
     if args.callbacks:
         callbacks = args.callbacks.read_text(encoding="ascii")
         result["callbacks"] = callback_run(log, sample, callbacks)
         if args.bridge:
             bridge = args.bridge.read_text(encoding="ascii")
             result["bridge"] = bridge_run(log, callbacks, bridge, result["most_allocated"]["tick"])
+            if args.members:
+                members = args.members.read_text(encoding="ascii")
+                result["members"] = member_run(log, callbacks, members)
+                with args.destination.with_suffix(".members.csv").open("x") as out:
+                    out.write(members)
             with args.destination.with_suffix(".bridge.csv").open("x") as out:
                 out.write(bridge)
         with args.destination.with_suffix(".callbacks.csv").open("x") as out:

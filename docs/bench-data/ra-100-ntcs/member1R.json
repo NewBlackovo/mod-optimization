@@ -1,0 +1,131 @@
+{
+  "nt_banner": "2.1.1",
+  "lua_addons": 11,
+  "warnings": {
+    "tutorial": true,
+    "missing_file": false,
+    "boxed_path": false,
+    "exceptions": false,
+    "steam_unavailable": true
+  },
+  "items_afflictions": [
+    [
+      8192,
+      256
+    ],
+    [
+      8192,
+      256
+    ]
+  ],
+  "intervals": 600,
+  "mean_ms": 41.5211,
+  "rate": 24.084,
+  "p95": 61.138501,
+  "p99": 334.898343,
+  "maximum": 1419.663889,
+  "over_60hz": 600,
+  "bytes_per_interval": 5110228,
+  "gc_pause_ms": 1888.284,
+  "arm": "R",
+  "api": {
+    "init": {
+      "legacy": false,
+      "current": true
+    },
+    "round": {
+      "legacy": false,
+      "current": true
+    },
+    "delayed": {
+      "legacy": false,
+      "current": true
+    }
+  },
+  "settle_steps": 120,
+  "before": 4017,
+  "added": 4175,
+  "after": 8192,
+  "minimum": 8192,
+  "maximum_items": 8192,
+  "fixed_inventory": true,
+  "slowest": {
+    "tick": 370,
+    "ms": 1419.663889,
+    "thread_bytes": 510527400,
+    "gc_ms": 234.412
+  },
+  "most_allocated": {
+    "tick": 370,
+    "ms": 1419.663889,
+    "thread_bytes": 510527400,
+    "gc_ms": 234.412
+  },
+  "intervals_gc_at_least_100ms": 7,
+  "callbacks": {
+    "calls": 305553,
+    "at_allocation_peak": {
+      "tick": 370,
+      "bridge_bytes": 509530456,
+      "largest_bytes": 508544224,
+      "largest_ms": 1390.026,
+      "package": 3843288059,
+      "entry": 94038
+    },
+    "largest_call_per_step": {
+      "3843288059": {
+        "steps": 350,
+        "bytes": 1579441840,
+        "duration": 4774388575
+      },
+      "3821023763": {
+        "steps": 169,
+        "bytes": 5303112,
+        "duration": 51969803
+      },
+      "3816467889": {
+        "steps": 80,
+        "bytes": 14584728,
+        "duration": 56894576
+      },
+      "0": {
+        "steps": 1,
+        "bytes": 6504,
+        "duration": 42996
+      }
+    },
+    "ntfr_202_banner": true,
+    "targets": 2
+  },
+  "bridge": {
+    "targets": 8,
+    "observed": [
+      "convert",
+      "descriptor",
+      "index",
+      "resolve"
+    ],
+    "at_allocation_peak": {
+      "tick": 370,
+      "convert": 686175,
+      "convert_bytes": 62385288,
+      "descriptor": 319950,
+      "descriptor_bytes": 1399664,
+      "resolve": 8610,
+      "resolve_bytes": 11938920,
+      "index": 422313,
+      "index_bytes": 71921888,
+      "item": 145330,
+      "character": 0,
+      "repeat": 196418,
+      "missing": 15346
+    }
+  },
+  "members": {
+    "tick": 370,
+    "package": 3843288059,
+    "calls": 422313,
+    "same_receiver": 87007,
+    "adjacent": 30545
+  }
+}

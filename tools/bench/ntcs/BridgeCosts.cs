@@ -69,6 +69,7 @@ internal static class BridgeCosts
         foreach (var target in targets)
             harmony.Patch(target.method, prefix: new HarmonyMethod(typeof(BridgeCosts),target.label+"Start"),
                 finalizer: new HarmonyMethod(typeof(BridgeCosts),target.label+"End"));
+        MemberProbe.Install(harmony,moon);
         enabled = true;
         Console.WriteLine($"RA_NT_BRIDGE targets={targets.Count}");
     }
