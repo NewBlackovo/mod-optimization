@@ -131,6 +131,35 @@ def callback_run(log, sample, callbacks):
     return result
 
 
+def bridge_run(log, callbacks, bridge, peak):
+    hooks = re.findall(r"^RA_NT_BRIDGE targets=([1-9][0-9]*)$", log, re.M)
+    rows = list(csv.reader(bridge.splitlines()))
+    calls = list(csv.reader(callbacks.splitlines()))[1:]
+    fields = ("tick,convert,convert_bytes,descriptor,descriptor_bytes,resolve,resolve_bytes,"
+              "index,index_bytes,item,character,repeat,missing").split(",")
+    if len(hooks) != 1 or len(rows) != 601 or len(calls) != 600 or rows[0] != fields:
+        raise ValueError("missing or invalid bridge probe")
+    observed = set()
+    for i, (raw, call) in enumerate(zip(rows[1:], calls), 1):
+        if len(raw) != len(fields) or not all(re.fullmatch("[0-9]+", v) for v in raw):
+            raise ValueError("invalid bridge row")
+        row = dict(zip(fields, map(int, raw)))
+        if (row["tick"] != i or int(call[0]) != i or row["item"]+row["character"] > row["descriptor"]
+                or row["missing"] > row["descriptor"] or row["repeat"] > max(0, row["descriptor"]-1)):
+            raise ValueError("inconsistent descriptor census")
+        for key in ("convert", "descriptor", "resolve", "index"):
+            size = row[key+"_bytes"]
+            if size > int(call[4]) or (size and not row[key]):
+                raise ValueError("allocation outside callback")
+            if row[key]:
+                observed.add(key)
+        if i == peak:
+            selected = row
+    if not observed or not 1 <= peak <= len(calls):
+        raise ValueError("no bridge attribution")
+    return dict(targets=int(hooks[0]), observed=sorted(observed), at_allocation_peak=selected)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("log", type=Path)
@@ -138,15 +167,23 @@ if __name__ == "__main__":
     parser.add_argument("destination", type=Path)
     parser.add_argument("--arm", choices=("minimal", "A", "R"))
     parser.add_argument("--callbacks", type=Path)
+    parser.add_argument("--bridge", type=Path)
     args = parser.parse_args()
     sample = args.csv.read_text(encoding="ascii")
     log = args.log.read_text(errors="replace")
     result = summarize(log, sample, args.arm)
     if ("RA_NT_HOOK" in log) != bool(args.callbacks):
         raise ValueError("callback table and instrumentation must be paired")
+    if ("RA_NT_BRIDGE" in log) != bool(args.bridge) or (args.bridge and not args.callbacks):
+        raise ValueError("bridge table and instrumentation must be paired")
     if args.callbacks:
         callbacks = args.callbacks.read_text(encoding="ascii")
         result["callbacks"] = callback_run(log, sample, callbacks)
+        if args.bridge:
+            bridge = args.bridge.read_text(encoding="ascii")
+            result["bridge"] = bridge_run(log, callbacks, bridge, result["most_allocated"]["tick"])
+            with args.destination.with_suffix(".bridge.csv").open("x") as out:
+                out.write(bridge)
         with args.destination.with_suffix(".callbacks.csv").open("x") as out:
             out.write(callbacks)
     with args.destination.with_suffix(".csv").open("x") as out:

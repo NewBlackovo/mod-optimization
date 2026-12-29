@@ -136,6 +136,7 @@ public static class StartupHook
             if (supplies) Console.WriteLine($"RA_NT_SUPPLIES min={minItems} max={maxItems}");
             CallbackProbe.Save();
             Console.WriteLine("RA_NT complete");
+            CallbackProbe.FinishTrace();
             Environment.Exit(0);
         }
         prior = index == 0 ? Stopwatch.GetTimestamp() : now;

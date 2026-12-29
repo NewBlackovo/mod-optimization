@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Diagnostics;
+using System.Diagnostics.Tracing;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -10,10 +11,19 @@ using HarmonyLib;
 // Resolve source metadata after the final interval, never read script text.
 internal static class CallbackProbe
 {
+    [EventSource(Name="RA-NT-Lab")]
+    sealed class StepSource : EventSource
+    {
+        [Event(1)]
+        public void Boundary(int tick) => WriteEvent(1, tick);
+    }
+    static StepSource trace;
+
     internal struct Row
     {
         internal long Calls, Bytes, Duration, Largest, LargestDuration;
         internal object Source;
+        internal BridgeCosts.Totals Costs;
     }
     static Row[] rows;
     static int owner, depth, slot = -1;
@@ -34,9 +44,11 @@ internal static class CallbackProbe
             Console.WriteLine("RA_NT_HOOK incompatible");
             return;
         }
+        if (Environment.GetEnvironmentVariable("RA_NT_TRACE") == "1") trace = new StepSource();
         rows = new Row[steps];
         owner = Environment.CurrentManagedThreadId;
         var harmony = new Harmony("local.ra.ntcs.callbacks");
+        BridgeCosts.Install(harmony, methods);
         foreach (var method in methods)
             harmony.Patch(method, prefix: new HarmonyMethod(typeof(CallbackProbe), nameof(Begin)),
                 finalizer: new HarmonyMethod(typeof(CallbackProbe), nameof(End)));
@@ -47,12 +59,14 @@ internal static class CallbackProbe
         if (rows == null) return;
         if (depth != 0 || Environment.CurrentManagedThreadId != owner)
             throw new InvalidOperationException("Invalid Lua sampling boundary");
+        trace?.Boundary(index);
         slot = index == rows.Length ? -1 : index;
     }
 
     static void Begin()
     {
         if (Environment.CurrentManagedThreadId != owner || slot < 0 || depth++ != 0) return;
+        BridgeCosts.Begin();
         allocated = GC.GetAllocatedBytesForCurrentThread();
         start = Stopwatch.GetTimestamp();
     }
@@ -61,6 +75,7 @@ internal static class CallbackProbe
     {
         if (Environment.CurrentManagedThreadId != owner || slot < 0 || --depth != 0) return;
         active = __originalMethod;
+        var costs = BridgeCosts.End();
         long dt = Stopwatch.GetTimestamp() - start;
         long bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;
         ref var row = ref rows[slot];
@@ -71,6 +86,7 @@ internal static class CallbackProbe
         row.Largest = bytes;
         row.LargestDuration = dt;
         row.Source = __0;
+        row.Costs = costs;
     }
 
     static object Get(object o, string key) =>
@@ -97,10 +113,19 @@ internal static class CallbackProbe
         catch (Exception) { return (0, entry); } // Missing debug metadata is not evidence of ownership.
     }
 
+    internal static void FinishTrace()
+    {
+        // A private process must survive long enough for EventPipe to collect method metadata.
+        if (trace == null) return;
+        for (int i=0; i<900 && trace.IsEnabled(); i++) System.Threading.Thread.Sleep(100);
+        System.Threading.Thread.Sleep(5000);
+    }
+
     internal static void Save()
     {
         if (rows == null) return;
         Console.WriteLine($"RA_NT_HOOK observed={active != null}");
+        BridgeCosts.Save(rows);
         using var writer = new StreamWriter(File.Open("callbacks.csv", FileMode.CreateNew));
         writer.WriteLine("tick,calls,bytes,duration,largest,largest_duration,package,entry");
         for (int i=0; i<rows.Length; i++)

@@ -52,6 +52,27 @@ class NtTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 join(sample, bad)
 
+    def test_bridge(self):
+        run = runpy.run_path(str(Path(__file__).with_name("report.py")))["bridge_run"]
+        calls = (data/"cb4R.callbacks.csv").read_text()
+        marker = "RA_NT_BRIDGE targets=8"
+        rows = ["tick,convert,convert_bytes,descriptor,descriptor_bytes,resolve,resolve_bytes,"
+                "index,index_bytes,item,character,repeat,missing"]
+        rows.extend(f"{i},0,0,0,0,0,0,0,0,0,0,0,0" for i in range(1,601))
+        with self.assertRaises(ValueError):
+            run(marker, calls, "\n".join(rows), 370)
+        rows[370] = "370,3,800,2,600,0,0,1,900,2,0,1,0"
+        table = "\n".join(rows)
+        result = run(marker, calls, table, 370)
+        self.assertEqual(result["observed"], ["convert","descriptor","index"])
+        self.assertEqual(result["at_allocation_peak"]["item"], 2)
+        for bad in ("371,3", "370,0", "370,text"):
+            with self.assertRaises(ValueError):
+                run(marker, calls, table.replace("370,3", bad), 370)
+        for bad in (table.replace(",900,", ",999999999,"), table.replace(",2,600", ",1,600")):
+            with self.assertRaises(ValueError):
+                run(marker, calls, bad, 370)
+
     def test_stack_windows(self):
         stacks = runpy.run_path(str(Path(__file__).with_name("stacks.py")))["summarize"]
         frames = [{"name": n} for n in ("Game.GameMain.Run()", "Game.Item.Update()", "private")]

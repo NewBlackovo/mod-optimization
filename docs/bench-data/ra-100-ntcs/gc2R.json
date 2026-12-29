@@ -1,0 +1,95 @@
+{
+  "nt_banner": "2.1.1",
+  "lua_addons": 11,
+  "warnings": {
+    "tutorial": true,
+    "missing_file": false,
+    "boxed_path": false,
+    "exceptions": false,
+    "steam_unavailable": true
+  },
+  "items_afflictions": [
+    [
+      8192,
+      256
+    ],
+    [
+      8192,
+      256
+    ]
+  ],
+  "intervals": 600,
+  "mean_ms": 42.6733,
+  "rate": 23.434,
+  "p95": 64.822909,
+  "p99": 267.789411,
+  "maximum": 1311.025468,
+  "over_60hz": 600,
+  "bytes_per_interval": 5083282,
+  "gc_pause_ms": 1595.963,
+  "arm": "R",
+  "api": {
+    "init": {
+      "legacy": false,
+      "current": true
+    },
+    "round": {
+      "legacy": false,
+      "current": true
+    },
+    "delayed": {
+      "legacy": false,
+      "current": true
+    }
+  },
+  "settle_steps": 120,
+  "before": 3953,
+  "added": 4239,
+  "after": 8192,
+  "minimum": 8192,
+  "maximum_items": 8192,
+  "fixed_inventory": true,
+  "slowest": {
+    "tick": 370,
+    "ms": 1311.025468,
+    "thread_bytes": 505158488,
+    "gc_ms": 274.014
+  },
+  "most_allocated": {
+    "tick": 370,
+    "ms": 1311.025468,
+    "thread_bytes": 505158488,
+    "gc_ms": 274.014
+  },
+  "intervals_gc_at_least_100ms": 5,
+  "callbacks": {
+    "calls": 305481,
+    "at_allocation_peak": {
+      "tick": 370,
+      "bridge_bytes": 504136584,
+      "largest_bytes": 503189288,
+      "largest_ms": 1274.391,
+      "package": 3843288059,
+      "entry": 94038
+    },
+    "largest_call_per_step": {
+      "3843288059": {
+        "steps": 353,
+        "bytes": 1565564464,
+        "duration": 3996423356
+      },
+      "3821023763": {
+        "steps": 167,
+        "bytes": 5288472,
+        "duration": 446759683
+      },
+      "3816467889": {
+        "steps": 80,
+        "bytes": 14583776,
+        "duration": 65823451
+      }
+    },
+    "ntfr_202_banner": true,
+    "targets": 2
+  }
+}

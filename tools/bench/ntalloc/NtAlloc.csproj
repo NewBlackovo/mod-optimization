@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup><Reference Include="Microsoft.Diagnostics.FastSerialization"><HintPath>$(TraceDir)/Microsoft.Diagnostics.FastSerialization.dll</HintPath></Reference></ItemGroup>
+  <ItemGroup><Reference Include="Microsoft.Diagnostics.Tracing.TraceEvent"><HintPath>$(TraceDir)/Microsoft.Diagnostics.Tracing.TraceEvent.dll</HintPath></Reference></ItemGroup>
+</Project>

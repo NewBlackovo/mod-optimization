@@ -1,0 +1,124 @@
+{
+  "nt_banner": "2.1.1",
+  "lua_addons": 11,
+  "warnings": {
+    "tutorial": true,
+    "missing_file": false,
+    "boxed_path": false,
+    "exceptions": false,
+    "steam_unavailable": true
+  },
+  "items_afflictions": [
+    [
+      8192,
+      256
+    ],
+    [
+      8192,
+      256
+    ]
+  ],
+  "intervals": 600,
+  "mean_ms": 35.4065,
+  "rate": 28.243,
+  "p95": 53.954037,
+  "p99": 156.534932,
+  "maximum": 901.412742,
+  "over_60hz": 599,
+  "bytes_per_interval": 4429242,
+  "gc_pause_ms": 999.364,
+  "arm": "R",
+  "api": {
+    "init": {
+      "legacy": false,
+      "current": true
+    },
+    "round": {
+      "legacy": false,
+      "current": true
+    },
+    "delayed": {
+      "legacy": false,
+      "current": true
+    }
+  },
+  "settle_steps": 120,
+  "before": 3886,
+  "added": 4306,
+  "after": 8192,
+  "minimum": 8192,
+  "maximum_items": 8192,
+  "fixed_inventory": true,
+  "slowest": {
+    "tick": 370,
+    "ms": 901.412742,
+    "thread_bytes": 492680000,
+    "gc_ms": 0.0
+  },
+  "most_allocated": {
+    "tick": 370,
+    "ms": 901.412742,
+    "thread_bytes": 492680000,
+    "gc_ms": 0.0
+  },
+  "intervals_gc_at_least_100ms": 3,
+  "callbacks": {
+    "calls": 306649,
+    "at_allocation_peak": {
+      "tick": 370,
+      "bridge_bytes": 491694760,
+      "largest_bytes": 490714992,
+      "largest_ms": 871.851,
+      "package": 3843288059,
+      "entry": 94038
+    },
+    "largest_call_per_step": {
+      "3843288059": {
+        "steps": 349,
+        "bytes": 1170643488,
+        "duration": 2923839510
+      },
+      "3821023763": {
+        "steps": 169,
+        "bytes": 5301672,
+        "duration": 41039804
+      },
+      "3816467889": {
+        "steps": 80,
+        "bytes": 14583936,
+        "duration": 71413869
+      },
+      "0": {
+        "steps": 2,
+        "bytes": 13008,
+        "duration": 100320
+      }
+    },
+    "ntfr_202_banner": true,
+    "targets": 2
+  },
+  "bridge": {
+    "targets": 8,
+    "observed": [
+      "convert",
+      "descriptor",
+      "index",
+      "resolve"
+    ],
+    "at_allocation_peak": {
+      "tick": 370,
+      "convert": 661626,
+      "convert_bytes": 60197464,
+      "descriptor": 302385,
+      "descriptor_bytes": 1287120,
+      "resolve": 8280,
+      "resolve_bytes": 11505960,
+      "index": 400870,
+      "index_bytes": 69743832,
+      "item": 142224,
+      "character": 0,
+      "repeat": 191716,
+      "missing": 14137
+    }
+  }
+}
