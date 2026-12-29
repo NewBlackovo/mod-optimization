@@ -27,6 +27,51 @@ class NtTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 summarize(bad, csv)
 
+    def test_stack_windows(self):
+        stacks = runpy.run_path(str(Path(__file__).with_name("stacks.py")))["summarize"]
+        frames = [{"name": n} for n in ("Game.GameMain.Run()", "Game.Item.Update()", "private")]
+        events = [dict(type=t, frame=i, at=a) for t,i,a in (
+            ("O",0,0), ("O",1,400), ("O",1,900), ("C",1,1200), ("C",1,1500),
+            ("O",2,1600), ("C",2,1700), ("C",0,3000))]
+        profile = dict(type="evented", unit="milliseconds", startValue=0, endValue=3000, events=events)
+        trace = dict(shared=dict(frames=frames), profiles=[profile])
+        result = stacks(trace)
+        self.assertEqual(result["window"]["inclusive_ms"]["Item.Update"], 1100)
+        self.assertEqual(result["last_2s"]["inclusive_ms"]["Item.Update"], 500)
+        self.assertNotIn("private", str(result))
+        events.pop()
+        with self.assertRaises(ValueError):
+            stacks(trace)
+
+    def test_arms(self):
+        csv = (data/"stock.csv").read_text()
+        markers = "[SV] [Lua] - Run LocalMods/3849182288/Lua/Autorun/init.lua\n"
+        for point in ("init", "round", "delayed"):
+            markers += f"[SV] [Lua] RA_NT_API point={point} legacy=false current=true\n"
+        base = "".join(line for line in log.splitlines(True) if not line.startswith("[ReboundGuard]"))
+        self.assertTrue(summarize(base+markers, csv, "minimal")["api"]["round"]["current"])
+        markers += "RA_NT_FILL before=3884 added=4308 after=8192\nRA_NT_SUPPLIES min=8192 max=8192\n"
+        control = base.replace("items=3884", "items=8192") + markers
+        candidate = log.replace("items=3884", "items=8192") + markers
+        self.assertTrue(summarize(control, csv, "A")["fixed_inventory"])
+        self.assertTrue(summarize(candidate, csv, "R")["fixed_inventory"])
+        settled = candidate.replace("RA_NT_FILL ", "RA_NT_FILL settled=120 ")
+        rows = csv.splitlines()
+        rows[12] = "12,3000000000,1000000000,1,1000000"
+        rows[37] = "37,10000000,1000000000,999999999,0"
+        result = summarize(settled, "\n".join(rows), "R")
+        self.assertEqual(result["settle_steps"], 120)
+        self.assertEqual(result["slowest"]["tick"], 12)
+        self.assertEqual(result["most_allocated"]["tick"], 37)
+        self.assertEqual(result["slowest"]["gc_ms"], 100)
+        drift = candidate.replace("min=8192", "min=8188")
+        self.assertFalse(summarize(drift, csv, "R")["fixed_inventory"])
+        for text, arm in ((candidate, "A"), (control, "R"), (control, "minimal"),
+                          (candidate, None), (candidate.replace("delayed","init"), "R"),
+                          (candidate.replace("4308","4307"), "R"), (candidate + markers, "R")):
+            with self.assertRaises(ValueError):
+                summarize(text, csv, arm)
+
 
 if __name__ == "__main__":
     unittest.main()

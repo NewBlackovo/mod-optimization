@@ -12,6 +12,9 @@ public static class StartupHook
     const int Warmup = 120, Steps = 600;
     static readonly (long dt, long bytes, long pause)[] samples = new (long, long, long)[Steps];
     static int index = -Warmup;
+    static bool supplies;
+    static ICollection items;
+    static int minItems = int.MaxValue, maxItems;
     static long prior, allocated, paused;
     static bool requested;
     static PropertyInfo started;
@@ -23,6 +26,9 @@ public static class StartupHook
         if (!File.Exists(".ra-isolated-lab") || Environment.GetEnvironmentVariable("RA_NT_PRIVATE") != "1" ||
             Assembly.GetEntryAssembly().GetName().Name != "DedicatedServer")
             throw new InvalidOperationException("NT lab requires a private server copy");
+        supplies = Environment.GetEnvironmentVariable("RA_NT_SUPPLIES") == "8192";
+        // Allow round-start additions to settle before sizing the one-shot load.
+        if (supplies) index -= Warmup;
         var server = Game("Networking.GameServer");
         started = AccessTools.Property(server, "GameStarted");
         command = AccessTools.Method(Game("DebugConsole"), "ExecuteCommand");
@@ -33,6 +39,40 @@ public static class StartupHook
     static object Read(Type type, object obj, string name) =>
         AccessTools.Property(type, name)?.GetValue(obj) ?? AccessTools.Field(type, name)?.GetValue(obj)
         ?? throw new MissingMemberException(type.Name, name);
+
+    // Private zero-peer scenario only. Spawn once before warmup, never top up during sampling.
+    static void FillSupplies()
+    {
+        const int goal = 8192;
+        int before = items.Count;
+        if (before >= goal) throw new InvalidOperationException("Unexpected inventory size");
+        var pos = Read(Game("Submarine"), null, "MainSub");
+        var point = Read(pos.GetType(), pos, "WorldPosition");
+        float x = (float)Read(point.GetType(),point,"X"), y = (float)Read(point.GetType(),point,"Y");
+        var id = Assembly.Load("BarotraumaCore").GetType("Barotrauma.Identifier", true);
+        var find = Game("ItemPrefab").GetMethod("Find",new[]{typeof(string), id});
+        var names = new[]{"suture","bloodcollector","needle","bloodpacko_positive"};
+        var prefabs = names.Select(name =>
+        {
+            var prefab = find.Invoke(null,new object[]{null, Activator.CreateInstance(id,name)});
+            if (prefab == null || Read(prefab.GetType(),prefab,"Identifier").ToString() != name)
+                throw new InvalidOperationException("Unexpected supply prefab " + name);
+            return prefab;
+        }).ToArray();
+        var ctor = Game("Item").GetConstructors().Single(c => c.GetParameters().Length >= 3 &&
+            c.GetParameters()[0].ParameterType == Game("ItemPrefab") &&
+            c.GetParameters()[1].ParameterType == point.GetType() &&
+            c.GetParameters()[2].ParameterType == Game("Submarine"));
+        var args = ctor.GetParameters().Select(p => p.DefaultValue).ToArray();
+        args[2] = null;
+        for (int i=0; i<goal-before; i++)
+        {
+            args[0] = prefabs[i % names.Length];
+            args[1] = Activator.CreateInstance(point.GetType(), x+(i%100-50)*60f, y-1200f-i/100*60f);
+            ctor.Invoke(args);
+        }
+        Console.WriteLine($"RA_NT_FILL settled=120 before={before} added={goal-before} after={items.Count}");
+    }
 
     static void Census()
     {
@@ -61,7 +101,22 @@ public static class StartupHook
             return;
         }
         if (!(bool)started.GetValue(__instance)) return;
-        if (index < 0) { index++; return; }
+        if (index < 0)
+        {
+            if (supplies && index == -Warmup)
+            {
+                items = (ICollection)Read(Game("Item"),null,"ItemList");
+                FillSupplies();
+            }
+            index++;
+            return;
+        }
+        if (supplies)
+        {
+            int n = items.Count;
+            minItems = Math.Min(minItems,n);
+            maxItems = Math.Max(maxItems,n);
+        }
         long now = Stopwatch.GetTimestamp();
         if (index > 0)
             samples[index-1] = (now-prior, GC.GetAllocatedBytesForCurrentThread()-allocated,
@@ -75,6 +130,7 @@ public static class StartupHook
                 for (int i=0; i<Steps; i++)
                     file.WriteLine($"{i+1},{samples[i].dt},{Stopwatch.Frequency},{samples[i].bytes},{samples[i].pause}");
             }
+            if (supplies) Console.WriteLine($"RA_NT_SUPPLIES min={minItems} max={maxItems}");
             Console.WriteLine("RA_NT complete");
             Environment.Exit(0);
         }

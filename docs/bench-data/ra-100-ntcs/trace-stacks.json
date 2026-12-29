@@ -1,0 +1,30 @@
+{
+  "window": {
+    "ms": 27758.34,
+    "inclusive_ms": {
+      "GameMain.Run": 27758.34,
+      "Item.Update": 10323.157,
+      "Dynamics.World.Step": 6496.528,
+      "EventService.PublishEvent": 8684.731,
+      "HarmonyEventPatchesService.Connection_SendSignal_Post": 4419.255,
+      "IEventUpdate+LuaWrapper.OnUpdate": 2014.487,
+      "ClrToScriptConversions.ObjectToDynValue": 2968.488,
+      "TypeDescriptorRegistry.GetDescriptorForType": 2154.047,
+      "PluginManagementService.GetType": 366.732
+    }
+  },
+  "last_2s": {
+    "ms": 2000.0,
+    "inclusive_ms": {
+      "GameMain.Run": 2000.0,
+      "Item.Update": 188.478,
+      "Dynamics.World.Step": 85.555,
+      "EventService.PublishEvent": 1718.751,
+      "HarmonyEventPatchesService.Connection_SendSignal_Post": 83.801,
+      "IEventUpdate+LuaWrapper.OnUpdate": 1608.674,
+      "ClrToScriptConversions.ObjectToDynValue": 756.53,
+      "TypeDescriptorRegistry.GetDescriptorForType": 713.779,
+      "PluginManagementService.GetType": 345.393
+    }
+  }
+}
