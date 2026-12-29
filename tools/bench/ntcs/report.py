@@ -80,15 +80,75 @@ def summarize(log, sample, arm=None):
                 gc_pause_ms=sum(x[2] for x in values)/10000, **extra)
 
 
+def join_callbacks(sample, callbacks):
+    packages = json.loads(Path(__file__).with_name("workshop.json").read_text())["packages"]
+    allowed = {"0"} | {p["id"] for p in packages}
+    ticks = list(csv.reader(sample.splitlines()))[1:]
+    rows = list(csv.reader(callbacks.splitlines()))
+    if len(rows) != 601 or len(ticks) != 600 or rows[0] != (
+            "tick,calls,bytes,duration,largest,largest_duration,package,entry".split(",")):
+        raise ValueError("wrong callback table")
+    peak = max(range(len(ticks)), key=lambda i: int(ticks[i][3]))
+    total = 0
+    # Only the largest single allocation per step is attributed. Never count all
+    # Lua calls in that step as belonging to the same addon.
+    leaders = {}
+    for i, (tick, row) in enumerate(zip(ticks, rows[1:])):
+        if (len(row) != 8 or not all(re.fullmatch("[0-9]+", x) for x in row[:-1])
+                or not re.fullmatch("-1|[0-9]+", row[-1]) or row[6] not in allowed):
+            raise ValueError("unexpected callback marker")
+        number, calls, size, dt, largest, longest, package, entry = map(int, row)
+        if (number != i+1 or number != int(tick[0]) or not largest <= size <= int(tick[3])
+                or not longest <= dt <= int(tick[1]) or not calls and (size or dt)):
+            raise ValueError("inconsistent callback interval")
+        total += calls
+        if largest:
+            leader = leaders.setdefault(str(package), dict(steps=0, bytes=0, duration=0))
+            leader["steps"] += 1
+            leader["bytes"] += largest
+            leader["duration"] += longest
+        if i == peak:
+            result = dict(tick=number, bridge_bytes=size, largest_bytes=largest,
+                          largest_ms=round(1000*longest/int(tick[2]), 3),
+                          package=package, entry=entry)
+    if not total:
+        raise ValueError("no Lua bridge samples")
+    return dict(calls=total, at_allocation_peak=result, largest_call_per_step=leaders)
+
+
+def callback_run(log, sample, callbacks):
+    hooks = re.findall(r"^RA_NT_HOOK assemblies=(\d+) targets=(\d+)$", log, re.M)
+    if (len(hooks) != 1 or not 0 < int(hooks[0][1]) <= int(hooks[0][0])
+            or log.splitlines().count("RA_NT_HOOK observed=True") != 1):
+        raise ValueError("inactive or ambiguous callback probe")
+    addon = len(re.findall(r"^\+ NT First Responder V 2\.0\.2$", log, re.M))
+    if addon > 1 or bool(addon) != ("[NTFR] V 2.0.2 loaded" in log):
+        raise ValueError("inconsistent NTFR startup")
+    result = join_callbacks(sample, callbacks)
+    if not addon and "3843288059" in result["largest_call_per_step"]:
+        raise ValueError("NTFR callback without startup evidence")
+    result.update(ntfr_202_banner=bool(addon), targets=int(hooks[0][1]))
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("log", type=Path)
     parser.add_argument("csv", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--arm", choices=("minimal", "A", "R"))
+    parser.add_argument("--callbacks", type=Path)
     args = parser.parse_args()
     sample = args.csv.read_text(encoding="ascii")
-    result = summarize(args.log.read_text(errors="replace"), sample, args.arm)
+    log = args.log.read_text(errors="replace")
+    result = summarize(log, sample, args.arm)
+    if ("RA_NT_HOOK" in log) != bool(args.callbacks):
+        raise ValueError("callback table and instrumentation must be paired")
+    if args.callbacks:
+        callbacks = args.callbacks.read_text(encoding="ascii")
+        result["callbacks"] = callback_run(log, sample, callbacks)
+        with args.destination.with_suffix(".callbacks.csv").open("x") as out:
+            out.write(callbacks)
     with args.destination.with_suffix(".csv").open("x") as out:
         out.write(sample)
     with args.destination.with_suffix(".json").open("x") as out:

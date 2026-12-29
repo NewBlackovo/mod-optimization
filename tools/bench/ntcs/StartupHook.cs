@@ -101,6 +101,8 @@ public static class StartupHook
             return;
         }
         if (!(bool)started.GetValue(__instance)) return;
+        if (index == -Warmup && supplies && Environment.GetEnvironmentVariable("RA_NT_CALLBACKS") == "1")
+            CallbackProbe.Install(Steps);
         if (index < 0)
         {
             if (supplies && index == -Warmup)
@@ -122,6 +124,7 @@ public static class StartupHook
             samples[index-1] = (now-prior, GC.GetAllocatedBytesForCurrentThread()-allocated,
                 GC.GetTotalPauseDuration().Ticks-paused);
         if (index == 0 || index == Steps) Census();
+        CallbackProbe.Boundary(index);
         if (index == Steps)
         {
             using (var file = new StreamWriter("nt.csv", false))
@@ -131,6 +134,7 @@ public static class StartupHook
                     file.WriteLine($"{i+1},{samples[i].dt},{Stopwatch.Frequency},{samples[i].bytes},{samples[i].pause}");
             }
             if (supplies) Console.WriteLine($"RA_NT_SUPPLIES min={minItems} max={maxItems}");
+            CallbackProbe.Save();
             Console.WriteLine("RA_NT complete");
             Environment.Exit(0);
         }

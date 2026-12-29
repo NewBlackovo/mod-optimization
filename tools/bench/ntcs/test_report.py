@@ -27,6 +27,31 @@ class NtTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 summarize(bad, csv)
 
+    def test_callback_alignment(self):
+        join = runpy.run_path(str(Path(__file__).with_name("report.py")))["join_callbacks"]
+        sample = (data/"sup3R.csv").read_text()
+        rows = ["tick,calls,bytes,duration,largest,largest_duration,package,entry"]
+        rows.extend(f"{i},0,0,0,0,0,0,-1" for i in range(1,601))
+        with self.assertRaises(ValueError):
+            join(sample, "\n".join(rows))
+        rows[370] = "370,2,600,200,500,100,3744761298,7"
+        table = "\n".join(rows)
+        self.assertEqual(join(sample, table)["at_allocation_peak"]["largest_bytes"], 500)
+        run = runpy.run_path(str(Path(__file__).with_name("report.py")))["callback_run"]
+        markers = "RA_NT_HOOK assemblies=2 targets=2\nRA_NT_HOOK observed=True\n"
+        result = run(markers, sample, table)
+        self.assertEqual(result["largest_call_per_step"]["3744761298"]["bytes"], 500)
+        for bad in (markers.replace("True","False"), markers+markers,
+                    markers + "+ NT First Responder V 2.0.2\n"):
+            with self.assertRaises(ValueError):
+                run(bad, sample, table)
+        with self.assertRaises(ValueError):
+            run(markers, sample, table.replace("3744761298", "3843288059"))
+        for bad in (table.replace("3744761298", "1234567890"), table.replace("370,2", "371,2"),
+                    table.replace(",500,", ",700,"), table + "\nextra"):
+            with self.assertRaises(ValueError):
+                join(sample, bad)
+
     def test_stack_windows(self):
         stacks = runpy.run_path(str(Path(__file__).with_name("stacks.py")))["summarize"]
         frames = [{"name": n} for n in ("Game.GameMain.Run()", "Game.Item.Update()", "private")]
