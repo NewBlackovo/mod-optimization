@@ -1,0 +1,20 @@
+SERVER: success=True; errors=0; trees=102; refs=190
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+CLIENT: success=True; errors=0; trees=89; refs=191
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+reader20.log:RA_READER mode=reader reads=100000 bytes=160 cancellation=ok exclusion=ok
+reader20.log:EP_AUDIT_FINISHED live=324 samples=160
+native21.log:RA_READER mode=native reads=100000 bytes=16000160 cancellation=ok exclusion=ok
+native21.log:EP_AUDIT_FINISHED live=324 samples=160
+reader21.log:RA_READER mode=reader reads=100000 bytes=160 cancellation=ok exclusion=ok
+reader21.log:EP_AUDIT_FINISHED live=324 samples=160
+native20.log:RA_READER mode=native reads=100000 bytes=16000160 cancellation=ok exclusion=ok
+native20.log:EP_AUDIT_FINISHED live=324 samples=160
+Inner exception: Undefined target method for patch method static void Barotrauma.LuaCs.HarmonyEventPatchesService::Character_Create_Post(Barotrauma.Character __result)
+[LuaCsForBarotrauma] Failed to load plugin "LocalMods/LuaCsForBarotrauma/Linux/Server/LuaCsForBarotraumaPluginServer.dll": PluginThrewException
+Lua reader only installed; event callbacks remain native: HarmonyEventPatchesService.Connection_SendSignal_Post
+Lua reader only installed; event callbacks remain native: HarmonyEventPatchesService.Connection_SendSignal_Post

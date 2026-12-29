@@ -165,6 +165,7 @@ public static class StartupHook
         if (!initialized && tickStart > startTime)
         {
             initialized = true;
+            if (Environment.GetEnvironmentVariable("RA_READER_CHECK") is string mode) ReaderCheck.Run(mode);
             Cmd("seed epaudit34");
             Cmd("submarine Berilia");
             Cmd("botcount 8");

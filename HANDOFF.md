@@ -1,5 +1,7 @@
 # Runtime Accelerator 开发交接 · 2026-12-23
 
+**[dev20 专服对照和 LuaCs 读锁实验](docs/RA-1.0.0-dev20.md)**　`v11541-dev-1000-20` · [实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev20.zip)。LabLuaReaderFallback 默认关闭。短测 GC 暂停降低 25.47%，吞吐降低 12.11%。优先同进程消融复核 CPU 回归。
+
 **[RC1 发布说明与验证](docs/RA-1.0.0-rc1.md)**　`v11541-rc-1000-1` · [下载候选包](release/1.15.41/RuntimeAccelerator-1.0.0-rc1.zip)。保持混装检查和 45 ms 超时回退。下次先测同舟共济 16/32 人重连 P99 和时间轮实际命中率。
 
 **[dev19 位置时间轮重建](docs/RA-1.0.0-dev19.md)**　`v11541-dev-1000-19` · [测试包](release/1.15.41/RuntimeAccelerator-1.0.0-dev19.zip)。离线结果。下一轮核对实服重建频率、4097 行边界和重连 P99。脚本服信任策略未变。

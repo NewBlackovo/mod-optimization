@@ -99,7 +99,20 @@ def export_systems(log, out):
         writer.writerows(groups)
 
 
-def export(run, out, *, linux_private=False):
+def verify_linux_arm(summary, expected):
+    """Match the process that actually ran, including both PEP branches and RC builds."""
+    if expected.startswith("pep-"):
+        revision = expected.removeprefix("pep-")
+        require(summary["projectep"] and not summary["lua"] and not summary["build"]
+                and re.fullmatch("[0-9a-f]{7,40}", revision)
+                and revision == summary["revision"], "unexpected ProjectEP revision or plugin")
+    else:
+        require(not summary["projectep"] and summary["lua"] and summary["build"] == expected
+                and summary["revision"] == "c2f136acb6", "expected RA build did not run")
+
+
+def export(run, out, *, linux_private=False, expected=None):
+    require(not expected or linux_private, "confirm isolated Linux environment")
     log = (run / "log.txt").read_text(encoding="utf8", errors="replace")
     def marker(pattern):
         matches = re.findall("^" + pattern + "$", log, re.M)
@@ -108,7 +121,10 @@ def export(run, out, *, linux_private=False):
     if linux_private:
         marker(r"EP_AUDIT_HOOK 1\.15\.41\.0")
         marker(r"  Server started")
-        require("RA_ABLATION scans=" in log or "RA_TAG_PAIRS order=" in log, "expected isolated AI lab")
+        if expected:
+            require("RA_ABLATION" not in log and "RA_TAG_PAIRS" not in log, "unexpected experimental run")
+        else:
+            require("RA_ABLATION scans=" in log or "RA_TAG_PAIRS order=" in log, "expected isolated AI lab")
     else:
         marker(r"\[lab\] loopback only")
     marker(r"READY items=5680 chars=324 physics=15615 world=16015")
@@ -127,14 +143,18 @@ def export(run, out, *, linux_private=False):
             dt = float(starts[i+1]["elapsed_ms"]) - float(starts[i]["elapsed_ms"])
             require(abs(dt-row["interval_ms"]) < .0002, "interval mismatch")
     channel, revision = marker(r"Barotrauma Dedicated Server (?:\(ProjectEP\) )?1\.15\.41\.0 "
-                               r"\((ReleaseWindows|UnstableWindows|ReleaseLinux), .*revision ([0-9a-f]+)\)")
-    require((channel == "ReleaseLinux") == linux_private, "wrong capture platform")
-    builds = re.findall(r"^\[ReboundGuard\] loaded; .*?build=(v\d+-dev-\d+-\d+);", log, re.M)
+                               r"\((ReleaseWindows|UnstableWindows|ReleaseLinux|UnstableLinux), .*revision ([0-9a-f]+)\)")
+    require(channel.endswith("Linux") == linux_private, "wrong capture platform")
+    builds = re.findall(r"^\[ReboundGuard\] loaded; .*?build=(v\d+-(?:dev|rc)-\d+-\d+);", log, re.M)
     require(len(builds) <= 1 and "duplicate plugin instance ignored" not in log and
             "compilation failed" not in log.lower(), "plugin load error")
     summary = dict(channel=channel, revision=revision, ticks=count, warmup=warmup, thread=thread,
                    lua="LuaCs running state entered" in log, build=builds[0] if builds else None,
                    projectep="Dedicated Server (ProjectEP)" in log)
+    if expected and "RA_READER " in log:
+        mode, allocated = marker(r"RA_READER mode=(native|reader) reads=100000 bytes=(\d+) cancellation=ok exclusion=ok")
+        require(not summary["projectep"], "unexpected reader check")
+        summary.update(reader=mode, reader_bytes=int(allocated))
     tags = run / "ticks.csv.tags"
     activity = (run / "ticks.csv.activity").is_file()
     require(("RA_ACTIVITY enabled" in log) == activity, "unexpected activity capture")
@@ -150,7 +170,16 @@ def export(run, out, *, linux_private=False):
                 summary["build"] == "v11541-dev-1000-13" and not summary["projectep"],
                 "unexpected tag run")
         tag_rows = read_tags(tags, count, summary["tag_order"])
-    if linux_private:
+    if expected:
+        verify_linux_arm(summary, expected)
+        require("Failed to load plugin" not in log and "arm" not in rows[0], "invalid plugin or mode")
+        require(all(r["live"] == r["enabled"] == 324 for r in rows), "actor count changed")
+        world = read_extra(run / "ticks.csv.world", "world", count)
+        require(all((r["items"], r["physics"], r["world"]) == (5680, 15615, 16015)
+                    for r in world), "world count changed")
+        cpu = read_extra(run / "ticks.csv.cpu", "cpu", count)
+        require(all(r["thread_cpu_ns"] > 0 for r in cpu), "missing CPU time")
+    elif linux_private:
         require(summary["lua"] and revision == "c2f136acb6" and not summary["projectep"] and
                 (tags.is_file() or (summary["build"] == "v11541-dev-1000-12" and "arm" in rows[0])),
                 "unexpected Linux setup")
@@ -263,13 +292,14 @@ def report(directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--linux-private", action="store_true", help="operator confirms isolated private Linux AI run")
+    parser.add_argument("--expect", help="Linux comparison only: pep-<logged revision> or exact RA build")
     parser.add_argument("--export", nargs=2, type=Path, metavar=("RUN", "OUT.frames.csv"))
     parser.add_argument("--counters", nargs=2, type=Path, metavar=("SOURCE", "OUT.counters.csv"))
     parser.add_argument("--systems", nargs=2, type=Path, metavar=("LOG", "OUT.systems.csv"))
     parser.add_argument("--data", type=Path, default=DATA)
     args = parser.parse_args()
     if args.export:
-        export(*args.export, linux_private=args.linux_private)
+        export(*args.export, linux_private=args.linux_private, expected=args.expect)
     elif args.counters:
         export_counters(*args.counters)
     elif args.systems:

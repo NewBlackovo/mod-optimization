@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-rc-1000-1",
-  "validation_status": "release_candidate",
-  "note": "Runtime Accelerator 1.0.0 RC1. Hierarchical position resets and reusable streamer labels. Unpublished.",
+  "build": "v11541-dev-1000-20",
+  "validation_status": "development_build",
+  "note": "Runtime Accelerator 1.0.0 dev20. Opt-in LuaCs reader isolation. Unpublished.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -370,7 +370,7 @@
     },
     {
       "path": "CSharp/Shared/LuaEventFastPath.cs",
-      "sha256": "AF7543EDBAFEF173E4F802273E44664844BC3BFEF2814C2968E9F7B99973FB0B"
+      "sha256": "07247DD0F97305109A1D97C92B0349B8B20B3423E890CFAEC540BA6F3F7E07F4"
     },
     {
       "path": "CSharp/Shared/MetricsCsv.cs",
@@ -422,7 +422,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "D580F3CDC9E6B268125AF4D6D6FBA139738BB708F0D4478E785A151D40FBCE0E"
+      "sha256": "354D2F08D70D765CE71EB84A2CBAD3CE5DAB61A56E8AE0353E010FAA9143A150"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -458,15 +458,15 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "F1A53BF710278AF31F6C3F0F752EEDA83D0D968A6293FBA835E5BA26DFB8C18C"
+      "sha256": "28641D754C1E893AA1ECA039224EE00B608590AAC312DBEADCB441FC95EE5B02"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "BDF6E9F8E8265D033AEEDF944080A27E697363291F4BB0FF45042BA9C0684BE7"
+      "sha256": "AC0561336476550EEA44E8561FFBB7385F77149151E88BB695640C62BC22D497"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
-      "sha256": "E6FDA78CF22E6A2A24078916995D7364EAC58F1D55B12B1C41071013A8D5424C"
+      "sha256": "4456F21C4F3BC2BB8CFE856DD28449E125463003F6964FA85E662A2809D156F6"
     },
     {
       "path": "CSharp/Shared/StepHealth.cs",
@@ -514,7 +514,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "7B002D29B993C3E66B01E7A92B27EAF855BCD85DC6B84BE50BEA764B4A071F01"
+      "sha256": "5039B1A2260723CF03B95B354637C7AFE046912EB76B15E204D7E2B27273689E"
     }
   ]
 }

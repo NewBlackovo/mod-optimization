@@ -222,6 +222,8 @@ namespace ReboundGuard
         {
             bool installed = Installed(feature);
             bool enabled = feature.Setting == null || Setting(feature.Setting);
+            if (installed && enabled && feature.Setting == nameof(Settings.OptimizeLuaEvents) && LuaEventFastPath.ReaderOnly)
+                return ("[仅优化读锁]", LuaEventFastPath.FallbackReason, true);
             if (installed && enabled) return ("[已安装]", feature.Hint, true);
             if (installed) return ("[已关闭]", "已在开关里关闭，随时可以再打开（立即生效）", false);
             if (!enabled) return ("[已关闭]", "设置中已关闭" + (Settings.LiveToggles ? "" : "（profile=baseline：重启后才能打开）"), false);

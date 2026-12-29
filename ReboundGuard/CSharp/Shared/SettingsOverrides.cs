@@ -34,7 +34,7 @@ namespace ReboundGuard
             nameof(Settings.ParallelConstraintPreparation), nameof(Settings.NativeKnownModHotPaths),
             nameof(Settings.FixExitDisposalOrder), nameof(Settings.OptimizeLuaBridge),
             nameof(Settings.FixReferenceEnumerationLifetime), nameof(Settings.FixDoubleColliderUpdate),
-            nameof(Settings.OptimizeLuaEvents), nameof(Settings.LabShadowBatches), nameof(Settings.LabSignalDispatch), nameof(Settings.LabWearableConditions), nameof(Settings.IndexActiveBodyList),
+            nameof(Settings.OptimizeLuaEvents), nameof(Settings.LabLuaReaderFallback), nameof(Settings.LabShadowBatches), nameof(Settings.LabSignalDispatch), nameof(Settings.LabWearableConditions), nameof(Settings.IndexActiveBodyList),
             nameof(Settings.AllocationFreeVoltage), nameof(Settings.IndexMixedNearbyQueries),
             nameof(Settings.ParallelConstraintSolver), nameof(Settings.ApplyExperimentalCorrection),
             nameof(Settings.LabValueBuckets), nameof(Settings.GuardLateHistory), nameof(Settings.GuardHistoryCapacity), nameof(Settings.GuardStalledJoin),

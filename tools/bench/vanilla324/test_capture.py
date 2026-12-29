@@ -19,6 +19,20 @@ class CaptureTests(unittest.TestCase):
             csv.writer(f).writerows(rows)
         return read(self.file)
 
+    def test_linux_arm(self):
+        verify = fixed["verify_linux_arm"]
+        build = "v11541-rc-1000-1"
+        ra = dict(projectep=False, lua=True, revision="c2f136acb6", build=build)
+        pep = dict(projectep=True, lua=False, revision="efac4e6e", build=None)
+        verify(ra, build)
+        verify(pep, "pep-efac4e6e")
+        for run, expected in [(dict(ra, lua=False, build=None), build),
+                              (dict(ra, lua=False), build), (ra, build + "0"),
+                              (pep, "pep-2d3e9ea"), (pep, build),
+                              (dict(pep, lua=True), "pep-efac4e6e")]:
+            with self.assertRaises(ValueError):
+                verify(run, expected)
+
     def test_design(self):
         for order in ("ABBABAAB","BAABABBA"):
             rows = [["tick","arm","queries","rejected","checked","lists","scans"]]

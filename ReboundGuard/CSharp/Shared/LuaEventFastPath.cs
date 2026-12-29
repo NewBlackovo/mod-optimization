@@ -117,6 +117,7 @@ namespace ReboundGuard
         private static readonly Dictionary<Identifier, object> ApplySpeciesKeys = new Dictionary<Identifier, object>();
 
         private static bool installed;
+        internal static bool ReaderOnly { get; private set; }
         internal static string FallbackReason { get; private set; }
         private static long lockFast, lockContended, signalsSkipped, signalsForwarded, applySkipped, applyForwarded, updatesSkipped, gapsSkipped, afflictionsSkipped;
 
@@ -149,6 +150,12 @@ namespace ReboundGuard
                 if (!Fingerprints.Matches(method, Audited))
                 {
                     FallbackReason = "此 LuaCs 版本的代码尚未验证：" + target;
+                    if (Settings.LabLuaReaderFallback && acquire != null &&
+                        Plugin.TryInstall("Lua reader audit", () => InstallReaderOnly(harmony, acquire)) && ReaderOnly)
+                    {
+                        Plugin.Log("Lua reader only installed; event callbacks remain native: " + target);
+                        return;
+                    }
                     Plugin.Log("Lua event fast paths not installed: unaudited LuaCs code " + target + " " + Fingerprints.Of(method));
                     return;
                 }
@@ -171,6 +178,37 @@ namespace ReboundGuard
                 Plugin.Log("Lua event fast paths installed: zero-allocation uncontended reader lock; signal/status-effect/update/gap/affliction events skip lookups without subscribers");
             });
         }
+        // LuaCs b424de5 Linux server and 1.0.124. Match each method in its own
+        // role, including both async bodies and the release token we replace.
+        private static void InstallReaderOnly(Harmony harmony, MethodInfo acquire)
+        {
+            var type = typeof(AsyncReaderWriterLock);
+            var writer = AccessTools.Method(type, "AcquireWriterLock");
+            var token = type.GetNestedType("LockToken", BindingFlags.NonPublic);
+            if (token == null || writer == null) return;
+
+            MethodInfo Body(MethodInfo method)
+            {
+                var state = method.GetCustomAttribute<AsyncStateMachineAttribute>()?.StateMachineType;
+                return state == null ? null : AccessTools.Method(state, "MoveNext");
+            }
+
+            bool Verified(MethodBase method, string expected) =>
+                method != null && !PatchSafety.HasForeignPatch(method) && SemanticFingerprint.Of(method) == expected;
+
+            if (!Verified(acquire, "S57FF117893472C3B0DEDD78BF72B52375659390CC9440504ACCBCA0A44D72B88") ||
+                !Verified(AccessTools.Method(type, "ReleaseReaderLock"), "S70E11DADB1E40F846B51211BBBD2E24F91FDB4D7AD7A895FCE32EA4DE02C15F2") ||
+                !Verified(writer, "S227C81300218354E1179D7B8B242D9441D172F0FC6A0B07C1692F930A8905D4D") ||
+                !Verified(AccessTools.Method(type, "ReleaseWriterLock"), "S229A01926141E5EAF0C2D4EB324B53548CE86C1B5B2E80CE267E35AC5F012497") ||
+                !Verified(Body(acquire), "SC56EFF51FC433790D2512B468F629BA30E4B513A27F09625BC1BBB8E8446A176") ||
+                !Verified(Body(writer), "S1195B7908C18BA554CDFA70759E19F594FF9C3A46C2D11596F88963AFDACD9BC") ||
+                !Verified(AccessTools.Constructor(token, new[] { typeof(Action) }), "S20801953E8CAA05C763347FD8DC766E3D8994D5B7C416063D94DCFBD8C179606") ||
+                !Verified(AccessTools.Method(token, "Dispose"), "S5F561B74DF461918CC8BA0D2A48B39F1E02D12A31B8D65804F4365F69FBA207B")) return;
+
+            harmony.Patch(acquire, prefix: Method(nameof(BeforeAcquireReader)));
+            ReaderOnly = installed = true;
+        }
+
         private static HarmonyMethod Method(string name) => new HarmonyMethod(typeof(LuaEventFastPath), name);
 
         private static bool BeforeAcquireReader(AsyncReaderWriterLock __instance, CancellationToken token, ref Task<IDisposable> __result)
@@ -361,7 +399,7 @@ namespace ReboundGuard
             MetricsCsv.Record("lua_lock_fast", fast); MetricsCsv.Record("lua_lock_native", native);
             MetricsCsv.Record("lua_signal_events_skipped", signalsSkipped); MetricsCsv.Record("lua_signal_events_forwarded", signalsForwarded);
             MetricsCsv.Record("lua_apply_hooks_skipped", applySkipped);
-            string text = "Lua event fast paths: installed=" + installed + "; fast_reader_locks=" + fast + "; native_reader_locks=" + native +
+            string text = "Lua event fast paths: installed=" + installed + "; reader_only=" + ReaderOnly + "; fast_reader_locks=" + fast + "; native_reader_locks=" + native +
                 "; signal_events_skipped=" + signalsSkipped + "; signal_events_forwarded=" + signalsForwarded + "; apply_hooks_skipped=" + applySkipped +
                 "; apply_hooks_forwarded=" + applyForwarded + "; update_events_skipped=" + updatesSkipped + "; gap_events_skipped=" + gapsSkipped + "; affliction_events_skipped=" + afflictionsSkipped;
             text += "; signal_name_hits=" + nameHits + "; signal_name_misses=" + nameMisses;
@@ -369,6 +407,6 @@ namespace ReboundGuard
             signalsSkipped = signalsForwarded = applySkipped = applyForwarded = updatesSkipped = gapsSkipped = afflictionsSkipped = 0;
             return text;
         }
-        internal static void Reset() { installed = false; signalNames = null; nameHits = nameMisses = 0; FallbackReason = null; lastGrant = null; ApplySpeciesKeys.Clear(); ApplyItemKeys.Clear(); SignalHookKeys.Clear(); EmptyChecks.Clear(); }
+        internal static void Reset() { ReaderOnly = installed = false; signalNames = null; nameHits = nameMisses = 0; FallbackReason = null; lastGrant = null; ApplySpeciesKeys.Clear(); ApplyItemKeys.Clear(); SignalHookKeys.Clear(); EmptyChecks.Clear(); }
     }
 }

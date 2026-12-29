@@ -81,6 +81,8 @@ namespace ReboundGuard
         // LuaCs 1.15 event plumbing: zero-allocation uncontended reader lock and skipping
         // signal/status-effect/update/gap/affliction event lookups that have no subscriber.
         public static bool OptimizeLuaEvents = true;
+        // Startup only. Allow a separately audited reader when event hooks are unknown.
+        public static bool LabLuaReaderFallback = false;
         public static bool LabSignalDispatch = true;
         public static bool LabWearableConditions = true;
         // O(1) PhysicsBody.ActiveBodyList membership instead of List.Contains/Remove scans.
