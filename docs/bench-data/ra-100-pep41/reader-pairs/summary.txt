@@ -1,0 +1,17 @@
+ABBABAAB hits 101432 fallback 0
+A tps 7.909 p95 214.7755 p99 281.0139 gc_ms 0.0 cpu_ms 126.2183 bytes 2670862
+B tps 6.664 p95 250.0322 p99 1106.0392 gc_ms 2260.764 cpu_ms 149.8733 bytes 2833380
+GC tick, arm, ms [(24, 'B', 1298.816), (266, 'B', 961.948)]
+cpu_ms median paired reduction % -10.13 wins 8 / 24
+main_bytes median paired reduction % -1.84 wins 11 / 24
+interval_ms median paired reduction % -10.18 wins 8 / 24
+BAABABBA hits 100789 fallback 0
+A tps 8.018 p95 202.5425 p99 913.3293 gc_ms 1997.003 cpu_ms 123.1261 bytes 2921116
+B tps 9.539 p95 164.323 p99 216.0691 gc_ms 0.0 cpu_ms 104.7238 bytes 2556530
+GC tick, arm, ms [(17, 'A', 994.143), (23, 'A', 190.708), (256, 'A', 812.152)]
+cpu_ms median paired reduction % 7.53 wins 16 / 24
+main_bytes median paired reduction % 5.41 wins 19 / 24
+interval_ms median paired reduction % 7.58 wins 16 / 24
+balanced cpu_ms median reduction % -2.77 wins 11 / 24 GC-free sensitivity median % -2.74 pairs 21
+balanced main_bytes median reduction % 3.9 wins 15 / 24 GC-free sensitivity median % 4.19 pairs 21
+balanced interval_ms median reduction % -0.18 wins 12 / 24 GC-free sensitivity median % -2.68 pairs 21

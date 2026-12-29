@@ -33,6 +33,26 @@ class CaptureTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(run, expected)
 
+    def test_reader_pairs(self):
+        for order in ("ABBABAAB", "BAABABBA"):
+            rows = [["tick", "arm", "hits", "fallback"]]
+            for i in range(64):
+                arm = order[i // 8]
+                rows.append([i + 1, arm, 400 if arm == "B" else 0, 0])
+            def read(path):
+                return fixed["read_reader"](path, 64, order)
+            self.assertEqual(len(self.check(rows, read)), 64)
+            inactive = 1 + order.index("A") * 8
+            active = 1 + order.index("B") * 8
+            for index, field, value in [(1, 0, 2), (inactive, 1, "B"), (inactive, 2, 1),
+                                        (inactive, 3, 1), (active, 2, 0), (active, 3, -1)]:
+                broken = [row.copy() for row in rows]
+                broken[index][field] = value
+                with self.assertRaises(ValueError):
+                    self.check(broken, read)
+            with self.assertRaises(ValueError):
+                self.check(rows[:-1], read)
+
     def test_design(self):
         for order in ("ABBABAAB","BAABABBA"):
             rows = [["tick","arm","queries","rejected","checked","lists","scans"]]

@@ -2,11 +2,67 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 
 internal static class ReaderCheck
 {
+    private static Action<bool> select;
+    private static Func<long> hits, fallback;
+    private static (long Hits, long Fallback)[] marks;
+    private static string order;
+
+    internal static void Configure(int ticks, int warmup, bool ablation)
+    {
+        order = Environment.GetEnvironmentVariable("RA_READER_PAIRS");
+        if (order == null) return;
+        if (!File.Exists(".ra-isolated-lab") || ablation || TagPairs.Enabled ||
+            Environment.GetEnvironmentVariable("RA_READER_CHECK") != "reader" ||
+            (order != "ABBABAAB" && order != "BAABABBA") ||
+            ticks <= 0 || ticks % 64 != 0 || warmup < 32)
+            throw new InvalidOperationException("Invalid isolated reader crossover");
+        marks = new (long, long)[ticks + 1];
+    }
+
+    private static void Bind(Type feature)
+    {
+        const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+        Func<long> Counter(string name) => Expression.Lambda<Func<long>>(
+            Expression.Field(null, feature.GetField(name, flags))).Compile();
+        hits = Counter("lockFast");
+        fallback = Counter("lockContended");
+        var setting = feature.Assembly.GetType("ReboundGuard.Settings", true).GetField("OptimizeLuaEvents");
+        var enabled = Expression.Parameter(typeof(bool));
+        select = Expression.Lambda<Action<bool>>(
+            Expression.Assign(Expression.Field(null, setting), enabled), enabled).Compile();
+        Console.WriteLine("RA_READER_PAIRS order=" + order);
+    }
+
+    internal static void Sample(int index, int remaining)
+    {
+        if (marks == null) return;
+        marks[index] = (hits(), fallback());
+        if (index == marks.Length - 1) return;
+        int block = index == 0 && remaining > 0 ? remaining / 8 : index / 8;
+        select(order[block % order.Length] == 'B');
+    }
+
+    internal static void Save(string path)
+    {
+        if (marks == null) return;
+        select(true);
+        using var output = new StreamWriter(path);
+        output.WriteLine("tick,arm,hits,fallback");
+        for (int i = 1; i < marks.Length; i++)
+        {
+            var arm = order[(i - 1) / 8 % order.Length];
+            long fast = marks[i].Hits - marks[i - 1].Hits;
+            long slow = marks[i].Fallback - marks[i - 1].Fallback;
+            output.WriteLine($"{i},{arm},{fast},{slow}");
+        }
+    }
+
     internal static void Run(string mode)
     {
         if (!File.Exists(".ra-isolated-lab") || (mode != "native" && mode != "reader"))
@@ -19,6 +75,7 @@ internal static class ReaderCheck
         if (readerOnly != (mode == "reader") || installed != readerOnly)
             throw new InvalidOperationException("Unexpected LuaCs hook selection");
 
+        if (marks != null) Bind(feature);
         var type = feature.GetMethod("BeforeAcquireReader", flags).GetParameters()[0].ParameterType;
         using var instance = (IDisposable)Activator.CreateInstance(type);
         var read = type.GetMethod("AcquireReaderLock")

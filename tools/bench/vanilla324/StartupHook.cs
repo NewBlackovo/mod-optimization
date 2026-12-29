@@ -109,6 +109,7 @@ public static class StartupHook
             throw new ArgumentException("Ablation needs an isolated server and whole 64-tick blocks");
         warmup = int.Parse(Environment.GetEnvironmentVariable("RA_WARMUP_TICKS") ?? "0");
         TagPairs.Configure(fixedTicks,warmup,ablate);
+        ReaderCheck.Configure(fixedTicks,warmup,ablate);
         if (fixedTicks < 0 || fixedTicks > 100000 || warmup < 0 || warmup > 10000 ||
             duration < 1 || string.IsNullOrEmpty(path)) throw new ArgumentException("Invalid capture arguments");
         if (fixedTicks > 0)
@@ -148,6 +149,7 @@ public static class StartupHook
             HostSamples.Mark(Samples.Count);
             LinuxCpu.Mark(Samples.Count);
             TagPairs.Sample(Samples.Count,remaining);
+            ReaderCheck.Sample(Samples.Count,remaining);
             if (settled && Samples.Count > 0) CloseFrame();
             if (Samples.Count == fixedTicks)
             {
@@ -332,6 +334,7 @@ public static class StartupHook
             HostSamples.Save(path + ".host");
             LinuxCpu.Save(path + ".cpu");
             TagPairs.Save(path + ".tags");
+            ReaderCheck.Save(path + ".reader");
             ActivitySamples.Save(path + ".activity");
             if (itemsNow != null)
             {

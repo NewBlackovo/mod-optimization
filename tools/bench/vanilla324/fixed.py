@@ -111,6 +111,25 @@ def verify_linux_arm(summary, expected):
                 and summary["revision"] == "c2f136acb6", "expected RA build did not run")
 
 
+def read_reader(path, count, order):
+    require(order in ("ABBABAAB", "BAABABBA") and count > 0 and count % 64 == 0,
+            "invalid reader crossover design")
+    with path.open(encoding="ascii", newline="") as f:
+        table = csv.DictReader(f)
+        require(table.fieldnames == ["tick", "arm", "hits", "fallback"], "invalid reader header")
+        rows = list(table)
+    require(len(rows) == count, "incomplete reader run")
+    for i, row in enumerate(rows):
+        require(None not in row and None not in row.values(), "ragged reader data")
+        arm = order[i // 8 % 8]
+        require(row["arm"] == arm and int(row["tick"]) == i + 1, "invalid reader order")
+        fast, slow = int(row["hits"]), int(row["fallback"])
+        require(fast >= 0 and slow >= 0, "reader counters reset")
+        require(fast > 0 if arm == "B" else fast == slow == 0, "wrong reader activity")
+        row.update(tick=i+1, hits=fast, fallback=slow)
+    return rows
+
+
 def export(run, out, *, linux_private=False, expected=None):
     require(not expected or linux_private, "confirm isolated Linux environment")
     log = (run / "log.txt").read_text(encoding="utf8", errors="replace")
@@ -155,6 +174,12 @@ def export(run, out, *, linux_private=False, expected=None):
         mode, allocated = marker(r"RA_READER mode=(native|reader) reads=100000 bytes=(\d+) cancellation=ok exclusion=ok")
         require(not summary["projectep"], "unexpected reader check")
         summary.update(reader=mode, reader_bytes=int(allocated))
+    reader_file = run / "ticks.csv.reader"
+    require(("RA_READER_PAIRS " in log) == reader_file.is_file(), "missing or extra reader data")
+    if reader_file.is_file():
+        require(summary.get("reader") == "reader" and warmup >= 32, "reader startup check missing")
+        summary["reader_order"] = marker(r"RA_READER_PAIRS order=(ABBABAAB|BAABABBA)")
+        reader_rows = read_reader(reader_file, count, summary["reader_order"])
     tags = run / "ticks.csv.tags"
     activity = (run / "ticks.csv.activity").is_file()
     require(("RA_ACTIVITY enabled" in log) == activity, "unexpected activity capture")
@@ -205,6 +230,11 @@ def export(run, out, *, linux_private=False, expected=None):
         writer.writerows(rows)
     out.with_suffix(".json").write_text(json.dumps(summary, indent=2) + "\n", encoding="ascii")
     stem = out.name.removesuffix(".frames.csv")
+    if reader_file.is_file():
+        with out.with_name(stem+".reader.csv").open("x", newline="", encoding="ascii") as f:
+            writer = csv.DictWriter(f, fieldnames=list(reader_rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(reader_rows)
     if tags.is_file():
         with out.with_name(stem+".tags.csv").open("x", newline="", encoding="ascii") as f:
             writer = csv.DictWriter(f, fieldnames=list(tag_rows[0]), lineterminator="\n")
