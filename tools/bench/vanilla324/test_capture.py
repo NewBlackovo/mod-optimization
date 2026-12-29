@@ -1,4 +1,4 @@
-"""Negative controls for the two opt-in numeric sidecars. No game files."""
+"""Negative controls for opt-in numeric sidecars. No game files."""
 import csv
 import runpy
 import tempfile
@@ -18,6 +18,36 @@ class CaptureTests(unittest.TestCase):
         with self.file.open("w",newline="",encoding="ascii") as f:
             csv.writer(f).writerows(rows)
         return read(self.file)
+
+    def test_allocations(self):
+        verify = fixed["allocations"]
+        frames = [{"main_bytes": 60}]
+        def read(path):
+            verify(path, frames, True)
+        with self.assertRaises(ValueError):
+            read(self.file)
+        rows = [fixed["SIDECARS"]["alloc"], [1] + [10]*6 + [1]*6]
+        self.check(rows, read)
+        with self.assertRaises(ValueError):
+            verify(self.file, frames, False)
+        for i, value in [(0, 2), (1, 11), (2, -1), (7, 0)]:
+            broken = [row.copy() for row in rows]
+            broken[1][i] = value
+            with self.assertRaises(ValueError):
+                self.check(broken, read)
+        rows[1][1] = rows[1][7] = 0
+        with self.assertRaises(ValueError):
+            self.check(rows, read)
+
+    def test_crew(self):
+        def read(path):
+            fixed["allocations"](path, [{"main_bytes": 16}]*2, True, "crew")
+        rows = [fixed["SIDECARS"]["crew"], [1] + [0]*12, [2] + [2]*6 + [1]*6]
+        self.check(rows, read)
+        with self.assertRaises(ValueError):
+            self.check(rows[:2], read)
+        with self.assertRaises(ValueError):
+            self.check([fixed["SIDECARS"]["alloc"], *rows[1:]], read)
 
     def test_linux_arm(self):
         verify = fixed["verify_linux_arm"]

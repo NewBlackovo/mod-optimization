@@ -1,6 +1,6 @@
 # Runtime Accelerator 开发交接 · 2026-12-23
 
-**[dev20 专服对照和 LuaCs 读锁实验](docs/RA-1.0.0-dev20.md)**　`v11541-dev-1000-20` · [实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev20.zip)。LabLuaReaderFallback 默认关闭。两场 384 步配平，分配下降 3.90%，主线程 CPU 增加 2.77%。转查第 17–24 和 256–266 步的分配及 GC。
+**[dev20 专服对照和 LuaCs 读锁实验](docs/RA-1.0.0-dev20.md)**　`v11541-dev-1000-20` · [实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev20.zip)。LabLuaReaderFallback 默认关闭。两场 384 步配平，分配下降 3.90%，主线程 CPU 增加 2.77%。[四场分配定位](docs/RA-1.0.0-dev20.md#324-角色逐步分配定位)中两次细分测得怪物选目标占主线程分配 62.57% / 63.15%。下一轮关掉细分探针，复用 dev12 四组消融并核验目标选择等价性。
 
 **[RC1 发布说明与验证](docs/RA-1.0.0-rc1.md)**　`v11541-rc-1000-1` · [下载候选包](release/1.15.41/RuntimeAccelerator-1.0.0-rc1.zip)。保持混装检查和 45 ms 超时回退。下次先测同舟共济 16/32 人重连 P99 和时间轮实际命中率。
 

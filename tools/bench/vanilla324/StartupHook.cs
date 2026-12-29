@@ -151,6 +151,7 @@ public static class StartupHook
             TagPairs.Sample(Samples.Count,remaining);
             ReaderCheck.Sample(Samples.Count,remaining);
             if (settled && Samples.Count > 0) CloseFrame();
+            AllocationSamples.Mark(Samples.Count);
             if (Samples.Count == fixedTicks)
             {
                 Finish(tickStart - begin);
@@ -268,6 +269,7 @@ public static class StartupHook
         {
             if (ablate) BindFlags();
             TagPairs.Bind();
+            AllocationSamples.Bind(fixedTicks, warmup, ablate);
             Fill();
             Console.WriteLine("REQUESTED "+Stats());
             begin = Clock.Elapsed.TotalMilliseconds + 8000;
@@ -336,6 +338,7 @@ public static class StartupHook
             TagPairs.Save(path + ".tags");
             ReaderCheck.Save(path + ".reader");
             ActivitySamples.Save(path + ".activity");
+            AllocationSamples.Save(path);
             if (itemsNow != null)
             {
                 using var counts = new StreamWriter(path + ".world");

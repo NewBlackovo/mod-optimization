@@ -14,7 +14,11 @@ DATA = Path(__file__).resolve().parents[3] / "docs/bench-data/ra-100-dev12"
 COUNTERS = ("wall_s items characters physics_bodies avg_update_ms p99_update_ms max_update_ms "
             "alloc_mb_per_s gc_pause_ms working_set_mb ai_capture_scans_total ai_item_scans_total "
             "dispatch_entries dispatch_dense").split()
-SIDECARS = {"cpu": ["tick", "thread_cpu_ns"],
+SCOPES = "character animation status map ragdoll physics".split()
+CREW = "actor health human enemy targets execute".split()
+SIDECARS = {"crew": ["tick", *CREW, *(k+"_calls" for k in CREW)],
+            "alloc": ["tick", *SCOPES, *(k+"_calls" for k in SCOPES)],
+            "cpu": ["tick", "thread_cpu_ns"],
             "activity": "tick targets joints contacts touching awake movable probe_ns".split(),
             "world": "tick items physics world".split(),
             "host": "tick thread_cycles thread_cpu_ms process_faults rss_before rss_after".split()}
@@ -39,6 +43,19 @@ def read_extra(path, kind, count):
         if kind == "host" and i > 0:
             require(row["rss_before"] == rows[i-1]["rss_after"], "nonadjacent host samples")
     return rows
+
+
+def allocations(path, frames, enabled, kind="alloc"):
+    scopes = CREW if kind == "crew" else SCOPES
+    require(enabled == path.is_file(), "missing or extra allocation samples")
+    if not enabled:
+        return
+    data = read_extra(path, kind, len(frames))
+    for row, frame in zip(data, frames):
+        require(sum(row[k] for k in scopes) <= frame["main_bytes"], "overlapping allocation scopes")
+        require(all(not row[k] or row[k+"_calls"] for k in scopes), "allocation without a call")
+    require(all(any(row[k+"_calls"] for row in data) for k in scopes), "inactive allocation probe")
+    return data
 
 
 def require(ok, reason):
@@ -170,6 +187,13 @@ def export(run, out, *, linux_private=False, expected=None):
     summary = dict(channel=channel, revision=revision, ticks=count, warmup=warmup, thread=thread,
                    lua="LuaCs running state entered" in log, build=builds[0] if builds else None,
                    projectep="Dedicated Server (ProjectEP)" in log)
+    measured_allocations = "RA_ALLOCATIONS " in log
+    if measured_allocations:
+        crew = marker(r"RA_ALLOCATIONS exclusive=1( crew=1)?")
+        require(warmup >= 32, "short allocation warmup")
+        summary["allocations"] = "crew" if crew else "alloc"
+    for kind in ("crew", "alloc"):
+        allocations(run / ("ticks.csv." + kind), rows, summary.get("allocations") == kind, kind)
     if expected and "RA_READER " in log:
         mode, allocated = marker(r"RA_READER mode=(native|reader) reads=100000 bytes=(\d+) cancellation=ok exclusion=ok")
         require(not summary["projectep"], "unexpected reader check")
