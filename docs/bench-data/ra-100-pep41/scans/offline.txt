@@ -1,0 +1,14 @@
+enemy item fast=False bytes=327704
+enemy item fast=True bytes=4584
+enemy captures off=2097152 on=51200
+enemy four-arm replay inputs=256 traces=1024 nested=1024
+enemy item fast=False bytes=327704
+enemy checks passed
+tag screen cases=4109 queries=4104 rejected=86044 checked=4244
+tag existing delegate sees patch=1
+tag callback audit: current=22 direct=1
+tag screen foreign callbacks=22 removal=ok
+tag screen checks passed
+DLL=DedicatedServer, Version=1.15.41.0, Culture=neutral, PublicKeyToken=null cases=704
+PathFrontier enabled=True installed=True reason=ready indexed=489/687 fallback=198 rebuilt=67 adjacent=6 nativeFilters=6 custom=3 abandoned=3 scans=70746 candidates=2408832 eliminated=50844480
+PASS native paths, all costs and parents, callbacks, width fallback, round release, 17 probes, late patch and foreign transpiler

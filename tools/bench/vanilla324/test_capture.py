@@ -19,6 +19,25 @@ class CaptureTests(unittest.TestCase):
             csv.writer(f).writerows(rows)
         return read(self.file)
 
+    def test_scan_counts(self):
+        frames = [{"arm": k} for k in "ABCD"]
+        meta = dict(scans=15, rules=27, initial_scans=10, initial_rules=20)
+        def read(path):
+            return fixed["scan_counts"](path, frames, meta)
+        rows = [fixed["SIDECARS"]["scans"], [1,0,0], [2,2,0], [3,0,3], [4,3,4]]
+        self.assertEqual(len(self.check(rows, read)), 4)
+        for index, column, value in [(1,1,1), (2,2,1), (3,2,-1), (4,2,3)]:
+            broken = [row.copy() for row in rows]
+            broken[index][column] = value
+            with self.assertRaises(ValueError):
+                self.check(broken, read)
+        for destination in (1, 4):
+            broken = [row.copy() for row in rows]
+            broken[2][1] = 0
+            broken[destination][1] += 2
+            with self.assertRaises(ValueError):
+                self.check(broken, read)
+
     def test_allocations(self):
         verify = fixed["allocations"]
         frames = [{"main_bytes": 60}]

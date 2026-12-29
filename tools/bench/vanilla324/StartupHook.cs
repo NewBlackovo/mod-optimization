@@ -43,6 +43,14 @@ public static class StartupHook
         rulesFlag.SetValue(null, arm == 'C' || arm == 'D');
     }
 
+    private static Func<long> scansNow, rulesNow;
+    private static (long scans, long rules)[] boundaries;
+
+    private static void MarkScans(int index)
+    {
+        if (boundaries != null) boundaries[index] = (scansNow(), rulesNow());
+    }
+
     private static void BindFlags()
     {
         var plugin = AppDomain.CurrentDomain.GetData("ReboundGuard.ActiveInstance");
@@ -59,6 +67,16 @@ public static class StartupHook
         }
         localCount = Counter("CandidateLocals");
         ruleCount = Counter("ItemTargetRules");
+        if (Environment.GetEnvironmentVariable("RA_SCAN_COUNTS") == "1")
+        {
+            if ((bool)settings.GetField("LabItemTagScreen").GetValue(null))
+                throw new InvalidOperationException("Tag screen must be off");
+            Func<long> Getter(FieldInfo field) =>
+                Expression.Lambda<Func<long>>(Expression.Field(null, field)).Compile();
+            scansNow = Getter(localCount);
+            rulesNow = Getter(ruleCount);
+            boundaries = new (long, long)[fixedTicks + 1];
+        }
     }
     private struct Frame
     {
@@ -152,6 +170,7 @@ public static class StartupHook
             ReaderCheck.Sample(Samples.Count,remaining);
             if (settled && Samples.Count > 0) CloseFrame();
             AllocationSamples.Mark(Samples.Count);
+            MarkScans(Samples.Count);
             if (Samples.Count == fixedTicks)
             {
                 Finish(tickStart - begin);
@@ -353,6 +372,18 @@ public static class StartupHook
             if (ablate)
             {
                 Console.WriteLine($"RA_ABLATION scans={localCount.GetValue(null)} rules={ruleCount.GetValue(null)}");
+                if (boundaries != null)
+                {
+                    Console.WriteLine($"RA_SCAN_COUNTS initial={boundaries[0].scans},{boundaries[0].rules}");
+                    using var file = new StreamWriter(path + ".scans");
+                    file.WriteLine("tick,scans,rules");
+                    for (int i = 0; i < fixedTicks; i++)
+                    {
+                        var a = boundaries[i];
+                        var b = boundaries[i+1];
+                        file.WriteLine($"{i+1},{b.scans-a.scans},{b.rules-a.rules}");
+                    }
+                }
                 SelectArm(8);
             }
             detail.WriteLine("tick,interval_ms,work_ms,live,enabled,main_bytes,gc_pause_ms,gen0,gen1,gen2" + (ablate ? ",arm" : ""));

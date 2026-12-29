@@ -133,6 +133,54 @@ static partial class Program
                 visits.Clear();
                 scan(ai);
                 Expect(visits.SequenceEqual(AITarget.List) && Calls("CandidateLocals")==150, "switch off");
+                // Replay identical inputs through all four arms, including duplicate
+                // references and a nested scan in the middle of enumeration.
+                var pool = AITarget.List.ToArray();
+                var rng = new Random(12917);
+                var select = read.CreateDelegate<SelectTags>();
+                long fastItems = Calls("ItemTargetRules");
+                long fastScans = Calls("CandidateLocals");
+                for (int trial = 0; trial < 256; trial++)
+                {
+                    int size = 1 + rng.Next(127);
+                    AITarget.List = Enumerable.Range(0, size).Select(_ => pool[rng.Next(16)]).ToList();
+                    if (trial % 8 == 0) AITarget.List.Reverse();
+                    tags.Clear();
+                    tags.Add(ids[rng.Next(ids.Length)]);
+                    Set(prefab, "tags", ImmutableHashSet.Create(ids[rng.Next(ids.Length)]));
+                    if (trial % 3 == 0) list.Reverse();
+                    Set(list[0], "Tag", ids[rng.Next(ids.Length)]);
+                    Identifier[] baseline = null;
+                    int nestedAt = rng.Next(size);
+                    var expected = AITarget.List.ToList();
+                    expected.InsertRange(nestedAt + 1, AITarget.List);
+                    foreach (char arm in "ABCD")
+                    {
+                        bool local = arm == 'B' || arm == 'D';
+                        bool rules = arm == 'C' || arm == 'D';
+                        Switch("LabCandidateLocals", local);
+                        Switch("LabItemTargetRules", rules);
+                        var result = select(ai, target);
+                        baseline ??= result.ToArray();
+                        Expect(ReferenceEquals(result, output) && result.SequenceEqual(baseline),
+                               "tag output or order changed in " + arm);
+                        visits.Clear();
+                        void OnVisit()
+                        {
+                            if (visits.Count == nestedAt + 1) scan(ai);
+                            else reenter = OnVisit;
+                        }
+                        reenter = OnVisit;
+                        scan(ai);
+                        Expect(reenter == null && visits.SequenceEqual(expected) && ai.SelectedAiTarget == null,
+                               "ignored target trace changed in " + arm);
+                        if (local) fastScans += 2;
+                        if (rules) fastItems++;
+                        Expect(Calls("CandidateLocals") == fastScans && Calls("ItemTargetRules") == fastItems,
+                               "unexpected path in " + arm);
+                    }
+                }
+                Console.WriteLine("enemy four-arm replay inputs=256 traces=1024 nested=1024");
                 Switch("LabCandidateLocals",true);
                 other.Patch(update, postfix:new HarmonyMethod(typeof(Program), nameof(NoChange)));
                 var watched = update.CreateDelegate<Action<EnemyAIController>>();
@@ -142,7 +190,7 @@ static partial class Program
                 Call("FeatureGate","Refresh");
                 Expect(!Ready("ItemTargetRules"), "item retirement");
                 Run(false);
-                Expect(Calls("ItemTargetRules")==9219, "late patch fallback");
+                Expect(Calls("ItemTargetRules")==fastItems, "late patch fallback");
             }
             finally { other.UnpatchSelf(); visits=null; reenter=null; }
         }

@@ -16,7 +16,8 @@ COUNTERS = ("wall_s items characters physics_bodies avg_update_ms p99_update_ms 
             "dispatch_entries dispatch_dense").split()
 SCOPES = "character animation status map ragdoll physics".split()
 CREW = "actor health human enemy targets execute".split()
-SIDECARS = {"crew": ["tick", *CREW, *(k+"_calls" for k in CREW)],
+SIDECARS = {"scans": ["tick", "scans", "rules"],
+            "crew": ["tick", *CREW, *(k+"_calls" for k in CREW)],
             "alloc": ["tick", *SCOPES, *(k+"_calls" for k in SCOPES)],
             "cpu": ["tick", "thread_cpu_ns"],
             "activity": "tick targets joints contacts touching awake movable probe_ns".split(),
@@ -43,6 +44,19 @@ def read_extra(path, kind, count):
         if kind == "host" and i > 0:
             require(row["rss_before"] == rows[i-1]["rss_after"], "nonadjacent host samples")
     return rows
+
+
+def scan_counts(path, frames, meta):
+    samples = read_extra(path, "scans", len(frames))
+    for key, enabled in (("scans", "BD"), ("rules", "CD")):
+        totals = dict.fromkeys("ABCD", 0)
+        for sample, frame in zip(samples, frames):
+            arm = frame["arm"]
+            require(arm in enabled or sample[key] == 0, "inactive path recorded hits")
+            totals[arm] += sample[key]
+        require(all(totals[k] > 0 for k in enabled), "missing active arm")
+        require(sum(totals.values()) + meta["initial_" + key] == meta[key], "counter drift")
+    return samples
 
 
 def allocations(path, frames, enabled, kind="alloc"):
@@ -219,9 +233,18 @@ def export(run, out, *, linux_private=False, expected=None):
                 summary["build"] == "v11541-dev-1000-13" and not summary["projectep"],
                 "unexpected tag run")
         tag_rows = read_tags(tags, count, summary["tag_order"])
+    observed = "RA_SCAN_COUNTS " in log
+    scan_file = run / "ticks.csv.scans"
+    require(observed == scan_file.is_file(), "missing or extra scan counts")
+    if observed:
+        require(linux_private and not expected and "arm" in rows[0] and not measured_allocations and
+                warmup == 120 and count == 640 and "Failed to load plugin" not in log, "wrong scan setup")
+        verify_linux_arm(summary, "v11541-dev-1000-20")
+        summary["initial_scans"], summary["initial_rules"] = map(int, marker(r"RA_SCAN_COUNTS initial=(\d+),(\d+)"))
     if expected:
         verify_linux_arm(summary, expected)
         require("Failed to load plugin" not in log and "arm" not in rows[0], "invalid plugin or mode")
+    if expected or observed:
         require(all(r["live"] == r["enabled"] == 324 for r in rows), "actor count changed")
         world = read_extra(run / "ticks.csv.world", "world", count)
         require(all((r["items"], r["physics"], r["world"]) == (5680, 15615, 16015)
@@ -236,6 +259,8 @@ def export(run, out, *, linux_private=False, expected=None):
         a, b = map(int, marker(r"RA_ABLATION scans=(\d+) rules=(\d+)"))
         require(a > 0 and b > 0, "inactive arm")
         summary.update(scans=a, rules=b)
+        if observed:
+            scan_counts(scan_file, rows, summary)
     end = marker(r"END items=(\d+) chars=(\d+) physics=(\d+) world=(\d+)")
     summary["end"] = dict(zip(("items", "live", "physics", "world"), map(int, end)))
     # Fixed-step warmup can outlast the probe's provisional wall timer.

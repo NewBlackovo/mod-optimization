@@ -1,0 +1,62 @@
+scan20a world counts [(5680, 15615, 16015)]
+A hits {'scans': 0, 'rules': 0}
+B hits {'scans': 708, 'rules': 0}
+C hits {'scans': 0, 'rules': 2112710}
+D hits {'scans': 706, 'rules': 2291196}
+tail 181 2103.6409 2036.103242 1718.55
+tail 457 681.0482 681.037774 582.983
+tail 193 380.7273 196.253195 175.792
+A means {'main_bytes': 3023503.35, 'interval_ms': 161.454, 'cpu_ms': 159.451} p99 380.7273
+B means {'main_bytes': 2450599.25, 'interval_ms': 139.421, 'cpu_ms': 139.141} p99 274.2933
+C means {'main_bytes': 2330555.85, 'interval_ms': 128.493, 'cpu_ms': 127.777} p99 280.1554
+D means {'main_bytes': 1868386.8, 'interval_ms': 130.02, 'cpu_ms': 129.848} p99 288.6036
+main_bytes B median reduction % 21.28 wins 31 / 40
+main_bytes C median reduction % 19.33 wins 33 / 40
+main_bytes D median reduction % 38.0 wins 40 / 40
+interval_ms B median reduction % 2.63 wins 22 / 40
+interval_ms C median reduction % 10.86 wins 29 / 40
+interval_ms D median reduction % 17.09 wins 24 / 40
+cpu_ms B median reduction % 2.64 wins 22 / 40
+cpu_ms C median reduction % 10.85 wins 29 / 40
+cpu_ms D median reduction % 16.17 wins 24 / 40
+sensitivity only: no GC in block 37 / 40
+main_bytes B median reduction % 22.94 wins 30 / 37
+main_bytes C median reduction % 20.49 wins 30 / 37
+main_bytes D median reduction % 39.13 wins 37 / 37
+interval_ms B median reduction % 0.58 wins 20 / 37
+interval_ms C median reduction % 5.62 wins 26 / 37
+interval_ms D median reduction % 16.96 wins 22 / 37
+cpu_ms B median reduction % 0.57 wins 20 / 37
+cpu_ms C median reduction % 5.61 wins 26 / 37
+cpu_ms D median reduction % 16.96 wins 22 / 37
+scan20b world counts [(5680, 15615, 16015)]
+A hits {'scans': 0, 'rules': 0}
+B hits {'scans': 646, 'rules': 0}
+C hits {'scans': 0, 'rules': 2306400}
+D hits {'scans': 682, 'rules': 2215355}
+tail 180 1243.1754 1236.992566 1069.357
+tail 457 978.117 978.102658 658.091
+tail 464 876.7033 876.697872 0.0
+A means {'main_bytes': 3076752.4, 'interval_ms': 187.067, 'cpu_ms': 186.488} p99 416.8812
+B means {'main_bytes': 2327511.5, 'interval_ms': 182.307, 'cpu_ms': 182.101} p99 399.5385
+C means {'main_bytes': 2459230.55, 'interval_ms': 189.179, 'cpu_ms': 189.05} p99 559.365
+D means {'main_bytes': 1839301.1, 'interval_ms': 188.674, 'cpu_ms': 188.592} p99 978.117
+main_bytes B median reduction % 23.03 wins 37 / 40
+main_bytes C median reduction % 24.12 wins 32 / 40
+main_bytes D median reduction % 39.63 wins 40 / 40
+interval_ms B median reduction % 2.62 wins 22 / 40
+interval_ms C median reduction % 6.15 wins 25 / 40
+interval_ms D median reduction % 5.0 wins 24 / 40
+cpu_ms B median reduction % 2.75 wins 22 / 40
+cpu_ms C median reduction % 6.3 wins 25 / 40
+cpu_ms D median reduction % 4.98 wins 23 / 40
+sensitivity only: no GC in block 38 / 40
+main_bytes B median reduction % 23.03 wins 35 / 38
+main_bytes C median reduction % 24.99 wins 31 / 38
+main_bytes D median reduction % 39.63 wins 38 / 38
+interval_ms B median reduction % 1.19 wins 20 / 38
+interval_ms C median reduction % 6.15 wins 24 / 38
+interval_ms D median reduction % 5.2 wins 24 / 38
+cpu_ms B median reduction % 1.31 wins 20 / 38
+cpu_ms C median reduction % 6.3 wins 24 / 38
+cpu_ms D median reduction % 5.2 wins 23 / 38
