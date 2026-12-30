@@ -35,6 +35,16 @@ namespace ReboundGuard
         private static bool externallyCovered;
         private static long deferred, replayed, repaired, abandoned;
 
+        // Keep the audit fail-closed. Export only fixed reasons, never third-party owner strings.
+        private static string Rejection(MethodBase method, string expected)
+        {
+            if (method == null) return "missing";
+            string actual = SemanticFingerprint.Of(method);
+            if (string.IsNullOrEmpty(actual)) return "unreadable";
+            if (actual != expected) return "fingerprint actual=" + actual;
+            return PatchSafety.HasForeignPatch(method) ? "foreign_patch" : null;
+        }
+
         internal static void Install(Harmony harmony)
         {
             if (Installed) return;
@@ -76,9 +86,10 @@ namespace ReboundGuard
             }
             for (int i = 0; i < methods.Length; i++)
             {
-                if (methods[i] == null || SemanticFingerprint.Of(methods[i]) != fingerprints[i] || PatchSafety.HasForeignPatch(methods[i]))
+                string reason = Rejection(methods[i], fingerprints[i]);
+                if (reason != null)
                 {
-                    Plugin.Log("item spawn event order: original path, unverified method or patch conflict at " + i);
+                    Plugin.Log("item spawn event order: original path, unverified method or patch conflict at " + i + " reason=" + reason);
                     return;
                 }
             }

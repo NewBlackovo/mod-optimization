@@ -12,10 +12,29 @@ internal static class SpawnOrderRegression
     static T Blank<T>() => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
     static void Require(bool ok,string error) { if (!ok) throw new Exception(error); }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static int Probe(int value) => value + 1;
+    static void Observe() { }
+
     internal static void Run(Assembly mod, Harmony harmony)
     {
         var guard = mod.GetType("ReboundGuard.ItemSpawnEventOrder",true);
         object Call(string name,params object[] args) => AccessTools.Method(guard,name).Invoke(null,args);
+        var probe = AccessTools.Method(typeof(SpawnOrderRegression), nameof(Probe));
+        var fingerprint = AccessTools.Method(mod.GetType("ReboundGuard.SemanticFingerprint", true), "Of");
+        var expected = (string)fingerprint.Invoke(null,new object[]{probe});
+        Require(!string.IsNullOrEmpty(expected) && Call("Rejection",probe,expected) == null,"valid probe rejected");
+        Require((string)Call("Rejection",null,expected) == "missing","missing method");
+        Require((string)Call("Rejection",probe,"other") == "fingerprint actual="+expected,"wrong fingerprint");
+        var other = new Harmony("local.ra.spawn.audit.test");
+        try
+        {
+            other.Patch(probe, postfix:new HarmonyMethod(typeof(SpawnOrderRegression),nameof(Observe)));
+            Require((string)Call("Rejection",probe,expected) == "foreign_patch","foreign patch accepted");
+        }
+        finally { other.Unpatch(probe,HarmonyPatchType.All,other.Id); }
+        Require(Call("Rejection",probe,expected) == null,"stale conflict");
+        Console.WriteLine("spawn audit: missing, mismatch, foreign patch and recovery OK");
         var previous = GameMain.GameSession;
         try
         {

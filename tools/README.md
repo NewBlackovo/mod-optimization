@@ -1,5 +1,9 @@
 # 1.15.40.0 / 1.15.41.0 研发工具
 
+## dev21 · NTCS 本体慢步取证
+
+`python -I -B tools/bench/ntcs/physics_tail.py` 按场复算九份散落窗口；`python -I -B tools/bench/ntcs/test_report.py` 检查样本、构建、分段及错配。`RA_NT_PHASES=1` 仅用于已开启物理探针的隔离本体医疗场，不与回调探针同时开。四段含子调用，不可相加，不与普通跑分混用。见[操作与限制](../docs/RA-1.0.0-dev21.md)。
+
 ## dev13 · Linux、混装换局和 AI 标签
 
 从仓库根目录运行 `python -I -B tools/bench/check_100_dev13.py`。Python 3.10+，只使用标准库。[记录与实验设置](../docs/RA-1.0.0-dev13.md)包含两个版本的 Linux 验证、首次失败和独立进程对照。所有专服实验只在自备的无人隔离副本运行，依照下面 dev12 的准备方法启用回环限制。

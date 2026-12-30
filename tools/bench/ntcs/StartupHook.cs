@@ -43,6 +43,7 @@ public static class StartupHook
         var server = Game("Networking.GameServer");
         gameMain = Game("GameMain");
         PhysicsProbe.Install(gameMain, Steps, layout);
+        PhaseProbe.Install(Game, Steps, layout);
         started = AccessTools.Property(server, "GameStarted");
         command = AccessTools.Method(Game("DebugConsole"), "ExecuteCommand");
         new Harmony("local.ra.ntcs").Patch(AccessTools.Method(server, "Update", new[]{typeof(float)}),
@@ -236,6 +237,7 @@ public static class StartupHook
         if (index == 0 || index == Steps) Census();
         CallbackProbe.Boundary(index);
         PhysicsProbe.Boundary(index, gameMain);
+        PhaseProbe.Boundary(index);
         if (index == Steps)
         {
             using (var file = new StreamWriter("nt.csv", false))

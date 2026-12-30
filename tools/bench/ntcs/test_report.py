@@ -151,9 +151,36 @@ RA_NT_SUPPLIES min=8192 max=8192
             with self.assertRaises(ValueError):
                 analyze(sample,bad)
 
+    def test_archived_tails(self):
+        module = runpy.run_path(str(Path(__file__).with_name('physics_tail.py')))
+        runs = dict(module['archive']())
+        self.assertEqual(len(runs), 9)
+        self.assertEqual(runs['loose8C']['p99_ticks'], [26,356,59,22,240,99,128])
+        self.assertEqual(runs['loose8C']['slowest7']['physics_under_half'], 6)
+        self.assertEqual(runs['loose8W']['slowest7']['gc_ms'], 652.643)
+        import json
+        with self.assertRaises(ValueError):
+            module['analyze']((data/'loose8C.csv').read_text(), (data/'loose8W.physics.csv').read_text(),
+                              json.loads((data/'loose8C.json').read_text()), 'rc-1000-3')
+
+    def test_phase_summary(self):
+        analyze = runpy.run_path(str(Path(__file__).with_name('report.py')))['phase_summary']
+        sample = (data/'stock.csv').read_text()
+        rows = ['tick,characters_calls,characters_ns,map_calls,map_ns,health_calls,health_ns,effects_calls,effects_ns']
+        rows += [f'{i},1,50000,1,12000,16,21000,1,1500' for i in range(1,601)]
+        table = '\n'.join(rows)
+        result = analyze(sample,table)
+        self.assertEqual(result['health']['calls'],9600)
+        self.assertEqual(result['map']['slowest_seven_mean_ms'],0.012)
+        for bad in (table.replace('1,1,50000','2,1,50000',1), table.replace(',16,21000',',0,0'),
+                    table.replace('12000','99999999999',1),table.replace(',16,21000',',0,21000',1),
+                    table.replace('1500','bad',1),table.replace('1500','1500,1',1),'\n'.join(rows[:-1])):
+            with self.assertRaises(ValueError):
+                analyze(sample,bad)
+
     def test_build_isolation(self):
         sample = (data/"stock.csv").read_text()
-        for label in ("v11541-dev-1000-18","v11541-rc-1000-2"):
+        for label in ("v11541-dev-1000-18","v11541-rc-1000-2","v11541-rc-1000-3","v11541-dev-1000-21"):
             actual = log.replace("v11541-dev-1000-20",label)
             self.assertEqual(summarize(actual,sample,build=label)["ra_build"],label)
             with self.assertRaises(ValueError):

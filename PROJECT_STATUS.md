@@ -1,4 +1,6 @@
-# Runtime Accelerator 研发状态 · 2026-12-23
+# Runtime Accelerator 研发状态 · 2026-12-30
+
+**[dev21 生成诊断与慢步复算](docs/RA-1.0.0-dev21.md)**　`v11541-dev-1000-21` · [未发布实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev21.zip)。九场散落各自最慢七步中，至少五步的物理 Step 低于间隔一半。下一步分段测本体，尚无 dev21 实服提速或生成回退修复结论。
 
 **[RC3 全优化候选与工坊 dev18 对比](docs/RA-1.0.0-rc3.md)**　`v11541-rc-1000-3` · [完整候选包](release/1.15.41/RuntimeAccelerator-1.0.0-rc3.zip)。实读工坊 dev18，已恢复生成顺序保护，补充 Linux 同步指纹。候选未发布。NTCS 本体优先，下一步验证真实重连、生成同步和散落物品慢步。下列版本为历史记录。
 

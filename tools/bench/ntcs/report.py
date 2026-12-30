@@ -33,7 +33,7 @@ def medical_summary(log):
     return dict(attempted=128, strength=10, endpoints=list(states.values()))
 
 
-BUILDS = ("v11541-dev-1000-18", "v11541-dev-1000-20", "v11541-rc-1000-2", "v11541-rc-1000-3")
+BUILDS = ("v11541-dev-1000-18", "v11541-dev-1000-20", "v11541-rc-1000-2", "v11541-rc-1000-3", "v11541-dev-1000-21")
 
 
 def summarize(log, sample, arm=None, layout=None, build=BUILDS[1]):
@@ -286,6 +286,36 @@ def constraint_evidence(log, diagnostic):
                 preparation_installed=bool(prepared), solver_installed=bool(ordered), omitted=mode)
 
 
+def phase_summary(sample, phases):
+    names = ('characters', 'map', 'health', 'effects')
+    fields = ['tick'] + [n+'_'+k for n in names for k in ('calls', 'ns')]
+    rows = list(csv.reader(phases.splitlines()))
+    intervals = list(csv.DictReader(sample.splitlines()))
+    if len(rows) != 601 or rows[0] != fields or len(intervals) != 600:
+        raise ValueError('incomplete phase data')
+    records = []
+    for i, (raw, interval) in enumerate(zip(rows[1:], intervals), 1):
+        if len(raw) != len(fields) or not all(re.fullmatch('[0-9]+', v) for v in raw):
+            raise ValueError('invalid phase counter')
+        row = dict(zip(fields, map(int, raw)))
+        if row['tick'] != i or int(interval['tick']) != i or int(interval['frequency']) != 10**9:
+            raise ValueError('misaligned phase timing')
+        for n in names:
+            count, duration = row[n+'_calls'], row[n+'_ns']
+            if bool(count) != bool(duration) or duration > int(interval['elapsed']):
+                raise ValueError('invalid inclusive duration')
+        records.append(row)
+    tail = sorted(range(600), key=lambda i: -int(intervals[i]['elapsed']))[:7]
+    result = {}
+    for n in names:
+        count = sum(r[n+'_calls'] for r in records)
+        if not count:
+            raise ValueError('inactive phase: '+n)
+        result[n] = dict(calls=count, mean_ms=round(mean(r[n+'_ns'] for r in records)/1e6, 6),
+                         slowest_seven_mean_ms=round(mean(records[i][n+'_ns'] for i in tail)/1e6, 6))
+    return result
+
+
 def physics_summary(sample, observations):
     intervals = list(csv.DictReader(sample.splitlines()))
     table = csv.DictReader(observations.splitlines())
@@ -364,6 +394,15 @@ if __name__ == "__main__":
             parser.error("invalid physics run")
         observations = probe.read_text(encoding="ascii")
         result["physics"] = physics_summary(sample, observations)
+    phases = args.csv.with_name('phases.csv')
+    if ('RA_NT_PHASES' in log) != phases.exists():
+        parser.error('phase probe and recording must be paired')
+    if phases.exists():
+        if (not probe.exists() or args.arm not in ('medical-A', 'medical-R') or args.callbacks
+                or log.splitlines().count('RA_NT_PHASES inclusive-v1') != 1):
+            parser.error('invalid phase run')
+        phase_data = phases.read_text(encoding='ascii')
+        result['inclusive_phases'] = phase_summary(sample, phase_data)
     if args.layout:
         if args.cgroup_window:
             parser.error("layout uses cpu.stat from the measurement boundaries")
@@ -396,6 +435,9 @@ if __name__ == "__main__":
                 out.write(bridge)
         with args.destination.with_suffix(".callbacks.csv").open("x") as out:
             out.write(callbacks)
+    if phases.exists():
+        with args.destination.with_suffix('.phases.csv').open('x') as out:
+            out.write(phase_data)
     if probe.exists():
         with args.destination.with_suffix(".physics.csv").open("x") as out:
             out.write(observations)

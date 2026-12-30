@@ -1,0 +1,37 @@
+# Runtime Accelerator dev21 · NTCS 本体慢步与生成回退诊断
+
+`v11541-dev-1000-21` · [未发布开发包](../release/1.15.41/RuntimeAccelerator-1.0.0-dev21.zip) · [RC3 与原始实验条件](RA-1.0.0-rc3.md) · [原始数据](bench-data/ra-100-ntcs/)。129 文件，ZIP SHA-256 `b40164b5586f6f2f4a052596dafe8bca9eb814ff9cf7e38f20598eb4f82370c9`，游戏 expectedhash `C72BB432CBD1D9D6AF667D4C82C920CC`。保留原 RC3 包，未更新工坊或 main。没有改变模拟、协议、默认设置、兼容条件或任何生成事件处理顺序。
+
+## 已有九场逐步取证
+
+运行 `python -I -B tools/bench/ntcs/physics_tail.py`。校验构建、补货、布局、病症汇总、物理统计与间隔；按 600 步间隔降序，各取前 7 / 31 步（包括 P99 / P95 本身；同长先取较早的步）。不剔除 GC，不合并不同进程。Step 占比为这些步的主世界 Step 墙钟总和除以间隔总和；末列看扩至 31 步后有多少步 Step 仍不足间隔一半。
+
+|场次|前七步接触数范围|Step 占比|不足半步 / 7|前七步 GC ms|不足半步 / 31|
+|---|---:|---:|---:|---:|---:|
+|contact1A|48–51|22.67%|6|409.095|28|
+|contact1R|46–56|11.31%|6|1155.260|26|
+|contact2R|44–53|30.24%|6|0|27|
+|contact2A|50–56|18.79%|6|418.036|29|
+|loose6W|48–56|15.98%|6|450.366|29|
+|loose6C|45–56|21.30%|6|659.274|28|
+|loose7C|48–51|20.97%|5|499.719|26|
+|loose8W|47–53|17.83%|5|652.643|26|
+|loose8C|49–54|16.64%|6|0|26|
+
+每场最慢七步均记录 9653 个刚体，接触数为 Step 入口读数，不能代表所有物理工作。loose8C 的七步是 26、356、59、22、240、99、128，只有 99 的 Step 达半步。七步平均间隔 157.015 ms，扣除 Step 墙钟后的余段均值 130.894 ms，平均分配 307762 B，明显高于全窗每步 193987 B，但未测到 GC 暂停。余段包括调度、其他模拟、间隔边界开销等，不是 NTCS 或任何函数的独占耗时。进程 GC 也可能与 Step 重叠，不能再从余段相减。线程 CPU 计时边界不同，不用单步差推算等待时间。
+
+A 为无 RA，contact 系列 R 为 dev20；6C、7C 是 RC2 初稿。仅 8W / 8C 对应实际工坊 dev18 / RC3，顺序固定、补货前库存不同。上表支持下一轮先查物理以外的阶段，不支持将慢步归因给 NTCS 或量化 dev21 收益。
+
+## 改动、复验与限制
+
+- `ReboundGuard/CSharp/Server/ItemSpawnEventOrder.cs` 在原有六个入口逐个核验，第一处不通过仍立即返回。原共用回退日志新增 `reason=missing`、`unreadable`、`fingerprint actual=S…` 或 `foreign_patch`。只记录第一个失败条件，不输出外部 owner 或路径。仅当指纹正确才查补丁；不自动接纳新指纹。Linux 索引 3 仍须在 1.15.41.0 真实进程查证，不能从 Windows 或 LuaCs 自带的 1.15.40.0 Linux 引用推断。
+- Windows 隔离目录：使用 SDK 10.0.403 构建测试工具副本（仅工具改为 net10.0），LuaCs 1.0.125 公共引用、Windows 1.15.41.0 真实专服程序集。服务端 103 棵语法树零错误；`RA_TEST_SPAWN_ORDER=1` 覆盖缺方法、错误指纹、合成外部补丁、卸载恢复、拒绝及接纳生成、对象身份、连续 ID、FIFO 和单次释放。普通 eventtest 覆盖混装 16/32 接收者、32×1025 队列、回绕、重发及序列化，均为离线。首次校验未将工具输出临时目录绑定到测试目录，找不到已编译 DLL；重设进程 TEMP/TMP 后重跑。非真人或实服验收。
+- `tools/bench/ntcs/PhaseProbe.cs` 在私有实验进程计 Character.UpdateAll、MapEntity.UpdateAll、CharacterHealth.Update、StatusEffect.UpdateAll 的调用次数与含子调用墙钟。使用优先前缀和末位终结器；不修改参数、返回值或异常。四段可能互相嵌套，严禁求和。探针本身可能改变补丁环境和时序，不打进模组，不用作性能对比。Windows 合成入口 600 步仅验证挂钩和计数，不用其时钟值。`python -I -B tools/bench/ntcs/test_report.py` 14 项测试通过，含错配、缺行、零活动、非法计数与时长、构建隔离。`report.py` 强制分段标记与数据配对，仅导出固定列数字。
+
+## 隔离 Linux 续测
+
+沿用 [dev20 方案](RA-1.0.0-dev20.md)，只加载 1.15.41.0、LuaCs 1.0.125、NTCS 3744761298 2.1.2（启动横幅 2.1.1，以锁定载荷为准），R 另加 dev21。每场独立目录与进程，先用 `verify.py ROOT --core A或R --template TEMPLATE --out CONFIG` 生成清单。私网零连接，Berilia 16 AI、128 个病症、8192 件物品、4096 散落；稳定和预热各 120 步，采 600 步。相同环境 R/A/A/R，保留限流和异常记录。
+
+仅在带 `.ra-isolated-lab` 的隔离副本设置 `RA_NT_PRIVATE=1 RA_NT_SUPPLIES=8192 RA_NT_MEDICAL=1 RA_NT_LAYOUT=loose RA_NT_PHYSICS=1 RA_NT_PHASES=1`，不设置回调探针。用 .NET 8 构建 NtLab 并由 DOTNET_STARTUP_HOOKS 加载。逐场导出 `python -I -B tools/bench/ntcs/report.py LOG nt.csv OUT --arm medical-R --layout loose --build v11541-dev-1000-21 --ra-log DIAGNOSTIC`，A 改 `medical-A` 并去掉构建和诊断参数。保存 JSON、CSV、physics.csv、phases.csv 和匿名回退原因。若有外部补丁导致 RA 热路径退出，单列记录，不作等负载跑分。另关分段探针独立复验，病症端点相同不代表逐角色逐步等价。
+
+本机缺 NTCS 本体，首次云端 CLI 读 stdin 停在提交前，终止且无任务号。尚未验证双 PEP 锁定版本、同舟共济、324 角色、长局、重连、客户端非帧率成本或 ≥16 真人重载，不宣称领先、持续稳刻或无拉回。
