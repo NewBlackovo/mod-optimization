@@ -48,7 +48,7 @@ A 为无 RA，contact 系列 R 为 dev20；6C、7C 是 RC2 初稿。仅 8W / 8C 
 
 沿用 [dev20 方案](RA-1.0.0-dev20.md)，只加载 1.15.41.0、LuaCs 1.0.125、NTCS 3744761298 2.1.2（启动横幅 2.1.1，以锁定载荷为准），R 另加 dev21。每场独立目录与进程，先用 `verify.py ROOT --core A或R --template TEMPLATE --out CONFIG` 生成清单。私网零连接，Berilia 16 AI、128 个病症、8192 件物品、4096 散落；稳定和预热各 120 步，采 600 步。相同环境 R/A/A/R，保留限流和异常记录。
 
-仅在带 `.ra-isolated-lab` 的隔离副本设置 `RA_NT_PRIVATE=1 RA_NT_SUPPLIES=8192 RA_NT_MEDICAL=1 RA_NT_LAYOUT=loose RA_NT_PHYSICS=1 RA_NT_PHASES=1`，不设置回调探针。用 .NET 8 构建 NtLab 并由 DOTNET_STARTUP_HOOKS 加载。逐场导出 `python -I -B tools/bench/ntcs/report.py LOG nt.csv OUT --arm medical-R --layout loose --build v11541-dev-1000-21 --ra-log DIAGNOSTIC`，A 改 `medical-A` 并去掉构建和诊断参数。保存 JSON、CSV、physics.csv、phases.csv 和匿名回退原因。若有外部补丁导致 RA 热路径退出，单列记录，不作等负载跑分。另关分段探针独立复验，病症端点相同不代表逐角色逐步等价。
+仅在带 `.ra-isolated-lab` 的隔离副本设置 `RA_NT_PRIVATE=1 RA_NT_SUPPLIES=8192 RA_NT_MEDICAL=1 RA_NT_LAYOUT=loose RA_NT_PHYSICS=1 RA_NT_PHASES=crew`，不设置回调探针。此处选三段；另测四段时必须独立记录物品调度回退，不混用。用 .NET 8 构建 NtLab 并由 DOTNET_STARTUP_HOOKS 加载。逐场导出 `python -I -B tools/bench/ntcs/report.py LOG nt.csv OUT --arm medical-R --layout loose --build v11541-dev-1000-21 --ra-log DIAGNOSTIC`，A 改 `medical-A` 并去掉构建和诊断参数。保存 JSON、CSV、physics.csv、phases.csv 和匿名回退原因。若有外部补丁导致 RA 热路径退出，单列记录，不作等负载跑分。另关分段探针独立复验，病症端点相同不代表逐角色逐步等价。
 
 ## 2026-12-30 交接阻塞
 
@@ -56,4 +56,8 @@ A 为无 RA，contact 系列 R 为 dev20；6C、7C 是 RC2 初稿。仅 8W / 8C 
 
 [云端匿名失败记录](bench-data/ra-100-ntcs/dev21-linux-blocked.json)：`mod-optimization` 已 fetch 并确认 detached HEAD 为 `dfdda52`。环境未找到 DedicatedServer、LuaCs、锁定 NTCS 载荷及 .NET SDK，取证前停止。CLI 正常返回不代表实验成功。R/A/A/R 实际 0 场；没有样本、Linux 六个指纹、索引 3 原因或物品分派结论。待环境具备授权依赖后再开新窗口。另在本地用合成标记和已有 CSV 试跑两种模式 × A/R 四组命令行导出，确认模式、允许字段与诊断分类，不保留混合测试数据，不计为实服。
 
-尚未验证双 PEP 锁定版本、同舟共济、324 角色、长局、重连、客户端非帧率成本或 ≥16 真人重载，不宣称领先、持续稳刻或无拉回。
+### 后续授权匿名下载任务：私网预检被拒
+
+[第二次云端预检记录](bench-data/ra-100-ntcs/dev21-crew-preflight.json)：协调者已正常推送并回读 `42228f6` 与 `d427a71`。用户授权一次临时匿名取依赖后，云端核对 detached HEAD `d427a71`、dev21 ZIP 摘要、Linux x86_64、bubblewrap 0.12.0、Python 3.12.14 与网络工具。在隔离网络命名空间内创建 veth 对返回 `Operation not permitted`（该操作退出码 2），立即停止，未重试或改变隔离方法。未安装 .NET SDK 和 Steam 下载工具，未开始任何依赖下载；清单和载荷均未验证，不是 Steam 拒绝访问。计划三段 crew R1/A1/A2/R2，实际 0 场、0 样本，没有 Linux 指纹、索引 3 回退原因或分段数据。该记录由本地根据云端返回的匿名摘要整理，非实服输出。
+
+下一轮先由环境管理者确认有获准且可用的私网隔离测试环境，再准备授权依赖。保留原六项检查，未核验证据前不更换指纹或豁免外部补丁。dev21 尚未验证双 PEP 锁定版本、同舟共济、324 角色、16/32 在线接收端、长局、重连、客户端非帧率成本或 ≥16 真人重载，不宣称领先、持续稳刻或无拉回。

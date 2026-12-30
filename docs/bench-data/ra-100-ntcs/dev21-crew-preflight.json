@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-30",
+  "environment": "mod-optimization",
+  "task": "6b351f63-8bd0-83ee-9585-df3d3cec01b0",
+  "verified_head": "d427a7160f256af64bbaf8ae0a7cbd9376ecf5a4",
+  "verified_archive_sha256": "b40164b5586f6f2f4a052596dafe8bca9eb814ff9cf7e38f20598eb4f82370c9",
+  "platform": "Linux x86_64",
+  "bubblewrap": "0.12.0",
+  "python": "3.12.14",
+  "status": "blocked_at_private_network_preflight",
+  "operation": "create veth pair inside isolated network namespace",
+  "error": "Operation not permitted",
+  "operation_exit_code": 2,
+  "missing_locally": [".NET SDK", "Steam download tools"],
+  "downloads_started": false,
+  "requested_unverified": {
+    "server": {"app": "1026340", "depot": "1026342", "manifest": "2907670804224355534"},
+    "luacs": {"id": "2559634234", "manifest": "4525465461803359267", "version": "1.0.125"},
+    "ntcs": {"id": "3744761298", "manifest": "7838641819172769291", "version": "2.1.2"}
+  },
+  "requested_phase_mode": "crew-v1",
+  "requested_order": ["R1", "A1", "A2", "R2"],
+  "runs_completed": 0,
+  "samples": 0,
+  "semantic_fingerprints": null,
+  "spawn_index_3_reason": null,
+  "map_dispatch": null
+}
