@@ -1,6 +1,6 @@
 # Runtime Accelerator 开发交接 · 2026-12-30
 
-**[dev21 取证与复现步骤](docs/RA-1.0.0-dev21.md)**　`v11541-dev-1000-21` · [未发布实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev21.zip)。仅续接 research/ra-1.0。优先 Linux NTCS 本体散落 R/A/A/R 分段，记录构造器回退原因，另以关闭分段的独立窗口测性能；暂不恢复 NTFR。
+**[dev21 取证与复现步骤](docs/RA-1.0.0-dev21.md)**　`v11541-dev-1000-21` · [未发布实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev21.zip)。仅续接 research/ra-1.0。[云端 dfdda52 取证缺依赖](docs/bench-data/ra-100-ntcs/dev21-linux-blocked.json)，实际零场，先备齐授权专服、LuaCs、锁定 NTCS 与 .NET SDK。优先 Linux NTCS 本体散落 R/A/A/R 分段，记录构造器回退原因。四段地图探针会干扰物品分派，医疗用 crew 三段模式单独查证，另以关闭分段的独立窗口测性能；暂不恢复 NTFR。
 
 **[RC3 全优化候选与工坊 dev18 对比](docs/RA-1.0.0-rc3.md)**　`v11541-rc-1000-3` · [完整候选包](release/1.15.41/RuntimeAccelerator-1.0.0-rc3.zip)。实读工坊 dev18，已恢复生成顺序保护，补充 Linux 同步指纹。候选未发布。NTCS 本体优先，下一步验证真实重连、生成同步和散落物品慢步。下列版本为历史记录。
 

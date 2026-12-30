@@ -26,7 +26,15 @@ A 为无 RA，contact 系列 R 为 dev20；6C、7C 是 RC2 初稿。仅 8W / 8C 
 
 - `ReboundGuard/CSharp/Server/ItemSpawnEventOrder.cs` 在原有六个入口逐个核验，第一处不通过仍立即返回。原共用回退日志新增 `reason=missing`、`unreadable`、`fingerprint actual=S…` 或 `foreign_patch`。只记录第一个失败条件，不输出外部 owner 或路径。仅当指纹正确才查补丁；不自动接纳新指纹。Linux 索引 3 仍须在 1.15.41.0 真实进程查证，不能从 Windows 或 LuaCs 自带的 1.15.40.0 Linux 引用推断。
 - Windows 隔离目录：使用 SDK 10.0.403 构建测试工具副本（仅工具改为 net10.0），LuaCs 1.0.125 公共引用、Windows 1.15.41.0 真实专服程序集。服务端 103 棵语法树零错误；`RA_TEST_SPAWN_ORDER=1` 覆盖缺方法、错误指纹、合成外部补丁、卸载恢复、拒绝及接纳生成、对象身份、连续 ID、FIFO 和单次释放。普通 eventtest 覆盖混装 16/32 接收者、32×1025 队列、回绕、重发及序列化，均为离线。首次校验未将工具输出临时目录绑定到测试目录，找不到已编译 DLL；重设进程 TEMP/TMP 后重跑。非真人或实服验收。
-- `tools/bench/ntcs/PhaseProbe.cs` 在私有实验进程计 Character.UpdateAll、MapEntity.UpdateAll、CharacterHealth.Update、StatusEffect.UpdateAll 的调用次数与含子调用墙钟。使用优先前缀和末位终结器；不修改参数、返回值或异常。四段可能互相嵌套，严禁求和。探针本身可能改变补丁环境和时序，不打进模组，不用作性能对比。Windows 合成入口 600 步仅验证挂钩和计数，不用其时钟值。`python -I -B tools/bench/ntcs/test_report.py` 14 项测试通过，含错配、缺行、零活动、非法计数与时长、构建隔离。`report.py` 强制分段标记与数据配对，仅导出固定列数字。
+- `tools/bench/ntcs/PhaseProbe.cs` 在私有实验进程计 Character.UpdateAll、MapEntity.UpdateAll、CharacterHealth.Update、StatusEffect.UpdateAll 的调用次数与含子调用墙钟。使用优先前缀和末位终结器；不修改参数、返回值或异常。四段可能互相嵌套，严禁求和。探针本身可能改变补丁环境和时序，不打进模组，不用作性能对比。Windows 合成入口 600 步仅验证挂钩和计数，不用其时钟值。`python -I -B tools/bench/ntcs/test_report.py` 15 项测试通过，含错配、缺行、零活动、非法计数与时长、构建隔离。`report.py` 强制分段标记与数据配对，仅导出固定列数字。
+
+### 观察者效应审计
+
+`ReboundGuard/CSharp/Shared/ItemDispatch.cs` 的 `Compatible` 会拒绝非本模组、非核准 LuaCs 优先服务的地图更新前缀及外部终结器。因此 `RA_NT_PHASES=1` 四段诊断本身就可能产生 `live item dispatch: native (competing map update)`，不能将这一回退直接归因于 NTCS。`dfdda52` 之后的工具另支持 `RA_NT_PHASES=crew`：只挂角色、医疗和状态效果，不挂地图。Windows 合成入口各 600 步，用 Harmony.GetPatchInfo 确认只在四段模式观察到地图补丁，每步医疗计数 16。没有改变 RA、游戏或第三方检查。不同模式不得混作一组；三段诊断也不是无探针跑分。
+
+[匿名离线输出](bench-data/ra-100-ntcs/dev21-phase-offline.txt)：再以 Windows 真实 1.15.41.0 DedicatedServer.dll 做独立进程审计。将 PhaseProbe.cs 加入隔离 eventtest 工具副本；在 `Run` 取得模组程序集后用 `PhaseProbe.Install(n => typeof(ServerEntityEvent).Assembly.GetType("Barotrauma." + n, true), 600, "loose")` 挂实际签名。只将 `ItemDispatch.loop` 绑定到 `MapEntity.UpdateAll(float, Camera)`，反射调用原 `Compatible()` 后立即退出。三段为 True、四段为 False。未运行模拟、未加载 NTCS 或其他运行时补丁，这只验证有无该探针对门控的影响，不证明生产环境可安装或命中。
+
+`report.py` 校验 `crew-v1` 与 `inclusive-v1` 标记和列，R 分段要求关联同场诊断日志。dev21 的 `guard_evidence` 只导出生成安装状态、回退索引及原因分类，另列物品分派安装、地图冲突、撤销次数。缺少生成标记记为 `unobserved`，不能视作成功。分派安装次数不代表每步命中。测试覆盖非法原因、混合构建和模式错配；模组包与 SHA-256 不变。
 
 ## 隔离 Linux 续测
 
@@ -36,6 +44,8 @@ A 为无 RA，contact 系列 R 为 dev20；6C、7C 是 RC2 初稿。仅 8W / 8C 
 
 ## 2026-12-30 交接阻塞
 
-本机缺 NTCS 本体，首次云端 CLI 读 stdin 停在提交前，终止且无任务号。dev21 本地提交 `06e3b03` 正常推送研究分支时，Git 配置的 GitHub 凭据助手不可用，非交互进程无法读取用户名。公开分支回读仍为 `edb4ed9`。未更改凭据或重试写入，未在旧提交上发起新探针实验。恢复正常认证后先核对远端、正常推送研究分支并回读，再将完整任务经标准输入传给云端 CLI 并关闭输入，要求取回并核对最新提交。没有云端新数据；上述复算全部来自原归档。
+本机缺 NTCS 本体，首次云端 CLI 读 stdin 停在提交前，终止且无任务号。dev21 本地提交 `06e3b03` 正常推送研究分支时，Git 配置的 GitHub 凭据助手不可用，非交互进程无法读取用户名。公开分支回读仍为 `edb4ed9`。执行者未更改凭据或重试写入。随后协调者使用已授权的 Git Credential Manager 代推并回读 `dfdda52`（含 `06e3b03`）；未修改 main。以 `dfdda52` 为唯一目标，显式传入标准输入并关闭，要求私有隔离取证；上述慢步复算全部来自原归档。
+
+[云端匿名失败记录](bench-data/ra-100-ntcs/dev21-linux-blocked.json)：`mod-optimization` 已 fetch 并确认 detached HEAD 为 `dfdda52`。环境未找到 DedicatedServer、LuaCs、锁定 NTCS 载荷及 .NET SDK，取证前停止。CLI 正常返回不代表实验成功。R/A/A/R 实际 0 场；没有样本、Linux 六个指纹、索引 3 原因或物品分派结论。待环境具备授权依赖后再开新窗口。另在本地用合成标记和已有 CSV 试跑两种模式 × A/R 四组命令行导出，确认模式、允许字段与诊断分类，不保留混合测试数据，不计为实服。
 
 尚未验证双 PEP 锁定版本、同舟共济、324 角色、长局、重连、客户端非帧率成本或 ≥16 真人重载，不宣称领先、持续稳刻或无拉回。

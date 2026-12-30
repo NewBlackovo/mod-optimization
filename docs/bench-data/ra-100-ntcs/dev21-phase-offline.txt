@@ -1,0 +1,24 @@
+dev21 diagnostics only; not a benchmark. No server simulation, GUI or peers.
+Windows SDK 10.0.403; test driver targets net10.0; game runtime DLLs 1.15.41.0.
+LuaCs 1.0.125 publicized references; ReboundGuard source 06e3b03.
+
+Compile and isolated events:
+SERVER: success=True; errors=0; trees=103; refs=200
+game=1.15.41.0 mod=1.0.0
+spawn audit: missing, mismatch, foreign patch and recovery OK
+spawn order: pending + unique indexes, rejected spawn, FIFO, identity, IDs and single release OK
+mixed queue: live scan 16/32, FIFO 0/1/63/64, overwrites, future and identity OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+
+Synthetic timing hooks (600 intervals each; counts only, no Windows durations used):
+crew-v1: Character=1 CharacterHealth=16 StatusEffect=1 per interval; no MapEntity patch
+inclusive-v1: Character=1 MapEntity=1 CharacterHealth=16 StatusEffect=1 per interval
+
+Separate offline processes, real DedicatedServer method signatures, no live LuaCs/NTCS mods:
+game=1.15.41.0 mod=1.0.0
+RA_NT_PHASES crew-v1
+Real server signatures patched; ItemDispatch.Compatible=True
+game=1.15.41.0 mod=1.0.0
+RA_NT_PHASES inclusive-v1
+Real server signatures patched; ItemDispatch.Compatible=False

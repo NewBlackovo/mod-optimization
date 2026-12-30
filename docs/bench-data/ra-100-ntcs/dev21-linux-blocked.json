@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-30",
+  "environment": "mod-optimization",
+  "task": "6b351a97-9e90-83ee-8415-ed8de4623194",
+  "verified_head": "dfdda524f213a72fa4f5f602372ee358563b5362",
+  "target": "Linux DedicatedServer 1.15.41.0, LuaCs 1.0.125, NTCS 3744761298 2.1.2 core only",
+  "requested_order": ["R", "A", "A", "R"],
+  "status": "blocked_before_diagnosis",
+  "missing_locally": ["DedicatedServer", "LuaCs", "locked NTCS payload", ".NET SDK"],
+  "runs_completed": 0,
+  "spawn_index_3_reason": null,
+  "semantic_fingerprints": null,
+  "map_dispatch": null,
+  "sample_files": []
+}

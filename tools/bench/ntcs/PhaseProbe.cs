@@ -16,7 +16,9 @@ internal static class PhaseProbe
 
     internal static void Install(Func<string,Type> game, int steps, string layout)
     {
-        if (Environment.GetEnvironmentVariable("RA_NT_PHASES") != "1") return;
+        string mode = Environment.GetEnvironmentVariable("RA_NT_PHASES");
+        if (string.IsNullOrEmpty(mode) || mode == "0") return;
+        if (mode != "1" && mode != "crew") throw new InvalidOperationException("unknown phase mode");
         if (layout == null || Environment.GetEnvironmentVariable("RA_NT_PHYSICS") != "1" ||
             Environment.GetEnvironmentVariable("RA_NT_CALLBACKS") == "1")
             throw new InvalidOperationException("phase probe requires isolated medical physics run without callbacks");
@@ -28,6 +30,9 @@ internal static class PhaseProbe
             AccessTools.DeclaredMethod(game("CharacterHealth"), "Update", delta),
             AccessTools.DeclaredMethod(game("StatusEffect"), "UpdateAll", delta)
         };
+        // A foreign MapEntity prefix makes ItemDispatch refuse installation. For
+        // crew-only runs do not touch this method at all; keep all guards intact.
+        if (mode == "crew") methods = new[] {methods[0],methods[2],methods[3]};
         rows = new Counter[steps * methods.Length];
         var hook = new Harmony("local.ra.ntcs.phases");
         foreach (var method in methods)
@@ -37,7 +42,7 @@ internal static class PhaseProbe
             hook.Patch(method, prefix:new HarmonyMethod(typeof(PhaseProbe),nameof(Begin)) { priority=Priority.First },
                 finalizer:new HarmonyMethod(typeof(PhaseProbe),nameof(End)) { priority=Priority.Last });
         }
-        Console.WriteLine("RA_NT_PHASES inclusive-v1");
+        Console.WriteLine(mode == "crew" ? "RA_NT_PHASES crew-v1" : "RA_NT_PHASES inclusive-v1");
     }
 
     static void Begin(MethodBase __originalMethod, out Stamp __state)
@@ -71,7 +76,8 @@ internal static class PhaseProbe
         if (offset < rows.Length) return;
         offset = -1;
         using var file = new StreamWriter("phases.csv", false);
-        file.WriteLine("tick,characters_calls,characters_ns,map_calls,map_ns,health_calls,health_ns,effects_calls,effects_ns");
+        file.WriteLine("tick,characters_calls,characters_ns," + (methods.Length == 4 ? "map_calls,map_ns," : "") +
+            "health_calls,health_ns,effects_calls,effects_ns");
         for (int i=0; i<rows.Length; i+=methods.Length)
         {
             file.Write(i/methods.Length + 1);

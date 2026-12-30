@@ -2,7 +2,7 @@
 
 ## dev21 · NTCS 本体慢步取证
 
-`python -I -B tools/bench/ntcs/physics_tail.py` 按场复算九份散落窗口；`python -I -B tools/bench/ntcs/test_report.py` 检查样本、构建、分段及错配。`RA_NT_PHASES=1` 仅用于已开启物理探针的隔离本体医疗场，不与回调探针同时开。四段含子调用，不可相加，不与普通跑分混用。见[操作与限制](../docs/RA-1.0.0-dev21.md)。
+`python -I -B tools/bench/ntcs/physics_tail.py` 按场复算九份散落窗口；`python -I -B tools/bench/ntcs/test_report.py` 检查样本、构建、分段及错配。`RA_NT_PHASES=crew` 只观察角色、医疗和状态效果；`RA_NT_PHASES=1` 另观察地图，可能触发物品调度的外部补丁保护。仅用于开启物理探针的隔离本体医疗场，不与回调探针同时开。各段含子调用，不可相加，模式分开，不与普通跑分混用。见[操作与限制](../docs/RA-1.0.0-dev21.md)。
 
 ## dev13 · Linux、混装换局和 AI 标签
 

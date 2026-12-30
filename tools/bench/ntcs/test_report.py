@@ -163,6 +163,22 @@ RA_NT_SUPPLIES min=8192 max=8192
             module['analyze']((data/'loose8C.csv').read_text(), (data/'loose8W.physics.csv').read_text(),
                               json.loads((data/'loose8C.json').read_text()), 'rc-1000-3')
 
+    def test_guard_markers(self):
+        check = runpy.run_path(str(Path(__file__).with_name('report.py')))['guard_evidence']
+        prefix = 'item spawn event order: '
+        fallback = prefix+'original path, unverified method or patch conflict at 3 reason='
+        installed = prefix+'installed after six method checks'
+        self.assertEqual(check('')['spawn']['state'],'unobserved')
+        self.assertEqual(check(installed)['spawn']['state'],'installed')
+        for marker in ('missing','unreadable','foreign_patch','fingerprint actual=S'+'B'*64):
+            result = check('private '+fallback+marker+'\nlive item dispatch: native (competing map update)')
+            self.assertEqual(result['spawn'],dict(state='fallback',index=3,reason=marker.split()[0]))
+            self.assertEqual(result['dispatch_map_conflicts'],1)
+            self.assertNotIn('private',str(result))
+        for bad in ('foreign_patch owner=private','unknown','fingerprint actual=S12','missing\n'+installed):
+            with self.assertRaises(ValueError):
+                check(fallback+bad)
+
     def test_phase_summary(self):
         analyze = runpy.run_path(str(Path(__file__).with_name('report.py')))['phase_summary']
         sample = (data/'stock.csv').read_text()
@@ -171,6 +187,11 @@ RA_NT_SUPPLIES min=8192 max=8192
         table = '\n'.join(rows)
         result = analyze(sample,table)
         self.assertEqual(result['health']['calls'],9600)
+        crew = table.replace('map_calls,map_ns,','').replace(',1,12000,',',')
+        self.assertNotIn('map',analyze(sample,crew,'crew-v1'))
+        for data_text, mode in ((crew,'inclusive-v1'),(table,'crew-v1'),(table,'unknown')):
+            with self.assertRaises(ValueError):
+                analyze(sample,data_text,mode)
         self.assertEqual(result['map']['slowest_seven_mean_ms'],0.012)
         for bad in (table.replace('1,1,50000','2,1,50000',1), table.replace(',16,21000',',0,0'),
                     table.replace('12000','99999999999',1),table.replace(',16,21000',',0,21000',1),

@@ -286,8 +286,36 @@ def constraint_evidence(log, diagnostic):
                 preparation_installed=bool(prepared), solver_installed=bool(ordered), omitted=mode)
 
 
-def phase_summary(sample, phases):
-    names = ('characters', 'map', 'health', 'effects')
+def guard_evidence(diagnostic):
+    """Export fixed categories only. Absence of an install marker is not success."""
+    prefix = 'item spawn event order: '
+    fallback = 'original path, unverified method or patch conflict at '
+    matches = [line.split(prefix, 1)[1] for line in diagnostic.splitlines() if prefix in line]
+    tags = []
+    for reason in matches:
+        if reason == 'installed after six method checks':
+            tags.append(dict(state='installed'))
+        elif reason == 'shared guard already active':
+            tags.append(dict(state='shared'))
+        elif reason.startswith(fallback):
+            match = re.fullmatch(r'([0-5]) reason=(missing|unreadable|foreign_patch|fingerprint actual=S[0-9A-F]{64})',
+                                 reason[len(fallback):])
+            if not match:
+                raise ValueError('invalid dev21 spawn marker')
+            tags.append(dict(state='fallback', index=int(match[1]), reason=match[2].split()[0]))
+    if len(tags) > 1:
+        raise ValueError('ambiguous spawn installation')
+    dispatch = 'live item dispatch: '
+    return dict(spawn=tags[0] if tags else dict(state='unobserved'),
+                dispatch_installs=diagnostic.count(dispatch+'installed'),
+                dispatch_map_conflicts=diagnostic.count(dispatch+'native (competing map update)'),
+                dispatch_retirements=diagnostic.count(dispatch+'returning to native ('))
+
+
+def phase_summary(sample, phases, mode='inclusive-v1'):
+    if mode not in ('inclusive-v1','crew-v1'):
+        raise ValueError('unknown phase mode')
+    names = ('characters', 'map', 'health', 'effects') if mode == 'inclusive-v1' else ('characters', 'health', 'effects')
     fields = ['tick'] + [n+'_'+k for n in names for k in ('calls', 'ns')]
     rows = list(csv.reader(phases.splitlines()))
     intervals = list(csv.DictReader(sample.splitlines()))
@@ -398,11 +426,14 @@ if __name__ == "__main__":
     if ('RA_NT_PHASES' in log) != phases.exists():
         parser.error('phase probe and recording must be paired')
     if phases.exists():
+        markers = [line for line in log.splitlines() if 'RA_NT_PHASES' in line]
         if (not probe.exists() or args.arm not in ('medical-A', 'medical-R') or args.callbacks
-                or log.splitlines().count('RA_NT_PHASES inclusive-v1') != 1):
+                or markers not in (['RA_NT_PHASES inclusive-v1'], ['RA_NT_PHASES crew-v1'])
+                or (args.arm == 'medical-R' and not args.ra_log)):
             parser.error('invalid phase run')
         phase_data = phases.read_text(encoding='ascii')
-        result['inclusive_phases'] = phase_summary(sample, phase_data)
+        result['phase_mode'] = markers[0].split()[1]
+        result['inclusive_phases'] = phase_summary(sample, phase_data, result['phase_mode'])
     if args.layout:
         if args.cgroup_window:
             parser.error("layout uses cpu.stat from the measurement boundaries")
@@ -413,7 +444,10 @@ if __name__ == "__main__":
     if args.ra_log:
         if args.arm not in ("core-R", "medical-R"):
             raise ValueError("unexpected RA log")
-        result["constraints"] = constraint_evidence(log,args.ra_log.read_text(errors="replace"))
+        diagnostic = args.ra_log.read_text(errors="replace")
+        result["constraints"] = constraint_evidence(log,diagnostic)
+        if args.build == 'v11541-dev-1000-21':
+            result['guard_evidence'] = guard_evidence(diagnostic)
     if ("RA_NT_HOOK" in log) != bool(args.callbacks):
         raise ValueError("callback table and instrumentation must be paired")
     if ("RA_NT_BRIDGE" in log) != bool(args.bridge) or (args.bridge and not args.callbacks):
