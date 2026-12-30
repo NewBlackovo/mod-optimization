@@ -22,6 +22,7 @@ namespace ReboundGuard
         private static readonly string[] Optimizations =
         {
             nameof(Settings.RoundLoadBroadcast),
+            nameof(Settings.LabSkipIneligibleConstraintHooks),
             nameof(Settings.LabCandidateLocals), nameof(Settings.LabItemTargetRules),
             nameof(Settings.LabItemTagScreen),
             nameof(Settings.CacheMapGeometry), nameof(Settings.CacheLightGeometry), nameof(Settings.ShareTargetPlans),

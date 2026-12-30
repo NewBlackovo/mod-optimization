@@ -93,6 +93,49 @@ class NtTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run(marker, calls, bad)
 
+    def test_core_isolation(self):
+        csv = (data/"stock.csv").read_text()
+        flags = """[SV] [Lua] - Run LocalMods/LuaCsForBarotraumaPlugin/Lua/LuaSetup.lua
+- Not running any C# Addons
+- Not running any Lua Addons
+RA_NT_FILL settled=120 before=3791 added=4401 after=8192
+RA_NT_SUPPLIES min=8192 max=8192
+"""
+        core = log.replace("items=3884", "items=8192").replace(
+            "profile=optimized","profile=optimized (defaults); gc pacing threshold_mib=0") + flags
+        self.assertTrue(summarize(core,csv,"core-R")["core_only"])
+        base = "".join(line for line in core.splitlines(True) if not line.startswith("[ReboundGuard]"))
+        self.assertTrue(summarize(base,csv,"core-A")["fixed_inventory"])
+        for bad in (base, core.replace("threshold_mib=0","threshold_mib=64"), core+"+ Optional V 1.0\n", core+"[SV] [Lua] - Run LocalMods/Test/init.lua\n",
+                    core.replace("Not running any C#", "Running C#"), core.replace("settled=120 ","")):
+            with self.assertRaises(ValueError):
+                summarize(bad,csv,"core-R")
+        keys = runpy.run_path(str(Path(__file__).with_name("report.py")))["CONDITIONS"]
+        med = core+"RA_NT_MEDICAL attempted=128 strength=10\n"
+        for step in (0,600):
+            for key in keys:
+                med += f"RA_NT_STATE step={step} key={key} positive=16 sum=160\n"
+        self.assertEqual(len(summarize(med,csv,"medical-R")["medical"]["endpoints"][0]), 8)
+        for bad in (core,med.replace("positive=16","positive=17"),med.replace("sum=160","sum=NaN"),
+                    med.replace("lungdamage","bonedamage"),med.replace("step=600 key","step=0 key")):
+            with self.assertRaises(ValueError):
+                summarize(bad,csv,"medical-R")
+        with self.assertRaises(ValueError):
+            summarize(med,csv,"core-R")
+
+    def test_constraint_gate(self):
+        check = runpy.run_path(str(Path(__file__).with_name("report.py")))["constraint_evidence"]
+        link = "metrics_csv=case_metrics.csv;"
+        diag = link+"\nenvironment: role=server; processors=2;"
+        gate = diag+"\nlab: native serial constraints; parallel hooks omitted; processors=2"
+        installed = diag+"\nnative constraint preparation parallel path installed\nordered parallel velocity solver installed"
+        self.assertFalse(check(link,gate)["parallel_hooks_installed"])
+        self.assertTrue(check(link,installed)["parallel_hooks_installed"])
+        for bad in (diag, gate.replace("=2","=4"), gate.replace("case","other"),
+                    gate+"\nordered parallel velocity solver installed", installed+installed):
+            with self.assertRaises(ValueError):
+                check(link,bad)
+
     def test_stack_windows(self):
         stacks = runpy.run_path(str(Path(__file__).with_name("stacks.py")))["summarize"]
         frames = [{"name": n} for n in ("Game.GameMain.Run()", "Game.Item.Update()", "private")]

@@ -6,13 +6,13 @@ using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 
-// Disposable dedicated server only. No network clients and no medical state changes.
+// Disposable dedicated server only. Zero peers. Synthetic medical workload requires explicit opt-in.
 public static class StartupHook
 {
     const int Warmup = 120, Steps = 600;
     static readonly (long dt, long bytes, long pause)[] samples = new (long, long, long)[Steps];
     static int index = -Warmup;
-    static bool supplies;
+    static bool supplies, medical;
     static ICollection items;
     static int minItems = int.MaxValue, maxItems;
     static long prior, allocated, paused;
@@ -27,6 +27,8 @@ public static class StartupHook
             Assembly.GetEntryAssembly().GetName().Name != "DedicatedServer")
             throw new InvalidOperationException("NT lab requires a private server copy");
         supplies = Environment.GetEnvironmentVariable("RA_NT_SUPPLIES") == "8192";
+        medical = Environment.GetEnvironmentVariable("RA_NT_MEDICAL") == "1";
+        if (medical && !supplies) throw new InvalidOperationException("Medical scenario requires supplies");
         // Allow round-start additions to settle before sizing the one-shot load.
         if (supplies) index -= Warmup;
         var server = Game("Networking.GameServer");
@@ -74,19 +76,65 @@ public static class StartupHook
         Console.WriteLine($"RA_NT_FILL settled=120 before={before} added={goal-before} after={items.Count}");
     }
 
+    // Artificial test cases only. Apply each state once through normal game logic.
+    static readonly string[] Conditions = { "lungdamage", "liverdamage", "kidneydamage", "heartdamage",
+        "bonedamage", "neurotrauma", "hypoxemia", "acidosis" };
+
+    static void SeedMedical()
+    {
+        var type = Game("AfflictionPrefab");
+        var prefabs = ((IEnumerable)Read(type,null,"Prefabs")).Cast<object>()
+            .Where(p => Conditions.Contains(Read(type,p,"Identifier").ToString()))
+            .ToDictionary(p => Read(type,p,"Identifier").ToString());
+        if (prefabs.Count != Conditions.Length) throw new InvalidOperationException("Missing medical prefabs");
+        var create = type.GetMethod("Instantiate",new[]{typeof(float),Game("Character")});
+        var apply = Game("CharacterHealth").GetMethod("ApplyAffliction", new[]{Game("Limb"),
+            Game("Affliction"),typeof(bool),typeof(bool),typeof(bool)});
+        var actors = ((IEnumerable)Read(Game("Character"),null,"CharacterList")).Cast<object>().ToArray();
+        if (actors.Length != 16 || actors.Any(a => !(bool)Read(Game("Character"),a,"IsHuman") ||
+            (bool)Read(Game("Character"),a,"IsDead"))) throw new InvalidOperationException("Unexpected crew");
+        foreach (object actor in actors)
+        {
+            object health = Read(Game("Character"),actor,"CharacterHealth");
+            foreach (string id in Conditions)
+            {
+                var state = create.Invoke(prefabs[id],new object[]{10f,null});
+                apply.Invoke(health,new object[]{null,state,true,false,true});
+            }
+        }
+        Console.WriteLine("RA_NT_MEDICAL attempted=128 strength=10");
+    }
+
     static void Census()
     {
         var actors = ((IEnumerable)Read(Game("Character"), null, "CharacterList")).Cast<object>().ToArray();
         int total = 0, liveHumans = 0;
+        int[] positive = new int[Conditions.Length];
+        double[] strengths = new double[Conditions.Length];
         foreach (var actor in actors)
         {
             if (!(bool)Read(Game("Character"),actor,"IsHuman") || (bool)Read(Game("Character"),actor,"IsDead")) continue;
             liveHumans++;
             var health = Read(Game("Character"),actor,"CharacterHealth");
             var all = AccessTools.Method(health.GetType(),"GetAllAfflictions",Type.EmptyTypes);
-            total += ((IEnumerable)all.Invoke(health,null)).Cast<object>().Count();
+            var statuses = ((IEnumerable)all.Invoke(health,null)).Cast<object>();
+            foreach (object state in statuses)
+            {
+                total++;
+                if (!medical) continue;
+                int key = Array.IndexOf(Conditions, Read(Game("Affliction"),state,"Identifier").ToString());
+                if (key < 0) continue;
+                float value = (float)Read(Game("Affliction"),state,"Strength");
+                if (!float.IsFinite(value)) throw new InvalidOperationException("Invalid strength");
+                if (value > 0) { positive[key]++; strengths[key] += value; }
+            }
         }
         var items = (ICollection)Read(Game("Item"),null,"ItemList");
+        if (medical)
+        {
+            for (int i=0; i<Conditions.Length; i++)
+                Console.WriteLine(FormattableString.Invariant($"RA_NT_STATE step={index} key={Conditions[i]} positive={positive[i]} sum={strengths[i]:R}"));
+        }
         var nt = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "Neurotrauma");
         Console.WriteLine($"RA_NT step={index} humans={liveHumans} actors={actors.Length} items={items.Count} afflictions={total} nt={nt.GetName().Version}");
     }
@@ -109,6 +157,7 @@ public static class StartupHook
             {
                 items = (ICollection)Read(Game("Item"),null,"ItemList");
                 FillSupplies();
+                if (medical) SeedMedical();
             }
             index++;
             return;

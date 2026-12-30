@@ -28,6 +28,32 @@ def inventory(folder):
                 sha256=digest.hexdigest())
 
 
+def core_config(root, template, destination, arm):
+    """Produce a new config for a disposable core-only server. Never edit the template."""
+    if arm not in ("A", "R"):
+        raise ValueError("invalid arm")
+    lock = json.loads(LOCK.read_text(encoding="utf8"))
+    package, = [p for p in lock["packages"] if p["id"] == "3744761298"]
+    if package["requires"] != ["2559634234"]:
+        raise ValueError("check NT core dependencies")
+    found = inventory(root / package["id"])
+    if any(package[k] != v for k, v in found.items()):
+        raise ValueError("different NT core payload")
+    tree = ET.parse(template)
+    regular, = tree.findall(".//regularpackages")
+    regular.clear()
+    names = ["LuaCsForBarotraumaPlugin"]
+    if arm == "R":
+        names.append("ReboundGuard")
+    names.append(package["id"])
+    for name in names:
+        if not (root/name/"filelist.xml").is_file():
+            raise ValueError("missing package " + name)
+        ET.SubElement(regular, "package", path=f"LocalMods/{name}/filelist.xml")
+    with destination.open("xb") as out:
+        tree.write(out, encoding="utf-8", xml_declaration=True)
+
+
 def check(root):
     lock = json.loads(LOCK.read_text(encoding="utf8"))
     packages = lock["packages"]
@@ -48,4 +74,13 @@ def check(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
-    check(parser.parse_args().root)
+    parser.add_argument("--core", choices=("A", "R"))
+    parser.add_argument("--template", type=Path)
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    if args.core and args.template and args.out:
+        core_config(args.root, args.template, args.out, args.core)
+    elif args.core or args.template or args.out:
+        parser.error("specify --core, --template and --out together")
+    else:
+        check(args.root)

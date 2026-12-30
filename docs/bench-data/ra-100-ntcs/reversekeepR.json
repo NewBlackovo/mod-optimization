@@ -1,0 +1,130 @@
+{
+  "nt_banner": "2.1.1",
+  "lua_addons": 0,
+  "warnings": {
+    "tutorial": false,
+    "missing_file": false,
+    "boxed_path": false,
+    "exceptions": false,
+    "steam_unavailable": true
+  },
+  "items_afflictions": [
+    [
+      8192,
+      256
+    ],
+    [
+      8192,
+      240
+    ]
+  ],
+  "intervals": 600,
+  "mean_ms": 40.891,
+  "rate": 24.455,
+  "p95": 58.642542,
+  "p99": 119.485144,
+  "maximum": 1535.034181,
+  "over_60hz": 600,
+  "bytes_per_interval": 683616,
+  "gc_pause_ms": 1494.169,
+  "arm": "medical-R",
+  "core_only": true,
+  "medical": {
+    "attempted": 128,
+    "strength": 10,
+    "endpoints": [
+      {
+        "lungdamage": {
+          "positive": 16,
+          "strength_sum": 160.47999572753906
+        },
+        "liverdamage": {
+          "positive": 16,
+          "strength_sum": 160.47999572753906
+        },
+        "kidneydamage": {
+          "positive": 16,
+          "strength_sum": 160.16000366210938
+        },
+        "heartdamage": {
+          "positive": 16,
+          "strength_sum": 160.47999572753906
+        },
+        "bonedamage": {
+          "positive": 16,
+          "strength_sum": 160.0
+        },
+        "neurotrauma": {
+          "positive": 16,
+          "strength_sum": 160.72152709960938
+        },
+        "hypoxemia": {
+          "positive": 16,
+          "strength_sum": 80.0
+        },
+        "acidosis": {
+          "positive": 16,
+          "strength_sum": 159.0399932861328
+        }
+      },
+      {
+        "lungdamage": {
+          "positive": 16,
+          "strength_sum": 159.2799530029297
+        },
+        "liverdamage": {
+          "positive": 16,
+          "strength_sum": 159.2799530029297
+        },
+        "kidneydamage": {
+          "positive": 16,
+          "strength_sum": 157.36000061035156
+        },
+        "heartdamage": {
+          "positive": 16,
+          "strength_sum": 159.2799530029297
+        },
+        "bonedamage": {
+          "positive": 16,
+          "strength_sum": 158.55996704101562
+        },
+        "neurotrauma": {
+          "positive": 16,
+          "strength_sum": 135.003173828125
+        },
+        "hypoxemia": {
+          "positive": 0,
+          "strength_sum": 0.0
+        },
+        "acidosis": {
+          "positive": 16,
+          "strength_sum": 154.23995971679688
+        }
+      }
+    ]
+  },
+  "settle_steps": 120,
+  "before": 3787,
+  "added": 4405,
+  "after": 8192,
+  "minimum": 8192,
+  "maximum_items": 8192,
+  "fixed_inventory": true,
+  "slowest": {
+    "tick": 10,
+    "ms": 1535.034181,
+    "thread_bytes": 618088,
+    "gc_ms": 1494.169
+  },
+  "most_allocated": {
+    "tick": 97,
+    "ms": 42.947525,
+    "thread_bytes": 1091936,
+    "gc_ms": 0.0
+  },
+  "intervals_gc_at_least_100ms": 1,
+  "constraints": {
+    "processors": 2,
+    "parallel_hooks_installed": true
+  }
+}

@@ -102,6 +102,8 @@ namespace ReboundGuard
         // Monster AI: allocation-free target priority lookup (same predicate and MaxBy rule; see AiTargetPriorityFastPath.cs).
         public static bool FastAiTargetPriority = true;
         // Dedicated server research. Opt in at process start, independently.
+        // Startup-only ablation. Both solver fast paths already require >= 4 logical CPUs.
+        public static bool LabSkipIneligibleConstraintHooks = false;
         public static bool LabCandidateLocals = false;
         public static bool LabItemTargetRules = false;
         public static bool LabItemTagScreen = false;

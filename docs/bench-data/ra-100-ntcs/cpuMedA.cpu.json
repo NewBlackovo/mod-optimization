@@ -1,0 +1,32 @@
+{
+  "first": 101,
+  "last": 500,
+  "ms": 13530.568,
+  "csv_ms": 13530.568,
+  "jittered": 6,
+  "max_interval_error_ms": 2.8894,
+  "managed": 6820,
+  "external": 906,
+  "unresolved": 0,
+  "trace_events_lost": 0,
+  "inclusive_managed_samples": {
+    "Item.Update": 2858,
+    "CharacterHealth.Update": 265,
+    "AICharacter.Update": 586,
+    "StatusEffect.UpdateAll": 0,
+    "StatusEffect.Apply": 60,
+    "Item.SendSignal": 1000,
+    "ItemContainer.Update": 109,
+    "World.Step": 2401,
+    "World.Solve": 2232,
+    "ContactSolver.SolveVelocityConstraints": 0,
+    "GameServer.Update": 40,
+    "GameScreen.Update": 6695,
+    "Neurotrauma": 66,
+    "LuaCs": 1317,
+    "Farseer": 2447,
+    "ItemsWithLuaCs": 997,
+    "SignalsWithLuaCs": 947,
+    "ItemsOrPhysics": 5259
+  }
+}

@@ -3,6 +3,12 @@ using System.Text.Json;
 using Microsoft.Diagnostics.Tracing.Etlx;
 using Microsoft.Diagnostics.Tracing.Parsers.Clr;
 
+if (args.Length == 3 && args[2] == "cpu")
+{
+    CoreCpu.Export(args[0], args[1]);
+    return;
+}
+
 if (args.Length != 3) throw new ArgumentException("trace.nettrace run.csv step");
 int tick = int.Parse(args[2]);
 var rows = File.ReadAllLines(args[1]);

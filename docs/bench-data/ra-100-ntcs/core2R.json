@@ -1,0 +1,56 @@
+{
+  "nt_banner": "2.1.1",
+  "lua_addons": 0,
+  "warnings": {
+    "tutorial": false,
+    "missing_file": false,
+    "boxed_path": false,
+    "exceptions": false,
+    "steam_unavailable": true
+  },
+  "items_afflictions": [
+    [
+      8192,
+      128
+    ],
+    [
+      8192,
+      128
+    ]
+  ],
+  "intervals": 600,
+  "mean_ms": 50.9995,
+  "rate": 19.608,
+  "p95": 88.146635,
+  "p99": 129.714995,
+  "maximum": 880.876297,
+  "over_60hz": 600,
+  "bytes_per_interval": 611021,
+  "gc_pause_ms": 842.813,
+  "arm": "core-R",
+  "core_only": true,
+  "settle_steps": 120,
+  "before": 3788,
+  "added": 4404,
+  "after": 8192,
+  "minimum": 8192,
+  "maximum_items": 8192,
+  "fixed_inventory": true,
+  "slowest": {
+    "tick": 501,
+    "ms": 880.876297,
+    "thread_bytes": 673464,
+    "gc_ms": 842.813
+  },
+  "most_allocated": {
+    "tick": 59,
+    "ms": 155.776409,
+    "thread_bytes": 1028304,
+    "gc_ms": 0.0
+  },
+  "intervals_gc_at_least_100ms": 1,
+  "constraints": {
+    "processors": 2,
+    "parallel_hooks_installed": true
+  }
+}

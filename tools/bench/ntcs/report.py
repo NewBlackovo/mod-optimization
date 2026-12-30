@@ -7,6 +7,32 @@ import re
 from pathlib import Path
 from statistics import mean
 
+CONDITIONS = ("lungdamage", "liverdamage", "kidneydamage", "heartdamage",
+              "bonedamage", "neurotrauma", "hypoxemia", "acidosis")
+
+
+def medical_summary(log):
+    if log.splitlines().count("RA_NT_MEDICAL attempted=128 strength=10") != 1:
+        raise ValueError("missing medical setup")
+    states = {0: {}, 600: {}}
+    for line in log.splitlines():
+        if not line.startswith("RA_NT_STATE "):
+            continue
+        marker = re.fullmatch(r"RA_NT_STATE step=(0|600) key=([a-z]+) positive=([0-9]+) sum=([0-9.Ee+-]+)", line)
+        if not marker:
+            raise ValueError("invalid medical observation")
+        step, key, count, strength = marker.groups()
+        group = states[int(step)]
+        n, value = int(count), float(strength)
+        if (key not in CONDITIONS or key in group or n > 16 or not math.isfinite(value)
+                or value < 0 or (value == 0) != (n == 0)):
+            raise ValueError("inconsistent medical state")
+        group[key] = dict(positive=n, strength_sum=value)
+    if any(set(group) != set(CONDITIONS) for group in states.values()):
+        raise ValueError("incomplete medical census")
+    return dict(attempted=128, strength=10, endpoints=list(states.values()))
+
+
 def summarize(log, sample, arm=None):
     def one(pattern):
         matches = re.findall(pattern, log, re.M)
@@ -16,15 +42,32 @@ def summarize(log, sample, arm=None):
 
     one(r"^RA_NT complete$")
     one(r"^Barotrauma Dedicated Server 1\.15\.41\.0 .*revision c2f136acb6\)$")
-    if arm not in (None, "minimal", "A", "R"):
+    medical = arm in ("medical-A", "medical-R")
+    core = medical or arm in ("core-A", "core-R")
+    if medical != ("RA_NT_MEDICAL" in log or "RA_NT_STATE" in log):
+        raise ValueError("medical arm mismatch")
+    supplied = core or arm in ("A", "R")
+    if not supplied and arm not in (None, "minimal"):
         raise ValueError("unknown arm")
     ra = re.findall(r"^\[ReboundGuard\] loaded; .*", log, re.M)
-    if len(ra) != int(arm in (None, "R")):
+    if len(ra) != int(arm in (None, "R", "core-R", "medical-R")):
         raise ValueError("RA arm mismatch")
     if ra:
         one(r"^\[ReboundGuard\] loaded; .*build=v11541-dev-1000-20; .*role=server; .*")
     extra = {}
-    if arm:
+    if core:
+        one(r"^- Not running any C# Addons$")
+        one(r"^- Not running any Lua Addons$")
+        one(r"^\[SV\] \[Lua\] - Run LocalMods/LuaCsForBarotraumaPlugin/Lua/LuaSetup\.lua$")
+        if ("RA_NT_API" in log or "Error loading NeuroTutorial" in log or
+                re.search(r"^\+ .+ V .+$|^- Running .+ Addons|Run LocalMods/(?!LuaCsForBarotraumaPlugin/|ReboundGuard/|3744761298/)", log, re.M)):
+            raise ValueError("unexpected addon in core run")
+        if ra:
+            one(r"^\[ReboundGuard\] loaded; .*profile=optimized .*gc pacing threshold_mib=0(?:;.*)?$")
+        extra.update(arm=arm, core_only=True)
+        if medical:
+            extra["medical"] = medical_summary(log)
+    elif arm:
         one(r"^\[SV\] \[Lua\] - Run LocalMods/3849182288/Lua/Autorun/init\.lua$")
         probes = {}
         for point in ("init", "round", "delayed"):
@@ -33,19 +76,21 @@ def summarize(log, sample, arm=None):
         extra.update(arm=arm, api=probes)
     elif "RA_NT_API" in log:
         raise ValueError("specify probe arm")
-    if arm not in ("A","R") and ("RA_NT_FILL" in log or "RA_NT_SUPPLIES" in log):
+    if not supplied and ("RA_NT_FILL" in log or "RA_NT_SUPPLIES" in log):
         raise ValueError("unexpected load")
     one(r"^  Round started\.$")
     version = one(r"^/// Running Neurotrauma V ([0-9.]+) ///$")
     counts = []
     for step in (0, 600):
         counts.append(list(map(int, one(fr"^RA_NT step={step} humans=16 actors=16 items=(\d+) afflictions=(\d+) nt=1\.0\.0\.0$"))))
-    if arm in ("A", "R"):
+    if supplied:
         settled, *sizes = one(r"^RA_NT_FILL (?:settled=(120) )?before=(\d+) added=(\d+) after=(\d+)$")
         before, added, after = map(int, sizes)
         low, high = map(int, one(r"^RA_NT_SUPPLIES min=(\d+) max=(\d+)$"))
         if before + added != 8192 or not added or any(not low <= n <= high for n, _ in counts):
             raise ValueError("invalid inventory markers")
+        if core and (settled != "120" or version != "2.1.1"):
+            raise ValueError("unexpected core warmup or runtime banner")
         extra.update(settle_steps=int(settled or 0), before=before, added=added, after=after, minimum=low, maximum_items=high,
                      fixed_inventory=after == low == high == 8192)
     rows = list(csv.reader(sample.splitlines()))
@@ -201,19 +246,41 @@ def member_run(log, callbacks, members):
                 same_receiver=totals[1], adjacent=totals[2], **extra)
 
 
+def constraint_evidence(log, diagnostic):
+    # Match the local run without exporting its timestamp, PID, or path.
+    names = re.findall(r"metrics_csv=([^;\n]+);", log)
+    cpus = re.findall(r"environment: .*role=server; .*processors=([0-9]+);", diagnostic)
+    if len(names) != 1 or not names[0].endswith("_metrics.csv") or len(cpus) != 1 or (
+            diagnostic.count("metrics_csv="+names[0]+";") != 1):
+        raise ValueError("unmatched RA diagnostics")
+    prepared = diagnostic.count("native constraint preparation parallel path installed")
+    ordered = diagnostic.count("ordered parallel velocity solver installed")
+    omitted = re.findall(r"native serial constraints; parallel hooks omitted; processors=(\d+)", diagnostic)
+    if (prepared, ordered, len(omitted)) not in ((1,1,0), (0,0,1)):
+        raise ValueError("ambiguous constraint installation")
+    if int(cpus[0]) < 1 or (omitted and (omitted != cpus or int(cpus[0]) >= 4)):
+        raise ValueError("unexpected CPU gate")
+    return dict(processors=int(cpus[0]), parallel_hooks_installed=bool(prepared))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("log", type=Path)
     parser.add_argument("csv", type=Path)
     parser.add_argument("destination", type=Path)
-    parser.add_argument("--arm", choices=("minimal", "A", "R"))
+    parser.add_argument("--arm", choices=("minimal", "A", "R", "core-A", "core-R", "medical-A", "medical-R"))
     parser.add_argument("--callbacks", type=Path)
     parser.add_argument("--bridge", type=Path)
     parser.add_argument("--members", type=Path)
+    parser.add_argument("--ra-log",type=Path)
     args = parser.parse_args()
     sample = args.csv.read_text(encoding="ascii")
     log = args.log.read_text(errors="replace")
     result = summarize(log, sample, args.arm)
+    if args.ra_log:
+        if args.arm not in ("core-R", "medical-R"):
+            raise ValueError("unexpected RA log")
+        result["constraints"] = constraint_evidence(log,args.ra_log.read_text(errors="replace"))
     if ("RA_NT_HOOK" in log) != bool(args.callbacks):
         raise ValueError("callback table and instrumentation must be paired")
     if ("RA_NT_BRIDGE" in log) != bool(args.bridge) or (args.bridge and not args.callbacks):

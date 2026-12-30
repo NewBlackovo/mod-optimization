@@ -90,7 +90,15 @@ namespace ReboundGuard
                 LoadingLifecyclePatch.Install(harmony);
                 BodyMaintenance.Install(harmony);
                 ContainerEffectFastPath.Install(harmony);
-                ParallelConstraintPreparation.Install(harmony);
+                // The runtime CPU count is fixed for the life of this process. Keep the
+                // normal probes for detailed reports. Never bypass the >=4 CPU safety checks.
+                bool omitSerialHooks = Settings.LabSkipIneligibleConstraintHooks &&
+                    Environment.ProcessorCount < 4 && !Settings.FullDiagnostics &&
+                    !Settings.DetailedProfiling && !Settings.CaptureProfiler;
+                if (omitSerialHooks)
+                    Log("lab: native serial constraints; parallel hooks omitted; processors=" + Environment.ProcessorCount);
+                else
+                    ParallelConstraintPreparation.Install(harmony);
                 NearbyItemIndex.Install(harmony);
                 TryInstall("target plans", () => TargetPlans.Install(harmony));
                 TryInstall("power dispatch", () => PowerDispatch.Install(harmony));
@@ -116,7 +124,7 @@ namespace ReboundGuard
                 TryInstall("property change list cache", () => PropertyListCache.Install(harmony));
                 Safely("status command", StatusReport.InstallCommand);
                 Safely("status window", () => StatusReport.InstallWindow(harmony));
-                ConstraintSolverResearch.Install(harmony);
+                if (!omitSerialHooks) ConstraintSolverResearch.Install(harmony);
                 Safely("ProjectEP check", ProjectEpCompat.CheckOwnPatches);
                 if (Settings.CaptureProfiler) Safely("capture profiler", () => CaptureProfiler.Install(harmony));
                 ItemSamples.Installed = false;
