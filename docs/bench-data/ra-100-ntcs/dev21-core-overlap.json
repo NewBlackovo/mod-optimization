@@ -1,0 +1,53 @@
+{
+  "run": "cpuMedA",
+  "first": 101,
+  "last": 500,
+  "managed": 6820,
+  "external": 906,
+  "managed_sets": {
+    "item_and_world": 0,
+    "item_signal_luacs_bounds": [
+      627,
+      947
+    ],
+    "item_without_luacs": 1861,
+    "signal_without_luacs": 53
+  },
+  "window": {
+    "n": 400,
+    "wall_ms": 13530.568249,
+    "outer_calls": 31,
+    "ticks_with_calls": 24,
+    "bridge_ms": 10.889458,
+    "bridge_wall_pct": 0.08048,
+    "bridge_bytes": 111152
+  },
+  "slowest21": {
+    "n": 21,
+    "wall_ms": 1659.368953,
+    "outer_calls": 3,
+    "ticks_with_calls": 1,
+    "bridge_ms": 0.200804,
+    "bridge_wall_pct": 0.012101,
+    "bridge_bytes": 7248
+  },
+  "slowest5": {
+    "n": 5,
+    "wall_ms": 639.070809,
+    "outer_calls": 3,
+    "ticks_with_calls": 1,
+    "bridge_ms": 0.200804,
+    "bridge_wall_pct": 0.031421,
+    "bridge_bytes": 7248
+  },
+  "slowest5_ticks": [
+    439,
+    455,
+    126,
+    334,
+    129
+  ],
+  "slowest5_with_calls": [
+    126
+  ]
+}

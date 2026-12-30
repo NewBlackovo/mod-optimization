@@ -22,6 +22,14 @@
 
 A 为无 RA，contact 系列 R 为 dev20；6C、7C 是 RC2 初稿。仅 8W / 8C 对应实际工坊 dev18 / RC3，顺序固定、补货前库存不同。上表支持下一轮先查物理以外的阶段，不支持将慢步归因给 NTCS 或量化 dev21 收益。
 
+## 独立 cpuMedA：可见的 Lua 桥接能解释慢步吗？
+
+不能据现有数据将慢步归给 Lua 回调。仅使用 [cpuMedA 无 RA 本体场](RA-1.0.0-dev20.md#主线程-cpu-采样)第 101–500 步；不是上表九场或 dev21 新跑分。`python -I -B tools/bench/ntcs/core_overlap.py` 固定四份原始文件的 LF 规范化 SHA-256，核对构建、步号、时基、窗口和回调摘要。见[匿名复算](bench-data/ra-100-ntcs/dev21-core-overlap.json)。`python -I -B tools/bench/ntcs/test_core_overlap.py` 验证空集、全重合、不可能交集、丢事件和跨场错配等反例。
+
+- [主线程栈](bench-data/ra-100-ntcs/cpuMedA.cpu.json)：6820 个托管样本，另有 906 个外部样本。`CoreCpu.cs` 同栈去重，Item.Update 与 World.Step 同栈数为 2858 + 2401 − 5259 = 0，只说这一窗口可解析样本。1317 个 LuaCs 栈中，997 含 Item.Update，947 含 Item.SendSignal，三者同栈下界 max(0,997+947−1317)=627，上界 min(997,947)=947。另有 1861 个 Item.Update 栈未匹配 LuaCs。没有逐栈联合标记或栈顺序，不能给出精确三重交集，更不能按同栈数分摊耗时。6 个间隔对齐误差超 1 ms，CPU 仅用整窗，不做逐步映射。
+- [主线程回调](bench-data/ra-100-ntcs/cpuMedA.callbacks.csv) 与[同场间隔](bench-data/ra-100-ntcs/cpuMedA.csv)：400 步 13530.568249 ms，24 步出现 31 次可观测最外层 `CallFunctionSafe(object,object[])`，共 10.889458 ms（间隔的 0.08048%），111152 B。降序最慢 5 步为 439、455、126、334、129；扩至最慢 21 步也仅第 126 步有调用，3 次共 0.200804 ms，占这 21 步的 0.012101%。按 CSV 同号对齐，计时边界略有错位。不是全进程、其他入口、所有 Lua 代码、异步工作或 LuaCs C# 事件分派的上限；不能替某个包归属这些调用。
+- 后续在同机同布局独立窗口，先取物品更新、信号、LuaCs 事件转发、健康更新和 NTCS 的逐栈联合计数，按原有订阅决策后的空/非空分桶记录调用、耗时、分配和实际回调数，不额外访问订阅表。若热点为无订阅分派，先核实现有 `LuaEventFastPath` 的安装及命中，再单因素交错对照。若物品自身占主导，改按组件类别观察；不得跳过事件、调整读锁或以任务数替代下游调用顺序和病症等价性检查。
+
 ## 改动、复验与限制
 
 - `ReboundGuard/CSharp/Server/ItemSpawnEventOrder.cs` 在原有六个入口逐个核验，第一处不通过仍立即返回。原共用回退日志新增 `reason=missing`、`unreadable`、`fingerprint actual=S…` 或 `foreign_patch`。只记录第一个失败条件，不输出外部 owner 或路径。仅当指纹正确才查补丁；不自动接纳新指纹。Linux 索引 3 仍须在 1.15.41.0 真实进程查证，不能从 Windows 或 LuaCs 自带的 1.15.40.0 Linux 引用推断。
