@@ -136,6 +136,29 @@ RA_NT_SUPPLIES min=8192 max=8192
             with self.assertRaises(ValueError):
                 check(link,bad)
 
+    def test_split_hooks(self):
+        check = runpy.run_path(str(Path(__file__).with_name("report.py")))["constraint_evidence"]
+        link = "metrics_csv=case_metrics.csv;"
+        diag = link+"\nenvironment: role=server; processors=2;\n"
+        for mode, other in (("preparation", "ordered parallel velocity solver installed"),
+                            ("solver", "native constraint preparation parallel path installed")):
+            gate = "native serial constraints; omitted="+mode+"; processors=2"
+            valid = diag+gate+"\n"+other
+            self.assertEqual(check(link,valid)["omitted"], mode)
+            for bad in (diag+gate, valid+gate, valid.replace("=2","=4"), valid.replace("=2;","=3;"),
+                        valid.replace(mode+";", "unknown;"), valid+other):
+                with self.assertRaises(ValueError):
+                    check(link,bad)
+
+    def test_cgroup_delta(self):
+        delta = runpy.run_path(str(Path(__file__).with_name("report.py")))["cgroup_delta"]
+        start = "usage_usec 2\nnr_periods 5\nnr_throttled 0\nthrottled_usec 0"
+        end = start.replace("usec 2","usec 9")
+        self.assertEqual(delta(start,end)["usage_usec"],7)
+        for bad in (start+"\nnr_periods 4", "", start.replace("usec 2","usec 0")):
+            with self.assertRaises(ValueError):
+                delta(start,bad)
+
     def test_stack_windows(self):
         stacks = runpy.run_path(str(Path(__file__).with_name("stacks.py")))["summarize"]
         frames = [{"name": n} for n in ("Game.GameMain.Run()", "Game.Item.Update()", "private")]

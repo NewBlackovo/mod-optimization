@@ -256,11 +256,39 @@ def constraint_evidence(log, diagnostic):
     prepared = diagnostic.count("native constraint preparation parallel path installed")
     ordered = diagnostic.count("ordered parallel velocity solver installed")
     omitted = re.findall(r"native serial constraints; parallel hooks omitted; processors=(\d+)", diagnostic)
-    if (prepared, ordered, len(omitted)) not in ((1,1,0), (0,0,1)):
+    split = re.findall(r"native serial constraints; omitted=(preparation|solver); processors=(\d+)", diagnostic)
+    markers = diagnostic.count("native serial constraints;")
+    if markers != len(omitted) + len(split) or markers > 1:
         raise ValueError("ambiguous constraint installation")
-    if int(cpus[0]) < 1 or (omitted and (omitted != cpus or int(cpus[0]) >= 4)):
+    mode, cpu = split[0] if split else ("both" if omitted else "none", omitted[0] if omitted else None)
+    expected = {"none": (1, 1), "both": (0, 0), "preparation": (0, 1), "solver": (1, 0)}
+    if (prepared, ordered) != expected[mode]:
+        raise ValueError("unexpected installed hooks")
+    if int(cpus[0]) < 1 or (markers and (cpu != cpus[0] or int(cpu) >= 4)):
         raise ValueError("unexpected CPU gate")
-    return dict(processors=int(cpus[0]), parallel_hooks_installed=bool(prepared))
+    return dict(processors=int(cpus[0]), parallel_hooks_installed=bool(prepared and ordered),
+                preparation_installed=bool(prepared), solver_installed=bool(ordered), omitted=mode)
+
+
+def cgroup_delta(before, after):
+    # Whole process window including startup, shared with other tasks in this cgroup.
+    fields = ("usage_usec", "nr_periods", "nr_throttled", "throttled_usec")
+    def snapshot(raw):
+        values = {}
+        for line in raw.splitlines():
+            key, value = line.split()
+            if key in fields:
+                if key in values or not value.isdecimal():
+                    raise ValueError("invalid CPU counter")
+                values[key] = int(value)
+        if len(values) != len(fields):
+            raise ValueError("missing CPU counter")
+        return values
+    start, end = snapshot(before), snapshot(after)
+    delta = {k: end[k] - start[k] for k in fields}
+    if min(delta.values()) < 0:
+        raise ValueError("CPU counter reset")
+    return delta
 
 
 if __name__ == "__main__":
@@ -273,10 +301,13 @@ if __name__ == "__main__":
     parser.add_argument("--bridge", type=Path)
     parser.add_argument("--members", type=Path)
     parser.add_argument("--ra-log",type=Path)
+    parser.add_argument("--cgroup-window", nargs=2, type=Path, metavar=("BEFORE", "AFTER"))
     args = parser.parse_args()
     sample = args.csv.read_text(encoding="ascii")
     log = args.log.read_text(errors="replace")
     result = summarize(log, sample, args.arm)
+    if args.cgroup_window:
+        result["cgroup_including_startup"] = cgroup_delta(*(p.read_text() for p in args.cgroup_window))
     if args.ra_log:
         if args.arm not in ("core-R", "medical-R"):
             raise ValueError("unexpected RA log")

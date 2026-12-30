@@ -103,6 +103,9 @@ namespace ReboundGuard
         public static bool FastAiTargetPriority = true;
         // Dedicated server research. Opt in at process start, independently.
         // Startup-only ablation. Both solver fast paths already require >= 4 logical CPUs.
+        // Low-core lab ablation only. The combined flag takes precedence.
+        public static bool LabSkipIneligiblePreparation = false;
+        public static bool LabSkipIneligibleSolver = false;
         public static bool LabSkipIneligibleConstraintHooks = false;
         public static bool LabCandidateLocals = false;
         public static bool LabItemTargetRules = false;

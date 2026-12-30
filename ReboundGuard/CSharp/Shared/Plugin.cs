@@ -92,12 +92,19 @@ namespace ReboundGuard
                 ContainerEffectFastPath.Install(harmony);
                 // The runtime CPU count is fixed for the life of this process. Keep the
                 // normal probes for detailed reports. Never bypass the >=4 CPU safety checks.
-                bool omitSerialHooks = Settings.LabSkipIneligibleConstraintHooks &&
+                bool serialLabEligible =
                     Environment.ProcessorCount < 4 && !Settings.FullDiagnostics &&
                     !Settings.DetailedProfiling && !Settings.CaptureProfiler;
-                if (omitSerialHooks)
+                bool omitPreparation = serialLabEligible &&
+                    (Settings.LabSkipIneligibleConstraintHooks || Settings.LabSkipIneligiblePreparation);
+                bool omitSolver = serialLabEligible &&
+                    (Settings.LabSkipIneligibleConstraintHooks || Settings.LabSkipIneligibleSolver);
+                if (omitPreparation && omitSolver)
                     Log("lab: native serial constraints; parallel hooks omitted; processors=" + Environment.ProcessorCount);
-                else
+                else if (omitPreparation || omitSolver)
+                    Log("lab: native serial constraints; omitted=" + (omitPreparation ? "preparation" : "solver") +
+                        "; processors=" + Environment.ProcessorCount);
+                if (!omitPreparation)
                     ParallelConstraintPreparation.Install(harmony);
                 NearbyItemIndex.Install(harmony);
                 TryInstall("target plans", () => TargetPlans.Install(harmony));
@@ -124,7 +131,7 @@ namespace ReboundGuard
                 TryInstall("property change list cache", () => PropertyListCache.Install(harmony));
                 Safely("status command", StatusReport.InstallCommand);
                 Safely("status window", () => StatusReport.InstallWindow(harmony));
-                if (!omitSerialHooks) ConstraintSolverResearch.Install(harmony);
+                if (!omitSolver) ConstraintSolverResearch.Install(harmony);
                 Safely("ProjectEP check", ProjectEpCompat.CheckOwnPatches);
                 if (Settings.CaptureProfiler) Safely("capture profiler", () => CaptureProfiler.Install(harmony));
                 ItemSamples.Installed = false;
