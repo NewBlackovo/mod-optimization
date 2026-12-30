@@ -24,6 +24,7 @@ public static class StartupHook
     static bool requested;
     static PropertyInfo started;
     static MethodInfo command;
+    static Type gameMain;
     static Type Game(string name) => Assembly.GetEntryAssembly().GetType("Barotrauma." + name, true);
 
     public static void Initialize()
@@ -40,6 +41,8 @@ public static class StartupHook
         // Allow round-start additions to settle before sizing the one-shot load.
         if (supplies) index -= Warmup;
         var server = Game("Networking.GameServer");
+        gameMain = Game("GameMain");
+        PhysicsProbe.Install(gameMain, Steps, layout);
         started = AccessTools.Property(server, "GameStarted");
         command = AccessTools.Method(Game("DebugConsole"), "ExecuteCommand");
         new Harmony("local.ra.ntcs").Patch(AccessTools.Method(server, "Update", new[]{typeof(float)}),
@@ -232,6 +235,7 @@ public static class StartupHook
         if (layout != null && (index == 0 || index == Steps)) LayoutBoundary();
         if (index == 0 || index == Steps) Census();
         CallbackProbe.Boundary(index);
+        PhysicsProbe.Boundary(index, gameMain);
         if (index == Steps)
         {
             using (var file = new StreamWriter("nt.csv", false))
@@ -242,6 +246,7 @@ public static class StartupHook
             }
             if (supplies) Console.WriteLine($"RA_NT_SUPPLIES min={minItems} max={maxItems}");
             CallbackProbe.Save();
+            PhysicsProbe.Save();
             Console.WriteLine("RA_NT complete");
             CallbackProbe.FinishTrace();
             Environment.Exit(0);

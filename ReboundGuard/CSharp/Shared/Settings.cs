@@ -82,7 +82,7 @@ namespace ReboundGuard
         // signal/status-effect/update/gap/affliction event lookups that have no subscriber.
         public static bool OptimizeLuaEvents = true;
         // Startup only. Allow a separately audited reader when event hooks are unknown.
-        public static bool LabLuaReaderFallback = false;
+        public static bool LabLuaReaderFallback = true;
         public static bool LabSignalDispatch = true;
         public static bool LabWearableConditions = true;
         // O(1) PhysicsBody.ActiveBodyList membership instead of List.Contains/Remove scans.
@@ -99,28 +99,29 @@ namespace ReboundGuard
         // Server: per-entity index for CreateEvent's duplicate check against the round-long
         // uniqueEvents list (same IsDuplicate tests, list untouched). Verify = run both, count mismatches.
         public static bool IndexUniqueEntityEvents = true;
+        public static bool FixItemSpawnEventOrder = true;
         // Monster AI: allocation-free target priority lookup (same predicate and MaxBy rule; see AiTargetPriorityFastPath.cs).
         public static bool FastAiTargetPriority = true;
-        // Dedicated server research. Opt in at process start, independently.
+        // RC3 server research paths. Disable individually before startup.
         // Startup-only ablation. Both solver fast paths already require >= 4 logical CPUs.
         // Low-core lab ablation only. The combined flag takes precedence.
         public static bool LabSkipIneligiblePreparation = false;
         public static bool LabSkipIneligibleSolver = false;
-        public static bool LabSkipIneligibleConstraintHooks = false;
-        public static bool LabCandidateLocals = false;
-        public static bool LabItemTargetRules = false;
-        public static bool LabItemTagScreen = false;
+        public static bool LabSkipIneligibleConstraintHooks = true;
+        public static bool LabCandidateLocals = true;
+        public static bool LabItemTargetRules = true;
+        public static bool LabItemTagScreen = true;
         public static bool VerifyAiTargetPriority = false;
         // Server: CreateEvent's per-event cleanup (RemoveAll over the pending event list) runs again only when
         // its inputs changed, and the duplicate scan of that list uses a per-entity index. Verify = compare.
         public static bool IndexPendingEntityEvents = true;
         public static bool VerifyPendingEventIndex = false;
         public static bool LabEventIndex = true;
-        public static bool LabPendingPrefix = false; // opt in before server startup
+        public static bool LabPendingPrefix = true; // set before server startup
         public static bool LabValueBuckets = true;
-        public static bool GuardLateHistory = false; // Client-only experiment, restart required.
+        public static bool GuardLateHistory = true; // Client-only experiment, restart required.
         public static bool GuardHistoryCapacity = true; // Prevent a truncated initial sync on verified servers.
-        public static bool GuardStalledJoin = false;
+        public static bool GuardStalledJoin = true;
         public static bool LabHistoryCursor = true;
         public static bool LabLongHistory = true; // requires an audited selector and LabHistoryCursor
         public static bool LabEventCopy = true;
@@ -134,7 +135,7 @@ namespace ReboundGuard
         public static bool ShareVerifiedRemovals = true;
         public static bool ReuseSpawnFields = true;
         public static bool ClassifyLiveRecipients = true;
-        public static bool LabLiveQueuePass = false; // Exact live scan + current FIFO subtraction, no cross-tick trust.
+        public static bool LabLiveQueuePass = true; // Exact live scan + current FIFO subtraction, no cross-tick trust.
         public static bool AssembleEventRanges = true;
         // Opt in only after auditing additional script packages for network mutations.
         public static bool TrustNetworkWriters = false;
@@ -165,8 +166,8 @@ namespace ReboundGuard
         // Server: skip Item.GetPositionUpdateInterval in the per-client item loop when the item's base
         // interval has not elapsed (the skip decision is certain). Verify = also compute and compare.
         public static bool ShortcutPositionIntervals = true;
-        public static bool LabPositionEarlyOut = false; // enable before startup to install the audited branch
-        public static bool LabPositionUnrecorded = false; // requires LabPositionEarlyOut at startup
+        public static bool LabPositionEarlyOut = true; // enable before startup to install the audited branch
+        public static bool LabPositionUnrecorded = true; // requires LabPositionEarlyOut at startup
         public static bool VerifyPositionIntervalShortcut = false;
         // Per-item editable-property lists inside Item.WritePropertyChange (one write per event, per
         // recipient, per re-send). Verify = also build the original list and compare element by element.

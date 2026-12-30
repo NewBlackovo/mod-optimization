@@ -4,9 +4,9 @@
   "app_id": 602960,
   "file_id": "3848036735",
   "mod_version": "1.0.0",
-  "build": "v11541-dev-1000-20",
-  "validation_status": "development_build",
-  "note": "Runtime Accelerator 1.0.0 dev20. Opt-in LuaCs reader isolation. Unpublished.",
+  "build": "v11541-rc-1000-3",
+  "validation_status": "release_candidate",
+  "note": "Runtime Accelerator 1.0.0 RC3. Full optimization preset with compatibility checks. Unpublished.",
   "files": [
     {
       "path": "Collect-Reports.ps1",
@@ -42,7 +42,7 @@
     },
     {
       "path": "CSharp/Client/LateHistoryGuard.cs",
-      "sha256": "81B1B6B5A7A82598F6CD12AEBB68A3C553E44C5376F1B3BEA9C5F698AF0839E3"
+      "sha256": "23213677A6C1E11292E0C60E33E4527510AACBCE4CC8E32605C2EC2950E67838"
     },
     {
       "path": "CSharp/Client/LightGeometry.cs",
@@ -98,7 +98,7 @@
     },
     {
       "path": "CSharp/Server/EnemyScan.cs",
-      "sha256": "F108688B194F125B8A2303C2DA31DDABE89A50ECE11AFFB73C25C61B459B63A3"
+      "sha256": "13312FB08EC3146925BB4FEB0A524F7DADB9FE261F7652E5C86C7A49E3271C0B"
     },
     {
       "path": "CSharp/Server/EntityEventIndex.cs",
@@ -127,6 +127,10 @@
     {
       "path": "CSharp/Server/ItemLifecycleProbe.cs",
       "sha256": "B677797DA25FA8C43486AF0BDF906FB8229937E3598E8AE9FF957597F437702F"
+    },
+    {
+      "path": "CSharp/Server/ItemSpawnEventOrder.cs",
+      "sha256": "D8A6881F327271865C1F49A35DB3CFC639ACD09E96ABFF556D5DC3F5BE9818F7"
     },
     {
       "path": "CSharp/Server/ItemTagScreen.cs",
@@ -158,7 +162,7 @@
     },
     {
       "path": "CSharp/Server/NetworkQueuePatch.cs",
-      "sha256": "98AC934B09010D95A9E67A9379B9AF77571ECBE32FBEC5010D7631AAE103F8AC"
+      "sha256": "6F43F790D5A3BAE59EAA9C5847960D7B13FCC706995628207898DDDBD540DFD3"
     },
     {
       "path": "CSharp/Server/NetworkShapes.cs",
@@ -422,7 +426,7 @@
     },
     {
       "path": "CSharp/Shared/Plugin.cs",
-      "sha256": "354D2F08D70D765CE71EB84A2CBAD3CE5DAB61A56E8AE0353E010FAA9143A150"
+      "sha256": "F6580F59E0742001B378FB21F9353113190A9ED30AB6956F0ABBC7030943F878"
     },
     {
       "path": "CSharp/Shared/PowerDispatch.cs",
@@ -458,15 +462,15 @@
     },
     {
       "path": "CSharp/Shared/Settings.cs",
-      "sha256": "28641D754C1E893AA1ECA039224EE00B608590AAC312DBEADCB441FC95EE5B02"
+      "sha256": "533A8DFB3C13D967E45DF8A49374A1E4B99FFB7CA094656220F63522C3BD9A92"
     },
     {
       "path": "CSharp/Shared/SettingsOverrides.cs",
-      "sha256": "AC0561336476550EEA44E8561FFBB7385F77149151E88BB695640C62BC22D497"
+      "sha256": "FAD3FF42954853352CBECF1E0A125D0C8A54A6828618F8359934B4896003FC76"
     },
     {
       "path": "CSharp/Shared/StatusReport.cs",
-      "sha256": "4456F21C4F3BC2BB8CFE856DD28449E125463003F6964FA85E662A2809D156F6"
+      "sha256": "C5ED9A7493E86A57C814CB7C60783B60B2A4F956711C62F8A468BAE10B997EA5"
     },
     {
       "path": "CSharp/Shared/StepHealth.cs",
@@ -514,7 +518,7 @@
     },
     {
       "path": "README.zh-CN.md",
-      "sha256": "5039B1A2260723CF03B95B354637C7AFE046912EB76B15E204D7E2B27273689E"
+      "sha256": "5C5DA365E11AAE75EFF9396ED477B87A57C227EBB9EEF98FE41CD142726BD8B9"
     }
   ]
 }

@@ -1,4 +1,7 @@
-# Runtime Accelerator · 1.0.0 dev13
+# Runtime Accelerator · 1.0.0 RC3
+
+**[RC3 全优化候选与工坊 dev18 对比](docs/RA-1.0.0-rc3.md)**　`v11541-rc-1000-3` · [完整候选包](release/1.15.41/RuntimeAccelerator-1.0.0-rc3.zip)。实读工坊 dev18，已恢复生成顺序保护，补充 Linux 同步指纹。候选未发布。NTCS 本体优先，下一步验证真实重连、生成同步和散落物品慢步。下列版本为历史记录。
+
 
 **[dev20 专服对照和 LuaCs 读锁实验](docs/RA-1.0.0-dev20.md)**　`v11541-dev-1000-20` · [实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev20.zip)。LabLuaReaderFallback 默认关闭。下一轮优先核实长尾和混装实服收益。
 

@@ -41,6 +41,7 @@ namespace ReboundGuard
             new Feature("速度约束有序并行求解", "大物理岛按依赖分批并行，顺序与原版一致", "ConstraintSolverResearch", "installed", nameof(Settings.ParallelConstraintSolver), "both"),
             new Feature("LuaCs 加载器计数修复", "修复插件加载器的计数泄漏", "LoadingLifecyclePatch", "Installed", nameof(Settings.FixReferenceEnumerationLifetime), "both"),
             new Feature("位置同步队列索引", "服务器给每个玩家排队发位置时不再线性查重", "NetworkQueuePatch", "Installed", nameof(Settings.OptimizePositionQueue), "server"),
+            new Feature("物品生成同步顺序修复", "人物装备读档和生成队列中的物品先登记生成事件，再提交初始化状态事件", "ItemSpawnEventOrder", "Installed", nameof(Settings.FixItemSpawnEventOrder), "server"),
             new Feature("实体事件去重索引", "服务器每产生一个网络事件，不再和本局所有历史事件逐个比对（长局、多射弹/刷物品时越来越慢）", "EntityEventIndex", "Installed", nameof(Settings.IndexUniqueEntityEvents), "server"),
             new Feature("待发事件索引", "服务器每产生一个网络事件，原版都要把最近十几秒的全部待发事件扫两遍（清理+查重）；射弹/弹幕暴增时事件成千上万，变成平方级卡顿。现在清理每帧最多做一次、查重只看同一实体", "PendingEventIndex", "Installed", nameof(Settings.IndexPendingEntityEvents), "server"),
             new Feature("开局升级检查加速", "战役开局时的潜艇升级检查按物品种类复用结果（原版按每件物品逐一重算），大存档开局快几秒", "UpgradeSanityFastPath", "Installed", nameof(Settings.FastUpgradeSanityCheck), "both"),

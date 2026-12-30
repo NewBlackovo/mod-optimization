@@ -69,11 +69,16 @@ namespace ReboundGuard
             route = AccessTools.Method(closure, "<ReadIngameUpdate>b__0");
             table = AccessTools.Method(reader.MakeGenericType(typeof(ServerNetSegment)), "Read");
             offset = AccessTools.Field(segment, "offset");
-            if (offset?.FieldType != typeof(int) ||
-                SemanticFingerprint.Of(read) != "SB3290FFA056CF8C016D77BDD928F2B8BE1550F312571E5BA0B2A44360F054D68" ||
+            // Read and route must belong to the same audited build. Never mix signatures.
+            string readId = SemanticFingerprint.Of(read), routeId = SemanticFingerprint.Of(route);
+            bool original = readId == "SB3290FFA056CF8C016D77BDD928F2B8BE1550F312571E5BA0B2A44360F054D68" &&
+                routeId == "S647237C92622EEED3D0A3900EB128EEFC6828EDD7F6331F9326F02988DCB3F59";
+            bool linux = OperatingSystem.IsLinux() && GameVersions.Current == new Version(1,15,40,0) &&
+                readId == "S1020BA6D8CAE9FA720A8A2B35750068EC6252225ABE7284299EB23B85DCA383C" &&
+                routeId == "SAABAA5D25FC81B0A9149AD0DE7CB299D165E528CAD2557D4BBA9FA045AAB6008";
+            if (offset?.FieldType != typeof(int) || !(original || linux) ||
                 SemanticFingerprint.Of(clear) != "SF4C33DAB917CF901D28BBA80C189E90BC52E91E5F2F34CE4A76F54D4337635B4" ||
                 SemanticFingerprint.Of(dispatch) != "SE0CC0ABC6737221A4849B4A9FE3FC5F4528E98235BCA33BF7044ADBA89D6956A" ||
-                SemanticFingerprint.Of(route) != "S647237C92622EEED3D0A3900EB128EEFC6828EDD7F6331F9326F02988DCB3F59" ||
                 SemanticFingerprint.Of(AccessTools.Method(reader, "Read")) != "S439EDA97A966BC3BCE41A13FC5522BABA3D93DD2EA17259F79CD1AB662484CE9")
                 return;
             if (Conflict()) { status = "foreign patch"; return; }

@@ -208,8 +208,13 @@ internal static class ClientEventReceive
             if (Accept(rolledBack) || !Accept(103)) throw new Exception("Review server ACK semantics");
         }
 
+        var build = (string)plugin.GetField("BuildLabel", shared)!.GetRawConstantValue()!;
+        bool expected = build == "v11541-rc-1000-3";
+        if ((bool)enabled.GetValue(null)! != expected) throw new Exception("unexpected guard default for " + build);
+        Console.WriteLine($"ClientEventReceive: {build} default={expected}");
+        enabled.SetValue(null, false);
         Install();
-        if ((bool)enabled.GetValue(null)! || !Status().Contains(" off ")) throw new Exception("must start off");
+        if (!Status().Contains(" off ")) throw new Exception("explicit opt-out failed");
         enabled.SetValue(null, true);
         Install();
         if (!Status().Contains(" on ")) throw new Exception("guard inactive: " + Status());

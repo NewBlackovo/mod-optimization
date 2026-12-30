@@ -135,6 +135,32 @@ RA_NT_SUPPLIES min=8192 max=8192
         with self.assertRaises(ValueError):
             summarize(med,csv,"core-R")
 
+    def test_physics_summary(self):
+        analyze = runpy.run_path(str(Path(__file__).with_name("report.py")))["physics_summary"]
+        sample = (data/"stock.csv").read_text()
+        rows = ["tick,contacts_before,contacts_after,bodies,step_ns,step_cpu_ns,thread_ns"]
+        rows += [f"{i},{47 if i<=50 else 48},49,9653,100,70,200" for i in range(1,601)]
+        table = "\n".join(rows)
+        result = analyze(sample,table)
+        self.assertEqual(result["bands"]["48"]["n"],550)
+        self.assertIsNone(result["bands"]["32"]["p99_ms"])
+        self.assertEqual(result["total"]["n"],600)
+        for bad in (table.replace("1,47","0,47",1),table.replace(",100,70",",100,201"),
+                    table.replace(",9653,",",0,"), table.replace(",100,",",100000000000,"),
+                    table.replace("contacts_after","estimated"),"\n".join(rows[:-1])):
+            with self.assertRaises(ValueError):
+                analyze(sample,bad)
+
+    def test_build_isolation(self):
+        sample = (data/"stock.csv").read_text()
+        for label in ("v11541-dev-1000-18","v11541-rc-1000-2"):
+            actual = log.replace("v11541-dev-1000-20",label)
+            self.assertEqual(summarize(actual,sample,build=label)["ra_build"],label)
+            with self.assertRaises(ValueError):
+                summarize(actual,sample)
+        with self.assertRaises(ValueError):
+            summarize(log,sample,build=".*")
+
     def test_constraint_gate(self):
         check = runpy.run_path(str(Path(__file__).with_name("report.py")))["constraint_evidence"]
         link = "metrics_csv=case_metrics.csv;"

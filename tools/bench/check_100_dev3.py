@@ -48,17 +48,24 @@ def legacy():
     fixture=json.loads((DATA/"legacy.json").read_text(encoding="utf-8"))
     def shared(name): return (source/"Shared"/(name+".cs")).read_text(encoding="utf-8-sig")
     settings=dict(re.findall(r"public static (?:bool|int|string) (\w+)\s*=\s*([^;]+);",shared("Settings")))
+    # Preserve the historical fixture and check both ends of the RC3 preset migration.
+    enabled={"LabPendingPrefix","GuardLateHistory","GuardStalledJoin",
+             "LabPositionEarlyOut","LabPositionUnrecorded"}
+    for key in enabled:
+        require(fixture["defaults"].get(key)=="false","unexpected dev2 preset "+key)
     for key,value in fixture["defaults"].items():
-        require(settings.get(key)==value,"legacy default changed "+key)
+        expected="true" if key in enabled else value
+        require(settings.get(key)==expected,"unexpected current default "+key)
     names=re.findall(r'new Feature\("([^"]+)"', shared("StatusReport"))
-    original=fixture["switch_names"]
+    original=fixture["switch_names"].copy()
+    original.insert(original.index("位置同步队列索引")+1,"物品生成同步顺序修复")
     require(names[:len(original)]==original,"legacy menu order")
     entries=dict(re.findall(r'new Feature\("([^"]+)", "[^"]+", (.+)\),', shared("StatusReport")))
     for name,value in fixture["bindings"].items():
         require(entries.get(name)==value,"legacy switch binding "+name)
     off=shared("SettingsOverrides").split("Optimizations =",1)[1].split("};",1)[0]
     keys=re.findall(r'nameof\(Settings\.(\w+)\)',off)
-    for key in fixture["optimization_names"]+["IndexEntityIds","IndexItemAttributes","IndexPathFrontier",
+    for key in fixture["optimization_names"]+["FixItemSpawnEventOrder","IndexEntityIds","IndexItemAttributes","IndexPathFrontier",
                                                "ShareVerifiedRemovals","ClassifyLiveRecipients","ReuseSpawnFields"]:
         require(keys.count(key)==1,"baseline toggle "+key)
     for key in fixture["installers"]:

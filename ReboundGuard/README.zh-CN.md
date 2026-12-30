@@ -1,6 +1,32 @@
-# Runtime Accelerator 1.0.0 dev20 · 大服与长局
+# Runtime Accelerator 1.0.0 RC3 · 大服与长局
 
-构建号 `v11541-dev-1000-20`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+构建号 `v11541-rc-1000-3`。专服用 `rg net` 或 `rg network` 查看六条网络路径。输入 `rg text` 输出完整状态。客户端 F7 的完整页显示本机命中，专服数据由服务端单独读取，无需额外同步协议。
+
+## RC3 全优化预设
+
+新安装时默认开启与兼容检查相容的优化。沿用工坊 dev18 的物品生成同步顺序修复。构建号以启动日志为准。不要并装旧版本。服务器与客户端需要各自启用 LuaCs 才能使用对应功能。已有设置文件会覆盖默认值。
+
+- AI 候选、物品目标规则和标签预筛、LuaCs 读锁独立回退、过期事件前缀、混装实时队列筛选及位置捷径默认开启。指纹、第三方补丁、负载与平台检查保留，开关开启不保证命中。
+- 少于四个逻辑处理器且未开启详细分析时，跳过无法并行的两处物理补丁安装，仍执行原生物理。两个拆分选项仅供消融，总开关已覆盖。
+- 开启客户端晚到历史保护和服务端停滞加入隔离。后者满足保护条件时可能断开阻塞同步的非房主连接。首次部署先在私有房验证加入、重连及换图。发生问题时回退，切勿在巡回中热替换。
+- 未打开无条件信任网络写入、删减弹道特效、强制 GC、深度抓取与影子校验。主播模式由本机用户按 Esc 选择。
+- 要恢复工坊 dev18 的相关开关，将以下内容合入进程目录的 ReboundGuardSettings.txt 并完整重启。仅恢复设置。若要恢复全部行为，停服后换回原工坊版本。
+
+```text
+LabLuaReaderFallback=false
+LabSkipIneligibleConstraintHooks=false
+LabCandidateLocals=false
+LabItemTargetRules=false
+LabItemTagScreen=false
+LabPendingPrefix=false
+GuardLateHistory=false
+GuardStalledJoin=false
+LabLiveQueuePass=false
+LabPositionEarlyOut=false
+LabPositionUnrecorded=false
+```
+
+## 历史版本说明（以下默认值仅指对应旧版，RC3 以上表为准）
 
 - dev20 增加实验开关 LabLuaReaderFallback，默认关闭。启用后重启。若 LuaCs 事件指纹不匹配，仅在读写锁独立校验通过时尝试优化读锁。
 - RC1 对全部 16 位实体编号按需清理位置调度记录，修复主播模式重复登记文本控件的问题。

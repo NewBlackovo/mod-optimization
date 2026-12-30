@@ -1,0 +1,53 @@
+[rc3Server]
+SERVER: success=True; errors=0; trees=103; refs=189
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+[rc3Client]
+CLIENT: success=True; errors=0; trees=89; refs=190
+PASS public duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS internal duplicate: control CS0433, RA compiled, downstream without earlier mod OK
+PASS clean downstream binds MonoMod.Utils
+[spawn0]
+spawn order: pending + unique indexes, rejected spawn, FIFO, identity, IDs and single release OK
+[offline3]
+long history: in-flight 65535 to 65536, phase change, replaced tail, overflow admission controls OK
+overflow: 65537 exact split, live wrap, changed entity and gap OK
+long history: eight frozen lengths through 65535, retry expiry, loss rewind, hole, identity, isolation, no client state edits OK
+stream: 56 byte, identity and callback comparisons; mutation, opt-out OK
+stream: late foreign writer fallback OK
+seed=117 20000 unique + 20000 pending comparisons OK (Sent, mutable Equals, same-length, stable, clear)
+300 native closure cleanup differentials OK (holes, reset, interior edits, wrap)
+unrecorded position: 13 controls OK
+position early branch: 11 controls OK (default dictionary, timers, NaN, infinity, switch, custom comparer)
+position batch: 128 x 320 items, FIFO, stamps, verification, 4 fallback controls OK
+recipient index: 32 x 1025 order, stamps, pending, ID reuse, setter and lifetime OK
+live writer: 68 native packet budgets, bytes, sent list and wrap OK
+content scope: data, nested code, mixed-case Lua directory OK
+mixed content: trust off, wheel bypass, exact recipient index and shared native removals OK
+pending mask: seed, replacement, dequeue, external clear OK
+wheel expiry: wrong slot and replaced map excluded from late OK
+wheel expiry: same-pass rebuild and exact FIFO OK
+ordered direct FIFO: 32 peers x 1025 items, nonempty prefix and exact order OK
+AVX masks: 8192 observer thresholds and 4096 timestamp exclusions OK
+position wheel: 32 peers, tiers, native writes, rollback, removal, changed interval, reuse and wrap OK
+network compatibility: Linux=True, wrong body rejected, ingress conflict and disconnect observer OK
+scripted live: verified suffix reuse, unchanged list version edit, stable in-flight references, bytes and cleanup OK
+live window: 512 wrapped events, retry delay, warning, snapshot, gap, packet and order OK
+shared stream: 352 native packets incl starts, budgets, partial byte, wrap and sent order OK
+dev3 states=6 read-only counters, isolated item hook, native serializer callback count, unpatch OK
+spawn serializer: 16 packet pairs, warm-up, transform, flags, tags, wrapped removal, observer and unpatch OK
+[rc3clientsmoke]
+LimbWearablesFastPath differential test: cases=54924 mismatches=0 views_created=4000
+ClientEventReceive: empty entity; segments=2065 entries=262299 phaseChecks=ok
+ClientEventReceive: delayed history last=102 mid=True done=True; after live 103 last=99 mid=False done=True
+ClientEventReceive: v11541-rc-1000-3 default=True
+ClientEventReceive: protected last=103
+GuardLateHistory on armed=11 suppressed=5
+ClientEventReceive: adjacent segment, wrap, negative controls, foreign patch, reload and unpatch passed
+[rc3streamercheck]
+display hooks=13
+NPC lines=458
+stubbed text setter: lobby, roster, chat and popup toggle and restore OK
+32 player aliases, 160 messages, 64 controls, original identities and text OK
+unload OK

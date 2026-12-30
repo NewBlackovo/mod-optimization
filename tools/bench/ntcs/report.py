@@ -33,7 +33,10 @@ def medical_summary(log):
     return dict(attempted=128, strength=10, endpoints=list(states.values()))
 
 
-def summarize(log, sample, arm=None, layout=None):
+BUILDS = ("v11541-dev-1000-18", "v11541-dev-1000-20", "v11541-rc-1000-2", "v11541-rc-1000-3")
+
+
+def summarize(log, sample, arm=None, layout=None, build=BUILDS[1]):
     def one(pattern):
         matches = re.findall(pattern, log, re.M)
         if len(matches) != 1:
@@ -53,8 +56,12 @@ def summarize(log, sample, arm=None, layout=None):
     if len(ra) != int(arm in (None, "R", "core-R", "medical-R")):
         raise ValueError("RA arm mismatch")
     if ra:
-        one(r"^\[ReboundGuard\] loaded; .*build=v11541-dev-1000-20; .*role=server; .*")
+        if build not in BUILDS:
+            raise ValueError("unrecognized RA build")
+        one(r"^\[ReboundGuard\] loaded; .*build="+re.escape(build)+r"; .*role=server; .*")
     extra = {}
+    if ra:
+        extra["ra_build"] = build
     if core:
         one(r"^- Not running any C# Addons$")
         one(r"^- Not running any Lua Addons$")
@@ -279,6 +286,38 @@ def constraint_evidence(log, diagnostic):
                 preparation_installed=bool(prepared), solver_installed=bool(ordered), omitted=mode)
 
 
+def physics_summary(sample, observations):
+    intervals = list(csv.DictReader(sample.splitlines()))
+    table = csv.DictReader(observations.splitlines())
+    if table.fieldnames != "tick,contacts_before,contacts_after,bodies,step_ns,step_cpu_ns,thread_ns".split(","):
+        raise ValueError("unknown physics schema")
+    rows = list(table)
+    if len(rows) != 600 or len(intervals) != len(rows):
+        raise ValueError("incomplete physics observations")
+    bands = {}
+    for i, (row, interval) in enumerate(zip(rows, intervals), 1):
+        if None in row or not all(v and re.fullmatch("[0-9]+", v) for v in row.values()):
+            raise ValueError("invalid physics counters")
+        tick, before, after, bodies, wall, cpu, thread = (int(row[k]) for k in table.fieldnames)
+        if (tick != i or int(interval["tick"]) != i or int(interval["frequency"]) != 10**9
+                or min(bodies,wall,cpu,thread) <= 0 or wall > int(interval["elapsed"]) or cpu > thread):
+            raise ValueError("inconsistent physics timing")
+        # Fixed strata based on the count entering World.Step, not the measured cost.
+        bands.setdefault((before//16)*16, []).append(i-1)
+    def stats(indices):
+        def avg(k):
+            return round(mean(int(rows[i][k]) for i in indices)/1e6, 5)
+        times = sorted(int(intervals[i]["elapsed"]) for i in indices)
+        return dict(n=len(indices), physics_ms=avg("step_ns"), physics_cpu_ms=avg("step_cpu_ns"),
+                    thread_ms=avg("thread_ns"), mean_ms=round(mean(times)/1e6,5),
+                    p99_ms=times[math.ceil(len(times)*.99)-1]/1e6 if len(indices)>=100 else None,
+                    gc_ms=sum(int(intervals[i]["pause_100ns"]) for i in indices)/10000)
+    return dict(total=stats(range(len(rows))), contacts_before=[
+                fn(int(row["contacts_before"]) for row in rows) for fn in (min,max)],
+                bands={str(k): stats(bands[k]) for k in sorted(bands)},
+                cpu_exceeds_wall=sum(int(r["thread_ns"])>int(t["elapsed"]) for r,t in zip(rows,intervals)))
+
+
 def cgroup_delta(before, after):
     # Whole process window including startup, shared with other tasks in this cgroup.
     fields = ("usage_usec", "nr_periods", "nr_throttled", "throttled_usec")
@@ -306,6 +345,7 @@ if __name__ == "__main__":
     parser.add_argument("csv", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--arm", choices=("minimal", "A", "R", "core-A", "core-R", "medical-A", "medical-R"))
+    parser.add_argument("--build", choices=BUILDS, default=BUILDS[1])
     parser.add_argument("--layout", choices=("loose", "stored"))
     parser.add_argument("--callbacks", type=Path)
     parser.add_argument("--bridge", type=Path)
@@ -315,7 +355,15 @@ if __name__ == "__main__":
     args = parser.parse_args()
     sample = args.csv.read_text(encoding="ascii")
     log = args.log.read_text(errors="replace")
-    result = summarize(log, sample, args.arm, args.layout)
+    result = summarize(log, sample, args.arm, args.layout, args.build)
+    probe = args.csv.with_name("physics.csv")
+    if ("RA_NT_PHYSICS" in log) != probe.exists():
+        parser.error("physics probe and recording must be paired")
+    if probe.exists():
+        if not args.layout or log.splitlines().count("RA_NT_PHYSICS single-world thread-cpu") != 1:
+            parser.error("invalid physics run")
+        observations = probe.read_text(encoding="ascii")
+        result["physics"] = physics_summary(sample, observations)
     if args.layout:
         if args.cgroup_window:
             parser.error("layout uses cpu.stat from the measurement boundaries")
@@ -348,6 +396,9 @@ if __name__ == "__main__":
                 out.write(bridge)
         with args.destination.with_suffix(".callbacks.csv").open("x") as out:
             out.write(callbacks)
+    if probe.exists():
+        with args.destination.with_suffix(".physics.csv").open("x") as out:
+            out.write(observations)
     with args.destination.with_suffix(".csv").open("x") as out:
         out.write(sample)
     with args.destination.with_suffix(".json").open("x") as out:

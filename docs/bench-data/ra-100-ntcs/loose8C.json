@@ -1,0 +1,182 @@
+{
+  "nt_banner": "2.1.1",
+  "lua_addons": 0,
+  "warnings": {
+    "tutorial": false,
+    "missing_file": false,
+    "boxed_path": false,
+    "exceptions": false,
+    "steam_unavailable": true
+  },
+  "items_afflictions": [
+    [
+      8192,
+      256
+    ],
+    [
+      8192,
+      240
+    ]
+  ],
+  "intervals": 600,
+  "mean_ms": 28.37,
+  "rate": 35.248,
+  "p95": 53.522379,
+  "p99": 118.864398,
+  "maximum": 245.900457,
+  "over_60hz": 544,
+  "bytes_per_interval": 193987,
+  "gc_pause_ms": 0.0,
+  "ra_build": "v11541-rc-1000-3",
+  "arm": "medical-R",
+  "core_only": true,
+  "medical": {
+    "attempted": 128,
+    "strength": 10,
+    "endpoints": [
+      {
+        "lungdamage": {
+          "positive": 16,
+          "strength_sum": 160.47999572753906
+        },
+        "liverdamage": {
+          "positive": 16,
+          "strength_sum": 160.47999572753906
+        },
+        "kidneydamage": {
+          "positive": 16,
+          "strength_sum": 160.16000366210938
+        },
+        "heartdamage": {
+          "positive": 16,
+          "strength_sum": 160.47999572753906
+        },
+        "bonedamage": {
+          "positive": 16,
+          "strength_sum": 160.0
+        },
+        "neurotrauma": {
+          "positive": 16,
+          "strength_sum": 160.72152709960938
+        },
+        "hypoxemia": {
+          "positive": 16,
+          "strength_sum": 80.0
+        },
+        "acidosis": {
+          "positive": 16,
+          "strength_sum": 159.0399932861328
+        }
+      },
+      {
+        "lungdamage": {
+          "positive": 16,
+          "strength_sum": 159.2799530029297
+        },
+        "liverdamage": {
+          "positive": 16,
+          "strength_sum": 159.2799530029297
+        },
+        "kidneydamage": {
+          "positive": 16,
+          "strength_sum": 157.36000061035156
+        },
+        "heartdamage": {
+          "positive": 16,
+          "strength_sum": 159.2799530029297
+        },
+        "bonedamage": {
+          "positive": 16,
+          "strength_sum": 158.55996704101562
+        },
+        "neurotrauma": {
+          "positive": 16,
+          "strength_sum": 135.003173828125
+        },
+        "hypoxemia": {
+          "positive": 0,
+          "strength_sum": 0.0
+        },
+        "acidosis": {
+          "positive": 16,
+          "strength_sum": 154.23995971679688
+        }
+      }
+    ]
+  },
+  "settle_steps": 120,
+  "before": 3791,
+  "added": 4401,
+  "after": 8192,
+  "minimum": 8192,
+  "maximum_items": 8192,
+  "fixed_inventory": true,
+  "layout": {
+    "mode": "loose",
+    "verified_items": 4096,
+    "crates": 256,
+    "loose_padding": 49
+  },
+  "slowest": {
+    "tick": 26,
+    "ms": 245.900457,
+    "thread_bytes": 386472,
+    "gc_ms": 0.0
+  },
+  "most_allocated": {
+    "tick": 22,
+    "ms": 136.472627,
+    "thread_bytes": 547120,
+    "gc_ms": 0.0
+  },
+  "intervals_gc_at_least_100ms": 0,
+  "physics": {
+    "total": {
+      "n": 600,
+      "physics_ms": 8.57546,
+      "physics_cpu_ms": 8.57323,
+      "thread_ms": 28.2773,
+      "mean_ms": 28.37001,
+      "p99_ms": 118.864398,
+      "gc_ms": 0.0
+    },
+    "contacts_before": [
+      46,
+      56
+    ],
+    "bands": {
+      "32": {
+        "n": 115,
+        "physics_ms": 7.01899,
+        "physics_cpu_ms": 7.025,
+        "thread_ms": 23.91586,
+        "mean_ms": 23.96536,
+        "p99_ms": 78.779336,
+        "gc_ms": 0.0
+      },
+      "48": {
+        "n": 485,
+        "physics_ms": 8.94453,
+        "physics_cpu_ms": 8.94034,
+        "thread_ms": 29.31146,
+        "mean_ms": 29.41442,
+        "p99_ms": 131.3725,
+        "gc_ms": 0.0
+      }
+    },
+    "cpu_exceeds_wall": 278
+  },
+  "cgroup_sample": {
+    "usage_usec": 19259409,
+    "nr_periods": 170,
+    "nr_throttled": 4,
+    "throttled_usec": 17757
+  },
+  "constraints": {
+    "processors": 2,
+    "parallel_hooks_installed": false,
+    "preparation_installed": false,
+    "solver_installed": false,
+    "omitted": "both"
+  }
+}

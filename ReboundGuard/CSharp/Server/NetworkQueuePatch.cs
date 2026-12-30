@@ -17,6 +17,7 @@ namespace ReboundGuard
             TryInstall("server input backlog monitor", () => InputBacklogMonitor.Install(patcher));
             TryInstall("unique entity event index", () => EntityEventIndex.Install(patcher));
             TryInstall("pending entity event index", () => PendingEventIndex.Install(patcher));
+            TryInstall("item spawn event order", () => ItemSpawnEventOrder.Install(patcher));
             TryInstall("event selection", () => EventSelection.Install(patcher));
             TryInstall("history capacity", () => JoinSafety.Install(patcher,true));
             TryInstall("stalled join isolation", () => JoinSafety.Install(patcher,false));
@@ -34,8 +35,8 @@ namespace ReboundGuard
                 TryInstall("item lifecycle diagnostics", () => ItemLifecycleProbe.Install(patcher));
             if (Settings.DetailedProfiling) SubsystemProfiler.Add(patcher,AccessTools.Method(typeof(GameServer),"Update",new[]{typeof(float)}));
         }
-        static partial void ReportServer() { Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); Log(PendingEventIndex.Report()); Log(PositionIntervalShortcut.Report()); Log(EventSelection.Report()); ItemLifecycleProbe.Report(); }
-        static partial void ResetServerCaches() { RoundLoadBroadcast.Reset(); TransferRead.Reset(); CampaignMetadataReuse.Reset(); RosterPackets.Reset(); NetworkQueuePatch.Reset(); EventDataRevision.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); RecipientIndex.Reset(); LiveWriter.Reset(); PositionIntervalShortcut.Reset(); EventSelection.Reset(); JoinSafety.Reset(); ItemLifecycleProbe.Reset(); }
+        static partial void ReportServer() { Log(ItemSpawnEventOrder.Report()); Log(NetworkQueuePatch.Report()); Log(InputBacklogMonitor.Report()); Log(EntityEventIndex.Report()); Log(PendingEventIndex.Report()); Log(PositionIntervalShortcut.Report()); Log(EventSelection.Report()); ItemLifecycleProbe.Report(); }
+        static partial void ResetServerCaches() { ItemSpawnEventOrder.Reset(); RoundLoadBroadcast.Reset(); TransferRead.Reset(); CampaignMetadataReuse.Reset(); RosterPackets.Reset(); NetworkQueuePatch.Reset(); EventDataRevision.Reset(); EntityEventIndex.Reset(); PendingEventIndex.Reset(); RecipientIndex.Reset(); LiveWriter.Reset(); PositionIntervalShortcut.Reset(); EventSelection.Reset(); JoinSafety.Reset(); ItemLifecycleProbe.Reset(); }
     }
 
     public static class NetworkQueuePatch
