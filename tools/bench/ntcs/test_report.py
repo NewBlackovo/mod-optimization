@@ -116,6 +116,18 @@ RA_NT_SUPPLIES min=8192 max=8192
             for key in keys:
                 med += f"RA_NT_STATE step={step} key={key} positive=16 sum=160\n"
         self.assertEqual(len(summarize(med,csv,"medical-R")["medical"]["endpoints"][0]), 8)
+        for mode in ("stored", "loose"):
+            markers = [f"RA_NT_LAYOUT step={step} mode={mode} verified=4096 crates=256\n" for step in (0,600)]
+            valid = med+"".join(markers)
+            self.assertEqual(summarize(valid,csv,"medical-R",mode)["layout"]["loose_padding"],49)
+            for bad in (valid+markers[0], med+markers[1], valid.replace("4096","4095"),
+                        med+"".join(reversed(markers)), valid.replace("min=8192","min=8191"),
+                        valid.replace("3791 added=4401","3900 added=4292")):
+                with self.assertRaises(ValueError):
+                    summarize(bad,csv,"medical-R",mode)
+            for wrong in (None, "loose" if mode=="stored" else "stored"):
+                with self.assertRaises(ValueError):
+                    summarize(valid,csv,"medical-R",wrong)
         for bad in (core,med.replace("positive=16","positive=17"),med.replace("sum=160","sum=NaN"),
                     med.replace("lungdamage","bonedamage"),med.replace("step=600 key","step=0 key")):
             with self.assertRaises(ValueError):

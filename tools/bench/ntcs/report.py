@@ -33,7 +33,7 @@ def medical_summary(log):
     return dict(attempted=128, strength=10, endpoints=list(states.values()))
 
 
-def summarize(log, sample, arm=None):
+def summarize(log, sample, arm=None, layout=None):
     def one(pattern):
         matches = re.findall(pattern, log, re.M)
         if len(matches) != 1:
@@ -93,6 +93,15 @@ def summarize(log, sample, arm=None):
             raise ValueError("unexpected core warmup or runtime banner")
         extra.update(settle_steps=int(settled or 0), before=before, added=added, after=after, minimum=low, maximum_items=high,
                      fixed_inventory=after == low == high == 8192)
+    if layout is not None or "RA_NT_LAYOUT" in log:
+        if (not medical or layout not in ("loose","stored") or not extra["fixed_inventory"]
+                or added < 4096 + 256):
+            raise ValueError("wrong layout workload")
+        markers = [line for line in log.splitlines() if "RA_NT_LAYOUT" in line]
+        if markers != [f"RA_NT_LAYOUT step={step} mode={layout} verified=4096 crates=256"
+                       for step in (0,600)]:
+            raise ValueError("layout evidence missing or inconsistent")
+        extra["layout"] = dict(mode=layout, verified_items=4096, crates=256, loose_padding=added-4352)
     rows = list(csv.reader(sample.splitlines()))
     if len(rows) != 601 or rows[0] != "tick,elapsed,frequency,thread_bytes,pause_100ns".split(","):
         raise ValueError("incomplete NT sample")
@@ -297,6 +306,7 @@ if __name__ == "__main__":
     parser.add_argument("csv", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--arm", choices=("minimal", "A", "R", "core-A", "core-R", "medical-A", "medical-R"))
+    parser.add_argument("--layout", choices=("loose", "stored"))
     parser.add_argument("--callbacks", type=Path)
     parser.add_argument("--bridge", type=Path)
     parser.add_argument("--members", type=Path)
@@ -305,7 +315,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     sample = args.csv.read_text(encoding="ascii")
     log = args.log.read_text(errors="replace")
-    result = summarize(log, sample, args.arm)
+    result = summarize(log, sample, args.arm, args.layout)
+    if args.layout:
+        if args.cgroup_window:
+            parser.error("layout uses cpu.stat from the measurement boundaries")
+        result["cgroup_sample"] = cgroup_delta(*(
+            args.csv.with_name("layout."+part).read_text() for part in ("start","end")))
     if args.cgroup_window:
         result["cgroup_including_startup"] = cgroup_delta(*(p.read_text() for p in args.cgroup_window))
     if args.ra_log:

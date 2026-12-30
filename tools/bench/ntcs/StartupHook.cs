@@ -13,6 +13,11 @@ public static class StartupHook
     static readonly (long dt, long bytes, long pause)[] samples = new (long, long, long)[Steps];
     static int index = -Warmup;
     static bool supplies, medical;
+    const int TestItems = 4096, PerCrate = 16, Crates = TestItems / PerCrate;
+    static string layout;
+    static object[] goods, inventories;
+    static PropertyInfo parent, removed;
+    static string cpuStart;
     static ICollection items;
     static int minItems = int.MaxValue, maxItems;
     static long prior, allocated, paused;
@@ -29,6 +34,9 @@ public static class StartupHook
         supplies = Environment.GetEnvironmentVariable("RA_NT_SUPPLIES") == "8192";
         medical = Environment.GetEnvironmentVariable("RA_NT_MEDICAL") == "1";
         if (medical && !supplies) throw new InvalidOperationException("Medical scenario requires supplies");
+        layout = Environment.GetEnvironmentVariable("RA_NT_LAYOUT");
+        if (layout != null && (!medical || (layout != "stored" && layout != "loose")))
+            throw new InvalidOperationException("Invalid medical layout");
         // Allow round-start additions to settle before sizing the one-shot load.
         if (supplies) index -= Warmup;
         var server = Game("Networking.GameServer");
@@ -67,11 +75,44 @@ public static class StartupHook
             c.GetParameters()[2].ParameterType == Game("Submarine"));
         var args = ctor.GetParameters().Select(p => p.DefaultValue).ToArray();
         args[2] = null;
-        for (int i=0; i<goal-before; i++)
+        object Spawn(object prefab, int i)
         {
-            args[0] = prefabs[i % names.Length];
+            args[0] = prefab;
             args[1] = Activator.CreateInstance(point.GetType(), x+(i%100-50)*60f, y-1200f-i/100*60f);
-            ctor.Invoke(args);
+            return ctor.Invoke(args);
+        }
+        if (layout != null)
+        {
+            if (goal-before < TestItems+Crates) throw new InvalidOperationException("No room for layout");
+            var crate = find.Invoke(null,new object[]{null, Activator.CreateInstance(id,"metalcrate")});
+            if (crate == null || Read(crate.GetType(),crate,"Identifier").ToString() != "metalcrate")
+                throw new InvalidOperationException("Unexpected crate");
+            parent = AccessTools.Property(Game("Item"),"ParentInventory");
+            removed = AccessTools.Property(Game("Item"),"Removed");
+            inventories = new object[Crates];
+            goods = new object[TestItems];
+            for (int i=0; i<Crates; i++)
+                inventories[i] = Read(Game("Item"),Spawn(crate, TestItems+i),"OwnInventory");
+        }
+        int count = goal-before-(layout == null ? 0 : Crates);
+        for (int i=0; i<count; i++)
+        {
+            var item = Spawn(prefabs[i % names.Length], i<TestItems || layout==null ? i : i+Crates);
+            if (layout != null && i<TestItems) goods[i] = item;
+        }
+        if (layout == "stored")
+        {
+            var put = Game("Inventory").GetMethods().Single(m => m.Name=="TryPutItem" &&
+                m.GetParameters().Length==8 && m.GetParameters()[1].ParameterType==Game("Character") &&
+                m.GetParameters().Skip(2).All(p=>p.IsOptional));
+            var insert = put.GetParameters().Select(p=>p.DefaultValue).ToArray();
+            insert[1] = null;
+            for (int i=0; i<TestItems; i++)
+            {
+                insert[0] = goods[i];
+                if (!(bool)put.Invoke(inventories[i/PerCrate],insert))
+                    throw new InvalidOperationException("Medical insertion failed at "+i);
+            }
         }
         Console.WriteLine($"RA_NT_FILL settled=120 before={before} added={goal-before} after={items.Count}");
     }
@@ -139,6 +180,22 @@ public static class StartupHook
         Console.WriteLine($"RA_NT step={index} humans={liveHumans} actors={actors.Length} items={items.Count} afflictions={total} nt={nt.GetName().Version}");
     }
 
+    // Only inspect at the endpoints, outside all timed steps.
+    static void LayoutBoundary()
+    {
+        const string path = "/sys/fs/cgroup/cpu.stat";
+        if (index == Steps) File.WriteAllText("layout.end", File.ReadAllText(path));
+        for (int i=0; i<TestItems; i++)
+        {
+            object expected = layout == "stored" ? inventories[i/PerCrate] : null;
+            if ((bool)removed.GetValue(goods[i]) || !ReferenceEquals(expected,parent.GetValue(goods[i])))
+                throw new InvalidOperationException("Layout drift at "+i);
+        }
+        Console.WriteLine($"RA_NT_LAYOUT step={index} mode={layout} verified={TestItems} crates={Crates}");
+        if (index == 0) cpuStart = File.ReadAllText(path);
+        else File.WriteAllText("layout.start",cpuStart);
+    }
+
     public static void Tick(object __instance)
     {
         if (!requested)
@@ -172,6 +229,7 @@ public static class StartupHook
         if (index > 0)
             samples[index-1] = (now-prior, GC.GetAllocatedBytesForCurrentThread()-allocated,
                 GC.GetTotalPauseDuration().Ticks-paused);
+        if (layout != null && (index == 0 || index == Steps)) LayoutBoundary();
         if (index == 0 || index == Steps) Census();
         CallbackProbe.Boundary(index);
         if (index == Steps)
