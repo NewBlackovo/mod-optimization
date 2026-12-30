@@ -34,4 +34,8 @@ A 为无 RA，contact 系列 R 为 dev20；6C、7C 是 RC2 初稿。仅 8W / 8C 
 
 仅在带 `.ra-isolated-lab` 的隔离副本设置 `RA_NT_PRIVATE=1 RA_NT_SUPPLIES=8192 RA_NT_MEDICAL=1 RA_NT_LAYOUT=loose RA_NT_PHYSICS=1 RA_NT_PHASES=1`，不设置回调探针。用 .NET 8 构建 NtLab 并由 DOTNET_STARTUP_HOOKS 加载。逐场导出 `python -I -B tools/bench/ntcs/report.py LOG nt.csv OUT --arm medical-R --layout loose --build v11541-dev-1000-21 --ra-log DIAGNOSTIC`，A 改 `medical-A` 并去掉构建和诊断参数。保存 JSON、CSV、physics.csv、phases.csv 和匿名回退原因。若有外部补丁导致 RA 热路径退出，单列记录，不作等负载跑分。另关分段探针独立复验，病症端点相同不代表逐角色逐步等价。
 
-本机缺 NTCS 本体，首次云端 CLI 读 stdin 停在提交前，终止且无任务号。尚未验证双 PEP 锁定版本、同舟共济、324 角色、长局、重连、客户端非帧率成本或 ≥16 真人重载，不宣称领先、持续稳刻或无拉回。
+## 2026-12-30 交接阻塞
+
+本机缺 NTCS 本体，首次云端 CLI 读 stdin 停在提交前，终止且无任务号。dev21 本地提交 `06e3b03` 正常推送研究分支时，Git 配置的 GitHub 凭据助手不可用，非交互进程无法读取用户名。公开分支回读仍为 `edb4ed9`。未更改凭据或重试写入，未在旧提交上发起新探针实验。恢复正常认证后先核对远端、正常推送研究分支并回读，再将完整任务经标准输入传给云端 CLI 并关闭输入，要求取回并核对最新提交。没有云端新数据；上述复算全部来自原归档。
+
+尚未验证双 PEP 锁定版本、同舟共济、324 角色、长局、重连、客户端非帧率成本或 ≥16 真人重载，不宣称领先、持续稳刻或无拉回。
