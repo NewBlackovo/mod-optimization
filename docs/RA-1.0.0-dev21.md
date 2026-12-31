@@ -2,6 +2,25 @@
 
 `v11541-dev-1000-21` · [未发布开发包](../release/1.15.41/RuntimeAccelerator-1.0.0-dev21.zip) · [RC3 与原始实验条件](RA-1.0.0-rc3.md) · [原始数据](bench-data/ra-100-ntcs/)。129 文件，ZIP SHA-256 `b40164b5586f6f2f4a052596dafe8bca9eb814ff9cf7e38f20598eb4f82370c9`，游戏 expectedhash `C72BB432CBD1D9D6AF667D4C82C920CC`。保留原 RC3 包，未更新工坊或 main。没有改变模拟、协议、默认设置、兼容条件或任何生成事件处理顺序。
 
+## 2026-12-31 · 工坊候选包复核
+
+[工坊候选 RC3](../release/1.15.41/RuntimeAccelerator-1.0.0-rc3.zip) `v11541-rc-1000-3`，542148 字节，SHA-256 `55b4290cabbedcc22d1e54207fd3d4df183d8731790dca168d2929dddc71e33a`。本页开头的 dev21 实验包为 542859 字节。两包均通过 ZIP 完整性、128 项清单逐文件 SHA-256、129 个文件总数、121 个 C# 文件、插件构建号、工坊 ID 3848036735 和游戏 expectedhash 校验。未包含新建离线工具、NTCS 探针、测试数据、私人日志或游戏 DLL。`release/dev_package.py` 在独立目录重建当前 dev21，ZIP 摘要及每个文件均与仓库实验包一致。只做本地核验，未发布；不把 dev21 改名为 RC4。
+
+相对[此前实际工坊 dev18 回读](RA-1.0.0-rc3.md#实际差异)，RC3 调整位置轮、队列、统计、AI 及低核物理安装策略，启用读锁降级和多项兼容门控，补充生成顺序 Linux 指纹与晚到历史保护。不是本次重新下载工坊。RC3 与 dev21 内容只有四个文件不同：ItemSpawnEventOrder.cs 增加回退原因，Plugin.cs 更换构建号，另有包内说明和清单。两包的 JoinSafety.cs 相同，以下兼容风险均须注意。今日的肢体候选、信号和停滞回归都不在包内。
+
+## 2026-12-31 · 停滞加入保护离线核对
+
+**默认开启不表示安装成功。** [匿名输出](bench-data/ra-100-ntcs/dev21-join-offline.txt)及[离线夹具](../tools/eventtest/JoinGuardRegression.cs)。Windows 1.15.41.0 真实专服程序集上，独立 semfp 和 dev21 自身 SemanticFingerprint 都给出 `ServerEntityEventManager.Update(List<Client>)` 为 `S27E1EFE4815395FCEED87D3A7A04A2831C16FBBEA6B33E23F1CD3EB4E0CF5E9B`，不符 [JoinSafety.Install](../ReboundGuard/CSharp/Server/JoinSafety.cs#L32-L64) 要求的 `S58EE9DBD2F5F6E20BA953E86D29DF1D9A98CBB16D14DC39C332492D87B533A9E`。初始化入口 `SDE3…` 匹配并不足以通过整组检查。这一程序集按现有门控应拒装停滞隔离，不能凭设置宣称已生效。此结论不是在运行中服务器观察安装日志，不适用于其他平台，也不意味着历史容量准入路径失败。没有改指纹、开关或守卫。
+
+**判定范围。** `RA_TEST_JOIN_GUARD=1` 在独立进程只复演静态判定，使用合成客户端、连接、时刻和连续事件，不安装补丁，不运行 CheckPressure、Evaluate 或 DisconnectClient，不发网络消息、改超时或推进游戏清理水位。82 项断言含 2 项未安装状态、39 项 Stalled、14 项 Moving、16 项 Pinned 及 11 项 Blocker。普通 eventtest 和生成回归另行通过。另有 5 项 `observation` 是特征记录，不列为通过项。
+
+- **入口与最终门槛不同。** 按源码须已安装、已开局、至少两个客户端、实时队列 ≥8192 且兼容检查通过才进入压力检测；未开局只作源码核查，不在 Stalled 内。最终 Pinned 还要求队列 24576–65535，实际对象连续后缀 24576–32767，水位等于首 ID−1（16 位回绕），健康端位于后缀且落后 ≤256。覆盖回绕、空条目、断号、负起点、半圈和 65536 边界。
+- **进度与连续性。** Stalled 要求游戏中、仍需历史、未收数量非零、确认未达末尾、尚未到原截止时刻。截止、首编号、末尾或确认变化、倒时与观察间隔 >2 秒会重计；恰好 2 秒仍延续，到 10 秒才成立。Moving 仅以 16 位增量 1–32767 刷新进度；之前进展至多保留 2 秒，回退不刷新。正常实时过渡、非 InGame 或更换新 Client 的对照均未选择阻塞者。
+- **五种合成观察。** 以 24576 条连续回绕事件、另一端有进展且落后 256 为前提。0–10 秒逐秒观察，分别在第 9 秒短暂成为房主、短暂无连接、同一 Client 更换连接、两客户端共用连接（全程）、或缺一次观察。第 10 秒均选中候选。当前仍为房主时不会被选中。前两项被提前跳过而未清行；按 Client 记时不绑定连接；健康条件不比对两端连接；漏观一次的 2 秒间隔本就在容限内。仅表示这些输入下的返回值，不证明合法重连中会发生或实际断开任何人。
+- **真实可达性。** Windows 原生 IL 显示 OnInitializationComplete 创建新 Client、InitClientSync 清状态、赋连接并加入列表；OnClientDisconnect 调用 DisconnectClient，后者设非游戏并移出列表。GameServer.Update 把 connectedClients 传给事件管理器。ClientReadIngame 在已开局、尚未 InGame 且特定消息位下调用 InitClientMidRoundSync；初始化可走无需历史或重设同步数量、首编号和截止时刻两支，EndGame 会退出 InGame。现有普通接入路径不支持断言重连复用同一 Client；未证明同对象在同一时间窗内 true→false→true 且元组不变、临时离表复入、共享连接或房主瞬间切换可达。第三方 MOD 及跨轮行为未知。
+
+**后续。** 先复核该入口完整语义及版本差异，采集匿名真实重连生命周期，再考虑换连接或确认不合格时重置观察，健康端至少要求不同连接。是否排除健康房主须评估仅剩房主与加入者的两端场景，过度重置也可能使长期积压得不到处理。不得以补白名单代替安全审计。需独立验证真实多人重连、长局、积压和误断率。
+
 ## 已有九场逐步取证
 
 运行 `python -I -B tools/bench/ntcs/physics_tail.py`。校验构建、补货、布局、病症汇总、物理统计与间隔；按 600 步间隔降序，各取前 7 / 31 步（包括 P99 / P95 本身；同长先取较早的步）。不剔除 GC，不合并不同进程。Step 占比为这些步的主世界 Step 墙钟总和除以间隔总和；末列看扩至 31 步后有多少步 Step 仍不足间隔一半。

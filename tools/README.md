@@ -1,5 +1,9 @@
 # 1.15.40.0 / 1.15.41.0 研发工具
 
+## dev21 · 静态加入判定回归
+
+按下方服务端验证流程在隔离目录构建 eventtest 和 dev21 的 ReboundGuardCheck_SERVER.dll，创建 `.ra-isolated-lab` 空标记，单独设 `RA_TEST_JOIN_GUARD=1` 后使用原 eventtest 参数运行，完成后清除此变量。仅分析 Stalled、Moving、Pinned 和 Blocker，未安装守卫、不调用断开路径。输出 `check` 为断言，`observation` 为风险表征，不能计作通过或真实误断。见[匿名记录](../docs/bench-data/ra-100-ntcs/dev21-join-offline.txt)与[风险说明](../docs/RA-1.0.0-dev21.md#2026-12-31--停滞加入保护离线核对)。
+
 ## dev21 · Windows 肢体选择微测
 
 [候选与边界](../docs/RA-1.0.0-dev21.md#2026-12-31--肢体选择离线候选)。不要在游戏或工作树内构建；从空白隔离工作目录执行，`$repo`、`$game`、`$pub` 分别为仓库根、真实 Windows 1.15.41.0 游戏目录与 LuaCs 的 Windows 公共引用目录的绝对路径。需要 .NET 8 目标包和运行时。工具只读程序集，不加载模组或启服。

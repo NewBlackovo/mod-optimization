@@ -53,6 +53,11 @@ static class Program
         D Method<D>(string t,string m) where D:Delegate => T(t).GetMethod(m,All).CreateDelegate<D>();
         var h = new Harmony((string)F("Plugin","HarmonyId").GetValue(null));
         Console.WriteLine($"game={typeof(E).Assembly.GetName().Version} mod={F("Plugin","ModVersion").GetValue(null)}");
+        if (Environment.GetEnvironmentVariable("RA_TEST_JOIN_GUARD") == "1")
+        {
+            JoinGuardRegression.Run(mod);
+            return;
+        }
         if (Environment.GetEnvironmentVariable("RA_TEST_SPAWN_ORDER") == "1")
         {
             SpawnOrderRegression.Run(mod,h);
