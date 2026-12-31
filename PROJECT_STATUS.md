@@ -1,4 +1,6 @@
-# Runtime Accelerator 研发状态 · 2026-12-30
+# Runtime Accelerator 研发状态 · 2026-12-31
+
+**[信号订阅与冲突复核](docs/RA-1.0.0-dev21.md#2026-12-31--windows-信号分派离线回归)**　Windows 1.15.41.0 离线实测默认完整安装；已有外部信号或读锁补丁则拒装。动态关闭不等同未安装。仅验证合成信号投递，未改模组、默认值或 ZIP，未推断 Linux 收益。
 
 **[dev21 生成诊断与慢步复算](docs/RA-1.0.0-dev21.md)**　`v11541-dev-1000-21` · [未发布实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev21.zip)。九场散落各自最慢七步中，至少五步的物理 Step 低于间隔一半。旧 cpuMedA 中观测到的外层 Lua 桥接累计占 400 步间隔的 0.08048%，不代表所有 LuaCs 成本。dev21 [云端私网预检未通过](docs/bench-data/ra-100-ntcs/dev21-crew-preflight.json)，未开始下载或采样；尚无实服提速或生成回退修复结论。
 

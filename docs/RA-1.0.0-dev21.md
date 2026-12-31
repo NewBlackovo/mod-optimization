@@ -30,6 +30,26 @@ A 为无 RA，contact 系列 R 为 dev20；6C、7C 是 RC2 初稿。仅 8W / 8C 
 - [主线程回调](bench-data/ra-100-ntcs/cpuMedA.callbacks.csv) 与[同场间隔](bench-data/ra-100-ntcs/cpuMedA.csv)：400 步 13530.568249 ms，24 步出现 31 次可观测最外层 `CallFunctionSafe(object,object[])`，共 10.889458 ms（间隔的 0.08048%），111152 B。降序最慢 5 步为 439、455、126、334、129；扩至最慢 21 步也仅第 126 步有调用，3 次共 0.200804 ms，占这 21 步的 0.012101%。按 CSV 同号对齐，计时边界略有错位。不是全进程、其他入口、所有 Lua 代码、异步工作或 LuaCs C# 事件分派的上限；不能替某个包归属这些调用。
 - 后续在同机同布局独立窗口，先取物品更新、信号、LuaCs 事件转发、健康更新和 NTCS 的逐栈联合计数，按原有订阅决策后的空/非空分桶记录调用、耗时、分配和实际回调数，不额外访问订阅表。若热点为无订阅分派，先核实现有 `LuaEventFastPath` 的安装及命中，再单因素交错对照。若物品自身占主导，改按组件类别观察；不得跳过事件、调整读锁或以任务数替代下游调用顺序和病症等价性检查。
 
+## 2026-12-31 · Windows 信号分派离线回归
+
+[测试源码](../tools/signalcheck/Program.cs) · [复现步骤](../tools/README.md#dev21--windows-信号分派) · [匿名逐例输出](bench-data/ra-100-ntcs/dev21-signal-offline.txt)。此次只新增独立测试和文档，模组、默认值、包和 SHA-256 未变。旧 cpuMedA 的同栈现象只是选择验证目标的线索，不能与本次离线回放合并。
+
+**测量边界。** Windows 1.15.41.0 专服、LuaCs 1.0.125 的真实程序集和 dev21 编译结果。新进程中用实际 `LuaEventFastPath.Install`，检查 Harmony 对 `AcquireReaderLock` 及 `Connection_SendSignal_Post` 的前缀登记、内部安装状态和命中计数；通过实际 LuaCs 信号后置入口回放。Wire、接收端及 typed/legacy 监听器为合成对象，日志与补丁服务为测试替身，EventService 的订阅字典、锁和发布逻辑为真实实现。没有运行完整布线物理、Lua 脚本、NTCS、多人或 Linux 专服。
+
+|配置或安装条件|真实结果（每例 10 次逐接收者分派）|
+|---|---|
+|三个开关全关且 LiveToggles=false|两个前缀均未装，原生参考路径。|
+|LiveToggles=true，OptimizeLuaEvents=false；其余两个开关四种组合|两处均安装，快速读锁、信号转发/跳过及名称缓存计数均为零，监听器仍执行。|
+|OptimizeLuaEvents=true，LabSignalDispatch=false，LabLuaReaderFallback 两种取值|两处均安装，快速读锁 18，转发 7、跳过 3，新名称缓存计数 0；仍走 RA 旧版 ForwardBaseline，不是原生路径。|
+|三开关全开或只关 LabLuaReaderFallback|两处均安装，快速读锁 18，转发 7、跳过 3，名称命中 6、未命中 4。|
+|全开，信号入口或读锁各预置一个合成外部补丁|两例均拒装两处前缀，回退原因非空，原生调用未丢。移除外部补丁后重装恢复全开结果。|
+
+**计数如何核对。** 12 例各 9 次顶层发送加 1 次 typed 回调内嵌发送。原生参考与每个配置都按预设顺序核对信号值和收件对象；其中 3 次无接收者订阅、7 次有订阅，typed 和 legacy 各收到 5 次。`signalsForwarded` 按有任一种订阅的接收者分派计，不是回调总次；`signalsSkipped` 不表示丢弃游戏电信号。以两件不同标识但落入同一 256 槽缓存位置的预制件复核，首个 A 未命中，递归 B、回到 A、再切 B 各重建一次，其余 6 次命中。typed 回调内注册、注销 legacy，当前次后续调用立即反映变化。快速读锁 18 含订阅变更和分派，不能解释为 18 条信号。另在恢复后的同一安装中连接子服务，有/无本地监听器各切换 5 个运行窗口，原生参考分别收到 2/0 次，逐窗同序，并核对两前缀未卸载和运行计数变化。
+
+**与旧结论的关系。** `Settings.Wanted` 按功能开关或 LiveToggles 判定是否尝试安装；运行关闭时留前缀是预期设计。`LabLuaReaderFallback` 是事件代码指纹未核准时另行审核读锁的许可，不是强制仅读锁，也不豁免已有外部补丁。本次 `reader_only` 始终为 False，未制造未知指纹。此前 [dev20 Linux 仅读锁记录](bench-data/ra-100-pep41/checks.txt) 与本次 Windows 完整安装不是同一模式。dev20 配平 24 对里仅读锁 CPU 降幅中位数 −2.77%、分配降幅 +3.90%，RC3 默认允许回退并不证明吞吐改善。现有 Windows 证据不支持更改默认值；Linux 恢复后先区分未装、仅锁和完整事件三种状态，记录实际命中，再单独交错测试，勿用 Windows 结果为仅锁路径背书。
+
+**失败与复核。** 早期夹具误用抽象电路盒对象、空依赖导致释放报错、直接调用运行时非公开信号构造器失败，最终使用 Wire、服务替身和公开值字段。net8 首次缺少游戏 Immutable 9；显式引用游戏 Immutable/Metadata，恢复本机离线引用包缓存后通过。SDK 10.0.403 编译工具，.NET 8.0.18 正式复验；只把工具副本目标切到 net10.0 交叉检查，输出逐行相同。每例卸载本测试的补丁并检查无残留。未验证运行中新增第三方补丁、真实 Lua 处理器、并发或全局事件等价，不是提速测试。
+
 ## 改动、复验与限制
 
 - `ReboundGuard/CSharp/Server/ItemSpawnEventOrder.cs` 在原有六个入口逐个核验，第一处不通过仍立即返回。原共用回退日志新增 `reason=missing`、`unreadable`、`fingerprint actual=S…` 或 `foreign_patch`。只记录第一个失败条件，不输出外部 owner 或路径。仅当指纹正确才查补丁；不自动接纳新指纹。Linux 索引 3 仍须在 1.15.41.0 真实进程查证，不能从 Windows 或 LuaCs 自带的 1.15.40.0 Linux 引用推断。

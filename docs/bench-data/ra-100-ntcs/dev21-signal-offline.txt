@@ -1,0 +1,16 @@
+Windows server 1.15.41.0 LuaCs 1.0.125 dev21: actual event entry; synthetic ports and listeners
+optimize=False fallback=False cache=False live=False conflict=none reader=False signal=False only=False fast=0 skipped=0 forwarded=0 hits=0 misses=0
+optimize=False fallback=False cache=False live=True conflict=none reader=True signal=True only=False fast=0 skipped=0 forwarded=0 hits=0 misses=0
+optimize=True fallback=False cache=False live=True conflict=none reader=True signal=True only=False fast=18 skipped=3 forwarded=7 hits=0 misses=0
+optimize=False fallback=True cache=False live=True conflict=none reader=True signal=True only=False fast=0 skipped=0 forwarded=0 hits=0 misses=0
+optimize=True fallback=True cache=False live=True conflict=none reader=True signal=True only=False fast=18 skipped=3 forwarded=7 hits=0 misses=0
+optimize=False fallback=False cache=True live=True conflict=none reader=True signal=True only=False fast=0 skipped=0 forwarded=0 hits=0 misses=0
+optimize=True fallback=False cache=True live=True conflict=none reader=True signal=True only=False fast=18 skipped=3 forwarded=7 hits=6 misses=4
+optimize=False fallback=True cache=True live=True conflict=none reader=True signal=True only=False fast=0 skipped=0 forwarded=0 hits=0 misses=0
+optimize=True fallback=True cache=True live=True conflict=none reader=True signal=True only=False fast=18 skipped=3 forwarded=7 hits=6 misses=4
+optimize=True fallback=True cache=True live=True conflict=signal reader=False signal=False only=False fast=0 skipped=0 forwarded=0 hits=0 misses=0
+optimize=True fallback=True cache=True live=True conflict=reader reader=False signal=False only=False fast=0 skipped=0 forwarded=0 hits=0 misses=0
+optimize=True fallback=True cache=True live=True conflict=none reader=True signal=True only=False fast=18 skipped=3 forwarded=7 hits=6 misses=4
+toggle local=False linked_native=0 windows=5 order=OK
+toggle local=True linked_native=2 windows=5 order=OK
+OK 12 cases x 10 deliveries (5 typed + 5 legacy callbacks per case); dynamic registration, reentry, collision, conflict, unload
