@@ -1,5 +1,7 @@
 # Runtime Accelerator 开发交接 · 2026-12-31
 
+**[肢体查找候选](docs/RA-1.0.0-dev21.md#2026-12-31--肢体选择离线候选)**　仅在 tools 进行隔离差分与合成微测，未接入游戏。先查 NTCS 中实际关联肢体的病症与优先级分布；不能把空肢体种入次数当作命中数。涉及外部补丁或并发行为未经验证时仍走原路径。
+
 **[Windows 信号分派离线回归](docs/RA-1.0.0-dev21.md#2026-12-31--windows-信号分派离线回归)**　真实 LuaCs 1.0.125，12 组配置与 10 个运行切换窗口通过。Linux 恢复后先区分未装、仅锁与完整事件路径，核对实际命中，不能只看设置值。私网权限未确认变化，未重试云端。
 
 **[dev21 取证与复现步骤](docs/RA-1.0.0-dev21.md)**　`v11541-dev-1000-21` · [未发布实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev21.zip)。仅续接 research/ra-1.0。[云端 dfdda52 缺依赖](docs/bench-data/ra-100-ntcs/dev21-linux-blocked.json)；获准临时下载后，[d427a71 私网预检被拒](docs/bench-data/ra-100-ntcs/dev21-crew-preflight.json)，未下载，均为零场。先确认有获准的私网隔离环境，再备齐授权专服、LuaCs、锁定 NTCS 与 .NET SDK。[旧 cpuMedA 同窗复算](docs/RA-1.0.0-dev21.md#独立-cpumeda可见的-lua-桥接能解释慢步吗)不支持直接归因 Lua 回调。优先 Linux NTCS 本体散落 R/A/A/R 分段，记录构造器回退原因。四段地图探针会干扰物品分派，医疗用 crew 三段模式单独查证，另以关闭分段的独立窗口测性能；暂不恢复 NTFR。

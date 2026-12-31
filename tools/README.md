@@ -1,5 +1,23 @@
 # 1.15.40.0 / 1.15.41.0 研发工具
 
+## dev21 · Windows 肢体选择微测
+
+[候选与边界](../docs/RA-1.0.0-dev21.md#2026-12-31--肢体选择离线候选)。不要在游戏或工作树内构建；从空白隔离工作目录执行，`$repo`、`$game`、`$pub` 分别为仓库根、真实 Windows 1.15.41.0 游戏目录与 LuaCs 的 Windows 公共引用目录的绝对路径。需要 .NET 8 目标包和运行时。工具只读程序集，不加载模组或启服。
+
+```powershell
+Copy-Item "$repo/tools/healthcheck" ./healthcheck -Recurse
+New-Item .ra-isolated-lab -ItemType File -ErrorAction Stop | Out-Null
+dotnet build ./healthcheck -c Release -o ./out "-p:GameDir=$game" "-p:PubDir=$pub" "-p:RepoRoot=$repo" -p:NuGetAudit=false
+if ($LASTEXITCODE) { throw 'healthcheck build failed' }
+foreach ($order in 'ABBABAAB','BAABABBA') {
+    $rows = dotnet ./out/healthcheck.dll $game $order
+    if ($LASTEXITCODE) { throw 'healthcheck failed' }
+    $rows | Set-Content -Encoding ascii "dev21-limb-$order.json"
+}
+```
+
+从仓库根用 `python -I -B tools/healthcheck/report.py` 复算已归档窗口，`python -I -B tools/healthcheck/test_report.py` 核对归档及错配反例；默认仅接收既有 8.0.18 数据，不替换原件。两个进程输入相同，不视为两组独立病症样本。
+
 ## dev21 · Windows 信号分派
 
 仅适用 dev21、Windows 1.15.41.0、LuaCs 1.0.125。先按下方 [verify-server.ps1](verify-server.ps1) 的隔离流程编译服务端脚本。取 `$mod` 为该次产物 ReboundGuardCheck_SERVER.dll 的绝对路径，`$game` 为真实游戏目录，`$lua` 为 LuaCs 包根，`$repo` 为库根；在**另建的空白隔离目录**中执行以下 PowerShell。不要在游戏目录或运行中插件进程内执行。
