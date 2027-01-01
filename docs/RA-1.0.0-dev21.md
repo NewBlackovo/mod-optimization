@@ -21,6 +21,56 @@
 
 **后续。** 先复核该入口完整语义及版本差异，采集匿名真实重连生命周期，再考虑换连接或确认不合格时重置观察，健康端至少要求不同连接。是否排除健康房主须评估仅剩房主与加入者的两端场景，过度重置也可能使长期积压得不到处理。不得以补白名单代替安全审计。需独立验证真实多人重连、长局、积压和误断率。
 
+## 停滞加入双模型
+
+**2027-01-01 · 仅离线假设。** 基于 `research/ra-1.0` 的 `b85b67b`，在 Codex Cloud（Linux x86_64、Python 3.12.14）运行下列两个脚本。本机无 Python，未在本机运行。未编译或执行 C#，不是 Linux 专服验证，未安装守卫或调用断开路径。候选及其变体均未接入、未启用，不改变模组、指纹、默认值、协议、ACK、超时、清理水位或 ZIP。上节的 Windows 指纹不匹配结论不变。
+
+- [模型](../tools/eventtest/join_model.py) SHA-256 `686c70f3fd706d7ebd49b03dcc53e36d5850615015e7fcac513f046513ccec30`；[单测](../tools/eventtest/test_join_model.py) SHA-256 `f886616fb0b7f817eb2efc21f6488d1e925f1bd845bdc4df2157b9c80e085621`。哈希对应云端实跑的 LF 源文件。
+- **基线。** 手工转写 [JoinSafety 的四个判定](../ReboundGuard/CSharp/Server/JoinSafety.cs#L99-L175)及[合成夹具](../tools/eventtest/JoinGuardRegression.cs#L64-L189)，独立计算 39 / 14 / 16 / 11 共 80 项逻辑结果，与 [Windows 归档](bench-data/ra-100-ntcs/dev21-join-offline.txt)逐名逐值一致；另 2 项未安装标记只核档。5 条 `observation` 是合成返回值，不计为通过或误断。有限输入一致不证明 Python 与真实程序集等价。
+- **候选。** 基线按 Client 共用一行，取最后一个合格健康端，找到首名阻塞者即返回。候选先处理整份快照，按 Client、连接及角色跟踪；换链、空链、离局、加入者成为房主或已调用时不在名单均丢弃旧状态。允许异连接健康房主，以任一合格异连接见证求候选集合，不指定断开顺序。原五例中，短房主、短空链、换链和全程同链在第 10 秒均不选中。
+- **未解决的漏观。** `absent` 是第 9 秒整次未调用，与正常 8→10 秒采样不可区分，两模型第 10 秒仍选中。若合法重连完全落在空档且没有可见变化，就可能沿用旧计时；真实可达性未知。相反，空档 **超过** 2 秒会重计，使判定偏晚，不是提前误选。`missing_from_clients` 则实际调用且缺人，另有无进展占位端维持至少两人；候选可据此清行。未调整 2 秒间隔或 10 秒门槛。
+- **策略代价。** 分别只改一项：允许同链互证会选中全程同链样例；排除健康房主会让仅有房主和加入者的两人局失去唯一见证；共享即清行则在持续共享时即使存在第三个异链健康端也无法积累进度。后两例观察至第 21 秒，不据此推断真实拓扑或发生率。
+- **覆盖范围。** 8 种扰动 × 第 1–9 秒 × 健康端房主条件两种 × 名单正反序，共 288 条，逐秒至第 21 秒。6300 次可见快照逐次比对候选与 `lookback`，并核对首次选中及后续时刻。回看从历史逆查，和候选共享首尾编号、水位等常量，是仅限固定 24576 条连续事件矩阵的半独立判据。另测三人两种布局各 6 种排列；多加入者时基线首选随顺序变化，候选集合不变。穷举从 `0xFFFF` 起的 65536 个增量，不是所有编号对或时序。
+- **反例校验。** 逐行删除、重复、反转 82+5 条结果，共 261 次拒收，另核错误头、指纹和名称。5 个定向方法变异分别去掉倒时重置、改变 10 秒及 2 秒等号边界、去掉 16 位回绕和跨阶段重置，测试均能识别。未验证真实重连、第三方行为、误断率或性能；仍需独立采集匿名生命周期证据。
+
+### 云端原始输出
+
+`python3 -I -B tools/eventtest/test_join_model.py -v`，退出码 0，stdout 为空，stderr：
+
+```text
+test_all_261_record_mutations (__main__.Archive.test_all_261_record_mutations) ... ok
+test_metadata_and_names (__main__.Archive.test_metadata_and_names) ... ok
+test_original (__main__.Archive.test_original) ... ok
+test_kill_transition_mutants (__main__.Mutations.test_kill_transition_mutants) ... ok
+test_eligibility_and_rearm (__main__.Transitions.test_eligibility_and_rearm) ... ok
+test_filtered_live_row_and_fresh_progress (__main__.Transitions.test_filtered_live_row_and_fresh_progress) ... ok
+test_gate_gap_vs_seen_absence (__main__.Transitions.test_gate_gap_vs_seen_absence) ... ok
+test_integer_history_and_timing (__main__.Transitions.test_integer_history_and_timing) ... ok
+test_live_history_live_same_row (__main__.Transitions.test_live_history_live_same_row) ... ok
+test_matrix_and_witness_variants (__main__.Transitions.test_matrix_and_witness_variants) ... ok
+test_short_circuit (__main__.Transitions.test_short_circuit) ... ok
+test_wrap_and_bounds (__main__.Transitions.test_wrap_and_bounds) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.483s
+
+OK
+```
+
+`python3 -I -B tools/eventtest/join_model.py`，退出码 0，stderr 为空，stdout：
+
+```text
+dev21 Windows archive: 80 modeled checks (39/14/16/11); 2 uninstalled markers archive-only
+Baseline observations (not passes): {'shortOwner': True, 'shortNoLink': True, 'newLink': True, 'sameConnection': True, 'absent': True}
+Hypothetical selections at t=10: {'shortOwner': False, 'shortNoLink': False, 'newLink': False, 'sameConnection': False, 'absent': True}
+Unresolved: absent t=9 and a legitimate 8->10 interval are indistinguishable.
+Default vs variant, final selection (same link t=10; owner / shared+third t=21): {'allow_same_connection=True': (False, True), 'allow_owner_witness=False': (True, False), 'clear_on_shared_connection=True': (True, False)}
+Matrix: 288 traces, 6300 observed frames; t=0..21, change=1..9, owner x order, modes=('shortOwner', 'shortNoLink', 'newLink', 'linkBack', 'sameConnection', 'healthySwitch', 'missing_from_clients', 'absent')
+Three-client permutations (2 layouts x 6): 12 ; baseline first varies, sets invariant
+Moving deltas from 0xffff (0..65535): 65536
+Synthetic Python only; no C# execution, installation, real reconnect or disconnect evidence.
+```
+
 ## 已有九场逐步取证
 
 运行 `python -I -B tools/bench/ntcs/physics_tail.py`。校验构建、补货、布局、病症汇总、物理统计与间隔；按 600 步间隔降序，各取前 7 / 31 步（包括 P99 / P95 本身；同长先取较早的步）。不剔除 GC，不合并不同进程。Step 占比为这些步的主世界 Step 墙钟总和除以间隔总和；末列看扩至 31 步后有多少步 Step 仍不足间隔一半。
