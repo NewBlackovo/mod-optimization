@@ -1,0 +1,23 @@
+Runtime Accelerator 1.0.0 RC3 (v11541-rc-1000-3) · Barotrauma 1.15.40 / 1.15.41
+
+[Sync & Compatibility]
+- Preserves the Workshop dev18 item spawn event ordering guard and adds audited fingerprints for Linux 1.15.41.0 dedicated servers.
+- Adds paired Linux 1.15.40.0 client fingerprints for LateHistoryGuard to ignore duplicate late history tails after switching to live sync.
+- Adds LuaCs reader-lock fallback (LabLuaReaderFallback) so uncontended reader locks still use the zero-allocation fast path if an event hook fingerprint differs.
+- Keeps every patch strictly fail-closed on version or third-party Harmony conflicts without altering save formats, protocols, or default graphics.
+
+[Position Wheel, Queues & Runtime]
+- Upgrades PositionWheel to a two-level dirty-ID bitmap covering all 65,536 entity IDs while recycling up to 4,096 timestamp rows per roster rebuild.
+- Refactors QueueMembership rebuilding to reduce long-queue reallocations and speed up unique dequeues.
+- Decouples F7 panel metrics from CSV file export in MetricsCsv to cut periodic reporting allocations.
+- Automatically skips installing two unreachable parallel physics constraint hooks on servers with fewer than 4 logical CPUs when detailed profiling is off.
+- Fixes duplicate text-widget registration in local Streamer Mode (opt-in via Esc in multiplayer).
+
+[Recommended Server Tuning (ReboundGuardSettings.txt next to DedicatedServer, restart required)]
+- 4+ player multiplayer servers: set LabPositionEarlyOut=false and LabPositionUnrecorded=false before startup to unlock the full multi-client PositionBatch, RecipientIndex, and PositionWheel pipeline.
+- 2-3 vCPU cloud servers or monster-heavy / heavy modded servers: additionally set LabCandidateLocals=false, LabItemTargetRules=false, and LabItemTagScreen=false before startup to avoid low-core AI rule-scan overhead.
+- Keep TrustNetworkWriters=false on modded servers; optionally set GuardStalledJoin=false if you do not want stalled non-host mid-round joiners disconnected after 10 seconds under heavy event pressure.
+
+[Installation & Verification]
+- Requires LuaCsForBarotrauma (2559634234) with C# enabled. Enable only one copy of Runtime Accelerator and fully restart both server and client after updating.
+- Press F7 on the client or run "rg text" and "rg net" in the server console to confirm build v11541-rc-1000-3 and active optimization paths.

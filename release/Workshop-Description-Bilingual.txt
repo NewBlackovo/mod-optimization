@@ -1,0 +1,87 @@
+[h2]Runtime Accelerator 1.0.0 · 潜渊症全栈性能优化[/h2]
+在不降低默认画质、物理精度、AI 频率与联机同步完整性的前提下，削减大型潜艇、重度模组与长局战役中的重复计算与内存分配。支持 Barotrauma 1.15.40 / 1.15.41（Windows & Linux 专服/客户端）。
+
+[h3]核心优化[/h3]
+[list]
+[*][b]专服同步与长局[/b]：优化实体事件队列、长历史追赶与大名单独立可靠传输；支持多人位置批处理与两层位图时间轮；保留物品生成顺序保护，防止大服生成同步错序；跨轮自动释放旧索引缓存。
+[*][b]模拟与 LuaCs 管线[/b]：共享船员寻路/目标候选、加速物品调度与移除队列、优化 LuaCs 无竞争读锁与无订阅事件跳过；低于 4 逻辑核自动跳过无法并行的物理约束钩子。
+[*][b]客户端优化[/b]：复用潜艇墙体与光照几何、减少每帧渲染与穿戴物内存分配、同舱室平滑回弹修正、晚到重复历史尾段保护；联机按 [b]Esc[/b] 可手动切换本地主播模式。
+[/list]
+
+[h3]进阶性能调优（可选，零改码自选）[/h3]
+在专服 [b]DedicatedServer[/b]（或客户端 [b]Barotrauma[/b]）程序同目录新建 [b]ReboundGuardSettings.txt[/b]，按你的服务器形态自由选用，[b]修改后需完整重启[/b]：
+
+[b]1. 4 人及以上多人专服（推荐：解锁完整多人位置批处理与时间轮）[/b]
+[code]
+LabPositionEarlyOut=false
+LabPositionUnrecorded=false
+TrustNetworkWriters=false
+[/code]
+
+[b]2. 2–3 核低核云服 / 大量怪物 / 重载混装服（减少低核 AI 扫描转译开销）[/b]
+[code]
+LabPositionEarlyOut=false
+LabPositionUnrecorded=false
+LabCandidateLocals=false
+LabItemTargetRules=false
+LabItemTagScreen=false
+TrustNetworkWriters=false
+[/code]
+[i]如不希望停滞超 10 秒的非房主中途加入者被主动断开，可追加 [b]GuardStalledJoin=false[/b]。[/i]
+
+[b]3. 客户端可选开关（默认保持原版画质）[/b]
+[code]
+# 恢复原版硬拉回表现：
+ApplyExperimentalCorrection=false
+# 重度弹幕降画质换帧率（默认关闭）：
+SkipProjectileTrailParticles=true
+ProjectileLightsNoShadows=true
+[/code]
+
+[h3]安装与查看状态[/h3]
+安装 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url] 并允许执行 C#，仅启用一份 Runtime Accelerator 后完整重启。客户端按 [b]F7[/b] 查看状态面板，专服控制台输入 [b]rg text[/b] 或 [b]rg net[/b] 核对生效路径。
+
+[hr][/hr]
+
+[h2]Runtime Accelerator 1.0.0 · Full-Stack Performance Optimization[/h2]
+Cuts redundant CPU work and managed allocations on large submarines, modded setups, and long campaigns while keeping your default graphics quality, physics precision, AI tick rate, and sync integrity intact. Supports Barotrauma 1.15.40 / 1.15.41 (Windows & Linux server/client).
+
+[h3]Key Improvements[/h3]
+[list]
+[*][b]Server Sync & Long Rounds[/b]: Accelerates entity event queues, mid-round history catch-up, and large roster delivery; supports multi-client position batching with a two-level bitmap position wheel; preserves item spawn event ordering and clears round caches between levels.
+[*][b]Simulation & LuaCs Pipeline[/b]: Shares crew pathing/target lookups, speeds up active item dispatch and removal queues, reduces uncontended LuaCs reader-lock and unsubscribed event overhead, and skips unreachable parallel physics hooks on <4-CPU hosts.
+[*][b]Client[/b]: Reuses map and light geometry, cuts per-frame render and wearable allocations, smooths small same-hull position corrections, guards against duplicate late history tails, and includes an opt-in local Streamer Mode ([b]Esc[/b] in multiplayer).
+[/list]
+
+[h3]Optional Server & Client Tuning (Zero Code Changes)[/h3]
+Create [b]ReboundGuardSettings.txt[/b] next to [b]DedicatedServer[/b] (or [b]Barotrauma[/b] on client) and [b]fully restart[/b] to apply:
+
+[b]1. Multiplayer Servers with 4+ Players (Recommended: Unlock Full Position Batching & Wheel)[/b]
+[code]
+LabPositionEarlyOut=false
+LabPositionUnrecorded=false
+TrustNetworkWriters=false
+[/code]
+
+[b]2. 2–3 vCPU Cloud Servers / Monster-Heavy / Heavy Modded Servers (Skip Low-Core AI Scan Overhead)[/b]
+[code]
+LabPositionEarlyOut=false
+LabPositionUnrecorded=false
+LabCandidateLocals=false
+LabItemTargetRules=false
+LabItemTagScreen=false
+TrustNetworkWriters=false
+[/code]
+[i]Optional: add [b]GuardStalledJoin=false[/b] if you prefer not to disconnect non-host joiners stalled for 10+ seconds during mid-round sync.[/i]
+
+[b]3. Optional Client Switches (Vanilla Visuals Kept by Default)[/b]
+[code]
+# Restore vanilla hard rubberband snapping:
+ApplyExperimentalCorrection=false
+# Heavy firefight FPS trade-offs (off by default):
+SkipProjectileTrailParticles=true
+ProjectileLightsNoShadows=true
+[/code]
+
+[h3]Setup & Status[/h3]
+Install [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]LuaCsForBarotrauma[/url], enable C# execution, enable only one copy of Runtime Accelerator, and perform a full restart. Press [b]F7[/b] on the client or run [b]rg text[/b] / [b]rg net[/b] in the server console to check active paths.   [url=https://github.com/NewBlackovo/mod-optimization]Source & Benchmarks[/url]
