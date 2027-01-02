@@ -1,4 +1,6 @@
-# Runtime Accelerator · 1.0.0 dev21 研究分支
+# Runtime Accelerator · 1.0.0 最终维护收官与研究分支
+
+**[1.0.0 最终维护收官、全量审计与最优调优总报告](docs/RA-1.0.0-MAINTENANCE-FINAL.md)**　进入仅维护模式。含全仓 121 个 C# 模块安全审计（0 P0/P1）、`RC3` / `dev21` 双包选型、**分场景最优 `ReboundGuardSettings.txt` 调优手册**、全版本实测台账与 [RC3 工坊双语更新说明](release/Workshop-1.0.0-rc3.txt)。
 
 **[生成顺序回退诊断与 NTCS 慢步分段](docs/RA-1.0.0-dev21.md)**　`v11541-dev-1000-21` · [未发布实验包](release/1.15.41/RuntimeAccelerator-1.0.0-dev21.zip)。不改变 RC3 兼容检查和预设，不代表提速或发布。
 

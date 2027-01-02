@@ -1,4 +1,6 @@
-# Runtime Accelerator 开发交接 · 2027-01-01
+# Runtime Accelerator 开发交接 · 2027-01-02
+
+**[1.0.0 最终维护收官与调优手册](docs/RA-1.0.0-MAINTENANCE-FINAL.md)**　自 `research/ra-1.0` 定版进入仅维护模式，不改 C#、`PUBLIC-PACKAGE.json`、ZIP 或 `main`。发布选型、分场景最优 `ReboundGuardSettings.txt`（含 `LabPositionEarlyOut=false` 解锁多人位置批处理与低核关闭 3 项 AI 扫描的启动期规则）、P2/P3 备忘清单及 1.15.42+ 最小维护流程均以总报告为准；工坊文案见 [`release/Workshop-1.0.0-rc3.txt`](release/Workshop-1.0.0-rc3.txt)。
 
 **[停滞加入双模型](docs/RA-1.0.0-dev21.md#停滞加入双模型)**　从 `research/ra-1.0` 接续。按[工具说明](tools/README.md#dev21--静态加入判定回归)复跑 Python；云端已核对 288 条合成轨迹，本机未运行。下一步先审计真实目标版本的更新入口，采集匿名重连时序，区分整次未调用、已调用但离表、换链及房主变化，再验证积压处理与误选风险。不能凭模型补指纹或启用候选。
 

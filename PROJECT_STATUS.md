@@ -1,4 +1,6 @@
-# Runtime Accelerator 研发状态 · 2027-01-01
+# Runtime Accelerator 研发状态 · 2027-01-02
+
+**[1.0.0 最终维护收官总报告](docs/RA-1.0.0-MAINTENANCE-FINAL.md)**　全仓 129 文件审计 0 P0/P1，云端 32/32 离线校验与 42 项单测通过，确认进入仅维护模式。工坊正式候选主包推荐 `RC3`（[双语更新说明](release/Workshop-1.0.0-rc3.txt)），生成顺序回退诊断可选 `dev21`。≥4 人专服建议在 `ReboundGuardSettings.txt` 设 `LabPositionEarlyOut=false` 与 `LabPositionUnrecorded=false` 以启用多人位置批处理管线；2–3 核专服另建议启动前关闭三项 AI 扫描实验。
 
 **[停滞加入双模型](docs/RA-1.0.0-dev21.md#停滞加入双模型)**　云端 Python 3.12.14 复核 dev21 归档，12 项单测通过。五种合成观察中，假设策略在第 10 秒不再选中前四种；整次漏观与正常 2 秒间隔仍不可区分。未重编 C#、未接入或启用候选；Windows 更新入口指纹仍不符，真实重连风险未定。
 

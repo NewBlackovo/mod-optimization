@@ -1,0 +1,21 @@
+Runtime Accelerator 1.0.0 RC3 (v11541-rc-1000-3) · Barotrauma 1.15.40 / 1.15.41
+
+【中文更新说明】
+• 整合与兼容增强：完整保留工坊 dev18 的物品生成同步顺序保护，新增 Linux 1.15.41.0 专服生成顺序指纹与 Linux 1.15.40.0 客户端晚到重复历史保护指纹；所有优化均受语义指纹与第三方补丁冲突检查保护，不匹配时自动回退原版，不修改存档格式、联机协议或默认画质。
+• 队列、时间轮与统计改进：位置时间轮改用两层位图按需清理全部 16 位实体编号并在同次重建内复用最多 4,096 行发送记录；优化长队列成员索引预留与唯一元素出队；分离 F7 面板统计与 CSV 文件输出；修复主播模式（联机按 Esc 本地手动开启）重复登记文本控件的异常；低于 4 逻辑核且未开详细剖析时自动省去无法并行的两处物理约束补丁安装。
+• 重要专服调优提示（写于专服程序同目录 ReboundGuardSettings.txt 后重启）：
+  1) 4 人及以上多人专服强烈建议写入 LabPositionEarlyOut=false 和 LabPositionUnrecorded=false，以启用完整的多人位置批处理、空间候选共享与时间轮路径。
+  2) 2–3 核低核云专服或高密度怪物战斗服建议额外写入 LabCandidateLocals=false、LabItemTargetRules=false、LabItemTagScreen=false，规避低核环境下的 AI 规则扫描开销。
+  3) 混装服请保持 TrustNetworkWriters=false（默认）；若不希望停滞超过 10 秒的非房主中途同步连接被隔离断开，可设 GuardStalledJoin=false。
+• 安装与回退：必须安装 LuaCsForBarotrauma（2559634234）并允许 C#。仅启用一份 Runtime Accelerator（切勿与旧本地包并装），更新后完整重启专服与客户端。客户端按 F7、专服输入 rg text / rg net 核对构建号 v11541-rc-1000-3。如需回退，停服换回旧包或修改设置后完整重启即可。
+• 已知边界：NTCS 8,192 件物品零连接专服测试中主线程每步分配降低约 72%–73%，装箱收纳接近 60 TPS，但大量地面散落物品仍存在尾延迟波动，且尚未完成 ≥16 名真人公网长局验收。
+
+[English Release Notes]
+• Sync & Compatibility Updates: Preserves the Workshop dev18 item spawn event ordering guard, and adds audited fingerprints for Linux 1.15.41.0 dedicated server spawn ordering and Linux 1.15.40.0 client late-history replay protection. Every patch remains strictly fail-closed on version or third-party Harmony conflicts without altering save formats, network protocols, or default visual quality.
+• Position Wheel, Queue & Telemetry Refinements: Uses a two-level bitmap to clear dirty 16-bit entity IDs in the position wheel while recycling up to 4,096 timestamp rows during roster rebuilds; reduces long-queue membership index allocations; decouples F7 panel metrics from CSV file export; fixes duplicate label registration in local Streamer Mode (opt-in via Esc in multiplayer); skips installing two unreachable parallel physics hooks on machines with fewer than 4 logical CPUs when detailed profiling is off.
+• Recommended Dedicated Server Tuning (place in ReboundGuardSettings.txt next to DedicatedServer and restart):
+  1) For multiplayer servers with 4+ players, set LabPositionEarlyOut=false and LabPositionUnrecorded=false before startup to unlock the shared multi-recipient position batching and wheel pipeline.
+  2) On 2–3 vCPU cloud servers or monster-heavy rounds, also set LabCandidateLocals=false, LabItemTargetRules=false, and LabItemTagScreen=false to avoid low-core AI rule-scan overhead.
+  3) Keep TrustNetworkWriters=false (default) on modded servers; set GuardStalledJoin=false if you do not want non-host mid-round joiners stalled for 10+ seconds under heavy event pressure to be disconnected.
+• Installation & Rollback: Requires LuaCsForBarotrauma (2559634234) with C# enabled. Enable only ONE copy of Runtime Accelerator and perform a full restart of both server and client after updating. Press F7 on client or run rg text / rg net on server console to verify build v11541-rc-1000-3. To roll back, stop the server, restore your previous package or settings file, and restart.
+• Validated Scope: In isolated 2-vCPU zero-connection NTCS core tests with 8,192 items, main-thread per-step allocations dropped by ~72%–73% and container-stored layouts ran near 60 TPS, whereas heavy loose-item clutter still exhibits P99 tail spikes and 16+ human player public-network validation remains pending.
